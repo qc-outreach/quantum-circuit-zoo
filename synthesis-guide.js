@@ -31,7 +31,10 @@ const synthesisGuide=(()=>{
       if(t==='⟨'&&tokens.includes('|',i))
         return '<mrow>'+fence('⟨')+group('|')+fence('|')+'</mrow>';
       if(t==='|')return fence(t);
-      if(t==='′')return '<mo lspace="0" rspace="0">′</mo>';
+      // Punctuation and standalone circuit symbols need no operator spacing.
+      // Keep the usual spacing for binary operators such as a ⊕ b.
+      if(t==='′'||t==='.'||t==='…'||(tokens.length===1&&['●','○','⊕'].includes(t)))
+        return '<mo lspace="0" rspace="0">'+t+'</mo>';
       if(['log','det'].includes(t)&&tokens[i]!=='('&&!['_','^'].includes(tokens[i]))
         return '<mrow><mi>'+t+'</mi><mspace width=".16em"/></mrow>';
       if(t==='√'){
