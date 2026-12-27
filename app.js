@@ -467,6 +467,7 @@ function aboutPage(){
       <p><strong>Qubits.</strong> ${line('A filled circle ($●$) tests for $1$ and an open circle ($○$) tests for $0$. The target $⊕$ flips the bit.')}</p>
       <p><strong>Qudits.</strong> ${line('A circle labelled $k$ applies the target gate only when the control is $|k⟩$, with $k = 0, …, d − 1$.')} For a qutrit, the <a href="#theory/polycontrol/5">three possible control values</a> ${line('give $C₀$, $C₁$ and $C₂$.')}</p>
       <p><strong>SUM.</strong> ${line('The $⊕$ in a')} <a href="#rules/qutrit">qutrit SUM gate</a> ${line('adds the control value to the target modulo $3$. In dimension $d$, the addition is modulo $d$.')}</p>
+      <p class="muted">We adapted ${ext(paperUrl(PAPERS.blake),'Colin Blake’s Figures 2–7')} under ${ext('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')} with new labels, colours and gate groupings.</p>
     </section>
     <p>We collect open questions, conjectures and research directions from the literature. If you know of progress on any of them, <a href="#contribute/update">we’d love to hear from you</a>!</p>
     <p><a href="#contribute">Suggest a paper, proof, problem or correction</a></p></article>`;
