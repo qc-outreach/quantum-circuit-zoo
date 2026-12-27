@@ -3,11 +3,12 @@
 // For a reviewed claim add its approval URL and merged revision separately
 // in approvals below. The proof revision must match the one reviewed.
 // Record each decision only after checking the reviewer and the merged diff.
-// Shape: approvals[resultID][complete or minimal] = {revision, review, merge}
+// Shape: approvals[resultID][complete, minimal or normal] = {revision, review, merge}
 // Link the approving GitHub review and the merge commit, respectively.
 const proofRecords = {
   sources: {
     "archive": {"revision": "3e47983c4cf53e3f85b8d48f6071206b7d050ea1"},
+    "clausal": {"revision": "3d4d7647c338383855125ad2ae796e7155a92638", "run": 51861629115},
     "09": {"revision": "38b05e4ece69616d8932510450b7ebbb93874b9c", "run": 51845452675},
     "10": {"revision": "2fddda7208a97fa3dfdcec1f3d662a8b4f523540", "run": 51844800634},
     "11": {"revision": "f1cb583651db8157cfbaa2f0d399670e288e56d8", "run": 51845961103},
@@ -19,6 +20,7 @@ const proofRecords = {
   // Numbers follow docs/PROOFS.md. An archive entry alone conveys no review.
   releaseReview: {
     revision: '3e47983c4cf53e3f85b8d48f6071206b7d050ea1',
+    normal: {stairs:'§6'},
     matrix: {mlgrey:1, mlgauss:2, mlorth:3, mlscaled:3, mlpi:4, mlclem:5},
     complete: {
       selinger:6, prime:7, stabilizer:8, acr:9,
@@ -72,6 +74,57 @@ const proofRecords = {
       "scope": "Oₙ(ℤ[1/√2]), all positive dimensions. Lean includes (22) at n = 2. Agda encodes reverse pairs by conjugation.",
       "agda": "Agda/Examples/Groups/Real-Clifford+CH-TwoLevel-Clement/Thesis/MainTheorem.agda#L51",
       "lean": "Lean/QCert/Clement2019/Theorem.lean#L37"
+    }
+  },
+  // Match a normal form by its own declaration. A presentation for the same
+  // gates can use different representatives or avoid normalisation entirely.
+  normal: {
+    qubit: {
+      source:'archive', title:'Recursive Clifford form',
+      scope:'Every qubit Clifford circuit reduces to a unique normal circuit, including its scalar phase.',
+      lean:'Lean/QCert/SelingerClifford/Theorem.lean#L49-L58'
+    },
+    real: {
+      source:'archive', title:'Typed Clifford form',
+      scope:'Every real Clifford circuit reduces to a unique normal circuit, including the sign.',
+      lean:'Lean/QCert/RealStabilizer/Theorem.lean#L45-L52'
+    },
+    'real-one': {
+      source:'archive', title:'Alternating H and Z',
+      scope:'On one qubit the 16 alternating forms give distinct matrices. Every H and Z word reduces to one of them.',
+      agda:'Agda/Examples/Groups/Real-Clifford+CH/OneQubit.agda#L282-L342'
+    },
+    qutrit: {
+      source:'archive', title:'Qutrit Z and X layers',
+      scope:'The normal forms, with phase exponent modulo 6, are in bijection with the qutrit Clifford group at each width.',
+      lean:'Lean/QCert/QutritClifford/Count.lean#L107-L136'
+    },
+    qudit: {
+      source:'archive', title:'Symplectic normal form',
+      scope:'In odd prime dimension each symplectic action has a unique representative. A Pauli correction specifies the Clifford up to a scalar.',
+      declarations:[
+        ['Agda · Existence','Agda/Examples/Groups/Symplectic/Surjectivity.agda#L423-L435'],
+        ['Agda · Uniqueness','Agda/Examples/Groups/Symplectic/Normalization/NF-Inj.agda#L164-L171'],
+        ['Lean · Pauli correction','Lean/QCert/QuditClifford/PauliInj.lean#L250-L270']
+      ]
+    },
+    stairs: {
+      source:'archive', title:'Gray-code stairs',
+      scope:'On four bits, canonical circuits correspond bijectively to even permutations of the 16 basis strings (EquaCert, Theorem 6.2).',
+      agda:'Agda/Examples/Groups/Alt16-RevCir/MainTheorem.agda#L235-L248',
+      lean:'Lean/QCert/Alt16RevCir/MainTheorem.lean#L226-L239'
+    },
+    'phase-affine': {
+      source:'archive', title:'Polynomial phase form',
+      partial:{
+        scope:'Agda checks the phase and affine decomposition. The Zoo has no separate check of uniqueness in the stated polynomial basis.',
+        agda:'Agda/Examples/Groups/Qupit-Phase-Affine/Completeness/Layered.agda#L281'
+      }
+    },
+    clausal: {
+      source:'clausal', title:'Clausal form',
+      scope:'Proposition C.18 characterises restriction idempotents by lists of parity tests in the named-control calculus. The lists need not be unique.',
+      agda:'Agda/Typed/ClausalForm.agda#L76'
     }
   },
   results: {
