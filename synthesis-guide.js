@@ -19,6 +19,10 @@ const synthesisGuide=(()=>{
     const fence=c=>'<mo stretchy="false" lspace="0" rspace="0">'+c+'</mo>';
     function atom(){
       const t=tokens[i++];
+      if((t==='min'||t==='max')&&tokens[i]==='{'){
+        i++;
+        return '<mrow><mi>'+t+'</mi><mo>{</mo>'+group('}')+'<mo>}</mo></mrow>';
+      }
       if(t==='{')return group('}');
       if(t==='frac')return '<mfrac>'+atom()+atom()+'</mfrac>';
       if(t==='/')return fence(t);
@@ -89,6 +93,8 @@ const synthesisGuide=(()=>{
     return html;
   }
   function line(s){
+    // Keep trailing punctuation with the inline formula on narrow screens.
+    s=s.replace(/\$([^$]+)\$([.,])/g,(_,expr,mark)=>'$'+expr+mark+'$');
     return s.split('$').map((part,i)=>i%2?formula(part):esc(part)).join('');
   }
   // Sources are the primary papers linked in the corresponding results.
