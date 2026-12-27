@@ -22,7 +22,7 @@ const siteSearch=(()=>{
     ['#contribute','Contribute a result or correction','Report progress']
   ];
   const clean=text=>ruleSuggestions.clean(text.replace(/controlled[ -]not/gi,'CNOT'));
-  const queryText=text=>clean(text.replace(/\bcno?\b/gi,'CX'));
+  const queryText=text=>clean(controlQuery(text).replace(/\bcno?\b/gi,'CX'));
   const tokens=text=>clean(text).replace(/\++/g,' ').replace(/ +/g,' ').trim();
   const cite=key=>PAPERS[key].short+' · '+citationYear(PAPERS[key]);
   let records,choices,examples;
@@ -43,7 +43,7 @@ const siteSearch=(()=>{
         const d=data[id];
         return [d?.tokens,d?.short,d?.note];
       });
-      add('family',g.name,familySubtitle(key),familyResultsURL(key),[g.intro,...members]);
+      add('family',g.name,familySubtitle(key),familyResultsURL(key),[g.intro,...members],g.name,controlTerms(key));
     }
     // Guide IDs account for editions whose presentation and family IDs differ.
     // Selected optimisation rewrites belong to the rules catalogue only.
@@ -55,16 +55,16 @@ const siteSearch=(()=>{
       const paper=PAPERS[d.presentation?.paper||theory.paper];
       const qualifier=theory&&theory.status!=='complete'?theoryStatus[theory.status]+' · ':'';
       add('result',d.title,qualifier+d.src[0],'#explore/'+d.id,
-        [d.tokens,d.short,d.scope,d.note,theory?.theorem,paper.id],d.title,d.aliases);
+        [d.tokens,d.short,d.scope,d.note,theory?.theorem,paper.id],d.title,[d.aliases,controlTerms(d.id)].join(' ').trim());
     }
     for(const s of circuitRuleEntries){
       const p=PAPERS[s.paper],citation=cite(s.paper);
       const fields=[s.family,s.gates,s.dim,s.coverage,s.scope,s.role,p.title,p.authors,p.id];
-      add('set',s.name,citation,s.href,[...fields,s.note,s.topic?.theorem]);
+      add('set',s.name,citation,s.href,[...fields,s.note,s.topic?.theorem],s.name,controlTerms(s.id));
       for(const row of s.rows){
         const [code,title,,left,right,note]=row;
         add('rule',title,s.name+' · '+citation,catalogueLink(s,row),
-          [s.family,p.authors,p.id,code,left,right,note]);
+          [s.family,p.authors,p.id,code,left,right,note],title,controlTerms(s.id,row));
       }
     }
     for(const {title,sub,href,words} of synthesisData.searchIndex.values()){
