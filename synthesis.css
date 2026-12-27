@@ -42,9 +42,6 @@
 .sy-page a:hover,#sy-summary a{text-decoration:underline;text-underline-offset:.2em}
 .sy-page #sy-tabs a{text-decoration:none}
 .sy-page #sy-tabs a:not([aria-current]):not(:hover){color:var(--muted)}
-.sy-table td>.sy-ref-group{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:start;gap:4px;overflow:visible}
-.sy-ref-group .pv-mark.pv-small{margin:-4px 0;min-height:28px}
-.sy-ref-group .sy-sources{min-width:0}
 /* Only the open menu overlays the table. The results share the title width. */
 #sy-options{
   display:grid;grid-template-columns:1.15fr 1.15fr .85fr .85fr 1fr;
@@ -124,10 +121,13 @@
   position:sticky;top:0;z-index:1;white-space:nowrap;background:white;color:#365853;
   font-size:.91rem;font-weight:610;padding-block:9px;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--edge)
 }
-.sy-table .sy-problem{width:24%;padding-left:29px}
-.sy-table .sy-time{width:18%}
+.sy-table .sy-problem{width:22%;padding-left:29px}
+.sy-table .sy-time{width:17%}
 .sy-table .sy-ancillas{width:9.5rem}
-.sy-table th.sy-sources{width:18%;padding-left:40px}
+.sy-table th.sy-verification{width:6.5rem}
+.sy-table .sy-verification{text-align:center}
+.sy-verification .pv-mark.pv-small{margin:0;min-height:32px;min-width:32px}
+.sy-table th.sy-sources{width:14%}
 .sy-table td .sy-sources{width:auto;display:flex;flex-direction:column;gap:4px}
 .sy-table .sy-sources a{font-size:.89rem;font-weight:500;line-height:1.4}
 .sy-table td>div{max-width:100%;overflow-x:auto;padding-block:1px}
@@ -365,10 +365,11 @@
 @media(min-width:821px) and (max-width:1210px){
   .sy-page .sy-table .sy-ancillas{width:8.25rem}
   .sy-page .sy-table .sy-time{width:8.25rem}
-  .sy-page .sy-table th.sy-sources{width:18.75%;padding-left:38px}
+  .sy-page .sy-table th.sy-verification{width:5.875rem}
+  .sy-page .sy-table th.sy-sources{width:14.5%}
   .sy-page .sy-table .sy-problem{width:21%}
 }
-@media(min-width:901px) and (max-width:980px){
+@media(min-width:821px) and (max-width:980px){
   .sy-page .sy-table .sy-time,.sy-page .sy-table .sy-ancillas{width:7.625rem}
 }
 @media(max-width:440px){
@@ -378,9 +379,9 @@
 #sy-options .sy-sizes>small{display:block;grid-column:1/-1;color:var(--muted);font-size:.8rem;line-height:1.35;margin-top:3px}
 
 @media(max-width:820px){
-  .sy-page .sy-table .sy-references .sy-ref-group{margin-left:-4px}
-  .sy-page .sy-table tr:first-child td.sy-references{align-items:start}
-  .sy-page .sy-table tr:first-child td.sy-references::before{padding-top:2px}
+  .sy-table tr:first-child td.sy-verification{align-items:center;text-align:left}
+  .sy-verification .pv-mark.pv-small{justify-self:start;margin-left:-6px}
+  .sy-table tr:first-child td.sy-references{align-items:start}
 }
 
 /* The four tabs remain reachable even when mobile filters are collapsed. */
