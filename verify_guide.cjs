@@ -713,7 +713,17 @@ assert(about.includes('<h1>About the Zoo</h1>'));
 const overview=about.split('<section>')[0];
 assert(overview.includes('What if we go from qubits to qutrits to qudits?'));
 assert(about.includes('href="#map">Circuit width</a>'));
-assert(about.includes('href="#map/matrix">Matrix presentations</a>')&&about.includes('dimension <var>n</var> refers to <var>n</var> × <var>n</var> matrices.'));
+assert(about.includes('href="#map/matrix">Matrix presentations</a>'));
+assert(about.includes(synthesisGuide.line('dimension $n$ refers to $n × n$ matrices.')));
+const conventions=about.split('<h2>Circuit diagram conventions</h2>')[1].split('</section>')[0];
+for(const text of [
+  '($●$) tests for $1$ and an open circle ($○$) tests for $0$. The target $⊕$',
+  'labelled $k$', 'control is $|k⟩$, with $k = 0, …, d − 1$.',
+  'give $C₀$, $C₁$ and $C₂$.', 'The $⊕$ in a',
+  'modulo $3$. In dimension $d$, the addition is modulo $d$.'
+])assert(conventions.includes(synthesisGuide.line(text)),text);
+assert(conventions.includes('class="sy-ket"')&&conventions.split('<msub>').length-1===3);
+assert(conventions.includes('href="#theory/polycontrol/5"')&&conventions.includes('href="#rules/qutrit"'));
 assert(!about.includes('A two-qubit unitary acts on two wires'));
 assert(about.includes('<h2>Terminology and notation</h2>'));
 assert(about.split('<dl class="pv-guide">')[0].trimEnd().endsWith('<h3 class="pv-guide-title">Verification status</h3>'));
