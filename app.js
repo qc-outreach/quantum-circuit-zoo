@@ -397,11 +397,27 @@ function setPage(s){
   enableArtwork(byPresentation.get(s.id));
 }
 function aboutPage(){
+  // Alphabetical by surname.
+  const team=[
+    ['Xiaoning Bian','Tsinghua University','https://www.mathstat.dal.ca/~xbian/','xiaoning-bian.svg'],
+    ['Sarah Meng Li','University of Amsterdam & QuSoft','https://sarahmengli.com/','sarah-meng-li.svg'],
+    ['John van de Wetering','University of Amsterdam & QuSoft','https://vdwetering.name/','john-van-de-wetering.svg']
+  ];
+  const names=team.map(([name])=>name);
+  const profiles=team.map(([name,affiliation,url,photo])=>
+    '<li><a href="'+url+'" target="_blank" rel="noopener noreferrer" aria-label="'+name+' (personal website, opens in a new tab)">'+
+    '<img class="keeper-photo" src="'+(hasGuide?'':'../')+photo+'" width="112" height="112" alt="">'+
+    '<span class="keeper-name">'+name+'</span></a><span class="keeper-affiliation">'+esc(affiliation)+'</span></li>'
+  ).join('');
   el.innerHTML=`<article class="sub reading"><h1>About the Zoo</h1>
+    <p>This website is curated by <strong>Sarah Meng Li</strong>. The Zookeepers are ${names[0]}, ${names[1]}, and ${names[2]}.</p>
     <p>Is there a complete set of rewrite rules for a particular gate set? Can we get away with fewer rules? Which unitaries can we synthesise, and at what cost? Can normal forms help us prove completeness or optimise circuits? What if we go from qubits to qutrits to qudits?</p>
     <p>These are questions we keep asking ourselves. Inspired by ${ext('https://zx-outreach.github.io/rewrite-zoo/index.html','ZX Rewrite Zoo')}, we decided to put together one for quantum circuits!</p>
     <p>Here we collect <a href="${hasGuide?'#synthesis':'../#synthesis'}">synthesis results</a>, <a href="${hasGuide?'#rules/all':'#rules'}">rewrite rules</a>, <a href="${hasGuide?'#normal-forms':'../#normal-forms'}">normal forms</a>, and <a href="#map">completeness and minimality results</a> across different <a href="${hasGuide?'#families/forest':'#families'}">circuit families</a>, along with references and machine-checked proofs where available. We hope you’ll find it useful, and perhaps stumble upon an interesting <a href="#open">open problem</a> along the way!</p>
-    <p>The zookeepers are <a href="https://www.mathstat.dal.ca/~xbian/" target="_blank" rel="noopener noreferrer" title="Xiaoning Bian" aria-label="Xiaoning Bian (personal website, opens in a new tab)">Xiaoning Bian</a>, <a href="https://sarahmengli.com/" target="_blank" rel="noopener noreferrer" title="Sarah Meng Li" aria-label="Sarah Meng Li (personal website, opens in a new tab)">Sarah Meng Li</a>, and <a href="https://vdwetering.name/" target="_blank" rel="noopener noreferrer" title="John van de Wetering" aria-label="John van de Wetering (personal website, opens in a new tab)">John van de Wetering</a>.</p>
+    <section class="zoo-team" aria-labelledby="team-heading">
+      <h2 id="team-heading">Meet the Zookeepers</h2>
+      <ul role="list">${profiles}</ul>
+    </section>
     <section><h2>Reading a result</h2>
       <p><strong>Soundness</strong> means each rule preserves the operation. <strong>Completeness</strong> means the rules derive every valid equality in the specified circuit family.</p>
       <p><strong>Minimality</strong> means no rule follows from the others. <strong>Minimum size</strong> is the smallest number of rules in any complete presentation with the same gates and conventions.</p>
@@ -417,6 +433,7 @@ function aboutPage(){
       <p>In the <a href="#sets">catalogue</a>, “Open” identifies a question in the source. “Not listed” makes no claim.</p>
     </details>
     <details class="study-more"><summary>Sources, checks and credits</summary>
+      <p>ChatGPT Astra 6.3 helped build the website and organise the catalogue.</p>
       <p>Reviewed ${ZOO_REVIEW}. The diagrams redraw equations from the <a href="#papers">source papers</a>. Blake’s figures are adapted under ${ext('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')} with new labels, colours, gate groupings and the corrected qutrit Euler scalar.</p>
       <p>The ${ext(REPO+'/blob/main/verify_rules.py','numerical tests')} check the original discrete rules on all basis inputs, retaining phase. Prime-dimensional instances use p = 3, 5 and 7.</p>
       <div class="refs"><a href="#papers?evidence=Formal+evidence">Formal proofs</a><a href="#papers?evidence=Corrections">Corrections</a></div>
