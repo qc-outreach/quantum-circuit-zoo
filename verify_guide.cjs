@@ -157,9 +157,14 @@ assert(noCarousel('#families/tree').includes('<circuit-tree'));
 assert(el.innerHTML.includes('href="#families/all"'));
 {
   const ids=new Set(),size=markup=>markup.split('<tbody class="sy-row">').length-1;
-  for(const [mode,count] of [['',119],['/exact',81],['/approximate',38]]){
+  for(const [mode,count] of [['',120],['/exact',82],['/approximate',38]]){
     const base='#synthesis'+mode,all=navigate(base);
     assert.equal(size(all),count);
+    assert.equal(all.split(proofStatus.legend('Formal checks')).length,2);
+    const checks=Array.from(all.matchAll(/class="pv-mark pv-(none|machine|human) pv-small" data-proof-id="([^"]+)" data-proof-kind="synthesis"/g));
+    assert.equal(checks.length,count);
+    assert.equal(new Set(checks.map(m=>m[2])).size,count);
+    assert.deepEqual(checks.filter(m=>m[1]!=='none').map(m=>[m[1],m[2]]),mode==='/approximate'?[]:[['human','cs-two']]);
     const unitary=navigate(base+'?target=unitary'),beyond=navigate(base+'?target=beyond');
     assert.equal(size(unitary)+size(beyond),count);
     assert(!unitary.includes('data-target="isometry"'));
@@ -175,6 +180,9 @@ assert(el.innerHTML.includes('href="#families/all"'));
       assert(brief.includes('href=')&&brief.includes('sy-sources'));
       assert(brief.includes('data-label="Circuit cost"')||brief.includes('data-label="Result"'));
       assert(!brief.includes('sy-body'));
+      assert.equal(brief.split('data-proof-kind="synthesis"').length,2);
+      assert(brief.split('data-proof-kind="synthesis"')[1].split('</button>')[0].endsWith('</svg>'));
+      assert(!brief.split('class="sy-sources"')[1].includes('data-proof-id'));
       const id=brief.split('aria-controls="')[1].split('"')[0];
       assert(!controls.has(id));
       controls.add(id);
@@ -207,9 +215,13 @@ assert(el.innerHTML.includes('href="#families/all"'));
       }
     }
   }
-  assert.equal(ids.size,85);
+  assert.equal(ids.size,86);
+  const cs=navigate('#synthesis/exact?family=clifford-cs');
+  assert.equal(size(cs),1);
+  assert(cs.includes('data-proof-id="cs-two"')&&cs.includes('2001.05997#page=11'));
+  assert.equal(size(navigate('#synthesis/approximate?family=clifford-cs')),0);
   const glossary=navigate('#synthesis');
-  assert.equal(glossary.split('class="sy-lead"').length-1,119);
+  assert.equal(glossary.split('class="sy-lead"').length-1,120);
   assert(!glossary.includes('Also indexed under')&&!glossary.includes('class="sy-scope"'));
   assert(glossary.includes('class="sy-stages"')&&glossary.includes('one kind of gate'));
   for(const kind of ['tcount','bloch','matrix','rect']){
@@ -221,10 +233,10 @@ assert(el.innerHTML.includes('href="#families/all"'));
   assert.equal(glossary.split('class="sy-help sy-work-mobile"').length,glossary.split('data-label="Ancillas"').length);
   assert(!glossary.includes('>0 extra<')&&!glossary.includes('>≤ 2 extra<'));
   const timed=navigate('#synthesis?time=1');
-  assert.equal(size(timed),28);
+  assert.equal(size(timed),29);
   const none=navigate('#synthesis?ancillas=0');
-  assert.equal(size(none),57);
-  assert.equal(size(navigate('#synthesis?time=1&ancillas=0')),23);
+  assert.equal(size(none),58);
+  assert.equal(size(navigate('#synthesis?time=1&ancillas=0')),24);
   for(const entry of none.split('<tbody class="sy-row">').slice(1)){
     assert(/data-label="Ancillas"><div>0<[/]div>/.test(entry.split('</tr>')[0]));
   }
@@ -269,7 +281,7 @@ assert(el.innerHTML.includes('href="#families/all"'));
   $('#sy-filters').onchange({target:{value:'clifford',checked:false}});
   assert.equal(location.hash,'#synthesis/exact?family=clifford-t&target=isometry');
   assert.equal(size($('#sy-list').innerHTML),size(iso));
-  assert.equal(size(navigate('#synthesis')),119);
+  assert.equal(size(navigate('#synthesis')),120);
 
   // Every offered gate set, target and precision must lead to a nonempty result.
   const input=(html,key)=>html.split('value="'+key+'"')[1]?.split('>')[0];
@@ -315,7 +327,7 @@ assert(el.innerHTML.includes('href="#families/all"'));
 
   assert(!home.includes('<select')&&!home.includes('id="sy-target"'));
   const families=[...home.matchAll(/name="sy-family" value="([^"]+)"/g)].map(m=>m[1]);
-  assert.equal(families.length,15);
+  assert.equal(families.length,16);
   const targetKeys=['all','unitary','oracle','beyond','isometry','state','channel','measurement','block'];
   const query=(m,f,t)=>'#synthesis'+m+'?'+new URLSearchParams([...(f?[['family',f]]:[]),...(t==='all'?[]:[['target',t]])]);
   for(const mode of ['','/exact','/approximate']){
@@ -358,7 +370,7 @@ assert(el.innerHTML.includes('href="#families/all"'));
 
   // Local dimension is independent of the target, precision and family.
   assert(home.includes('<legend>Dimension</legend>'));
-  const dimensions={qubit:[93,65,28,59,34],qutrit:[30,22,8,21,9],qudit:[24,17,7,16,8]};
+  const dimensions={qubit:[94,66,28,60,34],qutrit:[30,22,8,21,9],qudit:[24,17,7,16,8]};
   const dimensionKey=(url,d)=>url+(url.includes('?')?'&':'?')+'dim='+d;
   for(const [d,counts] of Object.entries(dimensions)){
     const views=['#synthesis','#synthesis/exact','#synthesis/approximate','#synthesis?target=unitary','#synthesis?target=beyond'];
@@ -366,7 +378,7 @@ assert(el.innerHTML.includes('href="#families/all"'));
   }
   assert.equal(navigate('#synthesis?dim=bogus'),home);
   const mark='#synthesis/exact?family=cyclotomic&target=unitary&dim=qudit';
-  const linear='Prime-dimensional qudits';
+  const linear='<span>Prime-dimensional qudits<small>';
   const paper=navigate(mark);
   assert.equal(size(paper),2);
   assert(paper.includes(linear)&&paper.includes('Deaconu')&&paper.includes('/2612.11384#page=3'));
@@ -607,7 +619,7 @@ const key=about.split('<dl class="pv-guide">')[1].split('</dl>')[0];
 for(const label of ['Unverified','Machine verified','Human reviewed']){
   assert(key.includes('</svg>'+label+'</dt><dd>'),label);
 }
-assert(key.includes('awaits human approval')&&key.includes('reviewed and published'));
+assert(key.includes('awaits human approval')&&key.includes('a human reviewed the formalisation'));
 assert(about.includes('href="#contribute/update"')&&about.includes('href="#contribute"'));
 for(const link of ['#rules/all','#normal-forms','#map','#families/forest','#open','https://zx-outreach.github.io/rewrite-zoo/index.html']){
   assert(overview.includes('href="'+link+'"'), link);
