@@ -232,7 +232,9 @@ const construct=value=>{
   methodBar.onclick({target:{closest:()=>methods.find(b=>b.value===value)}});
   assert.deepEqual(methods.filter(b=>b['aria-pressed']==='true').map(b=>b.value),[value]);
 };
-assert.deepEqual(methods.map(b=>b.value),['','recursive','stages','sequences','polynomial','mesh']);
+assert.deepEqual(methods.map(b=>b.value),['','recursive','stages','sequences']);
+assert(el.innerHTML.includes('>Variable-length words</button>'));
+assert.doesNotMatch(el.innerHTML,/>(Gate sequences|Parities &amp; polynomials|Meshes)<[/]button>/);
 const classified=new Set();
 for(const {value} of methods.slice(1)){
   construct(value);
@@ -242,12 +244,28 @@ for(const {value} of methods.slice(1)){
   assert.equal(location.hash,'#normal-forms?construction='+value);
   show(location.hash);assert.deepEqual(ids(),hits);
 }
-assert.equal(classified.size,forms.length);
+const untagged=forms.filter(f=>!classified.has(f.id)).map(f=>f.id).sort();
+assert.deepEqual(untagged,['dyadic','parity-layers','poly','rectangular']);
+construct('stages');assert(ids().includes('bruhat')&&ids().includes('dihedral')&&!ids().includes('ma'));
+construct('sequences');assert(ids().includes('ma')&&ids().includes('clausal')&&!ids().includes('bruhat'));
+construct('');expected(forms);
 construct('recursive');
 for(const id of ['qubit','qutrit','qudit','shannon','matchgate','triangle'])assert(ids().includes(id));
 for(const id of ['ma','real-one','rectangular'])assert(!ids().includes(id));
 dimension('optical');assert.deepEqual(ids(),['triangle']);
-construct('mesh');assert.deepEqual(ids().sort(),['rectangular','triangle']);
+show('#normal-forms?dim=optical&construction=mesh');
+assert.equal(location.hash,'#normal-forms?dim=optical&q=Meshes');
+assert.deepEqual(ids().sort(),['rectangular','triangle']);
+show('#normal-forms?construction=polynomial');
+assert.equal(ids().length,9);
+assert.equal($('#nf-search').value,'Parities & polynomials');
+show(location.hash);assert.equal(ids().length,9);
+query('mesh');assert.deepEqual(ids().sort(),['matchgate','rectangular','triangle']);
+query('phase polynomials');assert(ids().includes('t-count')&&ids().includes('shallow'));
+query('parities');assert(ids().includes('dihedral'));
+query('variable-length words');assert(ids().includes('ma'));
+query('gate sequences');assert(ids().includes('ma'));
+show('#normal-forms?construction=mesh&q=rectangular');assert.deepEqual(ids(),['rectangular']);
 show('#normal-forms?family=qubit-clifford&dim=qubit&construction=recursive&purpose=completeness&guarantee=uniqueness&q=Selinger');
 assert.deepEqual(ids(),['qubit']);
 $('#nf-clear').onclick();
@@ -358,6 +376,7 @@ for(const f of forms){
   const url='#normal-forms/'+f.category+'/'+f.id;
   location.hash=url;normalForms.render(f.category,f.id);
   assert.equal(list.innerHTML.split('<article ').length-1,1);
+  assert.equal(list.innerHTML.includes('class="nf-method"'),classified.has(f.id),f.id);
   assert.equal(list.innerHTML.includes('data-proof-kind="normal"'),true,f.id);
   const views=f.variants?.map(v=>({...f,...v}))||[f];
   for(const view of views)assert(list.innerHTML.includes(normalCircuit(view)));
@@ -383,6 +402,7 @@ for(const f of forms){
   }
   list.onclick({target:{closest:s=>s==='button[data-form]'?{dataset:{form:f.id}}:null}});
   assert($('.nf-detail').open&&$('.nf-detail').innerHTML.includes(url));
+  assert.equal($('.nf-detail').innerHTML.includes('<b>Construction</b>'),classified.has(f.id),f.id);
   assert.equal($('.nf-detail').innerHTML.includes('data-proof-kind="normal"'),true,f.id);
   checkRelated(f,$('.nf-detail').innerHTML);
   assert($('.nf-detail').innerHTML.includes(esc(f.legend))&&$('.nf-detail').innerHTML.includes(esc(f.purpose)));
