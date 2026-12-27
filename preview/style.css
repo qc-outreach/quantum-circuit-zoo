@@ -333,8 +333,13 @@ dialog::backdrop{background:#101b30a8}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* About the Zoo */
-.reading > h1 + p{font-size:1.125rem;text-wrap:balance}
-.reading > h1 + p > a{display:inline-block;max-width:100%}
+.reading > h1 + p,.reading > .zoo-invitation{font-size:1.125rem;text-wrap:balance}
+.reading > h1 + p > a,.zoo-invitation > a{display:inline-block;max-width:100%}
+.reading > .zoo-invitation{
+  --gap:clamp(20px,4vw,28px);
+  margin-top:var(--gap);padding-top:var(--gap);border-top:1px solid var(--line);
+}
+.zoo-invitation > a{font-weight:600}
 .reading .zoo-ai-note{
   --ai-blue:#2f5b87;
   margin:21px 0 22px;padding:14px 19px 15px;
