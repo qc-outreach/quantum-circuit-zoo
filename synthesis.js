@@ -650,7 +650,11 @@ const synthesisData=(()=>{
       const cells=columns.map(([key,title])=>{
         if(key==='problem')return `<th scope="row"><button type="button" class="sy-expand" aria-expanded="false" aria-controls="sy-more-${id}">
           <span>${field(label.problem)}${method?'<small>'+method+'</small>':''}</span></button></th>`;
-        const cell=key==='sources'?'<div class="sy-sources">'+row.slice(4).map(citation).join('')+'</div>':field(label[key]);
+        if(key==='sources'){
+          const check=proofStatus.mark(item.claim,'synthesis',0,true,family+' · '+label.problem.replace(/[$~{}]/g,' '));
+          return `<td class="sy-references" data-label="${title}"><div class="sy-ref-group">${check}<div class="sy-sources">${row.slice(4).map(citation).join('')}</div></div></td>`;
+        }
+        const cell=field(label[key]);
         if(key==='ancillas'){
           const value=label.ancillas==='1 measured'?'1 '+workspaceButton('measured','measured','sy-work-term'):explainTerms(cell);
           const count=label.ancillas||'';
@@ -661,10 +665,7 @@ const synthesisData=(()=>{
             count.includes('catalyst')?'Catalyst restored':'';
           return `<td class="sy-ancillas" data-label="Ancillas"><div>${value}${note?'<small>'+synthesisGuide.line(note)+'</small>':''}</div>${workspaceHeader(true)}</td>`;
         }
-        if(key==='cost'){
-          const check=proofStatus.mark(item.claim,'synthesis',0,true,family+' · '+label.problem.replace(/[$~{}]/g,' '));
-          return `<td class="sy-cost" data-label="${title}"><div class="sy-claim"><span>${explainTerms(cell)}${parameterKey(label)}</span>${check}</div></td>`;
-        }
+        if(key==='cost')return `<td class="sy-cost" data-label="${title}"><div>${explainTerms(cell)}${parameterKey(label)}</div></td>`;
         return `<td class="sy-${key}" data-label="${title}"><div>${cell}</div></td>`;
       }).join('');
       return `<tbody class="sy-row"><tr>${cells}</tr>
@@ -760,13 +761,18 @@ const synthesisData=(()=>{
     let dim=Object.hasOwn(dimensions,dimension)?dimension:'all';
     let query=(params.get('q')||'').trim();
     const guides=new Set();
+    const checkLabels={all:'All',none:'Unverified',machine:'Machine verified',human:'Human reviewed'};
+    const buckets=Object.keys(checkLabels);
+    const requestedCheck=params.get('check');
+    let check=buckets.includes(requestedCheck)?requestedCheck:'all';
     let timed=params.get('time')==='1',noExtra=params.get('ancillas')==='0';
     // Match explicit zero-workspace guarantees. Missing, optional and
     // model-dependent workspaces must not be interpreted as zero.
     const zeroWorkspace=r=>r.label.ancillas==='0';
-    function withQuery(url,includeQuery=true,s=size){
+    function withQuery(url,includeQuery=true,s=size,status=check){
       const params=new URLSearchParams();
       if(s!=='all')params.set('size',s);
+      if(status!=='all')params.set('check',status);
       if(timed)params.set('time','1');
       if(noExtra)params.set('ancillas','0');
       if(query&&includeQuery)params.set('q',query);
@@ -774,7 +780,7 @@ const synthesisData=(()=>{
     }
     const selected=()=>families.filter(([slug])=>chosen.has(slug));
     const href=(m,t=target,d=dim)=>withQuery(route(m,selected().map(f=>f[0]),t,d));
-    const labels=()=>[target!=='all'&&targetNames[target],dim!=='all'&&dimensions[dim],size!=='all'&&sizeLabels[size],noExtra&&'No ancillas',timed&&'Classical time bound',...selected().map(f=>f[1])].filter(Boolean);
+    const labels=()=>[check!=='all'&&(check==='machine'?'Pending approval':checkLabels[check]),target!=='all'&&targetNames[target],dim!=='all'&&dimensions[dim],size!=='all'&&sizeLabels[size],noExtra&&'No ancillas',timed&&'Classical time bound',...selected().map(f=>f[1])].filter(Boolean);
     const title=()=>[titles[mode]||'Synthesis',...labels()].join(' · ');
     // Each axis narrows the union of selected gate sets. A shared result appears once.
     function results(m,t,slugs,d=dim,requireTime=timed,requireZero=noExtra,width=size){
@@ -795,12 +801,24 @@ const synthesisData=(()=>{
     function view(){
       const words=query.trim().split(/\s+/).map(fold);
       const candidates=results(mode,target,chosen);
-      const rows=query?candidates.filter(r=>words.every(w=>r.words.includes(w))):candidates;
+      // Count all states within the other filters, before selecting a tab.
+      const matching=query?candidates.filter(r=>words.every(w=>r.words.includes(w))):candidates;
+      const totals={all:matching.length,none:0,machine:0,human:0};
+      const rows=matching.filter(item=>{
+        const state=proofStatus.state(item.claim,'synthesis',0);
+        totals[state]++;
+        return check==='all'||state===check;
+      });
+      const checks=buckets.map(key=>{
+        const active=key===check;
+        const glyph=key==='all'?'<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 5h1m4 0h9M3 10h1m4 0h9M3 15h1m4 0h9"/></svg>':proofStatus.icon(key);
+        return `<button type="button" class="sy-status pv-${key}" role="tab" id="sy-check-${key}" data-status="${key}" aria-controls="sy-list" aria-selected="${active}" tabindex="${active?0:-1}">${glyph}<span>${checkLabels[key]}${key==='machine'?'<small>Pending approval</small>':''}</span><span class="sy-total">${totals[key]}</span></button>`;
+      }).join('');
       const available=new Set(results(mode,target,new Set()).flatMap(item=>item.gates));
       const missing=selected().filter(([s])=>!available.has(s)).map(f=>f[1]);
       const canChoose=t=>results(mode,t,chosen).length>0;
       const canChooseDimension=d=>results(mode,target,chosen,d).length>0;
-      const limited=size!=='all'||mode!=='all'||chosen.size||target!=='all'||dim!=='all'||query||timed||noExtra;
+      const limited=check!=='all'||size!=='all'||mode!=='all'||chosen.size||target!=='all'||dim!=='all'||query||timed||noExtra;
       const tabs=Object.entries({all:'All',...titles}).map(([m,label])=>{
         const link=m===mode||results(m,target,chosen).length?
           `href="${esc(href(m))}"`:'aria-disabled="true" title="No matching results recorded"';
@@ -847,11 +865,19 @@ const synthesisData=(()=>{
         </fieldset>
         ${groups('Gate sets',families.slice(0,9))}
         ${groups('Other models',families.slice(9))}`;
-      const count=chosen.size+Number(size!=='all')+Number(target!=='all')+Number(dim!=='all')+Number(timed)+Number(noExtra);
+      const count=chosen.size+Number(check!=='all')+Number(size!=='all')+Number(target!=='all')+Number(dim!=='all')+Number(timed)+Number(noExtra);
       const overlap=chosen.size>1&&rows.some(r=>r.gates.filter(s=>chosen.has(s)).length>1);
       const summary=`<span>${rows.length} ${rows.length===1?'result':'results'}${overlap?' · Shared results counted once':''}</span>${limited?'<a href="#synthesis">Reset</a>':''}`;
       let list=families.map(f=>section(f,rows,mode,dim,guides)).join('');
-      if(size!=='all'&&!candidates.length&&canSize('all')){
+      if(check!=='all'&&!rows.length&&matching.length){
+        const note={
+          none:'No matching results are unverified.',
+          machine:'No matching results are awaiting human approval.',
+          human:'No matching results have been reviewed by a human.'
+        };
+        const url=withQuery(route(mode,selected().map(f=>f[0]),target,dim),true,size,'all');
+        list=`<p class="sy-empty">${note[check]} <a href="${esc(url)}">Show all ${matching.length} matching ${matching.length===1?'result':'results'}</a></p>`;
+      }else if(size!=='all'&&!candidates.length&&canSize('all')){
         const url=withQuery(route(mode,selected().map(f=>f[0]),target,dim),true,'all');
         list=`<p class="sy-empty">No results for this target size. <a href="${esc(url)}">Show all sizes</a></p>`;
       }else if(noExtra&&!candidates.length){
@@ -874,7 +900,7 @@ const synthesisData=(()=>{
       }
       const active=labels();
       const selection=active.length?`<span class="sy-active">${esc(active.join(' · '))}</span>`:'';
-      return {tabs,options,summary:selection+summary,list,mobile:count?'Filters ('+count+')':'Filters'};
+      return {tabs,checks,options,summary:selection+summary,list,mobile:count?'Filters ('+count+')':'Filters'};
     }
     const initial=view();
     el.innerHTML=`<article class="sy-page">
@@ -891,11 +917,14 @@ const synthesisData=(()=>{
         <div class="sy-layout">
           <aside id="sy-filters" aria-label="Filter results">
             <div class="sy-filter-heading">${icon('filters')} Filters</div>
+            <div class="sy-review">
+              <div id="sy-check-title">Formal checks</div>
+              <div id="sy-checks" role="tablist" aria-labelledby="sy-check-title" aria-orientation="vertical">${initial.checks}</div>
+            </div>
             <div id="sy-options">${initial.options}</div>
           </aside>
           <div class="sy-results">
-            ${proofStatus.legend('Formal checks')}
-            <div id="sy-list">${initial.list}</div>
+            <div id="sy-list" role="tabpanel" aria-labelledby="sy-check-${check}" tabindex="0">${initial.list}</div>
             <div class="sy-links">
               <a href="#open?topic=Synthesis">Open problems in synthesis →</a>
               <a href="#papers?topic=Synthesis">All synthesis papers →</a>
@@ -917,6 +946,20 @@ const synthesisData=(()=>{
         if(open)guides.add(id);
         else guides.delete(id);
       }
+    };
+    function selectCheck(next){
+      if(!buckets.includes(next)||next===check)return;
+      check=next;
+      update();
+      $('#sy-check-'+check)?.focus({preventScroll:true});
+    }
+    $('#sy-checks').onclick=e=>selectCheck(e.target.closest('[data-status]')?.dataset.status);
+    $('#sy-checks').onkeydown=e=>{
+      const i=buckets.indexOf(check),n=buckets.length;
+      const key={ArrowDown:(i+1)%n,ArrowUp:(i+n-1)%n,Home:0,End:n-1}[e.key];
+      if(!Number.isInteger(key))return;
+      e.preventDefault();
+      selectCheck(buckets[key]);
     };
     $('#sy-filters').onchange=({target:input})=>{
       if(input.disabled)return;
@@ -944,6 +987,8 @@ const synthesisData=(()=>{
       $('#sy-tabs').innerHTML=next.tabs;
       $('#sy-summary').innerHTML=next.summary;
       const sidebar=$('#sy-filters'),offset=sidebar.scrollTop;
+      $('#sy-checks').innerHTML=next.checks;
+      $('#sy-list').setAttribute('aria-labelledby','sy-check-'+check);
       $('#sy-options').innerHTML=next.options;
       sidebar.scrollTop=offset;
       $('#sy-list').innerHTML=next.list;

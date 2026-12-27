@@ -246,5 +246,5 @@ const proofStatus=(()=>{
       view.showModal();
     });
   }
-  return {legend,aboutKey,mark,after,forEntry,byWidth,summary,hasEvidence,partial,details,state,edition};
+  return {icon,legend,aboutKey,mark,after,forEntry,byWidth,summary,hasEvidence,partial,details,state,edition};
 })();
