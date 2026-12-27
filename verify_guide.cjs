@@ -197,7 +197,7 @@ assert(el.innerHTML.includes('href="#families/all"'));
       }
     }
     assert.equal(all.split('class="sy-expand"').length-1,count);
-    assert(all.includes('>Classical time</th>')&&all.includes('>Circuit cost</th>')&&all.includes('class="sy-help sy-work-heading"'));
+    assert(all.includes('data-work="time" aria-label="Classical time complexity"')&&all.includes('>Circuit cost</th>')&&all.includes('class="sy-help sy-work-heading"'));
     const controls=new Set();
     for(const part of all.split('<tbody class="sy-row">').slice(1)){
       const brief=part.split('</tr>')[0];
@@ -245,8 +245,8 @@ assert(el.innerHTML.includes('href="#families/all"'));
   assert.equal(size(cs),4);
   assert(cs.includes('data-proof-id="cs-two"')&&cs.includes('2001.05997#page=11'));
   assert.equal(size(navigate('#synthesis/approximate?family=clifford-cs')),1);
-  assert.equal(size(navigate('#synthesis?q=10.1103/PhysRevA.107.042424')),3);
-  assert.equal(size(navigate('#synthesis?q=042424')),3);
+  assert.equal(size(navigate('#synthesis?q=10.1103/PhysRevA.107.042424')),1);
+  assert.equal(size(navigate('#synthesis?q=042424')),1);
   assert.equal(size(navigate('#synthesis?q=arXiv:1408.6202')),1);
   assert.equal(size(navigate('#synthesis?q=2001.05997')),1);
   assert.equal(size(navigate('#synthesis?q=Advanced%20exact%20synthesis')),1);
@@ -267,7 +267,11 @@ assert(el.innerHTML.includes('href="#families/all"'));
   }
   assert(glossary.includes('id="sy-work-info"')&&glossary.includes('role="tooltip"'));
   for(const kind of ['all','clean','borrowed','catalytic','measured'])assert(glossary.includes('data-work="'+kind+'"'));
-  assert.equal(glossary.split('class="sy-help sy-work-mobile"').length,glossary.split('data-label="Ancillas"').length);
+  for(const [label,key] of [['Ancillas','all'],['Classical time','time']]){
+    const cells=glossary.split('data-label="'+label+'">').slice(1);
+    assert(cells.length>0);
+    for(const cell of cells)assert(cell.split('</td>')[0].includes('class="sy-help sy-work-mobile" data-work="'+key+'"'));
+  }
   assert(!glossary.includes('>0 extra<')&&!glossary.includes('>≤ 2 extra<'));
   // Old search terms should still lead to the corresponding task and its constraints.
   const tableau=navigate('#synthesis?q=compile%20a%20clifford');
@@ -284,7 +288,21 @@ assert(el.innerHTML.includes('href="#families/all"'));
   for(const entry of none.split('<tbody class="sy-row">').slice(1)){
     assert(/data-label="Ancillas"><div>0<[/]div>/.test(entry.split('</tr>')[0]));
   }
-  assert(!timed.includes('data-label="Classical time"><div><span class="sy-dash"'));
+  const timeCells=timed.split('data-label="Classical time">').slice(1).map(s=>s.split('</td>')[0]);
+  assert.equal(timeCells.length,size(timed));
+  assert(timeCells.every(s=>!s.includes('sy-dash')));
+  for(const [kind,count] of [['worst',28],['expected',10],['average',0],['high',1]]){
+    const matches=timeCells.filter(cell=>cell.includes('data-time="'+kind+'"'));
+    assert.equal(matches.length,count,kind);
+    for(const cell of matches)assert.equal(cell.includes('<sup aria-hidden="true">*</sup>'),kind!=='worst');
+  }
+  assert.equal(timed.split('<small>Derived</small>').length-1,7);
+  assert.equal(glossary.split('class="sy-help sy-bound"').length-1,timeCells.length);
+  assert.equal(size(navigate('#synthesis?time=1&q=with%20high%20probability')),1);
+  assert(navigate('#synthesis?time=1&q=2510.05816').includes('data-time="high"'));
+  for(const [source,kind] of [['2612.11583','expected'],['1305.2783','worst'],['1212.6253','expected']]){
+    assert(navigate('#synthesis?time=1&q='+source).includes('data-time="'+kind+'"'));
+  }
   assert.equal(size(navigate('#synthesis/exact?time=1'))+size(navigate('#synthesis/approximate?time=1')),size(timed));
   assert(navigate('#synthesis/approximate?family=clifford&time=1').includes('No classical time bound'));
   // The target condition remains readable when definitions are closed,
