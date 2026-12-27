@@ -1,6 +1,10 @@
 # Contributing to the Quantum Circuit Zoo
 
-To suggest a paper, report a correction or share a proof, [send us a note](https://qc-outreach.github.io/quantum-circuit-zoo/#contribute). A link to the relevant theorem or figure helps us check the entry.
+[Open an issue](https://github.com/qc-outreach/quantum-circuit-zoo/issues/new/choose) to suggest a paper or result, report a correction, share a machine-checked proof or propose an improvement. For a mathematical claim, point us to the relevant theorem, figure or page.
+
+## Submitting a pull request
+
+You can submit a pull request directly without opening an issue first. Fork the repository, make your changes on a branch and [open a pull request](https://github.com/qc-outreach/quantum-circuit-zoo/compare) against `main`. Briefly explain what changed and how you checked it.
 
 ## Adding a result
 

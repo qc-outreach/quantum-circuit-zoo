@@ -1,0 +1,23 @@
+name: Share a machine-checked proof
+description: Link a precise mathematical claim to its checked proof.
+title: "[Proof] "
+body:
+  - type: textarea
+    id: claim
+    attributes:
+      label: What does the proof establish?
+      description: State the claim and its assumptions. Link to the corresponding Zoo entry if there is one.
+    validations:
+      required: true
+  - type: input
+    id: proof
+    attributes:
+      label: Link to the proof
+      description: Prefer a permanent link to the theorem at the revision you checked.
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: How can we check it?
+      description: Give the proof assistant version and command, or link to a successful check.

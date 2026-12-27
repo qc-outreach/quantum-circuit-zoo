@@ -11,9 +11,8 @@ The Zoo also lists [normal forms](https://qc-outreach.github.io/quantum-circuit-
 
 ## Contributing
 
-- [Suggest a paper](https://qc-outreach.github.io/quantum-circuit-zoo/#contribute/paper) and point us to the relevant theorem or figure.
-- [Correct an entry](https://qc-outreach.github.io/quantum-circuit-zoo/#contribute/correction) by linking to it and explaining what should change.
-- [Contribute code](CONTRIBUTING.md) by opening a pull request.
+- **[Open an issue](https://github.com/qc-outreach/quantum-circuit-zoo/issues/new/choose)** to suggest a paper, share a proof, report a correction or propose an improvement.
+- **[Submit a pull request](https://github.com/qc-outreach/quantum-circuit-zoo/compare)** to contribute directly. See our [contributing guidelines](CONTRIBUTING.md).
 
 ---
 
