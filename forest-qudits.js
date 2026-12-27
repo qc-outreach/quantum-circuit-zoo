@@ -34,7 +34,7 @@ const quditTree = {
     clifford: {
       name: 'Odd-prime Clifford', sub: '−ω, H, S, CZ', status: 'All widths', family: 'prime',
       info: 'H is the positive Fourier transform scaled by exp(−iπ(p − 1)/4). S has the same exponent as on the quadratic branch. CZ contributes the phase ω raised to the product of its two inputs.',
-      result: 'Bian et al., Theorem 4.10. Sixteen equations on at most three wires suffice at all widths for every odd prime, including 3. The scalar −ω in Figure 1 has order 2p. Other qutrit presentations may choose a different scalar group.',
+      result: PAPERS.prime.short+', Theorem 4.10. Sixteen equations on at most three wires suffice at all widths for every odd prime, including 3. The scalar −ω in Figure 1 has order 2p. Other qutrit presentations may choose a different scalar group.',
       refs: ['prime']
     },
     universal: {
