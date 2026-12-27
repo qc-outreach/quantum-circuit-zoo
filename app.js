@@ -426,19 +426,20 @@ function aboutPage(){
       <h2 id="team-heading">Meet the Zookeepers</h2>
       <ul role="list">${profiles}</ul>
     </section>
-    <section><h2>Reading a result</h2>
+    <section><h2>Terminology and notation</h2>
       <p><strong>Soundness.</strong> If the rules let us rewrite one circuit into another, the two circuits have the same semantics. <strong>Completeness.</strong> If two circuits in the family have the same semantics, the rules let us rewrite one into the other.</p>
       <p><strong>Minimality</strong> means that no rule can be derived from the others. <strong>Minimum size</strong> is the smallest number of rules in a sound and complete rule set for the given gates and conventions.</p>
       <p><strong>Synthesis</strong> asks how to implement a target operation over a given gate set, exactly or to a specified precision, and what resources are required.</p>
       <p><strong>A normal form</strong> specifies a standard way to write circuits in a given family. Uniqueness and optimality are separate properties.</p>
       <p><strong><a href="#map">Circuit width</a></strong> counts wires. In <strong><a href="#map/matrix">Matrix presentations</a></strong>, dimension <var>n</var> refers to <var>n</var> × <var>n</var> matrices.</p>
+      <h3 class="pv-guide-title">Verification status</h3>
       ${proofStatus.aboutKey?.() ?? proofStatus.legend()}
     </section>
-    <details class="study-more"><summary>Reading a circuit diagram</summary>
+    <details class="study-more"><summary>Circuit diagram conventions</summary>
       <p>Read circuits from left to right. Follow a rewrite arrow from left to right. A filled control tests for 1, an open control for 0. A circled plus flips a qubit or adds modulo the qudit dimension.</p>
       <p>In the <a href="#sets">catalogue</a>, “Open” identifies a question in the source. “Not listed” makes no claim.</p>
     </details>
-    <details class="study-more"><summary>Sources, checks and credits</summary>
+    <details class="study-more"><summary>Sources and acknowledgements</summary>
       <p>Reviewed ${ZOO_REVIEW}. The diagrams redraw equations from the <a href="#papers">source papers</a>. Blake’s figures are adapted under ${ext('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')} with new labels, colours, gate groupings and the corrected qutrit Euler scalar.</p>
       <p>The ${ext(REPO+'/blob/main/verify_rules.py','numerical tests')} check the original discrete rules on all basis inputs, retaining phase. Prime-dimensional instances use p = 3, 5 and 7.</p>
       <div class="refs"><a href="#papers?evidence=Formal+evidence">Formal proofs</a><a href="#papers?evidence=Corrections">Corrections</a></div>
