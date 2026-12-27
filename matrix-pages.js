@@ -46,21 +46,29 @@ const matrixPages=(()=>{
     const category=s=>s.category||'Dyadic and cyclotomic matrices';
     return [...new Set(hits.map(category))].map(group=>{
       const list=hits.filter(s=>category(s)===group);
-      return `<section class="ml-group"><h2>${esc(group)}</h2>${render(list)}</section>`;
+      return `<section class="ml-group"><h2>${esc(group)}</h2>${render(list,group)}</section>`;
     }).join('');
   }
   function presentations(hits,search){
-    return grouped(hits,list=>`
-        <div class="ml-grid ml-head" aria-hidden="true"><span>Matrix group</span><span>Dimension</span><span>Generators</span><span>Source</span></div>
+    return grouped(hits,(list,group)=>`
+      <div role="table" aria-label="${esc(group)}">
+        <div class="ml-grid ml-head" role="row">
+          <span role="columnheader">Matrix group</span><span role="columnheader">Dimension</span>
+          <span role="columnheader">Generators</span><span class="ml-verification" role="columnheader">Verification</span>
+          <span role="columnheader">Reference</span>
+        </div>
         ${list.map(s=>{
           const ref=citation(PAPERS[s.paper]);
-          return `<div class="ml-line">
-            <div class="ml-grid">
-              <a class="ml-group-name" href="${href(s)+search}"><strong>${esc(s.group)}</strong><small>${esc(s.name)}</small></a>
-              <span class="ml-range">${esc(s.range)}${proofStatus.mark(s.id,'complete',0,true)}${s.restriction?'<small>'+esc(s.restriction)+'</small>':''}</span>
-              <span class="ml-letters">${generators(s)}</span><span class="ml-ref">${esc(ref)} ↗</span>
+          return `<div class="ml-line" role="row">
+            <div class="ml-grid" role="presentation">
+              <span role="rowheader"><a class="ml-group-name" href="${href(s)+search}"><strong>${esc(s.group)}</strong><small>${esc(s.name)}</small></a></span>
+              <span class="ml-range" role="cell">${esc(s.range)}${s.restriction?'<small>'+esc(s.restriction)+'</small>':''}</span>
+              <span class="ml-letters" role="cell">${generators(s)}</span>
+              <span class="ml-verification" role="cell">${proofStatus.mark(s.id,'complete',0,true,s.name)}</span>
+              <span class="ml-ref" role="cell">${esc(ref)} ↗</span>
             </div></div>`;
-        }).join('')}`);
+        }).join('')}
+      </div>`);
   }
 
   // The same dimension and group filters drive two different reading tasks.
