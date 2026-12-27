@@ -252,9 +252,13 @@ function libraryPage(page,id) {
   draw();
 }
 function contributePage(){
-  const email='sarah.li@uva.nl';
   el.innerHTML=`<article class="sub reading zoo-contact">
     <h1>Contribute to the Zoo</h1>
-    <p>Email Sarah Meng Li at <a href="mailto:${email}">${email}</a> or ${ext(REPO+'/issues/new/choose','open an issue on GitHub')}.</p>
+    <p>Xiaoning Bian, John van de Wetering and Sarah Meng Li are extending ${ext('https://github.com/qc-outreach/EquaCert','EquaCert')} to support machine-checked proofs for a wider range of circuit families.</p>
+    <ul>
+      <li>For new references, corrections or website issues, email <a href="mailto:sarah.li@uva.nl">Sarah Meng Li</a>.</li>
+      <li>For machine-checked proofs, verification or questions about EquaCert, email <a href="mailto:bian@dal.ca">Xiaoning Bian</a>.</li>
+    </ul>
+    <p>You can also ${ext(REPO+'/issues/new/choose','open an issue on GitHub')}.</p>
   </article>`;
 }

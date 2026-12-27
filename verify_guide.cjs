@@ -1112,8 +1112,10 @@ for(const [shell,base] of [[html,''],[preview,'preview/']]){
       location.hash=hash;route();
       assert(el.innerHTML.includes('<h1>Contribute to the Zoo</h1>'),hash);
       assert.deepEqual([...el.innerHTML.matchAll(/<a href="([^"]+)"/g)].map(m=>m[1]),
-        ['mailto:sarah.li@uva.nl','https://github.com/qc-outreach/quantum-circuit-zoo/issues/new/choose'],hash);
-      assert(el.innerHTML.includes('>sarah.li@uva.nl</a>'),hash);
+        ['https://github.com/qc-outreach/EquaCert','mailto:sarah.li@uva.nl','mailto:bian@dal.ca',
+         'https://github.com/qc-outreach/quantum-circuit-zoo/issues/new/choose'],hash);
+      assert(el.innerHTML.includes('website issues, email <a href="mailto:sarah.li@uva.nl">Sarah Meng Li</a>'),hash);
+      assert(el.innerHTML.includes('questions about EquaCert, email <a href="mailto:bian@dal.ca">Xiaoning Bian</a>'),hash);
       assert.doesNotMatch(el.innerHTML,/<(?:form|input|textarea|button|select)/i);
     }
     assert.equal(typeof labPage,'undefined');
