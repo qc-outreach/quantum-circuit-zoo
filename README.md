@@ -100,6 +100,10 @@ Run `node verify_theories.cjs` to check the theory records, references, equation
 
 ## Contributing
 
+Across the Zoo, write for a reader who has not read the paper. State the question or result first. Define symbols where they first appear and keep the assumptions next to the claim. If a formula has several cases, give each case its own line. A short example can show what the test means for a familiar circuit.
+
+Distinguish a necessary condition from a sufficient one, and a construction from an optimality result. For an example of a theorem followed by its meaning in plain language, see [§1.1 of Bian et al.](https://arxiv.org/pdf/2609.40106#page=3).
+
 - For theory records, use continuous-data.js, control-data.js, poly-extra.js, cv-data.js or connections.js. Keep result identifiers stable and append new equations so existing numbered links retain their meaning. Each equation lists its label, left and right sides, conditions, reference and one-based PDF page. Include an explicit status for adjacent results and impossibility theorems. Only add an entry to independentSets in theories.js when a source establishes independence of the whole presentation.
 
 - To suggest one paper or theorem, use the contribution page. Review the draft before posting on GitHub. Include width, phase convention, gates, ancilla policy, a source link and any proof or correction.
