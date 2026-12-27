@@ -3,7 +3,7 @@
 const synthesisData=(()=>{
   const families=[
     ['clifford','Clifford','Qubits use H, S and CX. For qudits the Pauli operators and arithmetic depend on the local dimension.'],
-    ['clifford-t','Clifford+T','Qubit T = diag(1, ζ₈). Write R = ℤ[1/√2, i].'],
+    ['clifford-t','Clifford+T','Qubit T = diag(1, ζ₈). The exact synthesis ring is ℤ[1/√2, i].'],
     ['clifford-v','Clifford+V','V gates are (I ± 2iP)/√5 for P = X, Y, Z. Cliffords are free in the V-count.'],
     ['cyclotomic','Clifford-cyclotomic','On qubits P<sub>m</sub> = diag(1, ζ<sub>m</sub>) and R<sub>m</sub> = ℤ[1/2, ζ<sub>m</sub>]. On qudits the linear phase multiplies |x⟩ by ζ<sub>m</sub><sup>x</sup>. For standard qubit and qutrit T the orders are 8 and 9 respectively, up to Clifford factors.'],
     ['toffoli-hadamard','Toffoli–Hadamard','The real gate library uses X, CX, CCX and H. All four matrices are real.'],
@@ -21,108 +21,112 @@ const synthesisData=(()=>{
     'qudit-shift':['qutrit','qudit'],'qutrit-r':['qutrit'],
     'reversible':['qubit'],'local':['qubit'],'qudit-local':anyDimension,'adaptive':['qubit'],'access':['qubit']
   };
-  // Each record starts with [case, cost or guarantee, optional applicability],
-  // followed by scope, conditions, result and sources.
+  // Each record starts with [case, comparison fields, optional applicability],
+  // followed by search scope, the main takeaway, details and sources.
   // The primary family supplies the gate convention. Additional families
   // may apply only in one dimension, e.g. ['qutrit-t','qutrit'] at d = 3.
+  // The comparison fields use $...$ for MathML, ~ for a second line. Leave
+  // unverified quantities empty. Zero means no extra wires, never missing data.
   const exact={
     'clifford':[
-      [["Clifford tableau · all-to-all","O(n²/log n) gates in 11 stages",{wires:'n'}],'n qubits','Any Clifford, up to global phase. Start with its signed Pauli tableau.','Reduce to 11 stages without ancillas. With unrestricted connectivity, O(n²/log n) gates suffice.',['quant-ph/0406196',9,'Thm 8 & Cor. 9']],
-      [["Hadamard-free factorisation","Polynomial compilation time",{wires:'n'}],'n qubits','Clifford tableau, up to phase.','Compute two Hadamard-free factors, a permutation and one layer of Hadamards in polynomial time.',['2003.09412',4,'Thm 1']],
-      [["Three entangling blocks · all-to-all","O(n²/log n) two-qubit gates",{wires:'n'}],'n qubits','Any Clifford, with one-qubit Cliffords and all-to-all connectivity.','Three blocks of CX or CZ gates interleaved with local layers use O(n²/log n) two-qubit gates.',['2310.10882',1,'Compilation algorithm']],
-      [["n qudits · fixed dimension d","O(n²) one- and two-qudit gates",{wires:'n',dims:anyDimension}],'n qudits','Any local dimension d ≥ 2. A symplectic matrix modulo d and compatible phase data specify the Clifford up to phase.','Modular row operations produce O(n²) one- and two-qudit gates for fixed d.',['quant-ph/0408190',4,'§IV']]
+      [["Clifford tableau · all-to-all",{"problem":"Compile a Clifford","method":"$n$ qubits · 11 stages · all-to-all","cost":"$O(n²/log n)$ gates","ancillas":"0","stages":["H","CX","S","CX","S","CX","H","S","CX","S","CX"]},{wires:'n'}],'n qubits','Each of the 11 stages uses one kind of gate. A single CX stage can take many layers.','Start with the signed Pauli tableau. It records where the Clifford sends each $X$ and $Z$ generator. Reducing the tableau gives the circuit up to global phase. The gate bound assumes any pair of qubits can interact.',['quant-ph/0406196',9,'Thm 8 & Cor. 9']],
+      [["Hadamard-free factorisation",{"problem":"Parallelise Hadamards","method":"$n$-qubit Clifford","cost":"One layer of Hadamards","time":"$poly(n)$","ancillas":"0"},{wires:'n'}],'n qubits','All the Hadamards can run at once.','Start from the Clifford tableau. The compiler puts a Hadamard-free circuit on each side of the Hadamard layer and permutes the wires. The result is exact up to global phase.',['2003.09412',4,'Thm 1']],
+      [["Three entangling blocks · all-to-all",{"problem":"Group entangling gates","method":"$n$-qubit Clifford · all-to-all","cost":"$O(n²/log n)$ two-qubit gates~3 blocks of CX or CZ gates","ancillas":"0"},{wires:'n'}],'n qubits','Only three blocks need gates that couple different qubits.','The compiler alternates blocks of CX or CZ gates with single-qubit Cliffords. Each block can use any pair of qubits and may span many layers.',['2310.10882',1,'Compilation algorithm']],
+      [["n qudits · fixed dimension d",{"problem":"Compile a qudit Clifford","method":"$n$ qudits · fixed $d≥2$","cost":"$O(n²)$ one- and two-qudit gates","ancillas":"0","key":"$d$ levels per qudit"},{wires:'n',dims:anyDimension}],'n qudits','The local dimension can be composite. Four-level systems work too.','The compiler reduces a symplectic matrix modulo $d$ and tracks the Pauli phases. For any fixed $d≥2$, the resulting circuit implements the Clifford up to global phase.',['quant-ph/0408190',4,'§IV']]
     ],
     'clifford-t':[
-      [["One qubit · denominator reduction","No ancillas",{wires:'1',also:['cyclotomic']}],'1 qubit','Exactly the unitaries with entries in R.','Denominator reduction gives an ancilla-free circuit.',['1206.5236',2,'Thm 1 & Alg. 1']],
-      [["n qubits · ring entries","One clean ancilla suffices",{wires:'n',also:['cyclotomic']}],'n qubits','Exactly the unitaries with entries in R when clean workspace is allowed.','One clean ancilla suffices for every width.',['1212.0506',1,'Thm 1']],
-      [["n qubits · no ancillas","Ring and determinant criteria",{wires:'n',also:['cyclotomic']}],'No ancillas','Entries in R and det U ∈ μ₈, μ₄, μ₂ or {1} for n = 1, 2, 3 or ≥ 4, respectively.','These tests are necessary and sufficient for exact matrix equality.',['1212.0506',6,'Cor. 2']],
-      [["Minimum T-count · up to phase","Potentially exponential search",{wires:'n',also:['cyclotomic']}],'n qubits','A representable target up to phase, without ancillas.','A meet-in-the-middle search over Clifford cosets finds the minimum T-count. The search can be exponential.',['1308.4134',10,'§5, Thm 2']]
+      [["Two qubits · near-minimum T-count",{"problem":"2-qubit unitary","method":"Near-minimum T-count","cost":"$≤10t$ T gates","time":"$O(t)$","ancillas":"0","order":2,"key":"$t$ = fewest T gates without ancillas","term":"tcount"},{wires:'2',also:['cyclotomic']}],'2 qubits','If the best circuit uses three T gates, this algorithm guarantees at most thirty.','The target must already admit an ancilla-free Clifford+T circuit up to global phase. The compiler runs in time linear in the optimum, but its output may use more T gates.',['liTwoQubit',null,'Abstract']],
+      [["One qubit · denominator reduction",{"problem":"1-qubit unitary","method":"Reduce matrix denominators","cost":"$t$ T gates · optimal","time":"$O(t+1)$ ring operations","ancillas":"0","order":0,"key":"$t$ = fewest T gates without ancillas","term":"tcount"},{wires:'1',also:['cyclotomic']}],'1 qubit','For one qubit, checking the four matrix entries settles exact synthesis.','All four entries must lie in $ℤ[1/√2,i]$. If they do, denominator reduction gives a circuit with the fewest T gates. For shortest circuit length $h$, this takes $O(h)$ ring operations or $O(h²)$ bit operations, with $h=O(t+1)$.',['1206.5236',7,'Thm 1, Cor. 1, Algorithm 1 & Thm 2']],
+      [["n qubits · ring entries",{"problem":"$n$-qubit unitary with entries in $ℤ[1/√2,i]$","method":"Column reduction","cost":"$O(3^{2ⁿ}nκ)$ total gates","time":"$poly(2ⁿ,3^{2ⁿ}nκ)$","ancillas":"≤ 1 clean","order":3,"key":"$(√2)^κ$ = common denominator of $U$","term":"matrix"},{wires:'n',also:['cyclotomic']}],'n qubits','One clean qubit suffices at every circuit width.','Eliminate the columns of $U$ one at a time. The entry condition is necessary and sufficient for exact synthesis. Choose an integer $κ≥1$ so that every entry of $(√2)^κ U$ lies in $ℤ[√2,i]$.',['1212.0506',7,'Thm 1 & §7'],['liTwoQubit',null,'Table I · time estimate']],
+      [["n qubits · no ancillas",{"problem":"$n$-qubit unitary","method":"Exact matrix equality","cost":"Entries in $ℤ[1/√2,i]$ and a determinant constraint depending on $n$.","ancillas":"0","type":"test","order":11},{wires:'n',also:['cyclotomic']}],'No ancillas','Once the entries pass the test, only the determinant remains.','For one, two or three qubits the determinant must be an eighth, fourth or second root of unity, respectively. From four qubits onwards it must equal 1. Together these conditions give exact equality, including phase.',['1212.0506',6,'Cor. 2']],
+      [["Minimum T-count · up to phase",{"problem":"$n$-qubit unitary","method":"Meet-in-the-middle · up to phase","cost":"$t$ T gates · optimal","time":"$O(2^{nt}poly(t,2ⁿ))$","ancillas":"0","order":5,"key":"$t$ = fewest T gates without ancillas","term":"tcount"},{wires:'n',also:['cyclotomic']}],'n qubits','This search certifies the smallest possible number of T gates.','For a reachable target up to phase, try successive T budgets $m$. The search groups candidates that differ by a Clifford. Testing one budget takes $O(2^{nm}poly(m,2ⁿ))$ time and space under unit-cost arithmetic.',['1308.4134',10,'§5, Thm 2']]
     ],
     'clifford-v':[
-      [["One qubit · exact V-count","Minimum V-count = least √5 denominator exponent",{wires:'1'}],'1 qubit','det U ∈ {±1, ±i} and (√5)<sup>k</sup>(√2)<sup>ℓ</sup>U has Gaussian integer entries for some integer k ≥ 0 and ℓ ∈ {0, 1, 2}.','Necessary and sufficient without ancillas, with Clifford scalar ζ₈ available. The least k is the minimum V-count.',['1409.4355',6,'Eq. (1) & Prop. 7']]
+      [["One qubit · exact V-count",{"problem":"1-qubit unitary","method":"Clifford+V · exact matrix","cost":"$k$ V gates · optimal","ancillas":"0","key":"$k$ = least exponent of $√5$ in the denominator","time":"$O(k)$ arithmetic operations"},{wires:'1'}],'1 qubit','The denominators of the matrix entries tell you exactly how many V gates you need.','Allow the Clifford phase $e^{iπ/4}$. Exact synthesis requires a fourth root of unity as the determinant and integer real and imaginary parts for all entries of $(√5)^k(√2)^ℓ U$, for some $k≥0$ and $ℓ=0,1,2$. These tests suffice. The smallest such $k$ gives the minimum V-count.',['1409.4355',6,'Eq. (1) & Prop. 7']]
     ],
     'cyclotomic':[
-      [["One qubit · phase order m","Ring criterion for m = 8, 12, 16, 24",{wires:'1',also:['clifford-t']}],'1 qubit','Use ζ₈H and P<sub>m</sub>, with 4 dividing m and m ≥ 8. For m = 8, 12, 16, 24 the unitaries over R<sub>m</sub> are exactly attainable.','No ancillas. For other such m the group has infinite index even among ring unitaries with det U ∈ μ<sub>m</sub>.',['1501.04944',12,'Thm 5.1'],['1903.09497',2,'Thm 1.3']],
-      [["One qubit · 4 divides m","Minimum phase-gate count up to phase",{wires:'1',also:['clifford-t']}],'1 qubit','A representable input, 4 dividing m. The paper uses n = m/2.','The canonical decomposition minimises the P<sub>m</sub> count up to global phase with free Cliffords.',['1501.04944',10,'Def. 2.1 & Cor. 4.2']],
-      [["Qubits · phase order 2<sup>k</sup>, k ≥ 3","Recursive construction with ≤ k − 2 ancillas",{wires:'n',also:['clifford-t']}],'n qubits','Let m = 2<sup>k</sup>. With clean ancillas, we can implement U exactly if and only if every entry of U lies in R<sub>m</sub>.','The first construction uses at most k − 2 ancillas. For k ≥ 4, the second reduces this to k − 3.',['2311.07741',6,'Thm 1'],['2508.14674',9,'Cor. 6.4']],
+      [["One qubit · phase order m",{"problem":"1-qubit unitary","method":"$4∣m$, $m≥8$","cost":"Having entries in $ℤ[1/2,ζ_m]$ suffices exactly for $m=8,12,16,24$.","ancillas":"0","type":"test","key":"$m$ phase order · $ζ_m=e^{2πi/m}$"},{wires:'1',also:['clifford-t']}],'1 qubit','Only four phase orders let you decide exact synthesis by checking the matrix entries alone.','Use $ζ_8 H$ and $P_m=diag(1,ζ_m)$. For every other multiple of four with $m≥8$, even the ring unitaries satisfying $(det U)^m=1$ contain infinitely many cosets of the circuit group.',['1501.04944',12,'Thm 5.1'],['1903.09497',2,'Thm 1.3']],
+      [["One qubit · 4 divides m",{"problem":"1-qubit unitary","method":"$4∣m$ · up to phase","cost":"Minimum $P_m$ count with free Cliffords","ancillas":"0","key":"$P_m=diag(1,e^{2πi/m})$"},{wires:'1',also:['clifford-t']}],'1 qubit','How many elementary phase rotations do you need if Clifford gates are free?','For a reachable target, the canonical decomposition minimises the number of $2π/m$ rotations up to global phase. The paper calls $m/2$ the parameter $n$.',['1501.04944',10,'Def. 2.1 & Cor. 4.2']],
+      [["Qubits · phase order 2<sup>k</sup>, k ≥ 3",{"problem":"$n$-qubit unitary","method":"$m=2^k$, $k≥3$","cost":"Every entry of $U$ must lie in $ℤ[1/2,ζ_m]$. With clean workspace this also suffices.","ancillas":"$≤k−2$ clean~$≤k−3$ if $k≥4$","type":"test","key":"$k=log_2 m$ · $ζ_m=e^{2πi/m}$"},{wires:'n',also:['clifford-t']}],'n qubits','To check a target, try writing every entry as a polynomial in $ζ_m$ with integer coefficients divided by a power of two.','This test is exact with clean work qubits. The first construction uses at most $k−2$ of them, and the second saves one for $k≥4$.',['2311.07741',6,'Thm 1'],['2508.14674',9,'Cor. 6.4']],
       [
-        ["Prime-dimensional qudits · phase order p<sup>k</sup>","One clean ancilla suffices",{wires:'n',
+        ["Prime-dimensional qudits · phase order p<sup>k</sup>",{"problem":"Prime-dimensional qudits","method":"Linear phase of order $m=p^k$","cost":"Entries in $ℤ[1/p,ζ_m]$ suffice with one clean ancilla. For $n≥2$, add a determinant test to decide if none is needed.","ancillas":"≤ 1 clean","type":"test","key":"$n$ wires · $p$ levels per wire · $ζ_m=e^{2πi/m}$"},{wires:'n',
           dims:anyDimension,also:[['clifford-t','qubit'],['qudit-t','qutrit','qudit'],['qutrit-t','qutrit']],
           note:'A clean ancilla starts and ends in |0⟩. We use the Clifford phases in §7.1. For odd p, the allowed scalars λ satisfy λ<sup>2p</sup> = 1.'
         }],
         'n qudits of prime dimension p',
-        'Add the phase gate T<sub>p,k</sub>|x⟩ = ζ<sup>x</sup>|x⟩ to the Clifford gates. Its order is m = p<sup>k</sup>, where ζ = exp(2πi/m). Take k ≥ 3 for qubits and k ≥ 2 for odd primes.',
+        'One clean ancilla removes the determinant restriction for every prime dimension.',
         [
-          ['With one clean ancilla (n ≥ 1).','We can implement a unitary U exactly if and only if every entry of U lies in R = ℤ[1/p, ζ].'],
-          ['Without ancillas (n ≥ 2).','We can implement U exactly if and only if its entries lie in R and its determinant passes the following test.'],
-          ['Qubits (p = 2).','At k = 3 this is the usual Clifford+T gate set. Require (det U)<sup>r</sup> = 1, where r = 2<sup>max(k + 1 − n, 0)</sup>.'],
-          ['Odd-prime qudits.','Require (det U)<sup>r</sup> = ±1, where r = p<sup>max(k − n, 0)</sup>.'],
-          ['Qutrit example.','For p = 3 and k = 2, the gate differs from the usual T gate by a Clifford. For n ≥ 2, the test reduces to det U = ±1.'],
-          ['','Some unitaries over R need an ancilla, except on one qubit with m = 8 or 16. For n ≥ 2, the ancilla-free group has finite index in the unitary group over R.'],
-          ['Synthesis.','The search in §7.5 terminates, with no bound on its running time or the circuit length.']
+          ["","Use $T_{p,k}|x⟩=ζ^x|x⟩$ with $ζ=e^{2πi/m}$ and $m=p^k$. Take $k≥3$ for qubits and $k≥2$ for odd primes. For odd $p$, the Clifford scalars satisfy $λ^{2p}=1$."],
+          ["With one clean ancilla.","For $n≥1$, exact synthesis is possible precisely when every entry of $U$ lies in $ℤ[1/p,ζ]$."],
+          ["Without ancillas.","For $n≥2$, the entries must pass the same test and the determinant must satisfy the condition below. Together the two tests suffice."],
+          ["Qubits ($p=2$).","Require $(det U)^r=1$ for $r=2^{max(k+1−n,0)}$. The choice $k=3$ gives Clifford+T."],
+          ["Odd-prime qudits.","Require $(det U)^r=±1$ for $r=p^{max(k−n,0)}$."],
+          ["Qutrit example.","At $p=3$ and $k=2$, the phase gate differs from T by a Clifford. For $n≥2$ the test reduces to $det U=±1$."],
+          ["","Some matrices passing the entry test need an ancilla, except on one qubit with $m=8$ or $16$. For $n≥2$, the ancilla-free group has finite index in the group passing the entry test."],
+          ["Cost.","The search in §7.5 terminates. The paper gives no bound on running time or circuit length."]
         ],
         ['2612.11384',3,'Thms 1.1–1.2, §§7.1, 7.5 · preprint']
       ],
-      [["Qubits · phase order 3 × 2<sup>k</sup>, k ≥ 3","At most k − 1 ancillas",{wires:'n'}],'n qubits','Let m = 3 × 2<sup>k</sup>. With clean ancillas, we can implement U exactly if and only if every entry of U lies in R<sub>m</sub>.','The construction uses at most k − 1 ancillas.',['2508.14674',12,'Cor. 7.8']],
-      [["Qutrits · phase order 3<sup>k</sup>, k ≥ 2","Recursive construction with ≤ k + 1 ancillas",{wires:'n',dims:['qutrit'],also:['qutrit-t','qudit-t']}],'n qutrits','Use X, CX, CCX, H and the phase |x⟩ ↦ ζ<sub>3ᵏ</sub><sup>x</sup>|x⟩. At k = 2 this phase is the usual T up to a Clifford.','The construction covers exactly the unitaries over ℤ[1/3, ζ<sub>3ᵏ</sub>] with workspace. Remark 6.2 reduces the bound to k fresh qutrits in this library. Converting to Clifford plus the phase can use one more borrowed qutrit.',['2405.08136',10,'Remark 6.2, Thm 6.3 & Prop. A.8']]
+      [["Qubits · phase order 3 × 2<sup>k</sup>, k ≥ 3",{"problem":"$n$-qubit unitary","method":"$m=3·2^k$, $k≥3$","cost":"Every entry of $U$ must lie in $ℤ[1/2,ζ_m]$. With clean workspace this also suffices.","ancillas":"$≤k−1$ clean","type":"test","key":"$m$ phase order · $ζ_m=e^{2πi/m}$"},{wires:'n'}],'n qubits','A phase of order $24$ is the first example in this family, and two clean qubits suffice at that order.','For every $m=3·2^k$ with $k≥3$, the test is exact. Each matrix entry must be an integer polynomial in $ζ_m$ divided by a power of two.',['2508.14674',12,'Cor. 7.8']],
+      [["Qutrits · phase order 3<sup>k</sup>, k ≥ 2",{"problem":"$n$-qutrit unitary","method":"Phase order $3^k$, $k≥2$","cost":"$O((n+k)2^{3^{n+k−1}}ℓ)$ gates~$G_k$ library, $ℓ>0$","ancillas":"$≤k+1$ initialised to $|0⟩$","key":"$ℓ$ least exponent clearing denominators with $1−ζ₃$"},{wires:'n',dims:['qutrit'],also:['qutrit-t','qudit-t']}],'n qutrits','The gate bound grows doubly exponentially with the number of qutrits. The ancilla bound depends only on the phase order.','The gates $X$, $CX$, $CCX$, $H$ and $|x⟩↦ζ_{3^k}^{x}|x⟩$ form the library $G_k$. With workspace it implements exactly the unitaries with entries in $ℤ[1/3,ζ_{3^k}]$, where $ζ_m=e^{2πi/m}$. At $k=2$ this phase is T up to a Clifford. A variant uses $k$ clean qutrits. Converting to Clifford plus the phase can require one more borrowed qutrit.',['2405.08136',10,'Remark 6.2, Thms 6.3, 7.2 & Prop. A.8']]
     ],
     'toffoli-hadamard':[
-      [["Orthogonal matrices · common denominator (√2)ᵏ","One clean ancilla suffices",{wires:'n'}],'n qubits','Exactly the orthogonal matrices U = M/(√2)<sup>k</sup> for one integer matrix M and a common integer k ≥ 0.','One clean ancilla suffices.',['1908.06076',12,'Cor. 5.11']],
-      [["Householder synthesis · denominator exponent k > 0","O(4ⁿ n k) gates",{wires:'n'}],'n qubits','Orthogonal U = M/(√2)<sup>k</sup> with M integral. Take k minimal and positive.','Householder reflections give O(4<sup>n</sup> n k) gates with workspace. The reflection construction adds a work qubit to the generator implementation.',['2305.11305',8,'§4, Prop. 6']],
-      [["Exact encoded simulation · t gates from {H, controlled-S}","≤ 4t gates and one encoding qubit",{wires:'n'}],'Complex circuits','Encode real and imaginary parts on one additional qubit. Start with a circuit of t Hadamard and controlled-S gates.','At most 4t H and Toffoli gates simulate the encoded circuit exactly. This gives computational universality without density in the original complex unitary group.',['quant-ph/0301040',3,'Thm 2']]
+      [["Orthogonal matrices · common denominator (√2)ᵏ",{"problem":"$n$-qubit real orthogonal matrix","method":"Common denominator","cost":"$(√2)^k U$ has integer entries for some $k≥0$.","ancillas":"1 clean suffices","type":"test","key":"$k$ common exponent for all entries"},{wires:'n'}],'n qubits','One power of $√2$ must clear the denominators of the entire matrix at once.','If scaling the orthogonal target by $(√2)^k$ makes all entries integers, one clean qubit suffices for exact synthesis. Every circuit in this library with clean workspace passes that test.',['1908.06076',12,'Cor. 5.11']],
+      [["Householder synthesis · denominator exponent k > 0",{"problem":"$n$-qubit orthogonal matrix","method":"Householder reflections · $k>0$","cost":"$O(4ⁿ n k)$ gates","ancillas":"1 clean plus generator workspace","key":"$k$ least exponent clearing denominators with $√2$"},{wires:'n'}],'n qubits','One extra qubit lets you embed the target in a larger matrix that factors into $2^n$ reflections.','Write $U=M/(√2)^k$ with integer $M$ and take the least $k$, assumed positive. The extra qubit starts and ends in $|0⟩$ and is separate from the workspace for elementary generators.',['2305.11305',8,'§4, Prop. 6']],
+      [["Exact encoded simulation · t gates from {H, controlled-S}",{"problem":"Simulate a complex circuit","method":"$t$ gates from H and controlled-S","cost":"$≤4t$ gates~1 encoding qubit"},{wires:'n'}],'Complex circuits','An extra qubit stores the real and imaginary parts of each amplitude separately.','Keep each Hadamard and replace each controlled-$S$ with two Toffolis and two Hadamards. The simulation is exact on the encoded state, even though real gates alone cannot approximate every complex unitary on the original wires.',['quant-ph/0301040',3,'Thm 2']]
     ],
     'cnot-dihedral':[
-      [["Phase polynomials · order m","Degree ≤ k when m = 2<sup>k</sup>",{wires:'n'}],'n qubits','Exactly |x⟩ ↦ ζ<sub>m</sub><sup>f(x)</sup>|Ax ⊕ b⟩ with A invertible over 𝔽₂. In the multilinear polynomial f modulo m, each degree-j coefficient is a multiple of 2<sup>j−1</sup> for j ≥ 1.','Set the constant to zero up to phase. Synthesise phases first, then the linear map and bit flips. For m = 2<sup>k</sup>, degree is at most k.',['1510.02720',3,'Lemma 3 & Thm 1']],
-      [["Exact phases · order 8","Parities on at most three bits",{wires:'n'}],'m = 8','Include scalar ζ₈ for exact phase.','The diagonal part uses a constant and parities on one, two or three bits with coefficients modulo 8, 4 and 2, respectively. Append an affine permutation.',['1701.00140',11,'Eq. (4) & Props. 5.5, 6.4']],
-      [["CX and T · n ≥ 4, no ancillas","Minimum T-count via minimum-distance decoding",{wires:'from4'}],'CX and T','No X gates or ancillas. Factor out the linear permutation.','For n ≥ 4, minimum-distance decoding of the punctured Reed–Muller code RM(n−4, n)* gives minimum T-count. A heuristic decoder need not attain it.',['1601.07363',7,'Thm 4.2 & Alg. 1']],
-      [["Two qubits · controlled-P<sub>m</sub>² available","At most 3 CX gates",{wires:'2'}],'2 qubits','Allow controlled-P<sub>m</sub>² as a primitive alongside X, P<sub>m</sub> and CX.','Canonical forms separate the cases needing 0, 1, 2 or 3 CX gates in this library.',['2006.12042',2,'Thm 2']]
+      [["Phase polynomials · order m",{"problem":"Phase polynomial","method":"Phase order $m$","cost":"Degree-$j$ coefficients must be divisible by $2^{j−1}$ modulo $m$. For $m=2^k$ the degree is at most $k$.","type":"test","key":"$j$ variables in a monomial"},{wires:'n'}],'n qubits','Separate the phase from the permutation, then test each coefficient of the phase polynomial.','On input $x$, apply $e^{2πi f(x)/m}$ and output $Ax⊕b$, where $A$ is an invertible binary matrix. Write $f$ in multilinear form modulo $m$ and ignore the constant term only if global phase is free.',['1510.02720',3,'Lemma 3 & Thm 1']],
+      [["Exact phases · order 8",{"problem":"Exact phase polynomial","method":"$m=8$","cost":"A scalar and parities on at most three bits suffice before the affine map.","type":"test","key":"$ζ₈=e^{iπ/4}$"},{wires:'n'}],'m = 8','Parities of at most three bits suffice for the phase layer, however wide the circuit.','Record the phase exponents for those three sizes modulo $8$, $4$ and $2$, respectively. Keep the overall power of $ζ_8$ for exact equality, then apply the invertible linear map and bit flips.',['1701.00140',11,'Eq. (4) & Props. 5.5, 6.4']],
+      [["CX and T · n ≥ 4, no ancillas",{"problem":"CX and T circuit","method":"$n≥4$ · no X gates","cost":"Minimum T-count with exact minimum-distance decoding","ancillas":"0","key":"$n$ qubits"},{wires:'from4'}],'CX and T','Each odd parity coefficient costs one $T$ gate, so the goal is to leave as few odd coefficients as possible.','Set aside the linear output map and decode the coefficient parities in the punctured Reed–Muller code $RM(n−4,n)^*$. Only exact nearest-codeword decoding guarantees the minimum in this ancilla-free $CX$ and $T$ model.',['1601.07363',7,'Thm 4.2 & Alg. 1']],
+      [["Two qubits · controlled-P<sub>m</sub>² available",{"problem":"2-qubit unitary","method":"Controlled-$P_m²$ available","cost":"$≤3$ CX gates","ancillas":"0","key":"$P_m=diag(1,e^{2πi/m})$"},{wires:'2'}],'2 qubits','If controlled phases are native, you can tell exactly how many $CX$ gates a two-qubit circuit needs.','The canonical forms split the reachable targets into four classes with minimum counts of $0$, $1$, $2$ or $3$. They treat controlled-$P_m^2$ as a primitive alongside $X$, $P_m$ and $CX$.',['2006.12042',2,'Thm 2']]
     ],
     'qutrit-t':[
-      [["One qutrit · denominator exponent k","O(k) reduction steps",{wires:'1',also:['cyclotomic']}],'1 qutrit','Given a unitary over ℤ[1/3, ζ₉], test membership in the paper’s single-qutrit group. The authors use diag(ζ₉, 1, ζ₉⁻¹), Clifford-conjugate to our T.','Denominator reduction constructs a word or rejects the input in O(k) steps for least denominator exponent k.',['1803.03228',14,'Exact synthesis']],
-      [["One qutrit · canonical word with t T gates","O(t) arithmetic operations",{wires:'1',also:['cyclotomic']}],'1 qutrit','A representable SU(3) target with the authors’ determinant-one Clifford generators.','Recover the unique T-optimal canonical word in O(t) arithmetic operations for T-count t.',['1803.05047',14,'Cor. 4.22 & Prop. 4.23']],
-      [["One qutrit · no ancillas","Ring membership alone is insufficient",{wires:'1',also:['cyclotomic']}],'1 qutrit','Without ancillas, ring membership alone is insufficient even up to phase.','The projective group has infinite index in the ambient arithmetic group.',['2401.16120',12,'Thm 3.8']],
-      [["n qutrits · catalytic construction","≤ 2 ancillary qutrits",{wires:'n',also:['cyclotomic']}],'n qutrits','With ancillary qutrits, we can implement U exactly if and only if every entry of U lies in ℤ[1/3, ζ₉].','The construction uses at most two ancillary qutrits, including the catalyst. One suffices for the subring ℤ[1/3, ζ₃].',['2405.08147',14,'Thms 1–2']],
-      [["Metaplectic reflection","≤ 39 T gates with one borrowed qutrit",{wires:'1',also:['cyclotomic']}],'Reflection','R = diag(1, 1, −1).','An explicit circuit uses 39 T gates and one borrowed qutrit returned unchanged. This is an upper bound.',['2202.09235',9,'Thm 22']]
+      [["One qutrit · denominator exponent k",{"problem":"1-qutrit unitary","method":"Test and compile","cost":"Constructs a circuit or rules one out","time":"$O(k)$ reduction steps","ancillas":"0","key":"$k$ least exponent clearing denominators with $1−ζ₉$"},{wires:'1',also:['cyclotomic']}],'1 qutrit','Try removing one gate block at a time and watch whether the denominators shrink.','Let $ζ₉=e^{2πi/9}$. For entries in $ℤ[1/3,ζ_9]$, a failed reduction or a failed final lookup rules out an exact circuit. The paper uses $diag(ζ_9,1,ζ_9^{−1})$, a Clifford conjugate of $T$, and counts reduction steps.',['1803.03228',14,'Exact synthesis']],
+      [["One qutrit · canonical word with t T gates",{"problem":"1-qutrit unitary","method":"Canonical circuit in $SU(3)$","cost":"$t$ T gates · optimal","time":"$O(t)$ arithmetic operations","ancillas":"0","key":"$t$ = fewest T gates without ancillas"},{wires:'1',also:['cyclotomic']}],'1 qutrit','The action of a reachable matrix on operators reveals how to build a circuit with the fewest $T$ gates.','With determinant-one Clifford generators, each step recovers one block from the adjoint representation and a lookup supplies the final Clifford. The canonical circuit is unique, and the time bound counts arithmetic operations.',['1803.05047',14,'Cor. 4.22 & Prop. 4.23']],
+      [["One qutrit · no ancillas",{"problem":"1-qutrit unitary","method":"Up to global phase","cost":"Entries in $ℤ[1/3,ζ₉]$ alone do not guarantee a circuit.","ancillas":"0","type":"test","key":"$ζ₉=e^{2πi/9}$"},{wires:'1',also:['cyclotomic']}],'1 qutrit','Some matrices pass the entry test yet have no exact one-qutrit circuit, even if you ignore global phase.','Without ancillas, Clifford+$T$ generates a subgroup of infinite index in the projective unitary group over $ℤ[1/3,ζ_9]$.',['2401.16120',12,'Thm 3.8']],
+      [["n qutrits · catalytic construction",{"problem":"$n$-qutrit unitary","method":"Catalytic construction","cost":"Entries in $ℤ[1/3,ζ₉]$ are necessary and sufficient with workspace.","ancillas":"≤ 2 including catalyst","type":"test","key":"$ζ_9=e^{2πi/9}$"},{wires:'n',also:['cyclotomic']}],'n qutrits','A reusable catalyst makes the entry test sufficient for any number of qutrits.','The circuit returns the catalyst to its initial state and uses at most one other qutrit. If all entries already lie in $ℤ[1/3,ζ_3]$, one ancillary qutrit suffices in total.',['2405.08147',14,'Thms 1–2']],
+      [["Metaplectic reflection",{"problem":"Qutrit reflection","method":"$diag(1,1,−1)$","cost":"$≤39$ T gates","ancillas":"1 borrowed"},{wires:'1',also:['cyclotomic']}],'Reflection','Flip the sign of $|2⟩$ while leaving $|0⟩$ and $|1⟩$ unchanged.','One spare qutrit in any initial state suffices. The circuit restores it, even if it is entangled with another register. The construction gives an upper bound of 39 T gates.',['2202.09235',9,'Thm 22']]
     ],
     'qudit-t':[
-      [["Cubic T · one qudit, prime p ≥ 5","Conditional synthesis and T-optimality",{wires:'1'}],'1 qudit','Prime p ≥ 5. T|x⟩ = ζ<sub>p</sub><sup>x³/6</sup>|x⟩, with division modulo p. Each nonzero power of T costs one.','Circuit normalisation is proved. Matrix synthesis assumes Conjecture 1. T-optimality relies on the conjectured uniqueness of the normal form.',['2011.07970',14,'§6, Conj. 1']],
-      [["Cubic phase, CS or Toffoli · n ≥ 3, prime p ≥ 5","No ancillas under ring and determinant conditions",{wires:'from3'}],'n ≥ 3 qudits','Prime p ≥ 5. Add the cubic phase Θ|x⟩ = ζ<sub>p</sub><sup>x³</sup>|x⟩. Use the paper’s Gauss-normalised Fourier gate and scalars μ<sub>2p</sub>.','Without ancillas this gives exactly the unitaries over ℤ[1/p, ζ<sub>p</sub>] with determinant ±1. The same group results if Θ is replaced by controlled-S (phase ζ<sub>p</sub><sup>xy(y−1)/2</sup>) or by qudit Toffoli (z ↦ z + xy).',['2612.11384',33,'Cor. 7.3 · preprint']]
+      [["Cubic T · one qudit, prime p ≥ 5",{"problem":"1-qudit unitary","method":"Cubic T · prime $p≥5$","cost":"Recovering a circuit assumes Conjecture 1. Optimal T-count requires uniqueness.","ancillas":"0","type":"test","key":"$p$ levels per qudit"},{wires:'1'}],'1 qudit','You can normalise a circuit you already have, but recovering one from a matrix still depends on a conjecture.','With $ζ_p=e^{2πi/p}$ use $T|x⟩=ζ_p^{x³/6}|x⟩$ with division modulo $p$ and count each nonzero power once. Matrix synthesis assumes Conjecture 1, and the optimality claim depends on uniqueness of the normal form.',['2011.07970',14,'§6, Conj. 1']],
+      [["Cubic phase, CS or Toffoli · n ≥ 3, prime p ≥ 5",{"problem":"$n$-qudit unitary","method":"Cubic phase, CS or Toffoli · $p≥5$, $n≥3$","cost":"Entries in $ℤ[1/p,ζ_p]$ and $det U=±1$.","ancillas":"0","type":"test","key":"$p$ prime · $ζ_p=e^{2πi/p}$"},{wires:'from3'}],'n ≥ 3 qudits','On three or more qudits, adding any one of these three gates to the Cliffords gives exactly the same group.','The alternatives are a phase $ζ_p^{x³}$, a controlled phase $ζ_p^{xy(y−1)/2}$ and a Toffoli shift $z↦z+xy$ modulo $p$. The determinant test uses the paper’s Gauss-normalised Fourier gate and allows scalars that are $2p$-th roots of unity.',['2612.11384',33,'Cor. 7.3 · preprint']]
     ]
   };
 
   const approximate={
     'clifford':[
-      [["Non-Clifford targets · fixed width and dimension","Positive minimum error up to phase",{wires:'n',dims:anyDimension}],'Fixed n and d','The Clifford group is finite up to global phase. A tableau specifies only finitely many Pauli images.','It follows that a non-Clifford target has positive minimum distance from the group. A coarse tolerance can still admit a Clifford.',['2003.09412',4,'Thm 1'],['quant-ph/0408190',4,'§IV']]
+      [["Non-Clifford targets · fixed width and dimension",{"problem":"Non-Clifford target","method":"Fixed $n,d$","cost":"The minimum error up to phase is positive.","type":"test","key":"$n$ wires · $d$ levels per wire"},{wires:'n',dims:anyDimension}],'Fixed n and d','Adding more Clifford gates cannot approximate a non-Clifford target arbitrarily well.','For a fixed number of wires and local dimension, only finitely many Clifford operations exist up to global phase. A target outside that set has a closest Clifford at strictly positive distance.',['2003.09412',4,'Thm 1'],['quant-ph/0408190',4,'§IV']]
     ],
     'clifford-t':[
-      [["Z rotations · no ancillas","Typical estimate ≈ 3 log₂(1/ε) T gates",{wires:'1',also:['cyclotomic']}],'Z rotations','Any R<sub>z</sub>(θ), no ancillas. Operator-norm error ≤ ε, including global phase.','Minimum T-count with a factoring oracle. Under Hypothesis 8.3 without that oracle, the expected count is within O(log log(1/ε)) of the second-best inequivalent solution. Typical estimate of 3 log₂(1/ε) + O(log log(1/ε)).',['1403.2975',14,'Props. 8.2 & 8.8']],
-      [["One qubit · typical T-count, no ancillas","Leading term 3 log₂(1/ε), halved for mixtures",{wires:'1',also:['cyclotomic']}],'1 qubit','Any unitary channel. No ancillas. Diamond distance < ε.','Exact search minimises T-count for one circuit, or the largest branch T-count for a random mixture. For most targets the respective leading terms are 3 log₂(1/ε) and 1.5 log₂(1/ε).',['2510.05816',2,'Thms 1.2–1.3'],['2510.07627',6,'Thm 1']],
-      [["Diagonal n-qubit unitaries","Θ(√(2ⁿ log(1/ε)) + log(1/ε)) T gates in the worst case",{wires:'n',also:['cyclotomic']}],'n qubits','Diagonal unitaries, operator-norm error ε. Let L = log(1/ε).','O(√(2ⁿ L) + L) T gates and as many ancillas suffice. The worst-case T-count is asymptotically tight, even allowing adaptive measurements.',['2411.04790',4,'Thm 1.2']],
-      [["General n-qubit unitaries · L = n + log(1/ε)","O(2<sup>4n/3</sup> L<sup>2/3</sup> + 2ⁿ L) T gates",{wires:'n',also:['cyclotomic']}],'n qubits','Arbitrary unitaries. Let L = n + log(1/ε). Operator-norm error on inputs with zeroed workspace includes the error in returning that workspace.','An upper bound is O(2<sup>4n/3</sup> L<sup>2/3</sup> + 2ⁿ L) T gates with O(2<sup>2n/3</sup> L<sup>1/3</sup> + L) ancillas.',['2509.25702',2,'Thm 1.1 & Def. 1.2']]
+      [["Z rotations · no ancillas",{"problem":"$R_z(θ)$ rotation","method":"Operator norm · typical estimate","cost":"$≈3 log₂(1/ε)$ T gates","time":"Expected $polylog(1/ε)$~Hypothesis 8.3","ancillas":"0","order":12,"key":"$θ$ rotation angle · $ε$ error tolerance"},{wires:'1',also:['cyclotomic']}],'Z rotations','With a factoring oracle you can minimise the T-count even when the global phase must match within $ε$.','Without the oracle, Hypothesis 8.3 puts the expected count within $O(log log(1/ε))$ of the second-best inequivalent solution. The displayed count estimates the cost for a typical angle.',['1403.2975',14,'Props. 8.2, 8.8 & 8.11']],
+      [["One qubit · typical T-count, no ancillas",{"problem":"1-qubit channel","method":"Typical · diamond distance","cost":"$≈3 log₂(1/ε)$ T gates~$≈1.5 log₂(1/ε)$ for mixtures","time":"$ε^{−1/2−o(1)}$~$ε^{−1/4−o(1)}$ for mixtures","ancillas":"0","order":13,"key":"$ε$ diamond-distance tolerance"},{wires:'1',also:['cyclotomic']}],'1 qubit','Choosing a circuit at random halves the leading T cost for a typical one-qubit channel.','For any target, minimise the T-count of a single circuit or the largest count in a mixture. The average channel must be within diamond distance $ε$, half the diamond norm of the difference. The estimates are for Haar-typical targets as $ε$ tends to zero.',['2510.05816',2,'Thms 1.2–1.3'],['2510.07627',6,'Thm 1']],
+      [["Diagonal n-qubit unitaries",{"problem":"Diagonal unitary","method":"$n$ qubits · worst case","cost":"$Θ(√(2ⁿL)+L)$ T gates","ancillas":"$O(√(2ⁿL)+L)$","order":14,"key":"$L=log(1/ε)$ · $ε$ operator error"},{wires:'n',also:['cyclotomic']}],'n qubits','A basis state selects its own phase from a table of short gate sequences.','The circuit handles arbitrary diagonal phases with operator-norm error at most $ε$. Even adaptive measurements cannot improve the worst-case T scaling.',['2411.04790',4,'Thm 1.2']],
+      [["General n-qubit unitaries · L = n + log(1/ε)",{"problem":"General unitary","method":"$n$ qubits · cosine–sine decomposition","cost":"$O(2^{4n/3}B^{2/3}+2ⁿB)$ T gates","ancillas":"$O(2^{2n/3}B^{1/3}+B)$","order":15,"key":"$B=n+log₂(1/ε)$ · $ε$ operator error"},{wires:'n',also:['cyclotomic']}],'n qubits','Grouping controlled rotations that share a target register saves T gates at the cost of more workspace.','A recursive cosine–sine decomposition exposes these groups for any unitary. Starting with zeroed ancillas, the operator-norm error budget $ε$ includes any failure to restore them to zero.',['2509.25702',2,'Thm 1.1 & Def. 1.2']]
     ],
     'clifford-v':[
-      [["Z rotations · no ancillas","Minimum V-count with a factoring oracle",{wires:'1'}],'Z rotations','Any R<sub>z</sub>(θ), no ancillas. Operator-norm error ≤ ε, including global phase.','Minimum V-count with a factoring oracle. Under Hypothesis 27 without that oracle, expected V-count is within O(log log(1/ε)) of the third-best inequivalent solution.',['1409.4355',11,'Props. 26 & 31']],
-      [["One qubit · typical V-count, no ancillas","Leading term 3 log₅(1/ε), halved for mixtures",{wires:'1'}],'1 qubit','Haar-almost every unitary channel, no ancillas. Diamond distance ε.','As ε tends to zero, the minimum V-count is (3 + o(1)) log₅(1/ε) for one circuit. For random mixtures the leading constant is 1.5.',['2510.07627',6,'Thm 1']],
-      [["Controlled SU(2) blocks","Numerical V-count benchmarks",{wires:'2'}],'Controlled gates','Block-diagonal targets with SU(2) blocks. Error √(1 − |tr(UV†)|/d) for d-dimensional matrices.','Subgroup-guided search uses the block structure. The two-qubit benchmarks compare V-count and accuracy without claiming optimality.',['2510.08312',8,'Eq. (5), §3 & Fig. 2']]
+      [["Z rotations · no ancillas",{"problem":"$R_z(θ)$ rotation","method":"Operator norm","cost":"Minimum V-count with factoring oracle","time":"Expected $polylog(1/ε)$~Hypothesis 27","ancillas":"0","key":"$θ$ rotation angle · $ε$ error tolerance"},{wires:'1'}],'Z rotations','A factoring oracle can find the smallest V-count for a rotation, including its global phase.','The error is at most $ε$ in operator norm. Without the oracle, Hypothesis 27 puts the expected count within $O(log log(1/ε))$ of the third-best inequivalent solution.',['1409.4355',11,'Props. 26, 31 & 32']],
+      [["One qubit · typical V-count, no ancillas",{"problem":"1-qubit channel","method":"Typical · diamond distance","cost":"$≈3 log₅(1/ε)$ V gates~$≈1.5 log₅(1/ε)$ for mixtures","ancillas":"0","key":"$ε$ diamond-distance tolerance"},{wires:'1'}],'1 qubit','For a typical target, a random mixture halves the leading V cost even when you count its most expensive circuit.','The two counts are asymptotic minima for Haar-almost every one-qubit unitary channel as $ε$ tends to zero. For mixtures, diamond distance measures the error of the average channel.',['2510.07627',6,'Thm 1']],
+      [["Controlled SU(2) blocks",{"problem":"Controlled $SU(2)$ blocks","method":"Numerical benchmarks","cost":"V-count measured at several accuracies. No optimality claim.","type":"test","key":"$SU(2)$ = one-qubit unitaries with determinant 1"},{wires:'2'}],'Controlled gates','The search uses the controlled gate’s block structure to narrow the candidates.','The two-qubit benchmarks compare V counts at several accuracies. For a target $U$ and candidate $W$ of dimension $d$, the error is $√(1−|tr(UW†)|/d)$, which ignores global phase.',['2510.08312',8,'Eq. (5), §3 & Fig. 2']]
     ],
     'cyclotomic':[
-      [["One qubit · fixed m ≥ 8 divisible by 4","O(log<sup>1.45</sup>(1/ε)) gates",{wires:'1',also:['clifford-t']}],'1 qubit','For fixed m ≥ 8 divisible by 4, P<sub>m</sub> is non-Clifford. Use a finite inverse-closed gate set with the full Clifford group up to phase.','Combining universality with Solovay–Kitaev gives O(log<sup>1.45</sup>(1/ε)) gates for arbitrary targets up to phase, without ancillas. This counts all gates.',['2512.20787',11,'Cor. 27'],['2306.13158',2,'Thms 1.1–1.2']],
-      [["Clifford+√T · one qubit","Empirical fit ≈ 2.4 log₂(1/ε) amortised T states",{wires:'1'}],'Clifford+√T','P₁₆ = √T. Deterministic ancilla-free approximation of one-qubit unitaries in diamond distance.','Haar-random targets for ε from 10⁻³ to 10⁻⁸ give an empirical fit of about 2.4 log₂(1/ε) T states under the paper’s amortised catalyst model. This counts resource states.',['2609.16659',1,'Fig. 1 & §5 · preprint']]
+      [["One qubit · fixed m ≥ 8 divisible by 4",{"problem":"1-qubit unitary","method":"Fixed $4∣m$, $m≥8$ · up to phase","cost":"$O(log^{1.45}(1/ε))$ gates","time":"$polylog(1/ε)$","ancillas":"0","key":"$m$ phase order · $ε$ allowed error up to phase"},{wires:'1',also:['clifford-t']}],'1 qubit','Even a target that fails the exact entry test can be approximated as closely as you like.','For fixed $m≥8$ divisible by four, $P_m$ is non-Clifford. Solovay–Kitaev uses a finite set of Clifford representatives, $P_m$ and their inverses, and the bound counts every gate.',['2512.20787',11,'Cor. 27'],['2306.13158',2,'Thms 1.1–1.2']],
+      [["Clifford+√T · one qubit",{"problem":"1-qubit unitary","method":"Clifford+√T · reusable catalyst","cost":"$≈2.4 log₂(1/ε)$ amortised T states","ancillas":"0","key":"Empirical fit · $ε$ diamond distance"},{wires:'1'}],'Clifford+√T','Adding $√T$ reduced the fitted number of $T$ states per bit of precision from $3.0$ to $2.4$ with a reusable catalyst.','The circuit itself uses no ancillas. The estimate spreads the cost of preparing a catalyst across repeated uses. At each precision from $10^{−3}$ to $10^{−8}$ the authors tested 500 Haar-random targets. This fit gives no worst-case guarantee.',['2609.16659',1,'Fig. 1 & §5 · preprint']]
     ],
     'toffoli-hadamard':[
-      [["Real orthogonal gates · three qubits","Polylogarithmic gate count in 1/ε",{wires:'3'}],'3 qubits','Real orthogonal targets on three wires. CCX and H generate a dense subgroup of O(8).','The construction is dense in SO(8), and CCX has determinant −1. At fixed dimension Solovay–Kitaev gives polylogarithmic length in 1/ε.',['quant-ph/0205115',4,'Thm 3.2'],['2306.13158',2,'Thm 1.2']]
+      [["Real orthogonal gates · three qubits",{"problem":"3-qubit orthogonal matrix","method":"Solovay–Kitaev","cost":"$polylog(1/ε)$ gates","time":"$polylog(1/ε)$","ancillas":"0","key":"$ε$ allowed error"},{wires:'3'}],'3 qubits','A single Toffoli takes care of a negative determinant.','Hadamard and Toffoli gates can approximate every rotation in $SO(8)$ by Solovay–Kitaev. For a target of determinant $−1$, factor out a Toffoli first and approximate the remaining rotation.',['quant-ph/0205115',4,'Thm 3.2'],['2306.13158',2,'Thm 1.2']]
     ],
     'cnot-dihedral':[
-      [["Targets outside the group · fixed n and m","Positive minimum error up to phase",{wires:'n'}],'Fixed n and m','Only finitely many affine maps and phase polynomials are available.','It follows that the closure up to phase is the group itself. A target outside it has a positive error floor, even if a particular tolerance is attainable.',['1510.02720',3,'Cor. 1 & Thm 1'],['1701.00140',12,'Cor. 6.5 for m = 8']]
+      [["Targets outside the group · fixed n and m",{"problem":"Target outside the group","method":"Fixed $n,m$","cost":"The minimum error up to phase is positive.","type":"test","key":"$n$ qubits · $m$ phase order"},{wires:'n'}],'Fixed n and m','Once the target lies outside this group, a longer circuit cannot drive the error to zero.','At fixed width and phase order there are only finitely many affine maps and phase polynomials up to global phase. A loose tolerance can still be met if it reaches the distance to the closest group element.',['1510.02720',3,'Cor. 1 & Thm 1'],['1701.00140',12,'Cor. 6.5 for m = 8']]
     ],
     'qutrit-t':[
-      [["One qutrit · up to phase","O(log<sup>1.45</sup>(1/ε)) gates",{wires:'1',also:['cyclotomic']}],'1 qutrit','Any SU(3) target up to phase. Use finite Clifford representatives and T with inverses, without ancillas.','Density and Solovay–Kitaev together give O(log<sup>1.45</sup>(1/ε)) gates. T-count optimisation applies to the chosen approximant only.',['2512.20787',11,'Cor. 27'],['2306.13158',2,'Thms 1.1–1.2'],['1803.03228',14,'Approximate synthesis']],
-      [["One qutrit · worst case, no ancillas","≥ 8 log₆(1/ε) − O(1) T gates",{wires:'1',also:['cyclotomic']}],'Worst case','Some SU(3) targets at each sufficiently small ε, on one qutrit without ancillas.','Volume lower bound of 8 log₆(1/ε) − O(1) T gates. It gives no matching construction.',['1803.05047',15,'Prop. 4.24']]
+      [["One qutrit · up to phase",{"problem":"1-qutrit unitary","method":"Up to phase · Solovay–Kitaev","cost":"$O(log^{1.45}(1/ε))$ gates","time":"$polylog(1/ε)$","ancillas":"0","key":"$ε$ allowed error up to phase"},{wires:'1',also:['cyclotomic']}],'1 qutrit','Choose an approximation first, then minimise its $T$ count if needed.','Solovay–Kitaev approximates any $SU(3)$ target up to phase using finite Clifford representatives, $T$ and their inverses. Exact optimisation applies only to the chosen circuit’s unitary, so another approximation could use fewer $T$ gates.',['2512.20787',11,'Cor. 27'],['2306.13158',2,'Thms 1.1–1.2'],['1803.03228',14,'Approximate synthesis']],
+      [["One qutrit · worst case, no ancillas",{"problem":"1-qutrit unitary","method":"Worst-case lower bound","cost":"$≥8 log₆(1/ε)−O(1)$ T gates","ancillas":"0","type":"bound","key":"$ε$ allowed approximation error"},{wires:'1',also:['cyclotomic']}],'Worst case','With too few $T$ gates, even all available circuits together leave gaps in $SU(3)$.','The proof compares the volume of $SU(3)$ with the total volume covered by small neighbourhoods of the circuits. At each sufficiently small $ε$, some target requires the stated count, and the proof gives no matching construction.',['1803.05047',15,'Prop. 4.24']]
     ],
     'qudit-t':[
-      [["One qudit · fixed prime p ≥ 5","O(log<sup>1.45</sup>(1/ε)) gates",{wires:'1',also:['cyclotomic']}],'1 qudit','Fixed prime p ≥ 5. Use finite Clifford representatives and a non-Clifford gate with inverses, for example cubic T or a linear phase of order pᵏ with k ≥ 2.','Every target is approximable up to phase. Applying Solovay–Kitaev gives O(log<sup>1.45</sup>(1/ε)) gates with no ancilla.',['2512.20787',11,'Cors. 27–28'],['2306.13158',2,'Thms 1.1–1.2']],
-      [["Cubic T · prime p ≥ 5, worst case, no ancillas","≥ (p² − 1) log<sub>p(p−1)</sub>(1/ε) − O<sub>p</sub>(1) nonzero T powers",{wires:'1'}],'Worst case','Single qudit of prime dimension p ≥ 5. Operator-norm error ≤ ε, including global phase. Each nonzero power of the cubic T costs one.','For some SU(p) targets the volume lower bound is (p² − 1) log<sub>p(p−1)</sub>(1/ε) − O<sub>p</sub>(1) T gates.',['2011.07970',15,'§7, Thm 2']],
-      [["Prime-power dimension · linear phase","Sufficient condition for density",{wires:'1',also:['cyclotomic']}],'Prime powers','One cyclic qudit of dimension d = p<sup>a</sup> for prime p and a ≥ 2. Use T<sub>s</sub>|j⟩ = ζ<sub>s</sub><sup>j</sup>|j⟩.','Sufficient for density up to phase with the full Clifford group if s does not divide d and s > π(d − 1)/(2 arcsin(1/4)). This is a universality test.',['2512.20787',12,'Thm 33(2)']]
+      [["One qudit · fixed prime p ≥ 5",{"problem":"1-qudit unitary","method":"Fixed prime $p≥5$ · up to phase","cost":"$O(log^{1.45}(1/ε))$ gates","time":"$polylog(1/ε)$","ancillas":"0","key":"$p$ local dimension · $ε$ allowed error up to phase"},{wires:'1',also:['cyclotomic']}],'1 qudit','A cubic phase and a finer linear phase are both viable choices for approximating a single-qudit gate.','Add either cubic $T$ or a linear phase of order $p^k$ with $k≥2$ to finite Clifford representatives. With inverses available, Solovay–Kitaev approximates every target up to phase at fixed $p$.',['2512.20787',11,'Cors. 27–28'],['2306.13158',2,'Thms 1.1–1.2']],
+      [["Cubic T · prime p ≥ 5, worst case, no ancillas",{"problem":"1-qudit unitary","method":"Cubic T · worst case, prime $p≥5$","cost":"$≥(p²−1)log_{p(p−1)}(1/ε)$ $−O_p(1)$ nonzero T powers","ancillas":"0","type":"bound","key":"$p$ local dimension · $ε$ operator-norm error"},{wires:'1'}],'Worst case','Even if every nonzero power of cubic $T$ costs just one gate, some targets need a growing number of them.','Count the available circuits and compare their coverage with the volume of $SU(p)$. The distance here includes global phase, and the additive constant can depend on $p$.',['2011.07970',15,'§7, Thm 2']],
+      [["Prime-power dimension · linear phase",{"problem":"1-qudit universality","method":"Linear phase · $d=p^a$, $a≥2$","cost":"Sufficient for density if $s∤d$ and $s>π(d−1)/(2 arcsin(1/4))$.","type":"test","key":"$d$ levels · $p$ prime · $s$ phase order"},{wires:'1',also:['cyclotomic']}],'Prime powers','A sufficiently small phase step can certify universality on one cyclic qudit of prime-power dimension.','Add $|j⟩↦e^{2πij/s}|j⟩$ to the full Clifford group. The stated conditions guarantee density up to phase, but falling below the size threshold alone does not rule it out.',['2512.20787',12,'Thm 33(2)']]
     ]
   };
 
@@ -206,79 +210,79 @@ const synthesisData=(()=>{
   );
   // Initialised output wires in an isometry are distinct from returned workspace.
   const extra=[
-    ['exact','clifford','unitary',["Clifford circuit on a line","CNOT depth ≤ 6n",{wires:'n'}],'n qubits','Clifford operators up to phase on a nearest-neighbour line.','CNOT depth at most 6n.',['2612.39560',11,'Thm 3 · preprint']],
-    ['exact','clifford','isometry',["k → n Clifford isometry on a line","Two-qubit depth ≤ 4n + 3k − 2",{wires:'n'}],'k → n qubits','A Clifford encoder with n − k fresh |0⟩ wires on a nearest-neighbour line, up to phase.','Graph-state synthesis gives two-qubit depth at most 4n + 3k − 2.',['2212.06928',25,'Def. 3 & Thm 6']],
-    ['exact','clifford','state',["Stabilizer state on a line","CNOT depth ≤ n + ⌈n/2⌉ + 3",{wires:'n'}],'n qubits','Any stabilizer state from |0⟩ inputs on a nearest-neighbour line.','CNOT depth at most n + ⌈n/2⌉ + 3, or n + 3 if the output wires may be permuted.',['2612.39560',18,'Thms 6–7 · preprint']],
-    ['exact','clifford-t','isometry',["Isometry search · quantum AND example","4 T gates for |x,y⟩ ↦ |x,y,xy⟩",{wires:'n',also:['cyclotomic']}],'k → n qubits','Representable Clifford+T isometries, up to phase. The n − k new wires start in |0⟩ and become outputs.','A* search with the admissible heuristic in Eq. (28) can minimise T-count with free Cliffords. The authors report a four-T circuit for |x,y⟩ ↦ |x,y,xy⟩.',['2405.19302',22,'Eq. (28), Thm 4.3 & Table 5.2(a)']],
-    ['exact','clifford-t','isometry',["k → n isometry over the ring · k < n","No extra workspace",{wires:'n',also:['cyclotomic']}],'k < n qubits','Rectangular isometries with entries in R, for exact matrix equality. Only the n − k fresh output wires are needed.','Derived corollary. Eliminate the given columns, complete to a ring unitary and rescale an unused column to make the determinant 1. Ring membership is also necessary.',['1212.0506',4,'Lemmas 5–6 & Cor. 2']],
-    ['exact','clifford-t','state',["State preparation over the ring","No extra workspace",{wires:'n',also:['cyclotomic']}],'n qubits','For n ≥ 1, a normalised vector with all amplitudes in R. Start from the all-zero state.','Column elimination with zero input qubits gives exact preparation with no extra workspace.',['1212.0506',4,'Derived from Lemmas 5–6 & Cor. 2']],
-    ['exact','reversible','oracle',["Invertible linear maps · CX only","Θ(n²/log n) CX gates in the worst case",{wires:'n',also:['clifford']}],'Linear maps','Invertible binary n × n matrices. Use only CX gates on the n unrestricted wires.','Block elimination achieves the asymptotically optimal worst-case size Θ(n²/log n).',['quant-ph/0302002',10,'Thm 1']],
-    ['exact','reversible','oracle',["Permutations · X, CX and CCX on n ≥ 4 bits","Even permutations need no extra bits, odd ones need one",{wires:'from4'}],'Permutations','n ≥ 4 bits. Use X, CX and CCX on arbitrary wires.','Exactly the even permutations are possible without extra wires. One borrowed bit, restored at the end, suffices for every permutation.',['quant-ph/0207001',9,'Lemma 11, Thm 12 & Cor. 13']],
-    ['exact','local','unitary',["Arbitrary n-qubit unitary","O(4ⁿ) CX gates",{wires:'n'}],'n qubits','Any n-qubit unitary, with arbitrary one-qubit gates and CX.','Quantum Shannon decomposition recurses on four smaller unitaries and three multiplexed rotations. It uses O(4ⁿ) CX gates.',['quant-ph/0406176',14,'Thm 13 & §5.3']],
-    ['exact','local','isometry',["m → n isometry · n > 2","≤ 2<sup>m+n</sup> + O(n² 2<sup>m</sup>) CX gates",{wires:'from3'}],'m → n qubits','Any isometry with m ≤ n and n > 2. Initialise n − m output wires to |0⟩.','Column-by-column synthesis uses at most 2<sup>m+n</sup> + O(n² 2<sup>m</sup>) CX gates.',['1501.06911',6,'Thm 2']],
-    ['exact','local','isometry',["Sparse isometry W","O(n · nnz(W)) CX gates",{wires:'n'}],'Sparse maps','Sparse m → n isometry W. One clean and one borrowed work qubit in addition to the n output wires.','Householder elimination avoids creating extra nonzero entries. The CX count is O(n · nnz(W)), where nnz counts nonzero entries.',['2006.00016',3,'Table 1 & Lemma 27']],
-    ['exact','local','state',["State preparation · N output and address bits","O(2<sup>N</sup>) gates",{wires:'n'}],'n qubits','Any pure n-qubit state from zeros, optionally selected coherently by k address bits. Use m clean ancillas.','For N = n + k, size O(2<sup>N</sup>) and depth O(N + 2<sup>N</sup>/(N + m)) are worst-case optimal. Set k = 0 for ordinary state preparation.',['2202.11302',3,'Thms 1–2']],
-    ['exact','qudit-local','state',["Pure state on n qudits · fixed d","O(dⁿ) two-qudit gates",{wires:'n'}],'n qudits','Any pure state at fixed d. Use one-qudit gates and singly controlled one-qudit Householder reflections.','Zero the amplitudes in sequence and invert the circuit. O(dⁿ) two-qudit gates suffice.',['quant-ph/0509161',5,'§5']],
-    ['exact','adaptive','channel',["m → n qubit channel","max(m + 1, n) qubits in total",{wires:'n',also:['local']}],'m → n qubits','Any channel. Allow arbitrary one-qubit gates, CX, fresh qubits, discard, adaptive measurements and reset.','The construction uses max(m + 1, n) qubits in total.',['1609.08103',2,'Measured circuit model']],
-    ['exact','adaptive','channel',["One-qubit channel · randomness and feedback","1 CX and 4 one-qubit operations per run",{wires:'1',also:['local']}],'1 → 1 qubit','Any channel. Randomly choose between two circuits. Use one qubit initialised to |0⟩, readout and a classically controlled correction.','One CX and four arbitrary one-qubit operations per run suffice.',['1305.2783',3,'Prop. 1']],
-    ['exact','adaptive','channel',["Channel of Kraus rank r ≥ 2","⌈log₂ r⌉ adaptive rounds",{wires:'n',dims:anyDimension}],'d → d levels','Channel of Kraus rank r ≥ 2. Allow arbitrary joint unitaries, adaptive readout and one resettable probe qubit.','Use ⌈log₂ r⌉ rounds and discard the measurement record. Each round can require many elementary gates.',['1611.03463',3,'§III.B & Fig. 2']],
-    ['exact','adaptive','measurement',["Instrument · M outcomes, maximum Kraus rank r","⌈log₂ M⌉ + ⌈log₂ r⌉ adaptive rounds",{wires:'n',dims:anyDimension}],'Instruments','M ≥ 2 outcomes on a d-level system, with Kraus ranks rᵢ. Use one resettable probe qubit and adaptive joint unitaries.','Keep the outcome and the conditional state after ⌈log₂ M⌉ + ⌈log₂ maxᵢ rᵢ⌉ rounds.',['1611.03463',10,'§IV.E · instrument construction']],
-    ['exact','adaptive','measurement',["N-outcome POVM","≤ ⌈log₂ N⌉ adaptive rounds",{wires:'n',dims:anyDimension}],'POVMs','Any N-outcome POVM in finite dimension. Allow adaptive joint unitaries and one resettable probe qubit.','A binary tree reproduces the outcome statistics in at most ⌈log₂ N⌉ rounds.',['0712.2665',3,'§IV, Eqs. (6a–b)']],
-    ['exact','adaptive','measurement',["POVM with postselection","Success ≥ 1/d without ancillas, ≥ 1/8 with one qubit",{wires:'n',dims:anyDimension}],'Postselection','Any finite POVM in dimension d. Randomise projective measurements and keep successful trials.','Exact statistics conditional on success. Success probability 1/d is possible without ancillas. One ancillary qubit permits a dimension-independent guarantee of 1/8.',['1807.08449',3,'Thm 1'],['2501.09339',4,'Result 1']],
-    ['exact','access','block',["Overlap matrix block encoding","One application each of L† and R",{wires:'n'}],'Overlaps','Given unitaries L and R preparing ψᵢ and φⱼ respectively from |0⟩<sup>⊗a</sup> and a basis label.','The 00 block of L†R has entries ⟨ψᵢ|φⱼ⟩. It uses a block qubits.',['1806.01838',43,'Lemma 47']],
-    ['approximate','clifford-t','state',["Pure n-qubit state","O(√(2ⁿ log(1/ε)) + log(1/ε)) T gates",{wires:'n',also:['cyclotomic']}],'Pure states','Any n-qubit state from zeros. Euclidean vector error ≤ ε and clean ancillas returned exactly. Write L = log(1/ε).','O(√(2ⁿ L) + L) T gates and ancillas suffice. The matching worst-case lower bound holds for expected T-count even with adaptive measurements and trace-distance error.',['2411.04790',3,'Thms 1.1 & 4.1']],
-    ['approximate','clifford-t','state',["Rank-r mixed state · N = n + ⌈log₂ r⌉","O(√(2<sup>N</sup> log(1/ε)) + log(1/ε)) T gates",{wires:'n',also:['cyclotomic']}],'Mixed states','n-qubit density matrix of rank r. Allow discarding a purifying register. Let N = n + ⌈log₂ r⌉ and L = log(1/ε).','Derived bound. Prepare an N-qubit purification within vector error ε, then discard the extra register. Trace distance is at most ε by contractivity. This uses O(√(2<sup>N</sup> L) + L) T gates.',['2411.04790',3,'From Thm 1.1 by purification']],
-    ['approximate','clifford-t','isometry',["Isometry · K columns in dimension N, error per column","Õ(K√N) T gates with workspace",{wires:'n',also:['cyclotomic']}],'K columns','Specify the first K orthonormal columns in dimension N = 2ⁿ. Maximum Euclidean error per column ≤ ε. The error on superpositions can be larger.','Householder reflections with an embedding qubit and variable workspace trade T gates for borrowed qubits. The T-count is at most K√N up to logarithmic factors in N and 1/ε with suitable workspace.',['1812.00954',6,'§4 & Table 1']],
-    ['approximate','clifford-t','oracle',["Toffoli · averaged channel, ℓ = ⌈log₂(4/ε)⌉","8ℓ − 8 T gates per branch for n ≥ ⌈3ℓ/2⌉",{wires:'large',also:['cyclotomic']}],'Toffoli','n wires, n − 1 controls. Let ℓ = ⌈log₂(4/ε)⌉, 0 < ε < 1 and n ≥ ⌈3ℓ/2⌉. Sample a fresh circuit per call.','The averaged channel has diamond distance at most ε. Each branch uses 8ℓ − 8 T gates without ancillas or measurements.',['2610.38189',13,'Thm 11 · preprint']],
-    ['approximate','adaptive','channel',["One-qubit channel · output trace-norm error","1 CX and O(log<sup>3.97</sup>(1/ε)) one-qubit gates",{wires:'1'}],'1 → 1 qubit','Any channel. Randomness, one qubit initialised to |0⟩, measurement and feedback, CX and a finite one-qubit basis supporting Solovay–Kitaev.','One CX and O(log<sup>3.97</sup>(1/ε)) basis gates suffice. The output trace norm of the difference is at most ε over input states without a reference system.',['1305.2783',4,'Prop. 3 & Eq. (10)']],
-    ['approximate','adaptive','measurement',["N-outcome POVM · binary tree","≤ ⌈log₂ N⌉ rounds with approximate joint gates",{wires:'n'}],'POVMs','A fixed N-outcome POVM on qubits, N ≥ 2. Use a binary tree, a resettable probe and a finite inverse-closed gate set dense up to phase on the joint system.','Derived bound. Approximate each joint gate up to phase to operator error ε/⌈log₂ N⌉. Trace-distance contractivity and the triangle inequality bound the total variation error by ε.',['0712.2665',3,'Binary tree · §IV'],['2306.13158',2,'Thms 1.1–1.2']],
-    ['approximate','access','block',["Sparse matrix block encoding","4 oracle queries · scale √(rc)",{wires:'n'}],'Sparse matrices','2ʷ × 2ʷ matrix A with |Aᵢⱼ| ≤ 1 and row and column sparsities r, c. Assume index oracles and exact b-bit entry access.','One query per index oracle and two entry queries give ‖A − √(rc) U₀₀‖ ≤ ε in operator norm. Use w + 3 block qubits plus workspace.',['1806.01838',43,'Lemma 48']],
+    ['exact','clifford','unitary',["Clifford circuit on a line",{"problem":"Clifford on a line","method":"$n$ qubits · nearest neighbours","cost":"CX depth $≤6n$","time":"$poly(n)$","ancillas":"0"},{wires:'n'}],'n qubits','On a line of ten qubits, 60 CX layers suffice for any Clifford.','Only neighbouring qubits need to interact. The bound scales linearly with the length of the line, ignores global phase and counts only layers of CX gates.',['2612.39560',11,'Thm 3 · preprint']],
+    ['exact','clifford','isometry',["k → n Clifford isometry on a line",{"problem":"Encode on a line","method":"$k→n$ Clifford isometry","cost":"Two-qubit depth $≤4n+3k−2$","ancillas":"0","key":"$k$ inputs · $n$ outputs"},{wires:'n'}],'k → n qubits','A $2→5$ encoder needs five wires in total.','Two wires hold the input and three start in $|0⟩$. In general, all $n−k$ fresh qubits become outputs. A graph-state construction implements the encoder up to phase on a line.',['2212.06928',25,'Def. 3 & Thm 6']],
+    ['exact','clifford','state',["Stabilizer state on a line",{"problem":"Prepare a stabilizer state","method":"$n$ qubits · nearest-neighbour line","cost":"CX depth $≤n+⌈n/2⌉+3$","time":"$poly(n)$","ancillas":"0"},{wires:'n'}],'n qubits','Allowing the output qubits to change places reduces the bound to $n+3$ CX layers.','Start all $n$ qubits in $|0⟩$ on a line. If each output has a fixed position, the bound includes another $⌈n/2⌉$ layers.',['2612.39560',18,'Thms 6–7 · preprint']],
+    ['exact','clifford-t','isometry',["Isometry search · quantum AND example",{"problem":"Compute a quantum AND","method":"Isometry search · $2→3$ qubits","cost":"4 T gates for this example","ancillas":"0","order":8},{wires:'n',also:['cyclotomic']}],'k → n qubits','The third qubit holds the answer, so the circuit uses three qubits and zero ancillas.','The circuit maps $|x,y,0⟩$ to $|x,y,xy⟩$. The authors found a four-T circuit for this example. For general isometries, A* search with the heuristic in Eq. (28) can minimise T-count up to phase when Cliffords are free.',['2405.19302',22,'Eq. (28), Thm 4.3 & Table 5.2(a)']],
+    ['exact','clifford-t','isometry',["k → n isometry over the ring · k < n",{"problem":"$k→n$ isometry","method":"$k<n$ · derived","cost":"Every matrix entry lies in $ℤ[1/√2,i]$.","ancillas":"0","type":"test","order":9,"key":"$k$ inputs · $n$ outputs"},{wires:'n',also:['cyclotomic']}],'k < n qubits','An unused column lets you fix the determinant without changing the isometry.','Complete the prescribed columns to a unitary with entries in the same ring. Rescale one unused column to make the determinant 1. The $n−k$ wires initialised in $|0⟩$ become outputs. This is a consequence of the unitary synthesis theorem.',['1212.0506',4,'Lemmas 5–6 & Cor. 2']],
+    ['exact','clifford-t','state',["State preparation over the ring",{"problem":"Pure state","method":"$n$ qubits · derived","cost":"Every amplitude lies in $ℤ[1/√2,i]$.","ancillas":"0","type":"test","order":10},{wires:'n',also:['cyclotomic']}],'n qubits','A pure state specifies just one column of a unitary.','For $n≥1$, complete the normalised state vector to a unitary with determinant 1 and entries in the same ring. Applying it to the all-zero input prepares the state exactly. This follows from the isometry criterion.',['1212.0506',4,'Derived from Lemmas 5–6 & Cor. 2']],
+    ['exact','reversible','oracle',["Invertible linear maps · CX only",{"problem":"Minimise CX count","method":"Invertible linear map · all-to-all","cost":"$Θ(n²/log n)$ CX gates in the worst case","time":"$O(n³/log n)$","ancillas":"0","key":"$n$ input bits"},{wires:'n',also:['clifford']}],'Linear maps','One CX can clear a whole block of matching bits in two rows of a binary matrix.','Group rows by their pattern in the current block, then cancel duplicates by adding rows modulo two. With unrestricted connectivity this gives the optimal worst-case gate count up to constant factors.',['quant-ph/0302002',10,'Thm 1']],
+    ['exact','reversible','oracle',["Permutations · X, CX and CCX on n ≥ 4 bits",{"problem":"Permutation on $n≥4$ bits","method":"X, CX and CCX","cost":"An odd permutation needs one spare bit. An even one needs none.","ancillas":"0 if even~1 borrowed if odd","type":"test"},{wires:'from4'}],'Permutations','Swapping just two bit strings requires a spare bit once $n≥4$.','Every X, CX or CCX on these wires induces an even permutation, and together they generate all even permutations. For an odd permutation, one spare bit in any initial state suffices and is restored.',['quant-ph/0207001',9,'Lemma 11, Thm 12 & Cor. 13']],
+    ['exact','local','unitary',["Arbitrary n-qubit unitary",{"problem":"$n$-qubit unitary","method":"Quantum Shannon decomposition","cost":"$O(4ⁿ)$ CX gates","ancillas":"0"},{wires:'n'}],'n qubits','Separate one qubit at a time to turn a large unitary into four smaller ones.','Three rotations controlled by the remaining qubits connect the four subcircuits. The count covers CX gates and assumes arbitrary one-qubit gates are available.',['quant-ph/0406176',14,'Thm 13 & §5.3']],
+    ['exact','local','isometry',["m → n isometry · n > 2",{"problem":"$m→n$ isometry","method":"$n>2$ · column reduction","cost":"$≤2^{m+n}+O(n² 2^m)$ CX gates","ancillas":"0","key":"$m$ inputs · $n$ outputs · $m≤n$"},{wires:'from3'}],'m → n qubits','Only the $2^m$ columns reached by the inputs need a circuit.','Start the $n−m$ new output qubits in $|0⟩$ and reduce the specified columns one by one. Those qubits carry the result, so the circuit needs no workspace beyond its $n$ outputs.',['1501.06911',6,'Thm 2']],
+    ['exact','local','isometry',["Sparse isometry W",{"problem":"Sparse isometry $W$","method":"Householder elimination","cost":"$O(n·nnz(W))$ CX gates","ancillas":"1 clean, 1 borrowed","key":"$n$ output qubits · $nnz(W)$ nonzero entries"},{wires:'n'}],'Sparse maps','The CX bound scales with the number of nonzero entries in the matrix.','A clean qubit lets Householder reflections eliminate columns without introducing nonzeros in the remaining columns. This implementation also borrows and restores one qubit beyond the $n$ outputs.',['2006.00016',3,'Table 1 & Lemma 27']],
+    ['exact','local','state',["State preparation · N output and address bits",{"problem":"Prepare a state","method":"Optional address register","cost":"$O(2^N)$ gates~Depth $O(N+2^N/(N+m))$","ancillas":"$m$ clean","key":"$N$ output and address qubits · $m$ work qubits"},{wires:'n'}],'n qubits','The same circuit can prepare one state or select among $2^k$ states in superposition.','Start the $n$ output qubits at zero and use $k$ address qubits for coherent selection. Setting $k=0$ gives ordinary state preparation, and both size and depth are worst-case optimal up to constants.',['2202.11302',3,'Thms 1–2']],
+    ['exact','qudit-local','state',["Pure state on n qudits · fixed d",{"problem":"Pure state on $n$ qudits","method":"Fixed $d$","cost":"$O(dⁿ)$ two-qudit gates","ancillas":"0","key":"$d$ levels per qudit"},{wires:'n'}],'n qudits','Design the circuit backwards by taking the target state to the all-zero state.','One-qudit gates and singly controlled Householder reflections cancel amplitudes in turn. Reversing the sequence and taking each gate’s adjoint prepares the target without workspace.',['quant-ph/0509161',5,'§5']],
+    ['exact','adaptive','channel',["m → n qubit channel",{"problem":"$m→n$ qubit channel","method":"Measurement and reset","cost":"$max(m+1,n)$ total qubits","key":"$m$ input and $n$ output qubits","ancillas":"0 if $n>m$~1 suffices if $n≤m$"},{wires:'n',also:['local']}],'m → n qubits','If the output is wider than the input, the output register alone has room for the entire computation.','Otherwise, one extra qubit suffices. Measurements, reset and discard let a circuit built from arbitrary one-qubit gates and CX reuse its qubits.',['1609.08103',2,'Measured circuit model']],
+    ['exact','adaptive','channel',["One-qubit channel · randomness and feedback",{"problem":"1-qubit channel","method":"Randomness and feedback","cost":"1 CX and 4 local operations per run","ancillas":"1 measured"},{wires:'1',also:['local']}],'1 → 1 qubit','A classical coin toss selects one of two small circuits for each run.','Couple the input to a qubit prepared in $|0⟩$ with one CX, measure the auxiliary qubit and apply the correction selected by its outcome. Averaging the two branches gives the target channel with at most four one-qubit operations per run.',['1305.2783',3,'Prop. 1']],
+    ['exact','adaptive','channel',["Channel of Kraus rank r ≥ 2",{"problem":"Channel of Kraus rank $r$","method":"$r≥2$ · adaptive readout","cost":"$⌈log₂ r⌉$ rounds","ancillas":"1 resettable probe","key":"$r$ minimum number of Kraus operators"},{wires:'n',dims:anyDimension}],'d → d levels','A single probe can reveal the Kraus label one bit at a time.','Measure and reset the probe after each joint unitary, adapting the next unitary to the record. Discarding the record gives the channel, and each round can cost many elementary gates.',['1611.03463',3,'§III.B & Fig. 2']],
+    ['exact','adaptive','measurement',["Instrument · M outcomes, maximum Kraus rank r",{"problem":"Instrument with $M$ outcomes","method":"Adaptive readout · $M≥2$","cost":"$⌈log₂ M⌉+⌈log₂ r⌉$ rounds","ancillas":"1 resettable probe","key":"$r$ max. Kraus rank per outcome"},{wires:'n',dims:anyDimension}],'Instruments','Keep the measurement outcome together with the corresponding quantum state.','For $M≥2$, the first $⌈log₂ M⌉$ probe readings encode the outcome. Up to $⌈log₂ r⌉$ further adaptive readings resolve the Kraus label within that outcome and can then be discarded.',['1611.03463',10,'§IV.E · instrument construction']],
+    ['exact','adaptive','measurement',["N-outcome POVM",{"problem":"$N$-outcome POVM","method":"Adaptive binary tree","cost":"$≤⌈log₂ N⌉$ rounds","ancillas":"1 resettable probe"},{wires:'n',dims:anyDimension}],'POVMs','A three-outcome measurement needs at most two yes-or-no readings of the same probe.','For any finite-dimensional system, each probe result selects the next joint unitary in a binary tree. The guarantee covers the outcome probabilities and leaves the post-measurement state unspecified.',['0712.2665',3,'§IV, Eqs. (6a–b)']],
+    ['exact','adaptive','measurement',["POVM with postselection",{"problem":"POVM with postselection","method":"Dimension $d$","cost":"Success $≥1/d$ without ancillas, $≥1/8$ with one ancillary qubit.","type":"test"},{wires:'n',dims:anyDimension}],'Postselection','One extra qubit gives a success guarantee that stays constant as the system grows.','Choose a projective measurement at random and reject trials marked as failures. Among successful trials the outcome distribution is exactly that of the requested finite POVM.',['1807.08449',3,'Thm 1'],['2501.09339',4,'Result 1']],
+    ['exact','access','block',["Overlap matrix block encoding",{"problem":"Overlap block encoding","method":"State-preparation oracles","cost":"One call each to $L†$ and $R$","ancillas":"$a$ block qubits","key":"$L,R$ state-preparation unitaries"},{wires:'n'}],'Overlaps','Two state-preparation circuits encode the whole matrix of pairwise overlaps.','Let $L$ and $R$ prepare $|ψ_i⟩$ and $|φ_j⟩$ from basis labels and $a$ zero qubits. Apply $R$ then $L†$ to obtain entries $⟨ψ_i|φ_j⟩$ in the block where those qubits start and end at zero.',['1806.01838',43,'Lemma 47']],
+    ['approximate','clifford-t','state',["Pure n-qubit state",{"problem":"Pure state","method":"$n$ qubits · vector error","cost":"$O(√(2ⁿL)+L)$ T gates","ancillas":"$O(√(2ⁿL)+L)$","order":21,"key":"$L=log(1/ε)$ · $ε$ vector error"},{wires:'n',also:['cyclotomic']}],'Pure states','Prepare the amplitude magnitudes first, then add their phases with a diagonal circuit.','From all zeros, the circuit reaches Euclidean vector error at most $ε$ and resets its ancillas exactly. The worst-case lower bound matches even for expected T count with adaptive measurements and trace-distance error.',['2411.04790',3,'Thms 1.1 & 4.1']],
+    ['approximate','clifford-t','state',["Rank-r mixed state · N = n + ⌈log₂ r⌉",{"problem":"Mixed state of rank $r$","method":"$n$ qubits · purification","cost":"$O(√(2^q L)+L)$ T gates","ancillas":"$q−n$ purifying wires plus workspace","order":22,"key":"$q=n+⌈log₂ r⌉$ · $L=log(1/ε)$"},{wires:'n',also:['cyclotomic']}],'Mixed states','Rank determines how many extra qubits you need to purify a mixed state.','Prepare a pure state on $q$ qubits with vector error at most $ε$. Discard the $q−n$ purifying qubits. The remaining $n$ qubits have trace distance at most $ε$ from the target. This bound follows from pure-state preparation.',['2411.04790',3,'From Thm 1.1 by purification']],
+    ['approximate','clifford-t','isometry',["Isometry · K columns in dimension N, error per column",{"problem":"Isometry with $K$ columns","method":"Dimension $N$ · per column","cost":"$Õ(K√N)$ T gates","ancillas":"$Õ(√N)$","order":20,"key":"$N=2ⁿ$ rows · $Õ$ hides log factors"},{wires:'n',also:['cyclotomic']}],'K columns','If only the first $K$ columns matter, you need just $K$ Householder reflections and a diagonal phase correction.','The Euclidean error is at most $ε$ per specified orthonormal column but can be larger on superpositions. The circuit uses an embedding qubit and can borrow extra workspace to save T gates. The omitted factors are logarithmic in $N$ and $1/ε$.',['1812.00954',6,'§4 & Table 1']],
+    ['approximate','clifford-t','oracle',["Toffoli · averaged channel, ℓ = ⌈log₂(4/ε)⌉",{"problem":"Multi-controlled Toffoli","method":"Averaged channel · $ℓ=⌈log₂(4/ε)⌉$","cost":"$8ℓ−8$ T gates per branch~$n≥⌈3ℓ/2⌉$","ancillas":"0","order":19,"key":"$n−1$ controls · $ε$ error of the averaged channel"},{wires:'large',also:['cyclotomic']}],'Toffoli','Above the stated threshold, the T-count bound depends only on the allowed error.','For $0<ε<1$, sample a fresh circuit on each call and compute parities on the controls themselves. Every branch runs without measurements, and the averaged channel is within diamond distance $ε$.',['2610.38189',13,'Thm 11 · preprint']],
+    ['approximate','adaptive','channel',["One-qubit channel · output trace-norm error",{"problem":"1-qubit channel","method":"Randomness and feedback","cost":"1 CX and $O(log^{3.97}(1/ε))$ local gates","time":"$O(log^{3.97}(1/ε))$","ancillas":"1 measured","key":"$ε$ maximum output trace-norm error"},{wires:'1'}],'1 → 1 qubit','Higher precision increases the number of local gates while the circuit still uses just one CX.','Randomly select a circuit, compile its local operations in a finite Solovay–Kitaev basis and use measurement feedback. The trace-norm guarantee holds for every input state without a reference system.',['1305.2783',4,'Prop. 3 & Eq. (10)']],
+    ['approximate','adaptive','measurement',["N-outcome POVM · binary tree",{"problem":"$N$-outcome POVM","method":"Binary tree · derived","cost":"$≤⌈log₂ N⌉$ rounds with approximate joint gates","ancillas":"1 resettable probe","key":"$ε$ allowed error in outcome probabilities"},{wires:'n'}],'POVMs','Divide the allowed error by the depth of the tree, even when the tree has many branches.','For a fixed qubit POVM with $N≥2$, approximate each joint unitary up to phase to operator error $ε/⌈log₂ N⌉$ in a finite inverse-closed gate set dense up to phase. Trace-distance contractivity bounds the total variation error of the outcomes by $ε$.',['0712.2665',3,'Binary tree · §IV'],['2306.13158',2,'Thms 1.1–1.2']],
+    ['approximate','access','block',["Sparse matrix block encoding",{"problem":"Sparse block encoding","method":"At most $r$ nonzeros per row and $c$ per column","cost":"4 oracle calls · scale $√(rc)$","ancillas":"$w+3$ block qubits plus workspace","key":"$2^w×2^w$ matrix"},{wires:'n'}],'Sparse matrices','The normalisation depends on the number of nonzeros per row and column, even for an exponentially large matrix.','For $|A_{ij}|≤1$, query the row and column index oracles once each and the exact $b$-bit entry oracle twice. The zero block $U_{00}$ satisfies $‖A−√(rc)U_{00}‖≤ε$ in operator norm.',['1806.01838',43,'Lemma 48']],
     // Counting CNOT layers differs from counting CNOT gates.
-    ['exact','clifford','unitary',["Clifford depth · all-to-all","(4 + o(1)) n/log₂ n CX layers",{wires:'n'}],'n qubits','Worst case up to phase with disjoint CX layers and free one-qubit Cliffords. No ancillas or measurements.','The leading constant is tight. A randomised compiler achieves the upper bound in expected polynomial time.',['2612.11583',4,'Thm 3.1 · preprint']],
-    ['exact','clifford','unitary',["CZ networks · all-to-all","(1 + o(1)) n/log₂ n CX layers",{wires:'n'}],'n qubits','Any product of CZ gates, compiled with disjoint CX layers and free one-qubit Cliffords. No ancillas or measurements.','This is the asymptotically tight worst-case CX depth.',['2612.11583',4,'Thm 3.1 · preprint']],
-    ['exact','reversible','oracle',["Linear maps · all-to-all CX depth","(2 + o(1)) n/log₂ n CX layers",{wires:'n',also:['clifford']}],'n bits','Invertible binary linear maps using disjoint CX layers only. No ancillas or measurements.','This is the asymptotically tight worst-case depth in the CX-only library.',['2612.11583',4,'Thm 3.1 · preprint']],
-    ['exact','clifford','state',["Stabilizer state · all-to-all depth","(1 + o(1)) n/log₂ n CX layers",{wires:'n'}],'n qubits','Prepare a pure stabilizer state from zeros. Allow disjoint CX layers and free local Cliffords, without ancillas or measurements.','The leading constant is tight in the worst case.',['2612.11583',4,'Thm 3.1 · preprint']],
-    ['exact','clifford','state',["Stabilizer state via a graph G","|E(G)| CZ gates",{wires:'n'}],'n qubits','Any pure stabilizer state up to phase. Choose a locally Clifford-equivalent graph state with unrestricted connectivity.','Prepare |+⟩ on every vertex, apply CZ on each edge and undo the local change of basis. This gives at most n(n − 1)/2 CZ gates without ancillas.',['quant-ph/0308151',3,'Thm 1'],['quant-ph/0307130',3,'Eqs. (9)–(10)']],
-    ['exact','clifford','isometry',["Clifford isometries · Choi test","Pure stabilizer Choi state",{wires:'n'}],'m → n qubits','An isometric channel with m ≤ n, up to phase on its isometry.','It has a Clifford implementation with n − m fresh outputs exactly when its normalised Choi state is a pure stabilizer state.',['2311.06133',8,'Thm 3']],
-    ['exact','clifford','channel',["Non-adaptive Clifford channels","Stabilizer projector Choi test",{wires:'n'}],'Qubit channels','Allow a Clifford dilation with fresh qubits and discard, without classical feedback.','The normalised Choi state must be a stabilizer code projector divided by its rank, and this suffices. Up to input and output Cliffords, combine identity, dephasing, discard and preparation of |0⟩ or the maximally mixed qubit.',['2311.06133',9,'Thms 4 & 7']],
-    ['exact','clifford-t','unitary',["One qubit · minimum T-count","k T gates for Bloch denominator exponent k",{wires:'1',also:['cyclotomic']}],'1 qubit','For a representable target up to phase, take the least k ≥ 0 such that multiplying its Bloch rotation matrix by (√2)ᵏ gives entries in ℤ[√2].','The minimum T-count is k. For k > 0 the normalisation uses O(k) arithmetic operations. At k = 0 the operation is Clifford.',['1312.6584',5,'Thm 5.1, Lemma 4.10 & Cor. 3.1']],
-    ['exact','clifford-t','unitary',["n qubits · reflection synthesis","O(4ⁿ n κ) gates",{wires:'n',also:['cyclotomic']}],'n qubits','Every entry of U has a common denominator (√2)<sup>κ</sup> with κ ≥ 1 and numerator in ℤ[√2, i].','The reflection construction uses at most two ancillary qubits. The bound counts all gates.',['1306.3200',1,'Thm 2']],
-    ['exact','clifford-t','isometry',["m → n isometry · reflection synthesis","O(n 2<sup>m+n</sup>(κ + 1)) gates",{wires:'n',also:['cyclotomic']}],'m ≤ n qubits','Column entries have common denominator (√2)<sup>κ</sup> over ℤ[√2, i]. Allow two work qubits in addition to the n output wires.','Derived bound. Keep just the 2ᵐ reflections with normals (|1,j⟩ − |0⟩|uⱼ⟩)/√2 for the specified columns uⱼ. Their orthogonality lets each map |1,j⟩ to |0⟩|uⱼ⟩ independently.',['1306.3200',2,'From Lemmas 1–2']],
-    ['exact','clifford-t','unitary',["Repeat-until-success · entries in ℚ(ζ₈)","≤ 2 zeroed ancillas per attempt",{wires:'n',also:['adaptive','cyclotomic']}],'n qubits','A unitary over ℚ(ζ₈), up to phase. Allow measurement and restart.','This sufficient condition gives an exact success branch. Failure acts as the identity up to phase, so the circuit can be retried. The number of attempts is unbounded.',['1404.5320',13,'Cor. 21']],
-    ['approximate','clifford-t','unitary',["General n-qubit unitaries · Frobenius error","O(4ⁿ n(n + log(1/ε))) gates",{wires:'n',also:['cyclotomic']}],'n qubits','Arbitrary target with Frobenius distance at most ε.','Approximate the reflection vectors and synthesise the resulting circuit using at most two ancillary qubits. This counts all gates.',['1306.3200',1,'Thm 1']],
-    ['approximate','clifford-t','unitary',["Block flattening · L = n + log₂(1/ε)","O(n 2<sup>5n/4</sup> L<sup>5/8</sup>) T gates",{wires:'from2',also:['cyclotomic']}],'n qubits','Arbitrary unitary with certified entry approximations at any precision, 0 < ε < 1/2 and L ≤ 2ⁿ.','Use O(2ⁿ√L) clean ancillas. Operator-norm error on inputs with zeroed workspace includes the error in returning that workspace.',['2608.17846',1,'v2 · Thm I.1 & Def. II.1']],
-    ['approximate','clifford-t','unitary',["Block-sparse simulation · N = 2ⁿ, L = n + log₂(1/ε)","O(n³(N<sup>8/7</sup>L<sup>3/7</sup> + NL)) T gates",{wires:'large',also:['cyclotomic']}],'n qubits','Any unitary for sufficiently large n, 0 < ε < 1/2 and L ≤ N.','Use O(nN) clean ancillas. Operator-norm error on inputs with zeroed workspace includes the error in returning that workspace.',['2610.18589',11,'Thm 4 & Def. 1 · preprint']],
-    ['exact','clifford-v','unitary',["Pauli+V · projective one-qubit synthesis","≤ L V gates for a norm 5<sup>L</sup> representation",{wires:'1'}],'1 qubit','Restrict free gates to Paulis. Look for an integer L ≥ 0 and a representative 5<sup>−L/2</sup>(aI + ibX + icY + idZ) with integer a, b, c, d and a² + b² + c² + d² = 5<sup>L</sup>.','Such a representation exists exactly for the attainable projective targets. Factoring it gives a circuit with at most L V gates.',['1303.1411',3,'Thms 1–2']],
-    ['approximate','clifford-v','unitary',["Axial rotations · randomised search","≤ 4 log₅(1/ε) + O(1) V gates",{wires:'1'}],'1 qubit','A Z rotation for sufficiently small ε, with error √(1 − |tr(UV†)|/2) for target U and approximation V.','Under Conjecture 1 the search runs in expected time polynomial in log(1/ε). The cost counts V gates only.',['1303.1411',6,'Problem 1, Conj. 1 & Thm 3']],
-    ['exact','cyclotomic','unitary',["One qubit · diagonal phase, 4 divides m","Exactly the mth roots of unity",{wires:'1',also:['clifford-t']}],'1 qubit','A target diag(1, z), with phase generator P<sub>m</sub> and no ancillas. For Clifford+T set m = 8.','The target is attainable exactly when z ∈ μ<sub>m</sub>. For m = 2ᵃs with s odd the ring admits further unit-modulus elements precisely when no t > 0 has 2ᵗ ≡ −1 modulo s.',['1501.04944',12,'Thm 5.2 & Cor. 5.4']],
-    ['exact','toffoli-hadamard','unitary',["Three qubits · parity reduction","O(k) gates for minimal exponent k > 0",{wires:'3'}],'3 qubits','Orthogonal U = M/(√2)ᵏ with M integral and minimal k > 0.','Reducing row and column parity patterns needs O(k) generators. At fixed width each has constant gate cost. Signed permutations at k = 0 take O(1) gates.',['2305.11305',12,'§5.3, Prop. 11']],
-    ['exact','cnot-dihedral','unitary',["Parity networks · Gray-Synth","Heuristic CX count",{wires:'n'}],'n qubits','Given a phase polynomial and an invertible linear output map. For CNOT-dihedral use rotations by multiples of 2π/m.','Generate the required parities, insert the phases and correct the final linear map. This specialisation preserves the operator up to phase with no CX optimality guarantee.',['1712.01859',12,'Alg. 1 & Example 4.2']],
-    ['exact','cnot-dihedral','unitary',["Dyadic phases · order 2ᵏ, k ≥ 2","Parity weights ≤ min(n, k)",{wires:'n'}],'n qubits','Start with a representable circuit. For weight j use parity phase exponents modulo 2<sup>k−j+1</sup>.','Normalise the phases and append the linear ladder. The affine extension also tracks the translation and a scalar for exact equality.',['2612.09396',11,'Defs. 5.1, 5.5 & Lemmas 8.2–8.3']],
-    ['exact','cnot-dihedral','unitary',["Disjoint CCZ gates · no Hadamards","Minimum 6m + 1 T gates",{wires:'triples'}],'m ≥ 1 triples','A layer of m disjoint CCZ gates. Restrict to CX and T with free diagonal Cliffords, optional clean ancillas and no measurements.','The construction and lower bound agree in this restricted library. Optimality with arbitrary intermediate Cliffords is a separate question.',['2610.01024',22,'v3 · Cor. 13 & Thm 35']],
-    ['exact','qutrit-t','unitary',["Controlled qutrit circuits · k controls","O(N k<sup>3.585</sup>) gates",{wires:'from2',also:['cyclotomic']}],'k ≥ 1 controls','An N-gate word in CX, S, H and T with the paper’s scalar convention. Activate it when every control is in |2⟩.','The controlled circuit uses the same library without ancillas.',['2204.00552',11,'§3.4, Thm 1']],
-    ['exact','qutrit-r','unitary',["One qutrit · reflection library","Ring test and synthesis algorithm",{wires:'1'}],'1 qutrit','Use Clifford gates and the reflection R. The ring is ℤ[ζ₃, 1/(1 − ζ₃)].','Exactly the 3 × 3 unitaries over this ring have such a circuit. Column reduction gives a decomposition.',['2311.08696',15,'Cor. 5.8 & Alg. 1']],
-    ['approximate','qutrit-r','state',["Two nonzero amplitudes · conditional","≤ 4 log₃(1/ε) + O(log log(1/ε)) R gates",{wires:'n',also:['qutrit-t','cyclotomic']}],'n qutrits','At most two nonzero computational amplitudes. Assume Conjecture 29 and sufficiently small vector error ε.','Prepare from zero with the stated reflection count. Replacing each R by 39 T gates gives at most 156 log₃(1/ε) + O(log log(1/ε)) T gates with one reusable borrowed qutrit.',['1504.03383',6,'Lemmas 11–12 & Conj. 29'],['2202.09235',9,'Thm 22 & discussion']],
-    ['approximate','qutrit-r','unitary',["General position · conditional, fixed n","O<sub>n</sub>(log(1/ε)) R or T gates",{wires:'n',also:['qutrit-t','cyclotomic']}],'n qutrits','A unitary in U(3ⁿ) in general position up to phase. Assume Conjecture 29 and sufficiently small ε.','The metaplectic construction needs no ancillas. Substituting 39 T gates per R yields the same asymptotic T-count with one reusable borrowed qutrit.',['1504.03383',8,'Thm 21 & Conj. 29'],['2202.09235',9,'Thm 22 & discussion']],
-    ['exact','qudit-t','unitary',["Cubic phases · Fourier-free circuits","≤ m nontrivial cubic powers",{wires:'n'}],'Prime d ≥ 5','Use Z, quadratic S, cubic M powers, nonzero field multipliers and SUM. Supply a decomposition of the homogeneous cubic part into m weighted cubes of linear forms.','Compute the linear forms and apply the corresponding cubic powers. The bound excludes the cost of finding a minimum decomposition.',['1902.05634',5,'Lemma 2 & App. A']],
-    ['exact','qudit-t','unitary',["Zero-controlled shift · odd prime d","2d − 1 phase gates",{wires:'2',dims:['qutrit','qudit'],also:['cyclotomic',['qutrit-t','qutrit']]}],'2 qudits','Write D|j⟩ = ζ<sub>d²</sub><sup>j</sup>|j⟩. At d = 3 this is qutrit T up to a Clifford.','With Cliffords and 2d − 1 uses of D or its inverse, add 1 to the target modulo d on control 0, up to global phase. The shorter d-gate variant leaves a control-dependent phase.',['2304.12504',4,'Eq. (11) & Prop. 3.4']],
-    ['exact','qudit-t','state',["W state · N = dⁿ, fixed odd prime d","O(N) linear phases in n spread layers",{wires:'power',dims:['qutrit','qudit'],also:['cyclotomic',['qutrit-t','qutrit']]}],'N qudits','Prepare the N-qubit W state in the |0⟩, |1⟩ subspaces. Use Cliffords and D|j⟩ = ζ<sub>d²</sub><sup>j</sup>|j⟩.','Spread one excitation recursively, up to global phase. For d = 3 the phase is T up to a Clifford and W₃ takes three T gates.',['2304.12504',7,'Prop. 3.14 & Cor. 3.7']],
-    ['approximate','qudit-t','unitary',["One qudit · linear phase of order s","Dense exactly when s does not divide p",{wires:'1',dims:['qutrit','qudit'],also:['cyclotomic',['qutrit-t','qutrit']]}],'Odd prime p','Adjoin |j⟩ ↦ ζ<sub>s</sub><sup>j</sup>|j⟩ to the full Clifford group. The qutrit T case has p = 3 and s = 9.','The divisibility test characterises single-qudit universality up to phase for prime dimension. The composite case has different conditions.',['2512.20787',11,'Prop. 15 & Cor. 28']],
-    ['approximate','qudit-t','unitary',["One qudit · fixed odd prime p","O(log(1/ε)) gates · existence only",{wires:'1',dims:['qutrit','qudit'],also:['cyclotomic',['qutrit-t','qutrit']]}],'1 qudit','Take finite Clifford representatives, a fixed algebraic non-Clifford gate and inverses. Examples are qutrit T, linear phases of order pᵏ for k ≥ 2 and cubic T for p ≥ 5.','Derived bound. After choosing determinant-one representatives, density and a spectral gap imply short approximations up to phase without ancillas. This gives no efficient search algorithm.',['2512.20787',11,'Cors. 27–28'],['1108.6264',2,'Thm 1'],['quant-ph/0111031',3,'Thm 1'],['2306.13158',4,'§2.2']],
-    ['exact','qudit-shift','oracle',["Permutations · fixed odd d ≥ 3","O(n dⁿ) controlled shifts",{wires:'n',also:['reversible']}],'n dits','Any permutation at odd local dimension, including composite d.','Use zero-controlled cyclic shifts with O(n) initially zero ancillas. No Fourier gates are needed.',['2307.10095',3,'Thm 2.1']],
-    ['approximate','qudit-shift','unitary',["Odd prime dimension · shift and H","Approximate universality with ancillas",{wires:'n'}],'n qudits','Use the zero-controlled cyclic shift and the Fourier gate H in odd prime dimension.','With ancillas this library can deterministically approximate any qudit computation to arbitrarily small error. This statement gives no gate-count bound.',['2307.10095',3,'Thm 2.3']],
-    ['exact','reversible','oracle',["Permutations · transposition library, fixed d ≥ 3","O(n dⁿ) gates",{wires:'n',dims:['qutrit','qudit'],also:[['qutrit-t','qutrit'],['cyclotomic','qutrit']]}],'n dits','Use one-dit transpositions and a zero-controlled swap of levels 0 and 1.','Every permutation needs at most one borrowed dit for even d and none for odd d. At d = 3 this yields an ancilla-free O(n 3ⁿ) qutrit Clifford+T circuit.',['2303.12979',6,'§IV.B, Thm IV.2']],
-    ['exact','local','unitary',["Two-qubit gates · fixed wires","≤ 3 CX and 15 one-qubit rotations",{wires:'2'}],'2 qubits','Arbitrary two-qubit unitary up to phase with continuous Y and Z rotations and CX. No ancillas.','Three CX gates suffice. SWAP requires three when wire labels are fixed.',['quant-ph/0308006',4,'Thms 5–6']],
-    ['exact','local','unitary',["General unitary · m ancillary qubits","O(n 2ⁿ + 4ⁿ/(m + n)) depth",{wires:'n'}],'n qubits','Any n-qubit unitary with arbitrary one-qubit gates, CX and 0 ≤ m ≤ 2ⁿ ancillas.','The construction uses O(4ⁿ) gates and trades workspace for depth.',['2108.06150',4,'Thm 5']],
-    ['exact','qudit-local','unitary',["General unitary · fixed d ≥ 3","O(d<sup>2n</sup>) two-qudit gates",{wires:'n',dims:['qutrit','qudit']}],'n qudits','Allow arbitrary one- and two-qudit gates and one clean ancillary qudit.','Multi-controlled operations give this size bound for any unitary in dimension dⁿ.',['2303.12979',6,'Thm IV.1']],
-    ['exact','qudit-local','isometry',["K prescribed columns · fixed d","O(K dⁿ) two-qudit gates",{wires:'n'}],'n qudits','Supply K orthonormal columns. Use arbitrary one-qudit gates and controlled increment. For an m → n isometry take K = dᵐ and initialise n − m output wires.','Derived cost. Apply one Householder transformation per column at O(dⁿ) two-qudit gates each and correct residual diagonal phases on the same n wires.',['quant-ph/0509161',14,'§§5, 6.2 & 7.2']],
-    ['exact','qudit-local','channel',["Channel with r Kraus operators · fixed d","O(r d<sup>m+n</sup>) two-qudit gates",{wires:'n'}],'m → n qudits','Given Kraus operators Aⱼ with ∑ⱼ Aⱼ†Aⱼ = I, let t = ⌈log<sub>d</sub> r⌉. Use arbitrary one-qudit gates and controlled increment.','Derived bound. Synthesise the isometry ∑ⱼ Aⱼ ⊗ |j⟩ on n + t wires, initialising n + t − m fresh wires. Discarding the t register wires implements the channel.',['1611.03463',2,'§II, Eqs. (1)–(2)'],['quant-ph/0509161',14,'§7.2']],
-    ['exact','adaptive','measurement',["One-qubit POVM · N ≥ 2 outcomes","O(N²) gates and ⌈log₂ N⌉ ancillas",{wires:'1',also:['local']}],'1 qubit','Use arbitrary single-qubit gates and CX with final readout.','N − 1 coherent binary modules implement the measurement. An extra ⌈log₂ N⌉ − 1 ancillas reduce the gate bound to O(N log N).',['2001.04749',3,'§II & App. B']],
-    ['exact','local','block',["Dense matrix · uncompressed FABLE","O(N²) gates · scale N",{wires:'n',also:['access']}],'N = 2ⁿ','Given all entries of a real or complex N × N matrix A with |aᵢⱼ| ≤ 1. Use continuous single-qubit rotations and CX.','With n + 1 auxiliary qubits the zero block is A/N. Thresholding rotations introduces approximation and is omitted here.',['2205.00081',3,'Thm 1 & §IV']],
-    ['approximate','adaptive','unitary',["Clifford+CS · repeat-until-success","One ancilla · first-step success ≥ 1 − p",{wires:'1'}],'1 qubit','For U in SU(2), choose 0 < p < 1 and 0 < ε < 2. Allow measurement and feedback.','Synthesise a 4 × 2 isometry over ℤ[i, 1/(1 + i)] for the first attempt. On success the operator error is at most ε. Failure calls for an updated target or fallback.',['2604.20033',4,'§§2.5 & 3.1']],
-    ['approximate','clifford-t','oracle',["Sparse QROM · s nonzero m-bit words","O(min{s, √(sm)}) T gates",{wires:'from3',also:['adaptive','access','cyclotomic']}],'2ⁿ addresses','s ≥ 2 and m ≥ 2. Adaptive Clifford+T with classical randomness, for fixed 0 < ε < 1/128.','The averaged channel has diamond-norm error at most ε. Each random choice uses the stated T bound with O(m + log s + min{s, √(sm)}) ancillary qubits.',['2607.28260',21,'Thm 3.4']],
-    ['approximate','clifford-t','state',["Sparse pure state · L = log(1/ε)","O(min{s, √(s log(2<sup>n+1</sup>/s))} + √(sL) + L) T gates",{wires:'n',also:['cyclotomic']}],'n qubits','At most s nonzero amplitudes in the computational basis, 1 ≤ s ≤ 2ⁿ and 0 < ε < 1.','The preparation achieves trace distance at most ε by encoding the support and loading the amplitudes.',['2607.28260',23,'Thm 4.2']],
-    ['approximate','clifford-t','block',["Sparse block encoding · L = log(1/ε)","O(√(2ⁿs(n + L)) + L) T gates",{wires:'n',also:['access','cyclotomic']}],'2ⁿ × 2ⁿ matrices','At most s nonzero entries per row and column of A, with |aᵢⱼ| ≤ 1, 1 ≤ s ≤ 2ⁿ and 0 < ε < 1. Let α = 2 · 2<sup>⌈log₂ s⌉</sup>.','Use O(n + log(s/ε)) block qubits for ‖A − αU₀₀‖ ≤ ε in operator norm. The T bound applies to controlled and uncontrolled use.',['2607.28260',30,'Lemma 4.6 & Thm 4.7']],
-    ['approximate','clifford-t','block',["Real matrix · pre-rotated construction","O(log N + log(α/ε)) T-depth",{wires:'n',also:['access','cyclotomic']}],'N = 2ⁿ','Nonzero real N × N matrix A supplied classically, α = ‖A‖<sub>F</sub> and 0 < ε < α.','O(N²) qubits suffice for operator error ‖A − αU₀₀‖ ≤ ε. The depth counts layers of T gates.',['2206.03505',3,'Table I & Eqs. (48)–(49)']]
+    ['exact','clifford','unitary',["Clifford depth · all-to-all",{"problem":"Minimise CX depth","method":"$n$-qubit Clifford · all-to-all","cost":"$(4+o(1))n/log₂ n$ CX layers","time":"Expected $poly(n)$","ancillas":"0","key":"Worst case · $o(1)→0$ as $n$ grows"},{wires:'n'}],'n qubits','For large circuits the leading factor of four is optimal in the worst case.','The randomised compiler returns a circuit in expected polynomial time. A layer can use any disjoint pairs. Single-qubit Cliffords are free, measurements are excluded and global phase is ignored.',['2612.11583',4,'Thm 3.1 · preprint']],
+    ['exact','clifford','unitary',["CZ networks · all-to-all",{"problem":"Compile a CZ network","method":"$n$ qubits · all-to-all","cost":"$(1+o(1))n/log₂ n$ CX layers","time":"Expected $poly(n)$","ancillas":"0","key":"Worst case · $o(1)→0$ as $n$ grows"},{wires:'n'}],'n qubits','For CZ networks the leading constant in the worst-case CX depth drops from four to one.','The randomised compiler uses disjoint CX gates in each layer, with any pair allowed. Single-qubit Cliffords are free and there are no measurements. The worst-case lower bound matches the leading term.',['2612.11583',4,'Thm 3.1 · preprint']],
+    ['exact','reversible','oracle',["Linear maps · all-to-all CX depth",{"problem":"Minimise CX depth","method":"Invertible linear map · all-to-all","cost":"$(2+o(1))n/log₂ n$ CX layers","time":"Expected $poly(n)$","ancillas":"0","key":"$n$ bits · $o(1)→0$ as $n$ grows"},{wires:'n',also:['clifford']}],'n bits','Disjoint CX gates can run at once, so the scheduling problem is to minimise the number of layers.','With unrestricted connectivity, the preprint gives a matching worst-case lower bound for circuits using only CX gates, with no measurements or extra wires.',['2612.11583',4,'Thm 3.1 · preprint']],
+    ['exact','clifford','state',["Stabilizer state · all-to-all depth",{"problem":"Prepare a stabilizer state","method":"$n$ qubits · all-to-all","cost":"$(1+o(1))n/log₂ n$ CX layers","time":"Expected $poly(n)$","ancillas":"0","key":"Worst case · $o(1)→0$ as $n$ grows"},{wires:'n'}],'n qubits','Preparing a stabilizer state from zeros has the same leading CX depth as compiling a CZ network.','The randomised compiler uses disjoint pairs, free single-qubit Cliffords and no measurements. Any pair can interact. The leading constant is optimal in the worst case.',['2612.11583',4,'Thm 3.1 · preprint']],
+    ['exact','clifford','state',["Stabilizer state via a graph G",{"problem":"Prepare a stabilizer state","method":"Graph-state construction","cost":"One CZ per edge","ancillas":"0"},{wires:'n'}],'n qubits','Draw one vertex per qubit. Each edge costs one CZ gate.','Choose a graph state equivalent to the target under single-qubit Cliffords. Prepare each vertex in $|+⟩$, apply CZ along every edge, then change the local bases. With all pairs available this costs at most $n(n−1)/2$ CZ gates.',['quant-ph/0308151',3,'Thm 1'],['quant-ph/0307130',3,'Eqs. (9)–(10)']],
+    ['exact','clifford','isometry',["Clifford isometries · Choi test",{"problem":"Test a Clifford isometry","method":"$m→n$ qubits","cost":"The Choi state is a pure stabilizer state.","ancillas":"0","type":"test","key":"$m$ inputs · $n$ outputs · $m≤n$"},{wires:'n'}],'m → n qubits','You can test a Clifford encoder by testing one state.','Apply the isometry to one half of each of $m$ Bell pairs to form its Choi state. If that state is a pure stabilizer state, $n−m$ fresh outputs in $|0⟩$ suffice. The test is exact up to global phase.',['2311.06133',8,'Thm 3']],
+    ['exact','clifford','channel',["Non-adaptive Clifford channels",{"problem":"Clifford channel","method":"No feedback","cost":"The Choi state is a stabilizer code projector divided by its rank.","ancillas":"Fresh qubits allowed","type":"test"},{wires:'n'}],'Qubit channels','Testing one state tells you whether a feedback-free Clifford circuit exists.','Apply the channel to one half of each input Bell pair. The resulting Choi state must equal the projector onto a stabilizer code divided by its rank. This condition also suffices without classical feedback.',['2311.06133',9,'Thms 4 & 7']],
+    ['exact','clifford-t','unitary',["One qubit · minimum T-count",{"problem":"1-qubit unitary","method":"Bloch rotation $B$","cost":"$k$ T gates · optimal","time":"$O(k)$ arithmetic operations for $k>0$","ancillas":"0","order":1,"key":"Least $k$ making all entries of $(√2)^k B$ lie in $ℤ[√2]$","term":"bloch"},{wires:'1',also:['cyclotomic']}],'1 qubit','Read the optimal T-count directly from the rotation of the Bloch sphere.','Use the $3×3$ real rotation $B$ induced by the target. Find the smallest $k≥0$ such that $(√2)^k B$ has entries in $ℤ[√2]$. For a reachable target, this gives the minimum T-count up to global phase. Hadamard has $k=0$ and T has $k=1$.',['1312.6584',5,'Thm 5.1, Lemma 4.10 & Cor. 3.1']],
+    ['exact','clifford-t','unitary',["n qubits · reflection synthesis",{"problem":"$n$-qubit unitary with entries in $ℤ[1/√2,i]$","method":"Householder reflections","cost":"$O(4ⁿnκ)$ total gates","time":"$poly(2ⁿ,4ⁿnκ)$","ancillas":"≤ 2","order":4,"key":"$(√2)^κ$ = common denominator of $U$","term":"matrix"},{wires:'n',also:['cyclotomic']}],'n qubits','Two spare qubits let you build the unitary with one reflection per column.','One qubit selects the two halves of the enlarged space. The second helps implement each reflection. Choose an integer $κ≥1$ so that every entry of $(√2)^κ U$ lies in $ℤ[√2,i]$.',['1306.3200',1,'Thm 2'],['liTwoQubit',null,'Table I · time estimate']],
+    ['exact','clifford-t','isometry',["m → n isometry · reflection synthesis",{"problem":"$m→n$ isometry with entries in $ℤ[1/√2,i]$","method":"Reflections · derived","cost":"$O(n2^{m+n}(κ+1))$ total gates","ancillas":"≤ 2","order":7,"key":"$m$ inputs · $n$ outputs · common denominator $(√2)^κ$","term":"rect"},{wires:'n',also:['cyclotomic']}],'m ≤ n qubits','An isometry needs only the reflections for its $2^m$ specified columns.','For each column $u_j$, use the reflection with normal $(|1,j⟩−|0⟩|u_j⟩)/√2$. The normals are mutually orthogonal. Two work qubits beyond the $n$ outputs suffice if $(√2)^κ U$ has entries in $ℤ[√2,i]$ for $κ≥0$.',['1306.3200',2,'From Lemmas 1–2']],
+    ['exact','clifford-t','unitary',["Repeat-until-success · entries in ℚ(ζ₈)",{"problem":"Unitary with entries in $ℚ(ζ₈)$","method":"Repeat until success","cost":"Exact on success, unbounded retries","ancillas":"≤ 2 per attempt","order":6,"key":"$ζ₈=e^{iπ/4}$"},{wires:'n',also:['adaptive','cyclotomic']}],'n qubits','A failed attempt leaves the input intact up to phase, so you can try again.','Entries in $ℚ(ζ₈)$ suffice for an exact success branch up to global phase. A measurement tells you whether it succeeded. There is no fixed limit on the number of attempts.',['1404.5320',13,'Cor. 21']],
+    ['approximate','clifford-t','unitary',["General n-qubit unitaries · Frobenius error",{"problem":"General unitary","method":"$n$ qubits · reflections","cost":"$O(4ⁿn(n+L))$ total gates","ancillas":"≤ 2","order":18,"key":"$L=log(1/ε)$ · $ε$ Frobenius error"},{wires:'n',also:['cyclotomic']}],'n qubits','With just two spare qubits, you can approximate an arbitrary unitary by a sequence of reflections.','Round the reflection vectors to values that admit exact Clifford+T synthesis. The final Frobenius error is at most $ε$, and the gate count includes every Clifford gate.',['1306.3200',1,'Thm 1']],
+    ['approximate','clifford-t','unitary',["Block flattening · L = n + log₂(1/ε)",{"problem":"$n$-qubit unitary","method":"Block flattening · $B≤2ⁿ$","cost":"$O(n2^{5n/4}B^{5/8})$ T gates","ancillas":"$O(2ⁿ√B)$ clean","order":16,"key":"$B=n+log₂(1/ε)$ · $ε$ operator error"},{wires:'from2',also:['cyclotomic']}],'n qubits','The compiler encodes all the matrix entries at once, then recovers the target by amplification.','The method needs certified entry approximations at arbitrary precision and $0<ε<1/2$. The operator-norm error bound includes restoring the zeroed workspace.',['2608.17846',1,'v2 · Thm I.1 & Def. II.1']],
+    ['approximate','clifford-t','unitary',["Block-sparse simulation · N = 2ⁿ, L = n + log₂(1/ε)",{"problem":"$n$-qubit unitary","method":"Block-sparse simulation · $B≤N$","cost":"$O(n³(N^{8/7}B^{3/7}+NB))$ T gates","ancillas":"$O(nN)$ clean","order":17,"key":"$N=2ⁿ$ · $B=n+log₂(1/ε)$"},{wires:'large',also:['cyclotomic']}],'n qubits','Even a dense target can be synthesised by simulating sparse pieces of its generator.','Split a Hermitian logarithm of the unitary into block-sparse matrices. For sufficiently large $n$ and $0<ε<1/2$, the operator-norm error budget $ε$ includes restoring the workspace to zero.',['2610.18589',11,'Thm 4 & Def. 1 · preprint']],
+    ['exact','clifford-v','unitary',["Pauli+V · projective one-qubit synthesis",{"problem":"1-qubit unitary","method":"Pauli+V · up to phase","cost":"$≤L$ V gates","ancillas":"0","key":"$5^L$ = sum of four integer squares"},{wires:'1'}],'1 qubit','With only Pauli gates free, four integers certify that the target is reachable up to global phase.','A representative must have the form $5^{−L/2}(aI+ibX+icY+idZ)$ with integers satisfying $a²+b²+c²+d²=5^L$. Factoring this representation constructs the circuit, so the test is also sufficient.',['1303.1411',3,'Thms 1–2']],
+    ['approximate','clifford-v','unitary',["Axial rotations · randomised search",{"problem":"$R_z(θ)$ rotation","method":"Randomised search · trace overlap","cost":"$≤4 log₅(1/ε)+O(1)$ V gates","time":"Expected $polylog(1/ε)$~Conjecture 1","ancillas":"0","key":"$θ$ rotation angle · $ε$ trace-overlap error tolerance"},{wires:'1'}],'1 qubit','The compiler samples candidates and returns one circuit, so execution needs no random choices.','For sufficiently small $ε$, the target $U$ and approximation $W$ satisfy $√(1−|tr(UW†)|/2)<ε$, independent of global phase. Conjecture 1 underlies the expected search time.',['1303.1411',6,'Problem 1, Conj. 1 & Thm 3']],
+    ['exact','cyclotomic','unitary',["One qubit · diagonal phase, 4 divides m",{"problem":"Diagonal 1-qubit gate","method":"$diag(1,z)$","cost":"Exactly the phases $z^m=1$.","ancillas":"0","type":"test","key":"$z$ target phase · $m$ phase gate order"},{wires:'1',also:['clifford-t']}],'1 qubit','For Clifford+$T$, the only possible relative phases are multiples of $π/4$.','More generally, with $4∣m$, every reachable $z$ is a power of $e^{2πi/m}$. If $s$ is the odd part of $m$, the ring $ℤ[1/2,e^{2πi/m}]$ contains additional unit-modulus values exactly when no positive $r$ satisfies $2^r≡−1$ modulo $s$.',['1501.04944',12,'Thm 5.2 & Cor. 5.4']],
+    ['exact','toffoli-hadamard','unitary',["Three qubits · parity reduction",{"problem":"3-qubit orthogonal matrix","method":"Parity reduction · $k>0$","cost":"$O(k)$ gates","key":"$k$ least exponent clearing denominators with $√2$"},{wires:'3'}],'3 qubits','On three qubits the parity pattern tells you how to lower the denominator exponent.','Reduce rows and columns of the integer matrix $(√2)^k U$ using generators of constant gate cost at this width. At $k=0$ only a signed permutation remains, which takes $O(1)$ gates.',['2305.11305',12,'§5.3, Prop. 11']],
+    ['exact','cnot-dihedral','unitary',["Parity networks · Gray-Synth",{"problem":"Phase polynomial","method":"Gray-Synth · phase order $m$","cost":"Heuristic CX count","ancillas":"0"},{wires:'n'}],'n qubits','Reuse a parity that is already on a wire to avoid computing the next one from scratch.','Gray-Synth inserts rotations in multiples of $2π/m$ as the required parities appear, then corrects the final invertible linear map. It preserves the target up to global phase with no guarantee of minimum $CX$ count.',['1712.01859',12,'Alg. 1 & Example 4.2']],
+    ['exact','cnot-dihedral','unitary',["Dyadic phases · order 2ᵏ, k ≥ 2",{"problem":"Dyadic phase polynomial","method":"Order $2^k$, $k≥2$","cost":"Parity weights at most $min(n,k)$ suffice.","type":"test","key":"$n$ input bits · weight counts bits in the parity"},{wires:'n'}],'n qubits','The more bits a parity involves, the fewer distinct phase exponents you need to keep.','For a reachable circuit, reduce the exponent of each $j$-bit parity modulo $2^{k−j+1}$ for $j≤k$, then append the linear map. For affine circuits, keep the bit flips and the overall phase as well.',['2612.09396',11,'Defs. 5.1, 5.5 & Lemmas 8.2–8.3']],
+    ['exact','cnot-dihedral','unitary',["Disjoint CCZ gates · no Hadamards",{"problem":"$m$ disjoint CCZ gates","method":"No Hadamards or measurements","cost":"$6m+1$ T gates · optimal in this model","ancillas":"Clean ancillas allowed"},{wires:'triples'}],'m ≥ 1 triples','Compiling two disjoint $CCZ$ gates together cuts the $T$ count from $14$ to $13$.','The matching lower bound for $m$ disjoint gates allows $CX$, $T$, free diagonal Cliffords and clean ancillas, with no measurements. It leaves optimality with arbitrary intermediate Clifford gates open.',['2610.01024',22,'v3 · Cor. 13 & Thm 35']],
+    ['exact','qutrit-t','unitary',["Controlled qutrit circuits · k controls",{"problem":"Controlled qutrit circuit","method":"$N$ gates, $k$ controls","cost":"$O(N k^{3.585})$ gates","ancillas":"0"},{wires:'from2',also:['cyclotomic']}],'k ≥ 1 controls','Run the original circuit only when every control is in $|2⟩$.','Add controls to each of the $N$ gates from $CX$, $S$, $H$ and $T$ using the same library. Keep the paper’s phase convention because a phase on the active branch becomes a relative phase.',['2204.00552',11,'§3.4, Thm 1']],
+    ['exact','qutrit-r','unitary',["One qutrit · reflection library",{"problem":"1-qutrit unitary","method":"Clifford+R","cost":"The entries lie in $ℤ[ζ₃,1/(1−ζ₃)]$.","ancillas":"0","type":"test","key":"$R=diag(1,1,−1)$ · $ζ₃=e^{2πi/3}$"},{wires:'1'}],'1 qutrit','Test the nine entries of the unitary to decide whether an exact circuit exists.','Each entry must be an integer combination of $1$ and $ζ₃$ divided by a nonnegative power of $1−ζ₃$. When all nine pass, column reduction constructs the circuit.',['2311.08696',15,'Cor. 5.8 & Alg. 1']],
+    ['approximate','qutrit-r','state',["Two nonzero amplitudes · conditional",{"problem":"Two-amplitude state","method":"Conjecture 29 · fixed $n$","cost":"$≤4 log₃(1/ε)$ $+O(log log(1/ε))$ R gates","time":"Expected $polylog(1/ε)$","ancillas":"0 for R, 1 borrowed for T","key":"$n$ qutrits · $R$ flips the sign of $|2⟩$ · $ε$ vector error"},{wires:'n',also:['qutrit-t','cyclotomic']}],'n qutrits','The two occupied basis states can be any pair of strings in the qutrit register.','Starting from zero, the method assumes Conjecture 29 on solving a norm equation and sufficiently small vector error $ε$. With one reusable borrowed qutrit, each reflection costs 39 T gates, giving at most $156 log₃(1/ε)+O(log log(1/ε))$ T gates.',['1504.03383',6,'Lemmas 11–12 & Conj. 29'],['2202.09235',9,'Thm 22 & discussion']],
+    ['approximate','qutrit-r','unitary',["General position · conditional, fixed n",{"problem":"General-position unitary","method":"Conjecture 29 · fixed $n$ qutrits","cost":"$O_n(log(1/ε))$ R or T gates","ancillas":"0 for R, 1 borrowed for T","key":"$R$ flips the sign of $|2⟩$ · $ε$ operator error"},{wires:'n',also:['qutrit-t','cyclotomic']}],'n qutrits','The reflection count grows logarithmically with $1/ε$ for a fixed number of qutrits.','The constant may depend on $n$. For a unitary in general position, decompose it into two-level reflections and approximate up to global phase under Conjecture 29 for sufficiently small $ε$. Each R gate can instead use 39 T gates and the same borrowed qutrit throughout.',['1504.03383',8,'Thm 21 & Conj. 29'],['2202.09235',9,'Thm 22 & discussion']],
+    ['exact','qudit-t','unitary',["Cubic phases · Fourier-free circuits",{"problem":"Cubic phase polynomial","method":"$m$ weighted cubes supplied","cost":"$≤m$ nonzero cubic powers"},{wires:'n'}],'Prime d ≥ 5','Each nonzero weighted cube of a linear form costs one cubic phase gate.','For prime $p≥5$, compute each form with SUM and field multipliers, apply a power of the cubic phase gate, and handle lower degrees with $Z$ and $S$. The cost excludes finding a minimum decomposition.',['1902.05634',5,'Lemma 2 & App. A']],
+    ['exact','qudit-t','unitary',["Zero-controlled shift · odd prime d",{"problem":"Zero-controlled shift","method":"Odd prime $d$ · up to phase","cost":"$2d−1$ linear phase gates","ancillas":"0","key":"$d$ levels · phase order $d²$"},{wires:'2',dims:['qutrit','qudit'],also:['cyclotomic',['qutrit-t','qutrit']]}],'2 qudits','Add one modulo $d$ to the target only when the control is $|0⟩$.','With $ζ_{d²}=e^{2πi/d²}$, use Cliffords and $2d−1$ applications of $D|j⟩=ζ_{d²}^{j}|j⟩$ or its inverse, where $D$ is qutrit $T$ up to a Clifford at $d=3$. The shorter circuit with $d$ applications leaves a control-dependent phase.',['2304.12504',4,'Eq. (11) & Prop. 3.4']],
+    ['exact','qudit-t','state',["W state · N = dⁿ, fixed odd prime d",{"problem":"$W$ state","method":"$N=dⁿ$ wires · odd prime $d$","cost":"$O(N)$ linear phase gates in $n$ spread layers","key":"$d$ levels per wire"},{wires:'power',dims:['qutrit','qudit'],also:['cyclotomic',['qutrit-t','qutrit']]}],'N qudits','Start with one excitation and spread it equally across $d$ times as many wires in each layer.','With $ζ_{d²}=e^{2πi/d²}$, use Cliffords and $D|j⟩=ζ_{d²}^{j}|j⟩$ to prepare the qubit $W$ state up to phase in the $|0⟩,|1⟩$ levels. For $d=3$, $D$ differs from qutrit $T$ by a Clifford, and $W_3$ takes three $T$ gates.',['2304.12504',7,'Prop. 3.14 & Cor. 3.7']],
+    ['approximate','qudit-t','unitary',["One qudit · linear phase of order s",{"problem":"1-qudit universality","method":"Linear phase · odd prime $p$","cost":"Dense up to phase exactly when the order $s$ does not divide $p$.","type":"test","key":"$p$ local dimension · $s$ phase order"},{wires:'1',dims:['qutrit','qudit'],also:['cyclotomic',['qutrit-t','qutrit']]}],'Odd prime p','For a single qutrit, the phase of order nine passes this test and a phase of order three fails it.','In odd prime dimension, add $|j⟩↦e^{2πij/s}|j⟩$ to the full Clifford group. The divisibility test is exact in this setting and does not extend directly to composite dimensions.',['2512.20787',11,'Prop. 15 & Cor. 28']],
+    ['approximate','qudit-t','unitary',["One qudit · fixed odd prime p",{"problem":"1-qudit unitary","method":"Fixed odd prime · algebraic gates","cost":"$O(log(1/ε))$ gates · existence only","ancillas":"0","type":"bound","key":"$ε$ allowed error up to phase"},{wires:'1',dims:['qutrit','qudit'],also:['cyclotomic',['qutrit-t','qutrit']]}],'1 qudit','Short circuits exist for every target, but this proof gives no efficient way to find them.','Use finite Clifford representatives, a fixed algebraic non-Clifford gate and inverses, for example qutrit $T$ or cubic $T$ for $p≥5$. After choosing determinant-one phases, density and a spectral gap imply the bound up to phase.',['2512.20787',11,'Cors. 27–28'],['1108.6264',2,'Thm 1'],['quant-ph/0111031',3,'Thm 1'],['2306.13158',4,'§2.2']],
+    ['exact','qudit-shift','oracle',["Permutations · fixed odd d ≥ 3",{"problem":"Permutation on $n$ dits","method":"Fixed odd $d≥3$","cost":"$O(ndⁿ)$ controlled shifts","ancillas":"$O(n)$ clean","key":"$d$ levels per dit"},{wires:'n',also:['reversible']}],'n dits','Controlled shifts alone implement every permutation, even in odd composite dimensions such as $d=9$.','Each gate increments the target modulo $d$ when the control is zero. The construction uses initially zero work dits and needs no Fourier gates.',['2307.10095',3,'Thm 2.1']],
+    ['approximate','qudit-shift','unitary',["Odd prime dimension · shift and H",{"problem":"Arbitrary computation","method":"Odd prime $d$ · controlled shift and H","cost":"Approximation to arbitrary accuracy is possible. No gate bound given.","ancillas":"Allowed","type":"test","key":"$d$ levels per qudit · $H$ discrete Fourier transform"},{wires:'n'}],'n qudits','Adding a Fourier gate to the controlled shift allows interference and universal approximation.','In odd prime dimension these gates and ancillary qudits can approximate any computation deterministically to any prescribed accuracy. The universality theorem leaves the circuit size open.',['2307.10095',3,'Thm 2.3']],
+    ['exact','reversible','oracle',["Permutations · transposition library, fixed d ≥ 3",{"problem":"Permutation on $n$ dits","method":"Single-dit and controlled swaps · fixed $d≥3$","cost":"$O(n dⁿ)$ gates","ancillas":"0 if $d$ is odd~≤ 1 borrowed if $d$ is even","key":"$d$ levels per dit"},{wires:'n',dims:['qutrit','qudit'],also:[['qutrit-t','qutrit'],['cyclotomic','qutrit']]}],'n dits','A permutation of qutrit strings needs no spare qutrit, even for a single swap.','Use single-dit transpositions and a swap of levels $0$ and $1$ controlled on another dit being zero. Even dimensions may require one borrowed dit, while at $d=3$ each gate has constant Clifford+T cost, giving $O(n3ⁿ)$ gates.',['2303.12979',6,'§IV.B, Thm IV.2']],
+    ['exact','local','unitary',["Two-qubit gates · fixed wires",{"problem":"2-qubit unitary","method":"Fixed wires · up to phase","cost":"≤ 3 CX and 15 one-qubit rotations","ancillas":"0"},{wires:'2'}],'2 qubits','SWAP already needs all three CX gates if the output wires must stay in order.','Any two-qubit unitary fits the same CX budget up to global phase. The construction also uses at most 15 single-qubit rotations about the $Y$ and $Z$ axes.',['quant-ph/0308006',4,'Thms 5–6']],
+    ['exact','local','unitary',["General unitary · m ancillary qubits",{"problem":"$n$-qubit unitary","method":"Trade workspace for depth","cost":"$O(4ⁿ)$ gates~Depth $O(n2ⁿ+4ⁿ/(m+n))$","ancillas":"$0≤m≤2ⁿ$","key":"$m$ work qubits"},{wires:'n'}],'n qubits','Extra qubits let more gates run in parallel while the total size stays $O(4ⁿ)$.','With arbitrary one-qubit gates and CX, the depth bound falls from $O(4ⁿ/n)$ at $m=0$ to $O(n2ⁿ)$ at $m=2ⁿ$.',['2108.06150',4,'Thm 5']],
+    ['exact','qudit-local','unitary',["General unitary · fixed d ≥ 3",{"problem":"$n$-qudit unitary","method":"Fixed $d≥3$","cost":"$O(d^{2n})$ two-qudit gates","ancillas":"1 clean","key":"$d$ levels per qudit"},{wires:'n',dims:['qutrit','qudit']}],'n qudits','One clean qudit can serve every multi-controlled gate in the decomposition.','For arbitrary one- and two-qudit gates, the two-qudit gate bound scales with the number of entries in the $dⁿ×dⁿ$ target matrix.',['2303.12979',6,'Thm IV.1']],
+    ['exact','qudit-local','isometry',["K prescribed columns · fixed d",{"problem":"Isometry with $K$ columns","method":"$d$ levels per wire · derived","cost":"$O(Kdⁿ)$ two-qudit gates","ancillas":"0","key":"$m$ inputs · $K=dᵐ$ columns · $n$ outputs"},{wires:'n'}],'n qudits','Specifying just a few columns lowers the cost of building the circuit.','The bound follows from one $O(dⁿ)$ Householder step per orthonormal column plus phase corrections, using one-qudit gates and controlled increments. For $m$ inputs, initialise $n−m$ of the $n$ output qudits to zero.',['quant-ph/0509161',14,'§§5, 6.2 & 7.2']],
+    ['exact','qudit-local','channel',["Channel with r Kraus operators · fixed d",{"problem":"$m→n$ qudit channel","method":"$r$ Kraus operators · derived","cost":"$O(rd^{m+n})$ two-qudit gates","ancillas":"$⌈log_d r⌉$ environment wires","key":"$m$ inputs · $n$ outputs · $d$ levels per qudit"},{wires:'n'}],'m → n qudits','Store the Kraus label in an environment register, then discard it to obtain the channel.','For $∑_j A_j†A_j=I$, compile the isometry $∑_j A_j⊗|j⟩$ with one-qudit gates and controlled increments. The bound follows from its $dᵐ$ columns on $n+t$ wires, of which $n+t−m$ start at zero and $t=⌈log_d r⌉$ are discarded.',['1611.03463',2,'§II, Eqs. (1)–(2)'],['quant-ph/0509161',14,'§7.2']],
+    ['exact','adaptive','measurement',["One-qubit POVM · N ≥ 2 outcomes",{"problem":"1-qubit POVM","method":"$N≥2$ outcomes","cost":"$O(N²)$ gates","ancillas":"$⌈log₂ N⌉$ readout qubits"},{wires:'1',also:['local']}],'1 qubit','Store the outcome in qubits so that all readout can wait until the end.','The circuit combines $N−1$ binary measurement modules built from one-qubit gates and CX. Adding $⌈log₂ N⌉−1$ work qubits beyond the outcome register reduces the gate bound to $O(N log N)$.',['2001.04749',3,'§II & App. B']],
+    ['exact','local','block',["Dense matrix · uncompressed FABLE",{"problem":"Dense block encoding","method":"FABLE · $N=2ⁿ$","cost":"$O(N²)$ gates · scale $N$","time":"$O(N²log N)$ angle transform","ancillas":"$n+1$","key":"$N$ rows and columns · $n$ index qubits"},{wires:'n',also:['access']}],'N = 2ⁿ','The block with all auxiliary qubits set to zero at input and output equals $A/N$.','Supply every entry of the real or complex $N×N$ matrix $A$, with $|A_{ij}|≤1$. The circuit uses CX and one-qubit rotations, keeping even the smallest rotations to preserve exactness.',['2205.00081',3,'Thm 1 & §IV']],
+    ['approximate','adaptive','unitary',["Clifford+CS · repeat-until-success",{"problem":"1-qubit unitary","method":"Clifford+CS · repeat until success","cost":"First attempt succeeds with probability $≥1−p$","ancillas":"1","key":"$p$ allowed failure probability · CS controlled-S"},{wires:'1'}],'1 qubit','Choose how often the first attempt may fail independently of the accuracy required on success.','For $U∈SU(2)$, $p∈(0,1)$ and $ε∈(0,2)$, synthesise a $4×2$ isometry over $ℤ[i,1/(1+i)]$ and measure the auxiliary qubit. Success gives operator error at most $ε$, while failure requires an updated target or a fallback circuit.',['2604.20033',4,'§§2.5 & 3.1']],
+    ['approximate','clifford-t','oracle',["Sparse QROM · s nonzero m-bit words",{"problem":"Sparse memory lookup","method":"QROM · $s$ nonzero $m$-bit words · fixed error","cost":"$O(min{s,√(sm)})$ T gates","ancillas":"$O(m+log s+c)$~$c=min{s,√(sm)}$","order":24},{wires:'from3',also:['adaptive','access','cyclotomic']}],'2ⁿ addresses','At fixed accuracy, the T cost depends on the nonzero words and their width, regardless of the address length.','For $s,m≥2$ and fixed $0<ε<1/128$, an adaptive circuit uses a random hash to check each lookup. Every random choice meets the resource bounds, while the averaged channel has diamond-norm error at most $ε$.',['2607.28260',21,'Thm 3.4']],
+    ['approximate','clifford-t','state',["Sparse pure state · L = log(1/ε)",{"problem":"Sparse pure state","method":"$s$ nonzero amplitudes on $n$ qubits","cost":"$O(a+√(sL)+L)$ T gates~$a=min{s,√(s log(2^{n+1}/s))}$","order":23,"key":"$L=log(1/ε)$ · $ε$ trace distance"},{wires:'n',also:['cyclotomic']}],'n qubits','Prepare just the nonzero amplitudes on short labels, then map them to their full basis states.','Prepare a state on the short labels, load the corresponding basis strings, then erase the labels. For $1≤s≤2ⁿ$ and $0<ε<1$, the final state is within trace distance $ε$ of the target.',['2607.28260',23,'Thm 4.2']],
+    ['approximate','clifford-t','block',["Sparse block encoding · L = log(1/ε)",{"problem":"Sparse block encoding","method":"$2ⁿ×2ⁿ$ matrix · at most $s$ nonzeros per row and column","cost":"$O(√(2ⁿs(n+L))+L)$ T gates","ancillas":"$O(n+log(s/ε))$ block qubits plus workspace","order":25,"key":"$L=log(1/ε)$ · $ε$ operator error"},{wires:'n',also:['access','cyclotomic']}],'2ⁿ × 2ⁿ matrices','Adding a control preserves the T scaling of the sparse block encoding.','For $1≤s≤2ⁿ$, $|a_{ij}|≤1$ and $0<ε<1$, the block selected by zero ancillas satisfies $‖A−αU_{00}‖≤ε$ in operator norm with $α=2·2^{⌈log₂ s⌉}$. Including clean lookup workspace, the total qubit bound scales like the T count.',['2607.28260',30,'Lemma 4.6 & Thm 4.7']],
+    ['approximate','clifford-t','block',["Real matrix · pre-rotated construction",{"problem":"Parallel block encoding","method":"Real $N×N$ matrix","cost":"T-depth $O(log N+log(α/ε))$~$O(N²)$ total qubits","order":26,"key":"$α=‖A‖_F$ · $ε$ operator error"},{wires:'n',also:['access','cyclotomic']}],'N = 2ⁿ','Preparing rotations in parallel buys logarithmic T depth at the cost of quadratic space.','For a classically supplied real matrix $A$ and $0<ε<α$, the block selected by zero ancillas satisfies $‖A−αU_{00}‖≤ε$ in operator norm. T depth counts sequential layers of T gates.',['2206.03505',3,'Table I & Eqs. (48)–(49)']]
   ];
   const modes={exact,approximate};
   const titles={exact:'Exact synthesis',approximate:'Approximate synthesis'};
@@ -290,7 +294,13 @@ const synthesisData=(()=>{
     if(dim&&dim!=='all')params.set('dim',dim);
     return '#synthesis'+(mode&&mode!=='all'?'/'+mode:'')+(params.toString()?'?'+params:'');
   };
+  function fold(s){return s.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[-–‐]/g,' ')}
   const keys=new Map(Object.keys(PAPERS).map(k=>[PAPERS[k].id,k]));
+  // This paper has a journal DOI. Do not construct an arXiv URL for it.
+  PAPERS.liTwoQubit={title:'Fast exact synthesis of two-qubit unitaries using a near-minimum number of T gates',
+    authors:'Longcheng Li, Cheng Guo, Qian Li, Xiaoming Sun',short:'Li et al.',year:2023,topic:'Synthesis',
+    venue:'Phys. Rev. A 107, 042424',url:'https://doi.org/10.1103/PhysRevA.107.042424'};
+  keys.set('liTwoQubit','liTwoQubit');
   const uses=new Map(),entries=[],searchIndex=new Map();
   const isUnitary=kind=>kind==='unitary'||kind==='oracle';
   // An additional family may be a slug or [slug, ...applicable dimensions].
@@ -306,7 +316,7 @@ const synthesisData=(()=>{
   for(const [slug,,description] of families){
     for(const [mode,groups] of Object.entries(modes)){
       for(const row of groups[slug]||[]){
-        const [[nameOfCase,cost,{dims=defaults[slug],also=[],wires,note}={}],scope,condition,result,...refs]=row;
+        const [[nameOfCase,comparison,{dims=defaults[slug],also=[],wires,note}={}],scope,condition,result,...refs]=row;
         const kind=kinds.get(row)||'unitary';
         const gates=new Map([[slug,dims]]);
         for(const tag of also){
@@ -315,8 +325,11 @@ const synthesisData=(()=>{
             throw new Error('Invalid synthesis family for '+nameOfCase);
           gates.set(s,ds);
         }
-        entries.push({mode,kind,row,dims,wires,description,primary:slug,families:gates});
-        const terms=[nameOfCase,cost,scope,condition,resultText(result)];
+        const label=typeof comparison==='string'?{problem:nameOfCase,cost:comparison,type:'test'}:comparison;
+        const entry={mode,kind,row,dims,wires,label,description,primary:slug,families:gates,id:entries.length};
+        entries.push(entry);
+        const terms=[nameOfCase,...[label.problem,label.method,label.cost,label.time,label.ancillas,label.key]
+          .filter(Boolean).map(s=>s.replace(/[$~{}]/g,' ')),scope,...[condition,resultText(result)].map(s=>s.replace(/[$~{}]/g,''))];
         const routes=Array.from(gates,([s,ds])=>{
           const [,name,info]=familyBySlug.get(s);
           const href=route(mode,s,kind);
@@ -343,6 +356,10 @@ const synthesisData=(()=>{
           use.places.add(where);
           use.terms.push(...routes.map(r=>r.name),...dims.map(d=>dimensions[d]),titles[mode],targets[kind],...terms);
         }
+        entry.words=fold([...terms,targets[kind],...routes.map(r=>r.name),...refs.map(([id])=>{
+          const p=PAPERS[keys.get(id)];
+          return [p.authors,p.year,id].join(' ');
+        })].join(' '));
       }
     }
   }
@@ -357,47 +374,237 @@ const synthesisData=(()=>{
   const forPaper=key=>[...(uses.get(key)?.links||[])].map(([href,label])=>
     '<a href="'+esc(href)+'">'+esc(label)+'</a>').join('');
   function citation([source,page,where]){
-    const key=keys.get(source),p=PAPERS[key];
-    return `<a href="${esc(pageURL(key,page))}" title="${esc(p.title)}" target="_blank" rel="noopener noreferrer">${esc(p.short)} (${citationYear(p)}) ↗<span>${esc(where)}</span></a>`;
+    const p=PAPERS[keys.get(source)],title=p.title+' · '+where;
+    return `<a href="${esc(pageURL(keys.get(source),page))}" title="${esc(title)}" aria-label="${esc(title)}" target="_blank" rel="noopener noreferrer">${esc(p.short)} (${citationYear(p)})</a>`;
   }
-  function itemHTML({kind,row,description,slug,primary,families}){
-    const [[name,cost,{note}={}],scope,conditions,result,...sources]=row;
-    const prefix=slug===primary?'':esc(familyBySlug.get(primary)[1])+' · ';
-    const related=Array.from(families).slice(1).map(([s,ds])=>{
-      const qualifier=s==='cyclotomic'&&ds.length===1&&ds[0]==='qutrit'?' (d = 3)':'';
-      return familyBySlug.get(s)[1]+qualifier;
+  // Each panel opens with the consequence of the result. A compact citation
+  // identifies the exact location in each paper linked from the row.
+  function detailHTML({row,label}){
+    const [,,lead,detail,...sources]=row;
+    const line=synthesisGuide.line;
+    const stages=label.stages
+      ?'<ol class="sy-stages" aria-label="Gate types in circuit order">'+label.stages.map(g=>'<li>'+esc(g)+'</li>').join('')+'</ol>'
+      :'';
+    const paragraphs=Array.isArray(detail)?detail.map(([title,text])=>
+      '<p>'+(title?'<strong>'+line(title)+'</strong> ':'')+line(text)+'</p>').join('')
+      :'<p>'+line(detail)+'</p>';
+    const refs=sources.map(([id,,where])=>'<span>'+esc(PAPERS[keys.get(id)].short)+' · '+esc(where)+'</span>').join('');
+    return '<div class="sy-body"><p class="sy-lead">'+line(lead)+'</p>'+stages+
+      paragraphs+'<p class="sy-locations">'+refs+'</p></div>';
+  }
+  const lines=new Map();
+  function field(text){
+    if(!text)return '<span class="sy-dash" aria-label="No bound recorded" title="No bound recorded">—</span>';
+    if(!lines.has(text))lines.set(text,text.split('~').map((s,i)=>i?'<small>'+synthesisGuide.line(s)+'</small>':synthesisGuide.line(s)).join(''));
+    return lines.get(text);
+  }
+  const symbolHelp={
+    tcount:['Minimum T-count','Among all circuits for this target without ancillas, $t$ is the smallest number of T gates. A bound of $10t$ permits ten times that number.'],
+    bloch:['Bloch rotation','Let $B$ be the $3×3$ rotation induced by the gate. Choose the smallest $k≥0$ such that $(√2)^k B$ has entries in $ℤ[√2]$. For example, H permutes the Pauli axes up to signs, so $k=0$.'],
+    matrix:['Input matrix','Choose $κ≥1$ so that every entry of $(√2)^κ U$ lies in $ℤ[√2,i]$. For example, multiplying H by $√2$ gives integer entries, so $κ=1$ works even though H needs no T gates.'],
+    rect:['Isometry matrix','Use the same denominator $(√2)^κ$ for every entry, with $κ≥0$. Multiplying all the entries by this denominator gives numbers in $ℤ[√2,i]$.']
+  };
+  function parameterKey(label){
+    if(!label.key)return '';
+    const words=synthesisGuide.line(label.key);
+    const tip=label.term?workspaceButton(label.term,words,'sy-key-button'):words;
+    return '<small class="sy-key">'+tip+'</small>';
+  }
+  // Only auxiliary work registers count. An output initialised to zero is still an output.
+  const workspaceTypes={
+    clean:['Clean','|0⟩','|0⟩','Starts in |0⟩ and returns to |0⟩.'],
+    borrowed:['Borrowed','Any state, even unknown','Original state','No initialisation is needed. The circuit restores the original state, including correlations with other registers.'],
+    catalytic:['Catalytic','A specified resource state','Same resource state','Supply a particular state, called a catalyst. The circuit returns it unchanged so you can reuse it.'],
+    measured:['Measured','|0⟩','Read out','In these channel circuits the auxiliary qubit starts in |0⟩ and is measured to choose a correction.']
+  };
+  const cleanCaveat='In approximate synthesis, the error bound may include the error in restoring the ancilla.';
+  const countRule='Ancillas are additional workspace beyond the input and output registers.';
+  const workspaceIntro='A wire initialised to |0⟩ that becomes part of the output does not count.';
+  function workspaceButton(key,word,extra=''){
+    const label=symbolHelp[key]?.[0]||(key==='all'?'Ancillas explained':word==='catalyst'?'Catalyst explained':word+' ancilla explained');
+    return '<button type="button" class="sy-help '+extra+'" data-work="'+key+'" aria-label="'+label+
+      '" aria-expanded="false" aria-controls="sy-work-info">'+word+'</button>';
+  }
+  const infoIcon='<svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor"><circle cx="8" cy="8" r="6.6"/><path d="M8 7v4" stroke-linecap="round" stroke-width="1.5"/><circle cx="8" cy="4.7" r=".95" fill="currentColor" stroke="none"/></svg>';
+  const workspaceHeader=mobile=>workspaceButton('all','Ancillas'+infoIcon,mobile?'sy-work-mobile':'sy-work-heading');
+  // Only use this in static text, never inside another control or source link.
+  const explainTerms=html=>html.replace(/<[^>]+>|\b(clean|borrowed|catalytic|catalyst)\b/gi,(word,term)=>{
+    if(!term)return word;
+    const key=term.toLowerCase();
+    return workspaceButton(key==='catalyst'?'catalytic':key,word,'sy-work-term');
+  });
+  function workspaceContent(key,approx,measured){
+    if(symbolHelp[key]){
+      const [name,text]=symbolHelp[key];
+      return '<strong>'+esc(name)+'</strong><p>'+synthesisGuide.line(text)+'</p>';
+    }
+    const caveat=approx?'<p class="sy-work-note">'+cleanCaveat+'</p>':'';
+    if(key!=='all'){
+      const [name,,,description]=workspaceTypes[key];
+      return '<strong>'+name+' ancilla</strong><p>'+math(description)+'</p>'+(key==='clean'?caveat:'');
+    }
+    const types=['clean','borrowed','catalytic'];
+    if(measured)types.push('measured');
+    const rows=types.map(k=>{
+      const [name,start,end]=workspaceTypes[k];
+      return '<tr><th scope="row">'+name+'</th><td>'+math(start)+'</td><td>'+math(end)+'</td></tr>';
+    }).join('');
+    return '<p>'+countRule+' '+math(workspaceIntro)+'</p>'+
+      '<table aria-label="Ancilla states"><thead><tr><th scope="col">Type</th><th scope="col">Initial state</th><th scope="col">Final state</th></tr></thead><tbody>'+rows+'</tbody></table>'+caveat;
+  }
+  function mountWorkspaceHelp(){
+    const list=$('#sy-list'),tip=$('#sy-work-info');
+    if(!tip?.addEventListener)return ()=>{};
+    let active=null,pinned=false,timer,events;
+    const at=node=>node?.closest?.('button[data-work]');
+    function hide(){
+      if(!active)return;
+      clearTimeout(timer);
+      active.setAttribute('aria-expanded','false');
+      active.removeAttribute('aria-describedby');
+      tip.hidden=true;
+      active=null;
+      pinned=false;
+      events.abort();
+    }
+    function position(){
+      if(!active?.isConnected)return hide();
+      const rect=active.getBoundingClientRect(),width=document.documentElement.clientWidth,height=window.innerHeight;
+      if(!rect.width||rect.bottom<=0||rect.top>=height)return hide();
+      const below=height-rect.bottom,above=rect.top;
+      tip.style.maxHeight=Math.max(100,Math.max(above,below)-18)+'px';
+      const w=tip.offsetWidth,h=tip.offsetHeight;
+      const x=Math.min(width-w-10,Math.max(10,rect.left+(rect.width-w)/2));
+      const y=below>=h+18||below>=above?rect.bottom+6:rect.top-h-6;
+      tip.style.left=x+'px';
+      tip.style.top=Math.max(8,Math.min(height-h-8,y))+'px';
+    }
+    function show(button){
+      clearTimeout(timer);
+      if(button===active)return;
+      hide();
+      active=button;
+      const table=button.closest('.sy-table');
+      const approx=table?table.dataset.precision==='approximate':!!button.closest('.sy-family')?.querySelector('[data-precision="approximate"]');
+      tip.dataset.kind=button.dataset.work==='all'?'all':'term';
+      tip.innerHTML=workspaceContent(button.dataset.work,approx,table?.querySelector('[data-work="measured"]'));
+      tip.hidden=false;
+      tip.scrollTop=0;
+      active.setAttribute('aria-expanded','true');
+      active.setAttribute('aria-describedby',tip.id);
+      events=new AbortController();
+      position();
+      if(!active)return;
+      const opts={capture:true,signal:events.signal};
+      const outside=e=>{if(!tip.contains(e.target)&&!active.contains(e.target))hide()};
+      document.addEventListener('pointerdown',outside,opts);
+      document.addEventListener('focusin',outside,opts);
+      document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()},opts);
+      window.addEventListener('resize',position,opts);
+      window.addEventListener('scroll',position,opts);
+      window.addEventListener('hashchange',hide,opts);
+    }
+    function leave(){
+      clearTimeout(timer);
+      if(!pinned&&!active?.matches(':focus-visible'))timer=setTimeout(hide,170);
+    }
+    list.addEventListener('pointerover',e=>{
+      const button=at(e.target);
+      if(button&&e.pointerType!=='touch'&&!pinned)show(button);
     });
-    const paragraphs=Array.isArray(result)?result:[['',result]];
-    const body=paragraphs.map(([label,line])=>'<p>'+(label?'<strong>'+math(label)+'</strong> ':'')+math(line)+'</p>').join('');
-    const text=conditions+' '+resultText(result);
-    const notes=[];
-    if(text.includes('ζ'))notes.push('ζ<sub>m</sub> = exp(2πi/m).');
-    if(text.includes('μ'))notes.push('μ<sub>m</sub> denotes the mth roots of unity.');
-    if(text.includes('clean'))notes.push('Clean ancillas start in |0⟩. Return conditions depend on the construction.');
-    if(/diamond distance/i.test(text))notes.push('Diamond distance is half the diamond norm of the channel difference.');
-    if(text.includes('Solovay–Kitaev'))notes.push('Solovay–Kitaev bounds use operator norm, up to phase for projective gates.');
-    return `<details class="sy-row">
-      <summary><span>${prefix}${math(name)}</span><span>${math(cost)}</span></summary>
-      <div class="sy-body">
-        <p class="sy-scope">${esc(targets[kind])} · ${math(scope)}</p>
-        <p>${math(conditions)}</p>${body}
-        <p class="sy-note">${math(note??notes.join(' '))}${related.length?' Also indexed under '+esc(related.join(', '))+'.':''}</p>
-        <div class="sy-sources">${sources.map(citation).join('')}</div>
-      </div>
-    </details>`;
+    list.addEventListener('pointerout',e=>{
+      if(active&&at(e.target)===active&&!active.contains(e.relatedTarget))leave();
+    });
+    tip.addEventListener('pointerenter',()=>clearTimeout(timer));
+    tip.addEventListener('pointerleave',leave);
+    list.addEventListener('focusin',e=>{const b=at(e.target);if(b&&b.matches(':focus-visible'))show(b)});
+    list.addEventListener('focusout',e=>{if(active&&at(e.target)===active&&!tip.contains(e.relatedTarget))hide()});
+    list.addEventListener('click',e=>{
+      const button=at(e.target);
+      if(!button)return;
+      if(button===active&&pinned)return hide();
+      show(button);
+      pinned=!!active;
+    });
+    return hide;
   }
-  function section([slug,name],items,mode,dim){
+
+  function comparison(items,type,family,mode){
+    if(!items.length)return '';
+    const test=type==='test',time=items.some(r=>r.label.time),space=items.some(r=>r.label.ancillas);
+    const columns=[['problem','Problem'],['cost',test?'Result':'Circuit cost']];
+    if(time)columns.push(['time','Classical time']);
+    if(space)columns.push(['ancillas','Ancillas']);
+    columns.push(['sources','Reference']);
+    const header=columns.map(([key,title])=>`<th scope="col" class="sy-${key}">${key==='ancillas'?workspaceHeader(false):title}</th>`).join('');
+    const caption={test:'Criteria and guarantees',bound:'Lower bounds and existence',algorithm:'Algorithms'}[type];
+    const rows=items.map(item=>{
+      const {id,primary,slug,label,row}=item;
+      const method=[slug!==primary&&esc(familyBySlug.get(primary)[1]),label.method&&field(label.method)].filter(Boolean).join(' · ');
+      const cells=columns.map(([key,title])=>{
+        if(key==='problem')return `<th scope="row"><button type="button" class="sy-expand" aria-expanded="false" aria-controls="sy-more-${id}">
+          <span>${field(label.problem)}${method?'<small>'+method+'</small>':''}</span></button></th>`;
+        const cell=key==='sources'?'<div class="sy-sources">'+row.slice(4).map(citation).join('')+'</div>':field(label[key]);
+        if(key==='ancillas'){
+          const value=label.ancillas==='1 measured'?'1 '+workspaceButton('measured','measured','sy-work-term'):explainTerms(cell);
+          const count=label.ancillas||'';
+          const note=count.includes('clean')&&count.includes('borrowed')?'Both restored':
+            count.includes('borrowed')?'Any state, restored':
+            count.includes('clean')?(mode==='exact'?'$|0⟩$ in and out':'Starts in $|0⟩$'):
+            count.includes('measured')?'Read for feedback':
+            count.includes('catalyst')?'Catalyst restored':'';
+          return `<td class="sy-ancillas" data-label="Ancillas"><div>${value}${note?'<small>'+synthesisGuide.line(note)+'</small>':''}</div>${workspaceHeader(true)}</td>`;
+        }
+        const text=key==='cost'?explainTerms(cell)+parameterKey(label):cell;
+        return `<td class="sy-${key}" data-label="${title}"><div>${text}</div></td>`;
+      }).join('');
+      return `<tbody class="sy-row"><tr>${cells}</tr>
+        <tr id="sy-more-${id}" hidden><td colspan="${columns.length}" data-target="${item.kind}">${explainTerms(detailHTML(item))}</td></tr></tbody>`;
+    }).join('');
+    return `<table class="sy-table sy-${type}" data-precision="${mode}" aria-label="${esc(family+' · '+titles[mode]+' · '+caption)}">
+      <thead><tr>${header}</tr></thead>${rows}</table>`;
+  }
+  function section([slug,name],items,mode,dim,guides){
     const group=items.filter(item=>item.slug===slug);
     if(!group.length)return '';
     const parts=Object.keys(modes).filter(m=>group.some(item=>item.mode===m));
     const label=mode==='all'&&parts.length===1?'<span>'+titles[parts[0]]+'</span>':'';
+    const guideId='sy-guide-'+slug,open=guides.has(guideId);
     const blocks=parts.map(m=>{
+      const relevant=group.filter(item=>item.mode===m);
       const tag=parts.length>1?'<h3>'+titles[m]+'</h3>':'';
-      return tag+group.filter(item=>item.mode===m).map(itemHTML).join('');
+      const order=Object.keys(targets);
+      const rank=r=>r.label.order??100+order.indexOf(r.kind);
+      const tables=[];
+      const emit=(rows,kind,label='')=>{
+        if(!rows.length)return;
+        tables.push((label?'<h4>'+label+'</h4>':'')+comparison(rows,kind,name,m));
+      };
+      const sorted=relevant.slice().sort((a,b)=>rank(a)-rank(b));
+      const algorithms=sorted.filter(i=>!i.label.type&&i.primary===slug);
+      if(algorithms.length>6&&algorithms.some(i=>i.kind==='unitary')){
+        emit(algorithms.filter(i=>i.kind==='unitary'),'algorithm');
+        emit(algorithms.filter(i=>i.kind!=='unitary'),'algorithm','Other targets');
+      }else emit(algorithms,'algorithm');
+      emit(sorted.filter(i=>i.primary===slug&&i.label.type==='bound'),'bound','Lower bounds and existence');
+      emit(sorted.filter(i=>i.primary===slug&&i.label.type==='test'),'test','Criteria and guarantees');
+      const also=sorted.filter(i=>i.primary!==slug);
+      if(also.length){
+        tables.push('<h4>Related results from other gate sets</h4>');
+        emit(also.filter(i=>!i.label.type),'algorithm');
+        emit(also.filter(i=>i.label.type==='bound'),'bound','Lower bounds and existence');
+        emit(also.filter(i=>i.label.type==='test'),'test');
+      }
+      return tag+tables.join('');
     });
     return `<section class="sy-family" id="sy-${slug}">
-      <h2>${esc(name)}${label}</h2>
-      ${synthesisGuide.definitions(slug,group,dim)}
+      <div class="sy-family-head">
+        <h2>${esc(name)}${label}</h2>
+        <button type="button" class="sy-definition-toggle" aria-label="Definitions and notation for ${esc(name)}" aria-expanded="${open}" aria-controls="${guideId}">Definitions</button>
+      </div>
+      <div id="${guideId}" class="sy-guide" ${open?'':'hidden'}>
+        ${explainTerms(synthesisGuide.definitions(slug,group,dim))}
+      </div>
       ${blocks.join('')}
     </section>`;
   }
@@ -439,18 +646,29 @@ const synthesisData=(()=>{
     let size=Object.hasOwn(sizeLabels,requestedSize)?requestedSize:'all';
     const dimension=params.get('dim');
     let dim=Object.hasOwn(dimensions,dimension)?dimension:'all';
+    let query=(params.get('q')||'').trim();
+    const guides=new Set();
+    let timed=params.get('time')==='1',noExtra=params.get('ancillas')==='0';
+    // Match explicit zero-workspace guarantees. Missing, optional and
+    // model-dependent workspaces must not be interpreted as zero.
+    const zeroWorkspace=r=>r.label.ancillas==='0';
     function withQuery(url,includeQuery=true,s=size){
-      return s==='all'?url:url+(url.includes('?')?'&':'?')+'size='+s;
+      const params=new URLSearchParams();
+      if(s!=='all')params.set('size',s);
+      if(timed)params.set('time','1');
+      if(noExtra)params.set('ancillas','0');
+      if(query&&includeQuery)params.set('q',query);
+      return params.size?url+(url.includes('?')?'&':'?')+params:url;
     }
     const selected=()=>families.filter(([slug])=>chosen.has(slug));
     const href=(m,t=target,d=dim)=>withQuery(route(m,selected().map(f=>f[0]),t,d));
-    const labels=()=>[target!=='all'&&targetNames[target],dim!=='all'&&dimensions[dim],size!=='all'&&sizeLabels[size],...selected().map(f=>f[1])].filter(Boolean);
+    const labels=()=>[target!=='all'&&targetNames[target],dim!=='all'&&dimensions[dim],size!=='all'&&sizeLabels[size],noExtra&&'No ancillas',timed&&'Classical time bound',...selected().map(f=>f[1])].filter(Boolean);
     const title=()=>[titles[mode]||'Synthesis',...labels()].join(' · ');
     // Each axis narrows the union of selected gate sets. A shared result appears once.
-    function results(m,t,slugs,d=dim,width=size){
+    function results(m,t,slugs,d=dim,requireTime=timed,requireZero=noExtra,width=size){
       const rows=[];
       for(const item of entries){
-        if((m!=='all'&&m!==item.mode)||!matches(item.kind,t))continue;
+        if((requireTime&&!item.label.time)||(requireZero&&!zeroWorkspace(item))||(m!=='all'&&m!==item.mode)||!matches(item.kind,t))continue;
         const gates=[...item.families.keys()].filter(g=>item.families.get(g).some(local=>
           (d==='all'||local===d)&&fitsSize(item.wires,width,local)));
         const slug=slugs.size?gates.find(g=>slugs.has(g)):gates[0];
@@ -459,12 +677,14 @@ const synthesisData=(()=>{
       return rows;
     }
     function view(){
-      const rows=results(mode,target,chosen);
+      const words=fold(query).trim().split(/\s+/);
+      const candidates=results(mode,target,chosen);
+      const rows=query?candidates.filter(r=>words.every(w=>r.words.includes(w))):candidates;
       const available=new Set(results(mode,target,new Set()).flatMap(item=>item.gates));
       const missing=selected().filter(([s])=>!available.has(s)).map(f=>f[1]);
       const canChoose=t=>results(mode,t,chosen).length>0;
       const canChooseDimension=d=>results(mode,target,chosen,d).length>0;
-      const limited=size!=='all'||mode!=='all'||chosen.size||target!=='all'||dim!=='all';
+      const limited=size!=='all'||mode!=='all'||chosen.size||target!=='all'||dim!=='all'||query||timed||noExtra;
       const tabs=Object.entries({all:'All',...titles}).map(([m,label])=>{
         const link=m===mode||results(m,target,chosen).length?
           `href="${esc(href(m))}"`:'aria-disabled="true" title="No matching results recorded"';
@@ -483,7 +703,8 @@ const synthesisData=(()=>{
         const scope={qubit:'d = 2',qutrit:'d = 3',qudit:'d ≥ 4'}[d];
         return `<label><input type="radio" name="sy-dim" value="${d}"${attr}><span>${label}${scope?' ('+scope+')':''}</span></label>`;
       }).join('');
-      const canSize=s=>results(mode,target,chosen,dim,s).length>0;
+      const canSize=s=>results(mode,target,chosen,dim,timed,noExtra,s).some(r=>
+        !query||words.every(w=>r.words.includes(w)));
       const sizes=['all','1','2','3','n','m'].filter(s=>s==='all'||s===size||canSize(s));
       const sizeHint=size==='n'?'Some results require a minimum width.':target==='all'&&dim!=='all'?'Matrix sizes refer to unitaries.':
         ['isometry','channel','beyond'].includes(target)?'Count the larger input or output register.':
@@ -498,19 +719,31 @@ const synthesisData=(()=>{
         const disabled=lastMatch||(!checked&&!available.has(slug));
         return `<label><input type="checkbox" name="sy-family" value="${slug}"${checked?' checked':''}${disabled?' disabled':''}><span>${esc(name)}${lastMatch?'<small>Clear unmatched filters first</small>':''}</span></label>`;
       }).join('')}</fieldset>`;
-      const options=`${limited?'<p class="sy-hint">Greyed out options would leave no results.</p>':''}
+      const constraint=(name,label,checked,possible)=>
+        `<label><input type="checkbox" id="sy-${name}" name="sy-${name}"${checked?' checked':!possible?' disabled':''}><span>${label}</span></label>`;
+      const options=`
         <fieldset class="sy-targets"><legend>Target</legend>${radio('all')}${targetGroup}</fieldset>
         <fieldset class="sy-dimensions"><legend>Dimension</legend>${dimensionGroup}</fieldset>
         ${sizeGroup}
+        <fieldset class="sy-constraints"><legend>Constraints</legend>
+          ${constraint('zero','No ancillas<small>Output wires don’t count.</small>',noExtra,results(mode,target,chosen,dim,timed,true).length)}
+          ${constraint('timed','Classical time bound<small>— means no bound listed.</small>',timed,results(mode,target,chosen,dim,true,noExtra).length)}
+        </fieldset>
         ${groups('Gate sets',families.slice(0,8))}
         ${groups('Other models',families.slice(8))}`;
-      const count=chosen.size+Number(size!=='all')+Number(target!=='all')+Number(dim!=='all');
+      const count=chosen.size+Number(size!=='all')+Number(target!=='all')+Number(dim!=='all')+Number(timed)+Number(noExtra);
       const overlap=chosen.size>1&&rows.some(r=>r.gates.filter(s=>chosen.has(s)).length>1);
-      const summary=count?`<span>${esc(labels().join(' · '))} · ${rows.length} ${rows.length===1?'result':'results'}${overlap?' · Shared results counted once':''}</span><a href="#synthesis">Reset</a>`:'';
-      let list=families.map(f=>section(f,rows,mode,dim)).join('');
-      if(size!=='all'&&!rows.length&&canSize('all')){
+      const summary=`<span>${rows.length} ${rows.length===1?'result':'results'}${overlap?' · Shared results counted once':''}</span>${limited?'<a href="#synthesis">Reset</a>':''}`;
+      let list=families.map(f=>section(f,rows,mode,dim,guides)).join('');
+      if(size!=='all'&&!candidates.length&&canSize('all')){
         const url=withQuery(route(mode,selected().map(f=>f[0]),target,dim),true,'all');
         list=`<p class="sy-empty">No results for this target size. <a href="${esc(url)}">Show all sizes</a></p>`;
+      }else if(noExtra&&!candidates.length){
+        list='<p class="sy-empty">No result for this selection specifies zero ancillas. Clear the ancilla filter or reset the filters.</p>';
+      }else if(timed&&!candidates.length){
+        list='<p class="sy-empty">No classical time bound is listed for this selection. Clear the time filter to see all matching results.</p>';
+      }else if(!rows.length&&candidates.length){
+        list=`<p class="sy-empty">No matches for “${esc(query)}”. <a href="${esc(withQuery(route(mode,selected().map(f=>f[0]),target,dim),false))}">Clear search</a></p>`;
       }else if(!rows.length){
         // Older shared links may contain combinations the current controls prevent.
         const fixes=[];
@@ -523,47 +756,85 @@ const synthesisData=(()=>{
       }else if(missing.length){
         list=`<p class="sy-empty">No matching results for ${esc(missing.join(', '))}. <a href="${esc(withQuery(route(mode,selected().map(f=>f[0]).filter(s=>available.has(s)),target,dim)))}">Remove unmatched filters</a></p>`+list;
       }
-      return {tabs,options,summary,list,mobile:count?'Filters ('+count+')':'Filters'};
+      const active=labels();
+      const selection=active.length?`<span class="sy-active">${esc(active.join(' · '))}</span>`:'';
+      return {tabs,options,summary:selection+summary,list,mobile:count?'Filters ('+count+')':'Filters'};
     }
     const initial=view();
-    el.innerHTML=`<article class="sub research sy-page">
-      <div class="completeness-head">
-        <h1>Synthesis</h1>
-        <div class="paper-views" id="sy-tabs" role="navigation" aria-label="Precision">${initial.tabs}</div>
-        <button class="btn" id="sy-toggle" aria-expanded="false" aria-controls="sy-filters">${icon('filters')} <span>${initial.mobile}</span></button>
-      </div>
-      <div id="sy-summary" role="status">${initial.summary}</div>
-      <div class="catalogue">
-        <aside id="sy-filters">
-          <div class="filtertop"><b>${icon('filters')} Filters</b></div>
-          <div id="sy-options">${initial.options}</div>
-        </aside>
-        <div class="sy-results">
-          <div id="sy-list">${initial.list}</div>
-          <a class="sy-papers" href="#open?topic=Synthesis">Open problems in synthesis →</a>
-          <span aria-hidden="true"> · </span>
-          <a class="sy-papers" href="#papers?topic=Synthesis">All synthesis papers →</a>
+    el.innerHTML=`<article class="sy-page">
+      <div class="wrap">
+        <div class="sy-heading">
+          <h1>Synthesis</h1>
+          <label class="sy-search">${icon('search')}<input type="search" id="sy-query" aria-label="Search synthesis results" placeholder="Problem, gate set or author" value="${esc(query)}"></label>
+          <button type="button" id="sy-toggle" aria-expanded="false" aria-controls="sy-filters">${icon('filters')} <span>${initial.mobile}</span></button>
+        </div>
+        <div class="sy-top">
+          <div class="paper-views" id="sy-tabs" role="navigation" aria-label="Precision">${initial.tabs}</div>
+          <div id="sy-summary" role="status">${initial.summary}</div>
+        </div>
+        <div class="sy-layout">
+          <aside id="sy-filters" aria-label="Filter results">
+            <div class="sy-filter-heading">${icon('filters')} Filters</div>
+            <div id="sy-options">${initial.options}</div>
+          </aside>
+          <div class="sy-results">
+            <div id="sy-list">${initial.list}</div>
+            <div class="sy-links">
+              <a href="#open?topic=Synthesis">Open problems in synthesis →</a>
+              <a href="#papers?topic=Synthesis">All synthesis papers →</a>
+            </div>
+          </div>
         </div>
       </div>
+      <div id="sy-work-info" class="sy-work-info" role="tooltip" hidden></div>
     </article>`;
+    const hideWorkspace=mountWorkspaceHelp();
+    $('#sy-list').onclick=e=>{
+      const button=e.target.closest('.sy-expand, .sy-definition-toggle');
+      if(!button)return;
+      const open=button.getAttribute('aria-expanded')!=='true';
+      const id=button.getAttribute('aria-controls');
+      $('#'+id).hidden=!open;
+      button.setAttribute('aria-expanded',String(open));
+      if(id.startsWith('sy-guide-')){
+        if(open)guides.add(id);
+        else guides.delete(id);
+      }
+    };
     $('#sy-filters').onchange=({target:input})=>{
       if(input.disabled)return;
       if(input.name==='sy-target')target=input.value;
       else if(input.name==='sy-dim')dim=input.value;
       else if(input.name==='sy-size')size=input.value;
+      else if(input.name==='sy-timed')timed=input.checked;
+      else if(input.name==='sy-zero')noExtra=input.checked;
       else if(input.checked)chosen.add(input.value);
       else chosen.delete(input.value);
+      update();
+      const same=input.id?'#'+input.id:'#sy-options input[name="'+input.name+'"][value="'+input.value+'"]';
+      $(same)?.focus({preventScroll:true});
+    };
+    $('#sy-query').oninput=e=>{
+      query=e.target.value.trim();
+      update();
+    };
+    function update(){
+      hideWorkspace();
       history.replaceState(null,'',href(mode));
       lastPage=location.hash;
       document.title=lastTitle=title()+' | Quantum Circuit Zoo';
       const next=view();
       $('#sy-tabs').innerHTML=next.tabs;
       $('#sy-summary').innerHTML=next.summary;
+      const sidebar=$('#sy-filters'),offset=sidebar.scrollTop;
       $('#sy-options').innerHTML=next.options;
+      sidebar.scrollTop=offset;
       $('#sy-list').innerHTML=next.list;
       $('#sy-toggle span').textContent=next.mobile;
-      $('#sy-options input[name="'+input.name+'"][value="'+input.value+'"]')?.focus({preventScroll:true});
-    };
+      // The sidebar stays in view while the new results start at their first row.
+      const layout=$('.sy-layout');
+      if(layout?.getBoundingClientRect?.().top<0)layout.scrollIntoView({block:'start'});
+    }
     $('#sy-toggle').onclick=()=>{
       const open=$('#sy-filters').classList.toggle('open');
       $('#sy-toggle').setAttribute('aria-expanded',String(open));

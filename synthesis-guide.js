@@ -12,7 +12,7 @@ const synthesisGuide=(()=>{
   // These are the only constructs used in the formula strings below and in
   // the results: identifiers, numbers, operators, indices, powers and roots.
   function formula(raw){
-    const tokens=normalize(raw).match(/frac(?=\{)|diag|Cliff|SUM|CCX|CX|CZ|SO|SU|GL|log|det|exp|nnz|max|min|sin|cos|\d+(?:\.\d+)?|[^\s]/gu)||[];
+    const tokens=normalize(raw).match(/frac(?=\{)|polylog|poly|arcsin|diag|Cliff|SUM|CCX|CX|CZ|SO|SU|GL|log|det|exp|nnz|max|min|sin|cos|\d+(?:\.\d+)?|[^\s]/gu)||[];
     let i=0;
     // A ket is one atom, including when the whole state is raised to a power.
     // Its fences must not stretch to match adjacent indices or fractions.
@@ -111,21 +111,28 @@ const synthesisGuide=(()=>{
       const [intro,...equations]=a;
       return line(intro)+'<span class="sy-equation">'+equations.map(formula).join('')+'</span>';
     }
-    const pair=(a,b,first='Gate set',second='Unitary group')=>
-      `<dl class="sy-defs"><div><dt>${first}</dt><dd>${gate(a)}</dd></div><div><dt>${second}</dt><dd>${line(b)}</dd></div></dl>`;
+    const facts=(...rows)=>'<dl class="sy-defs">'+rows.filter(Boolean).map(([name,value])=>
+      '<div><dt>'+line(name)+'</dt><dd>'+gate(value)+'</dd></div>').join('')+'</dl>';
+    const pair=(a,b,first='Gate set',second='Unitary group')=>facts([first,a],[second,b]);
     const root='Write $ζ_{m}=e^{2πi/m}$.';
-    const normalizer='Clifford gates send Pauli products to Pauli products up to phase by conjugation.';
+    const normalizer='Conjugating a Pauli product by a Clifford gives another Pauli product up to phase.';
     switch(slug){
       // Hostens, Dehaene & De Moor, quant-ph/0408190, §§II–IV.
       case 'clifford':
-        return pair(parts(
-          binary&&'Qubits use $H=(X+Z)/√2$, $S=diag(1,i)$ and controlled $X$.',
-          (ternary||higher)&&'On qudits, use the Pauli shift $X|j⟩=|j+1⟩$ and clock $Z|j⟩=e^{2πij/d}|j⟩$, the Fourier and quadratic phase gates, and $SUM|a,b⟩=|a,a+b⟩$ modulo $d$.'),
-          'A unitary $U$ is Clifford exactly when $UPU†$ is a Pauli product up to phase for every Pauli product $P$.');
+        return facts(
+          binary&&['Qubit gates','Hadamard $H=(X+Z)/√2$, phase $S=diag(1,i)$ and controlled $X$ (CX).'],
+          (ternary||higher)&&['Qudit gates','Shift $X$, clock $Z$, Fourier, quadratic phase and SUM. Each wire has $d$ levels.'],
+          (ternary||higher)&&['Modulo $d$',['', 'X|j⟩=|j+1⟩', 'Z|j⟩=e^{2πij/d}|j⟩', 'SUM|a,b⟩=|a,a+b⟩']],
+          ['Clifford test','Conjugate each single-wire $X$ and $Z$ by the target. It is Clifford exactly when every image is a Pauli product up to phase.'],
+          binary&&['Example','Hadamard swaps the two Pauli generators, $HXH=Z$ and $HZH=X$.']);
       // Giles & Selinger, 1212.0506, Theorem 1 and Corollary 2.
       case 'clifford-t':
-        return pair('Hadamard $H=(X+Z)/√2$, controlled $X$ and $T=diag(1,e^{iπ/4})$. The phase gate is $S=T²$.',
-          'With one clean ancilla the group consists of all $U∈U(2ⁿ)$ with entries in $R=ℤ[1/√2,i]$. Without ancillas, $det U$ must also be an eighth, fourth or second root of unity for $n=1,2,3$, respectively, and equal $1$ for $n≥4$.');
+        return facts(
+          ['Gate set','Hadamard $H$, controlled $X$ and $T=diag(1,e^{iπ/4})$. The phase gate is $S=T²$.'],
+          ['Entry test','Every entry of $U$ must lie in $ℤ[1/√2,i]$. You can form these numbers from integers, $1/√2$ and $i$ using addition, subtraction and multiplication.'],
+          ['1 clean ancilla','The entry test alone decides exact synthesis for any number of qubits.'],
+          ['0 ancillas','Also check $det U$. It must be an eighth, fourth or second root of unity for $n=1,2,3$ respectively, and equal $1$ for $n≥4$.'],
+          ['Example','Hadamard needs no T gates, so $t=0$. Its Bloch rotation has integer entries, so $k=0$. Its own entries are $±1/√2$, so $κ=1$ works.']);
       // Ross, 1409.4355, Proposition 7.
       case 'clifford-v':
         return pair('Use $H=(X+Z)/√2$, $S=diag(1,i)$ and $V_{P}=(I+2iP)/√5$ with their inverses, for $P=X,Y,Z$. Only the $V$ gates contribute to the V-count.',
@@ -142,9 +149,9 @@ const synthesisGuide=(()=>{
           three?'ζ=exp(frac{2πi}{3ᵏ}).':'ζ=exp(frac{2πi}{pᵏ}).'
         ]:qubits;
         return pair(gates,
-          parts(binary&&'On qubits, $⟨H′,CX,P_{m}⟩$ is a subgroup of $U(2ⁿ)$ with entries in $R_{m}=ℤ[1/2,ζ_{m}]$. The converse depends on $m$ and the workspace.',
-            three?'Take Clifford scalars $λ$ satisfying $λ⁶=1$. With one clean ancilla we get exactly the matrices in $U(3ⁿ)$ over $ℤ[1/3,ζ]$.':
-            odd&&'For odd $p$, take Clifford scalars $λ$ satisfying $λ^{2p}=1$. With one clean ancilla we get exactly the matrices in $U(pⁿ)$ over $ℤ[1/p,ζ]$.'));
+          parts(binary&&'On qubits, $⟨H′,CX,P_{m}⟩$ is a subgroup of $U(2ⁿ)$ with entries in $ℤ[1/2,ζ_{m}]$. The converse depends on $m$ and the workspace.',
+            three?'Take Clifford scalars $λ$ satisfying $λ⁶=1$. With one clean ancilla we get exactly the matrices in $U(3ⁿ)$ with entries in $ℤ[1/3,ζ]$.':
+            odd&&'For odd $p$, take Clifford scalars $λ$ satisfying $λ^{2p}=1$. With one clean ancilla we get exactly the matrices in $U(pⁿ)$ with entries in $ℤ[1/p,ζ]$.'));
       }
       // 1908.06076, Corollary 5.11. The exponent is common to all entries.
       case 'toffoli-hadamard':
@@ -160,13 +167,13 @@ const synthesisGuide=(()=>{
           'With clean workspace these gates give exactly the matrices in $U(3ⁿ)$ with entries in $ℤ[1/3,ζ₉]$. On one qutrit without ancillas, the group is smaller.');
       case 'qutrit-r':
         return pair('Qutrit Cliffords and the reflection $R=diag(1,1,−1)$. '+normalizer,
-          'On one qutrit the group consists of all matrices in $U(3)$ over $ℤ[ζ₃,1/(1−ζ₃)]$, where $ζ₃=e^{2πi/3}$.');
+          'On one qutrit the group consists of all matrices in $U(3)$ with entries in $ℤ[ζ₃,1/(1−ζ₃)]$, where $ζ₃=e^{2πi/3}$.');
       // 2011.07970 §3 and 2612.11384 §7. The two phase gates are alternatives.
       case 'qudit-t':{
         return pair(parts('Add a diagonal gate $D$ to the qudit Cliffords.',
           higher&&'For primes $p≥5$, the cubic choice is $D|x⟩=ζ_{p}^{x³}|x⟩$.',
           'The linear choice is $D|x⟩=ζ_{s}^{x}|x⟩$ with phase order $s$.',root),
-          'Each choice generates $⟨Cliff_{n}(d),D⟩$ on $n$ wires. For an odd prime $d=p$ and a linear phase of order $s=pᵏ$ with $k≥2$, one clean ancilla gives exactly the unitaries over $ℤ[1/p,ζ_{s}]$ in the stated Clifford convention.');
+          'Each choice generates $⟨Cliff_{n}(d),D⟩$ on $n$ wires. For an odd prime $d=p$ and a linear phase of order $s=pᵏ$ with $k≥2$, one clean ancilla gives exactly the unitaries with entries in $ℤ[1/p,ζ_{s}]$ in the stated Clifford convention.');
       }
       // Shende et al., quant-ph/0207001, Lemma 7, Theorem 12 and Corollary 13.
       case 'reversible':
@@ -193,5 +200,5 @@ const synthesisGuide=(()=>{
       default:return '';
     }
   }
-  return {definitions,prose};
+  return {definitions,prose,line};
 })();
