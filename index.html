@@ -7,37 +7,17 @@
   <title>Quantum Circuit Zoo</title>
   <meta name="description" content="Explore quantum circuit families, synthesis, rewrite rules, completeness and normal forms. Find open problems, original papers and formal proofs.">
   <link rel="icon" href="preview/observatory.svg" type="image/svg+xml">
-  <script>
-    if (!location.hash || location.hash === '#home' || location.hash === '#explore/start') {
-      const cover = document.createElement('link');
-      cover.rel = 'preload';
-      cover.as = 'image';
-      // Match the cover selection in explore-examples.css, including landscape phones.
-      const portrait = matchMedia('(max-aspect-ratio:1/1), (max-width:760px) and (max-aspect-ratio:4/3)').matches
-        && !matchMedia('(max-width:760px) and (min-aspect-ratio:4/3)').matches;
-      const hd = matchMedia('(min-resolution:1.35dppx), (min-height:820px), (min-width:2200px)').matches
-        && CSS.supports('background-image', 'image-set(url("a.avif") type("image/avif"))');
-      if (hd) {
-        cover.type = 'image/avif';
-        cover.href = portrait ? 'preview/observatory-portrait-hd.avif' : 'preview/observatory-dawn-4k.avif';
-      } else {
-        cover.href = portrait ? 'preview/observatory-portrait.webp' : 'preview/observatory-dawn.webp';
-      }
-      cover.fetchPriority = 'high';
-      document.head.appendChild(cover);
-    }
-  </script>
   <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <template id="zoo-catalogue">
-  <script defer src="verification-sync.js?v=1"></script>
-  <script defer src="verification-data.js?v=checks-94a188cb11"></script>
-  <script defer src="verification.js?v=checks-e5fe929805"></script>
+  <script defer src="verification-sync.js?v=1" data-group="about"></script>
+  <script defer src="verification-data.js?v=checks-94a188cb11" data-group="about"></script>
+  <script defer src="verification.js?v=checks-e5fe929805" data-group="about"></script>
   <script defer src="rules.js?v=laws-2"></script>
-  <script defer src="catalogue.js?v=zoo-1b83448926"></script>
+  <script defer src="catalogue.js?v=zoo-1b83448926" data-group="about"></script>
   <script defer src="references.js?v=audit-538b14dee4"></script>
   <script defer src="matrix-data.js?v=math-f9982af4d2"></script>
-  <script defer src="circuits.js?v=levels-907f0fb264"></script>
-  <script defer src="evidence.js?v=agda-53202da400"></script>
+  <script defer src="circuits.js?v=levels-907f0fb264" data-group="common"></script>
+  <script defer src="evidence.js?v=agda-53202da400" data-group="about"></script>
   <script defer src="open-problems.js?v=lit-105227c342"></script>
   <script defer src="research.js?v=contact-f0af1db109"></script>
   <script defer src="landscape.js?v=levels-8ed3028342"></script>
@@ -46,7 +26,7 @@
   <script defer src="poly-extra.js?v=4"></script>
   <script defer src="cv-data.js?v=audit-d235587a24"></script>
   <script defer src="connections.js?v=notes-483d2dc39"></script>
-  <script defer src="theory-demos.js?v=4"></script>
+  <script defer src="theory-demos.js?v=4" data-group="theories"></script>
   <script defer src="source-notes.js?v=agda-e6c7997766"></script>
   <script defer src="result-notes.js?v=mr-8b80a25274"></script>
   <script defer src="theories.js?v=mr-8ae674d4fc"></script>
@@ -57,14 +37,14 @@
   <script defer src="more-sets.js?v=laws-2"></script>
   <script defer src="affine-art.js?v=layers-285b51855c"></script>
   <script defer src="boolean-art.js?v=1"></script>
-  <script defer src="theory-compare.js?v=results-1-refs1-actions1"></script>
+  <script defer src="theory-compare.js?v=results-1-refs1-actions1" data-group="contrast"></script>
   <script defer src="fragment-data.js?v=graph-e0e1f80abc"></script>
   <script defer src="family-data.js?v=graph-61de302a82"></script>
   <script defer src="family-results.js?v=claims-e8047b2972"></script>
   <script defer src="family-map.js?v=navigation-04274a233e"></script>
   <script defer src="gate-tree.js?v=graph-83d0a42901" data-group="families"></script>
   <script defer src="forest-classical.js?v=graph-4dba23e1b8" data-group="families"></script>
-  <script defer src="forest-map.js?v=graph-a77e01aa22" data-group="families"></script>
+  <script defer src="forest-map.js?v=graph-a77e01aa22" data-group="panorama"></script>
   <script defer src="forest-qudits.js?v=graph-43b97ffc8d" data-group="families"></script>
   <script defer src="forest-angles.js?v=graph-d162e59ec6" data-group="families"></script>
   <script defer src="forest-optics.js?v=forest-503788608c" data-group="families"></script>
@@ -92,11 +72,11 @@
   <script defer src="rules-supplement.js?v=claims-dfe5523806"></script>
   <script defer src="presentations.js?v=levels-e1e6486af0"></script>
   <script defer src="rule-occurrences.js?v=links-c01a20d896"></script>
-  <script defer src="guide-data.js?v=audit-6fb3133210"></script>
+  <script defer src="guide-data.js?v=audit-6fb3133210" data-group="explore"></script>
   <script defer src="normal-data.js?v=nf-9b053f0eb8"></script>
   <script defer src="normal-art.js?v=nf-75da30a494" data-group="normal-forms"></script>
   <script defer src="normal-forms.js?v=nf-af603df374"></script>
-  <script defer src="synthesis-guide.js?v=spacing-616fedf9fe"></script>
+  <script defer src="synthesis-guide.js?v=spacing-616fedf9fe" data-group="about"></script>
   <script defer src="synthesis.js?v=derived-4006f4a125"></script>
   <script defer src="paper-pages.js?v=valley-826fc8b233"></script>
   <script defer src="matrix-notation.js?v=zoo-affedef866"></script>
@@ -117,8 +97,12 @@
         ['map','zoo-arches.svg'],['synthesis','zoo-observatory.svg'],
         ['normal-forms','family-valley.webp'],['open','zoo-lookout.svg'],['papers','zoo-watermill.svg']
       ]);
-      const preloaded=new Set();
+      const visitors=['zoo-explorer.svg','zoo-trail-visitor.svg','family-valley.webp',
+        'xiaoning-bian.svg','sarah-meng-li.svg','john-van-de-wetering.svg'];
+      const preloaded=new Set(),images=new Map();
       function preload(href,as='image',options={}){
+        const image=images.get(href);
+        if(image){image.fetchPriority='high';return}
         if(preloaded.has(href))return;
         preloaded.add(href);
         const link=document.createElement('link');
@@ -127,6 +111,18 @@
       }
       function artwork(hash){
         const path=hash.split('?')[0],page=path.slice(1).split('/')[0];
+        if(!page||page==='home'||path==='#explore/start'){
+          // Match the cover selection in explore-examples.css, including landscape phones.
+          const portrait = matchMedia('(max-aspect-ratio:1/1), (max-width:760px) and (max-aspect-ratio:4/3)').matches
+            && !matchMedia('(max-width:760px) and (min-aspect-ratio:4/3)').matches;
+          const hd = matchMedia('(min-resolution:1.35dppx), (min-height:820px), (min-width:2200px)').matches
+            && CSS.supports('background-image', 'image-set(url("a.avif") type("image/avif"))');
+          if(hd)preload(portrait?'preview/observatory-portrait-hd.avif':'preview/observatory-dawn-4k.avif','image',{type:'image/avif'});
+          else preload(portrait?'preview/observatory-portrait.webp':'preview/observatory-dawn.webp');
+          return;
+        }
+        if(page==='about')for(const src of visitors)preload(src);
+        if(path.startsWith('#families/tree')||path.startsWith('#families/forest/'))preload('family-valley.webp');
         if(banners.has(page)&&(!path.includes('/')||page==='map'||page==='synthesis'||page==='normal-forms')){
           preload(banners.get(page));
         }
@@ -134,6 +130,7 @@
           preload('fonts/libertinus-math.woff2','font',{type:'font/woff2',crossOrigin:'anonymous'});
         }
         if(path==='#zoo-map'){
+          preload('zoo-trail-sign.webp');
           if(matchMedia('(max-width:48rem)').matches)preload('zoo-valley-tall-hd.avif?v=alpine','image',{type:'image/avif'});
           else if(matchMedia('(min-resolution:1.25dppx), (min-width:1600px)').matches)preload('zoo-valley-4k.avif?v=alpine','image',{type:'image/avif'});
           else preload('zoo-valley.webp?v=alpine');
@@ -156,12 +153,22 @@
           document.head.appendChild(script);
         });
       }
-      function prepare(page){
-        if(!page||page==='home'||page==='zoo-map')return;
+      function prepare(page,id,label){
+        if(!page||page==='home'||page==='zoo-map'||(page==='explore'&&id==='start'))return;
         // A group is shared between hash changes. A null value means ready.
-        const group=page==='fragment'?'families':page;
+        const group=page==='fragment'||page==='compare'||(page==='rules'&&id==='allzx')?'families':page;
+        const keys=['common'];
+        if(page==='families'&&id==='forest'&&!label)keys.push('panorama');
+        else{
+          keys.push('about'); // Shared citations, verification and math notation.
+          if(group!=='about'){
+            keys.push('core');
+            if(group==='families')keys.push('panorama');
+            keys.push(group);
+          }
+        }
         const pending=[];
-        for(const key of ['core',group]){
+        for(const key of keys){
           if(!groups.has(key)){
             const files=scripts.filter(s=>(s.dataset.group||'core')===key);
             if(!files.length)continue;
@@ -176,7 +183,7 @@
         artwork(hash);
         if(hash==='#explore/start'||hash==='#content')return;
         // A failed speculative fetch is handled only if the page is visited.
-        prepare(hash.slice(1).split(/[/?]/)[0])?.catch(()=>{});
+        prepare(...hash.slice(1).split('?')[0].split('/'))?.catch(()=>{});
       }
       start(location.hash);
       window.addEventListener('hashchange',()=>start(location.hash));
@@ -185,7 +192,7 @@
       let hover;
       function intent(event){
         clearTimeout(hover);
-        if(navigator.connection?.saveData)return;
+        if(!canWarm())return;
         const link=event.target.closest('a[href^="#"]');
         if(!link||link.hash==='#content'||link.hash===location.hash)return;
         if(event.type==='pointerover'){
@@ -194,6 +201,63 @@
       }
       for(const type of ['pointerdown','pointerover','focusin'])document.addEventListener(type,intent);
       document.addEventListener('pointerout',()=>clearTimeout(hover));
+      // Warm only the small shared artwork and cacheable catalogue sources.
+      // No speculative panoramas, video, script execution or blocking preloads.
+      function canWarm(){
+        const c=navigator.connection;
+        return !document.hidden&&!c?.saveData&&!/2g|3g/.test(c?.effectiveType)&&
+          !(c?.downlink>0&&c.downlink<2.5);
+      }
+      const artQueue=[...new Set([...banners.values(),...visitors,'zoo-trail-sign.webp'])];
+      const srcQueue=['common','panorama','about','core','normal-forms']
+        .flatMap(key=>scripts.filter(s=>(s.dataset.group||'core')===key));
+      let fetchingImages=0,fetchingScripts=0;
+      function warmImage(){
+        if(!canWarm())return;
+        while(fetchingImages<2&&artQueue.length){
+          const src=artQueue.shift();
+          if(preloaded.has(src))continue;
+          const image=new Image();
+          fetchingImages++;
+          images.set(src,image);
+          image.fetchPriority='low';
+          image.decoding='async';
+          image.onload=()=>{
+            image.decode?.().catch(()=>{});
+            fetchingImages--;
+            warmImage();
+          };
+          image.onerror=()=>{images.delete(src);fetchingImages--;warmImage()};
+          image.src=src;
+        }
+      }
+      function warmScript(){
+        if(!canWarm())return;
+        while(fetchingScripts<4&&srcQueue.length){
+          const source=srcQueue.shift();
+          if(groups.has(source.dataset.group||'core'))continue;
+          const hint=document.createElement('link');
+          if(!hint.relList.supports?.('prefetch'))return;
+          fetchingScripts++;
+          hint.rel='prefetch';
+          hint.as='script';
+          hint.href=source.getAttribute('src');
+          hint.fetchPriority='low';
+          hint.onload=hint.onerror=()=>{hint.remove();fetchingScripts--;warmScript()};
+          document.head.appendChild(hint);
+        }
+      }
+      window.addEventListener('load',()=>{
+        // Research links often start in a background tab.
+        function schedule(){
+          if(!canWarm())return;
+          const warm=()=>{warmImage();warmScript()};
+          if(window.requestIdleCallback)window.requestIdleCallback(warm);
+          else setTimeout(warm,100);
+        }
+        document.addEventListener('visibilitychange',schedule);
+        schedule();
+      },{once:true});
       return {prepare};
     })();
   </script>
@@ -210,11 +274,11 @@
   <link rel="stylesheet" href="family-forest.css?v=morning-2-intro1-fit1">
   <link rel="stylesheet" href="typography.css?v=2-ink1">
   <link rel="stylesheet" href="family-connections.css?v=diagrams-27075e04d0">
-  <link rel="stylesheet" href="explore-examples.css?v=cover-dawn-4k-credits2">
+  <link rel="stylesheet" href="explore-examples.css?v=paint-dbfeba40d5">
   <link rel="stylesheet" href="tour/watch.css?v=zh-2">
   <link rel="stylesheet" href="rules-gallery.css?v=rules-7a9972c363">
   <link rel="stylesheet" href="site-search.css?v=global-dc2495fa83">
-  <link rel="stylesheet" href="normal-forms.css?v=nav-482a3b9d9a">
+  <link rel="stylesheet" href="normal-forms.css?v=paint-e97808f41d">
   <link rel="stylesheet" href="paper-pages.css?v=views-958ce86088">
   <link rel="stylesheet" href="matrix-pages.css?v=mr-b4ab1193dc">
   <link rel="stylesheet" href="verification.css?v=about-50f057503c">
@@ -223,10 +287,11 @@
   <link rel="stylesheet" href="math-notation.css?v=levels-1c0c5d80d3">
   <link rel="stylesheet" href="relations.css?v=links-8aa103c7de">
   <link rel="stylesheet" href="zoo-map.css?v=valley-67298647cb">
-  <link rel="stylesheet" href="zoo-banners.css?v=valley-fb56618251">
+  <link rel="stylesheet" href="art-previews.css?v=paint-1656a4ee08">
+  <link rel="stylesheet" href="zoo-banners.css?v=paint-f6389e6e65">
   <script defer src="guide.js?v=claims-9f6fe06fbc"></script>
   <script defer src="zoo-map.js?v=valley-326e53758b"></script>
-  <script defer src="app.js?v=invite-fcaa1bb77b"></script>
+  <script defer src="app.js?v=paint-7f7d54528c"></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
