@@ -38,15 +38,16 @@
 }
 .ml-index .ml-group h2{color:var(--deep);font-size:1.29rem;line-height:1.3;margin:10px 0 12px;font-weight:600}
 .ml-group+.ml-group{margin-top:35px}
-.ml-grid{display:grid;grid-template-columns:30% 20% 26% 1fr;align-items:center;text-align:left;overflow-wrap:anywhere;line-height:1.4;padding:14px 6px}
+.ml-grid{display:grid;grid-template-columns:27% 16% minmax(0,1fr) 7.5rem 22%;align-items:center;text-align:left;overflow-wrap:anywhere;line-height:1.4;padding:14px 6px}
 .ml-grid>:not(:last-child){padding-right:14px}
 .ml-head{padding-block:7px;font-size:.88rem;color:var(--muted);font-weight:550}
 .ml-line{position:relative;border-top:1px solid var(--line)}
 .ml-line:last-child{border-bottom:1px solid var(--line)}
-.ml-line .pv-mark{position:relative;z-index:1}
+.ml-grid .ml-verification{display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.ml-verification .pv-mark.pv-small{position:relative;z-index:1;margin:0;min-width:32px;min-height:32px}
 .ml-line .ml-grid{color:var(--deep);font-size:.98rem;text-decoration:none}
 .ml-line:is(:hover,:focus-within){background:var(--paper)}
-.ml-line a.ml-group-name{color:inherit;text-decoration:none}
+.ml-line a.ml-group-name{display:block;color:inherit;text-decoration:none}
 .ml-line a.ml-group-name::after{content:"";position:absolute;inset:0}
 .ml-line a.ml-group-name:is(:hover,:focus-visible) strong{text-decoration:underline;text-underline-offset:.2em}
 .ml-group-name strong{display:block;font-size:1.14rem;font-weight:600}
@@ -73,10 +74,13 @@
 .ml-op{white-space:nowrap}
 .ml-op sub{font-size:.78em;line-height:0;vertical-align:-.27em;letter-spacing:0}
 @media(max-width:760px){
-  .ml-head{display:none}
+  .ml-head{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
   .ml-line .ml-grid{grid-template-columns:1fr auto;gap:5px 8px;padding:14px 0}
-  .ml-grid .ml-group-name,.ml-grid .ml-letters,.ml-grid .ml-ref{grid-column:1/-1}
-  .ml-grid .ml-group-name{grid-row:1;grid-column:1;min-width:0}
+  .ml-grid .ml-letters,.ml-grid .ml-verification,.ml-grid .ml-ref{grid-column:1/-1}
+  .ml-grid [role="rowheader"]{grid-row:1;grid-column:1;min-width:0}
+  .ml-line .ml-verification{justify-content:flex-start;gap:6px}
+  .ml-line .ml-verification::before{content:"Verification";font-size:.85rem;color:var(--muted)}
+  .ml-verification .pv-mark.pv-small{min-width:36px;min-height:36px}
   .ml-grid .ml-range{grid-column:2;grid-row:1;align-self:start;padding:0;text-align:right;font-size:.93rem;max-width:8rem}
   .ml-grid .ml-range small{max-width:7rem}
   .ml-table th{width:44px}
