@@ -2,8 +2,6 @@
 // Run with node --test scripts/contribution-files.test.cjs (Node 22.12+). No network.
 const test=require('node:test'), assert=require('node:assert/strict');
 const {handle}=require('../supabase/functions/zoo-files/handler.mjs');
-const source=require('node:fs').readFileSync(require.resolve('../contribution-files.js'),'utf8');
-const mail=require('node:vm').runInNewContext(source+';zooContributions');
 const origin='https://qc-outreach.github.io', url='https://example.invalid/zoo-files';
 const key=crypto.subtle.generateKey({name:'HMAC',hash:'SHA-256'},false,['sign']);
 function fixture(){
@@ -76,19 +74,6 @@ test('Failed uploads stay private, retries never overwrite, revoked links stay d
   assert.equal((await post('txt','Edit')).status,409);assert.equal(await (await get()).text(),'Note');
   rows.get(id).state='revoked';assert.equal((await get()).status,404);assert.equal((await post()).status,409);
   assert.equal(db.writes,2);
-});
-test('Email links preserve Unicode and isolate headers',()=>{
-  const title='α + β\r\nBcc: other@example.org',body='Diagram & note\n图 #1';
-  const link=new URL(mail.mailURL(title,body));
-  assert.equal(link.pathname,mail.email);assert.equal(link.searchParams.size,2);
-  assert.doesNotMatch(link.searchParams.get('subject'),/[\r\n]/);
-  assert.equal(link.searchParams.get('body'),'Diagram & note\r\n图 #1');
-  assert.match(link.searchParams.get('subject'),/α \+ β/);
-});
-test('File selection still rejects duplicates and unsupported formats',()=>{
-  const file=new File(['figure'],'图.pdf');
-  assert.equal(mail.check(file,[]),'');assert.ok(mail.check(file,[{file}]));
-  assert.ok(mail.check(new File(['text'],'note.html'),[]));
 });
 test('Uploads without a length header are bounded while reading',async()=>{
   for(const [length,expected] of [[0,413],[3,201],[5242881,413]]){

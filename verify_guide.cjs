@@ -1089,28 +1089,18 @@ for(const [shell,base] of [[html,''],[preview,'preview/']]){
   for(const [,file] of shell.matchAll(/<script defer src="(.+?)\?/g)){
     assert.doesNotMatch(fs.readFileSync(base+file,'utf8'),/#lab\b/i,file);
   }
+  assert(!shell.includes('contribution-files.js'));
   const site=loadSite(shell,base,'#lab');
   vm.runInContext(`
-    location.hash='#contribute/update';route();
-    assert(el.innerHTML.includes('<option value="update" selected>Research update</option>'));
-    location.hash='#contribute/correction/equa';route();
-    assert(el.innerHTML.includes('<h1>Contribute to the Zoo</h1>'));
-    assert(el.innerHTML.includes('value="'+esc(PAPERS.equa.title)+'"'));
-    assert(el.innerHTML.includes('action="'+REPO+'/issues/new"'));
-    const form=$('.suggest'), draft={title:{},body:{}};
-    form.action=REPO+'/issues/new';
-    form.elements={namedItem:name=>draft[name]};
-    $('#kind').value='correction';
-    $('#subject').value='Example';
-    $('#citation').value='';
-    $('#change').value='Check Figure 1';
-    const files=['https://example.org/a.png?x=1&y=2','https://example.org/b.pdf#page=2'];
-    $('#file-links').querySelectorAll=()=>[...files,files[0],''].map(value=>({value}));
-    form.onsubmit({submitter:$('#github-draft'),preventDefault:()=>assert.fail('Expected a GitHub draft')});
-    assert.equal(draft.title.value,'[Correction] Example');
-    assert(draft.body.value.includes(PAPERS.equa.title));
-    assert(!draft.body.value.includes('Reference'));
-    assert(draft.body.value.endsWith(['Figures and notes',...files.map(url=>'- <'+url+'>')].join('\\n')));
+    for(const hash of ['#contribute','#contribute/paper','#contribute/problem','#contribute/proof',
+        '#contribute/update','#contribute/update/example','#contribute/correction/equa','#contribute/diagrams/equa']){
+      location.hash=hash;route();
+      assert(el.innerHTML.includes('<h1>Contribute to the Zoo</h1>'),hash);
+      assert.deepEqual([...el.innerHTML.matchAll(/<a href="([^"]+)"/g)].map(m=>m[1]),
+        ['mailto:sarah.li@uva.nl','https://github.com/qc-outreach/quantum-circuit-zoo/issues/new/choose'],hash);
+      assert(el.innerHTML.includes('>sarah.li@uva.nl</a>'),hash);
+      assert.doesNotMatch(el.innerHTML,/<(?:form|input|textarea|button|select)/i);
+    }
     assert.equal(typeof labPage,'undefined');
     for(const hash of ['#lab','#lab/euler','#lab/test/qubit/E','#lab/phase?demo=1']){
       location.hash=hash;route();
