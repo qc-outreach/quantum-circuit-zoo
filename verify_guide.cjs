@@ -137,7 +137,7 @@ assert(noCarousel('#families/tree').includes('<circuit-tree'));
 assert(el.innerHTML.includes('href="#families/all"'));
 {
   const ids=new Set(),size=markup=>markup.split('<details class="sy-row">').length-1;
-  for(const [mode,count] of [['',75],['/exact',50],['/approximate',25]]){
+  for(const [mode,count] of [['',73],['/exact',48],['/approximate',25]]){
     const base='#synthesis'+mode,all=navigate(base);
     assert.equal(size(all),count);
     const unitary=navigate(base+'?target=unitary'),beyond=navigate(base+'?target=beyond');
@@ -200,7 +200,7 @@ assert(el.innerHTML.includes('href="#families/all"'));
   $('#sy-filters').onchange({target:{value:'clifford',checked:false}});
   assert.equal(location.hash,'#synthesis/exact?family=clifford-t&target=isometry');
   assert.equal(size($('#sy-list').innerHTML),size(iso));
-  assert.equal(size(navigate('#synthesis')),75);
+  assert.equal(size(navigate('#synthesis')),73);
 
   // Every offered gate set, target and precision must lead to a nonempty result.
   const input=(html,key)=>html.split('value="'+key+'"')[1]?.split('>')[0];
@@ -249,7 +249,7 @@ assert(el.innerHTML.includes('href="#families/all"'));
 
   // Local dimension is independent of the target, precision and family.
   assert(home.includes('<legend>Dimension</legend>'));
-  const dimensions={qubit:[60,40,20,38,22],qutrit:[17,14,3,12,5],qudit:[13,9,4,8,5]};
+  const dimensions={qubit:[60,40,20,38,22],qutrit:[16,13,3,11,5],qudit:[13,9,4,8,5]};
   const dimensionKey=(url,d)=>url+(url.includes('?')?'&':'?')+'dim='+d;
   for(const [d,counts] of Object.entries(dimensions)){
     const views=['#synthesis','#synthesis/exact','#synthesis/approximate','#synthesis?target=unitary','#synthesis?target=beyond'];
@@ -257,12 +257,34 @@ assert(el.innerHTML.includes('href="#families/all"'));
   }
   assert.equal(navigate('#synthesis?dim=bogus'),home);
   const mark='#synthesis/exact?family=cyclotomic&target=unitary&dim=qudit';
-  const linear='Linear phase · order pᵏ, odd prime p';
+  const linear='Prime-dimensional qudits · phase order';
   const paper=navigate(mark);
   assert.equal(size(paper),1);
   assert(paper.includes(linear)&&paper.includes('Deaconu')&&paper.includes('/2612.11384#page=3'));
   assert(navigate(mark.replace('dim=qudit','dim=qutrit')).includes(linear));
-  assert(!navigate(mark.replace('dim=qudit','dim=qubit')).includes(linear));
+  assert(navigate(mark.replace('dim=qudit','dim=qubit')).includes(linear));
+  assert(paper.includes('Qubits (p = 2')&&paper.includes('Odd-prime qudits'));
+  assert(paper.includes('2<sup>max(k + 1 − n, 0)</sup>')&&paper.includes('p<sup>max(k − n, 0)</sup>'));
+  assert(paper.includes('m = 8 or 16')&&!paper.includes('On qubits P<sub>m</sub>'));
+  const primeGroups=['cyclotomic','qudit-t','qutrit-t'];
+  const groupUrl=groups=>'#synthesis/exact?family='+groups.join('&family=');
+  const individual=primeGroups.map(g=>navigate(groupUrl([g])));
+  const combined=navigate(groupUrl(primeGroups));
+  for(const view of [home,...individual,combined,navigate(groupUrl([...primeGroups].reverse()))]){
+    assert.equal(view.split(linear).length-1,1);
+    assert.equal(view.split('2612.11384#page=3"').length-1,1);
+  }
+  assert.equal(size(combined),individual.reduce((total,x)=>total+size(x),0)-2);
+  assert(combined.includes('2612.11384#page=33"'));
+  for(const g of primeGroups){
+    const link=groupUrl([g])+'&target=unitary';
+    assert(synthesisData.searchIndex.get(link).words.some(word=>word.includes('Deaconu')));
+  }
+  assert(!navigate(groupUrl(['qudit-t'])+'&dim=qubit').includes(linear));
+  assert(!navigate(groupUrl(['qutrit-t'])+'&dim=qudit').includes(linear));
+  assert(!navigate(groupUrl(['qutrit-t'])+'&dim=qubit').includes(linear));
+  assert(navigate(groupUrl(['qudit-t'])+'&dim=qutrit').includes(linear));
+  assert(!navigate('#synthesis/approximate').includes(linear));
   assert(!navigate('#synthesis?dim=qutrit').includes('prime p ≥ 5'));
   const shared=navigate(mark.replace('family=cyclotomic','family=cyclotomic&family=qudit-t'));
   assert.equal(shared.split(linear).length,2);
