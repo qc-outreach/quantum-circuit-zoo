@@ -181,6 +181,19 @@ assert(el.innerHTML.includes('href="#families/all"'));
     const groups=[...all.matchAll(/<section class="sy-family" id="sy-([^"]+)">/g)];
     assert(groups.length>=8);
     assert.equal(all.split('<div class="sy-sources">').length-1,count);
+    for(const table of all.split('<table class="sy-table ').slice(1)){
+      const head=table.split('</thead>')[0];
+      assert(head.includes('class="sy-verification">Verification</th><th scope="col" class="sy-sources">Reference</th>'));
+      const span=head.split('<th scope="col"').length-1;
+      for(const row of table.split('</table>')[0].split('<tbody class="sy-row">').slice(1)){
+        const [summary,details]=row.split('</tr>');
+        assert.equal(summary.split('<td ').length,span);
+        assert(details.includes('<td colspan="'+span+'"'));
+        const cell=summary.split('data-label="Verification">')[1].split('</td>')[0];
+        assert(cell.includes('data-proof-kind="synthesis"')&&!cell.includes('href='));
+        assert(!summary.split('data-label="Reference">')[1].includes('data-proof-id'));
+      }
+    }
     assert.equal(all.split('class="sy-expand"').length-1,count);
     assert(all.includes('>Classical time</th>')&&all.includes('>Circuit cost</th>')&&all.includes('class="sy-help sy-work-heading"'));
     const controls=new Set();
