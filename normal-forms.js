@@ -63,7 +63,7 @@ const normalForms=(()=>{
   // Tag the use in the cited result. A unique form alone does not establish
   // completeness, and a resource bound does not imply optimality.
   const uses={
-    synthesis:['cx-classes','parity-network','parity-layers','global-four','tableau','shannon','cs-two','gs-lc','linear','three-cx','rectangular','matchgate'],
+    synthesis:['qudit-gadgets','cx-classes','parity-network','parity-layers','global-four','tableau','shannon','cs-two','cs-many','pauli-v','gs-lc','linear','three-cx','rectangular','matchgate'],
     sampling:['sample'],
     classification:['cx-classes','graph','hierarchy','fermion','kak'],
     structure:['genpzx','pzx','channel','qudit-t','qif','bloch','affine','dihedral','phase-affine'],
@@ -80,14 +80,14 @@ const normalForms=(()=>{
     stages:['Fixed stages','The number of stages stays fixed. Each stage can contain many gates.',
       'euler pbs photon bruhat gs-lc shallow global-four cx-classes linear three-cx tableau sample genpzx pzx graph channel instrument hierarchy fermion kak bloch phase-affine dihedral'],
     sequences:['Variable-length words','The form is a sequence of gates or short blocks. Its length can vary.',
-      'real-one stairs mixed pauli-standard cs-three ma qutrit-t cyclotomic cs-two v-count t-depth internal-h qudit-t alternating qif clausal parity-network t-count']
+      'real-one stairs mixed pauli-standard cs-three ma qutrit-t cyclotomic cs-two cs-many pauli-v v-count t-depth internal-h qudit-t alternating qif clausal parity-network t-count qudit-gadgets']
   };
   // Keep old bookmarks and search terms without treating a representation or layout as a construction.
   const formerFilters={polynomial:'Parities & polynomials',mesh:'Meshes'};
   const keywords=[
-    [formerFilters.polynomial,'clausal poly dihedral dyadic phase-affine parity-network t-count parity-layers shallow'],
+    [formerFilters.polynomial,'clausal poly dihedral dyadic phase-affine qudit-gadgets parity-network t-count parity-layers shallow'],
     [formerFilters.mesh,'triangle rectangular matchgate'],
-    ['phase polynomials','dihedral dyadic phase-affine parity-network t-count parity-layers shallow'],
+    ['phase polynomials','dihedral dyadic phase-affine qudit-gadgets parity-network t-count parity-layers shallow'],
     ['gate sequences',constructions.sequences[2]]
   ];
   const methods=new Map(forms.map(f=>[f,[]]));
@@ -112,7 +112,7 @@ const normalForms=(()=>{
   const allFinite=['qubit','qutrit','qudit'];
   const settings={
     qubit:'qubit real real-one affine stairs mixed clausal poly dihedral dyadic pauli-standard cs-three euler '+
-      'ma cyclotomic cs-two v-count bruhat gs-lc shallow global-four cx-classes parity-network t-count '+
+      'ma cyclotomic cs-two cs-many pauli-v v-count bruhat gs-lc shallow global-four cx-classes parity-network t-count '+
       'parity-layers t-depth internal-h linear three-cx matchgate tableau sample genpzx pzx graph channel '+
       'instrument alternating fermion kak shannon',
     qutrit:'qutrit qutrit-t',
@@ -123,7 +123,7 @@ const normalForms=(()=>{
     // Wire permutations are independent of the local dimension.
     ['sym-n',allFinite],['alt-n',allFinite],
     ['symplectic',['qutrit','qudit']],['qudit',['qutrit','qudit']], // Odd primes include 3.
-    ['phase-affine',allFinite],['hierarchy',allFinite],['qif',allFinite]
+    ['qudit-gadgets',allFinite],['phase-affine',allFinite],['hierarchy',allFinite],['qif',allFinite]
   ]);
   for(const [key,ids] of Object.entries(settings)){
     for(const id of ids.split(' '))dimensionsById.set(id,[key]);
@@ -169,6 +169,8 @@ const normalForms=(()=>{
     'qutrit-t':claim('Minimum T-count with the phase conventions of §2.','uniqueness','optimality'),
     cyclotomic:claim('Unique up to phase. Fewest π/n rotations with free Cliffords.','uniqueness','optimality'),
     'cs-two':claim('Minimum CS-count. Choose the first eligible factor to break ties.','uniqueness','optimality'),
+    'pauli-v':claim('Unique up to phase. Minimum V-count with free Pauli gates.','uniqueness','optimality'),
+    'qudit-gadgets':claim('≤ dⁿ−1 phase gadgets up to global phase for prime d.','bounds'),
     'v-count':claim('Minimum V-count for exactly representable targets.','optimality'),
     bruhat:claim('Two-qubit depth ≤ 14n − 4.','bounds'),
     'gs-lc':claim('Two-qubit depth ≤ 9n − 2 with local S powers, up to phase.','bounds'),
