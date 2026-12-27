@@ -237,6 +237,15 @@ assert(el.innerHTML.includes('href="#families/all"'));
   assert(!synthesisGuide.prose('<script>alert(1)</script>').includes('<script>'));
   const odd=navigate('#synthesis/exact?family=cyclotomic&dim=qudit').split('</dl>')[0];
   assert(odd.includes('odd prime')&&!odd.includes('Qubits use'));
+  const display=odd.split('<span class="sy-equation">')[1].split('</span>')[0];
+  assert.equal(display.split('<math ').length-1,2);
+  assert(display.includes('<mi>diag</mi>')&&display.includes('<mfrac>')&&!display.includes('<msubsup>'));
+  const three=navigate('#synthesis/exact?family=cyclotomic&dim=qutrit').split('</dl>')[0];
+  assert(three.includes('sy-equation')&&three.includes('<mn>3</mn>')&&!three.includes('…'));
+  const gateAction=synthesisGuide.prose('T<sub>p,k</sub>|x⟩ = ζ<sup>x</sup>|x⟩');
+  assert.equal(gateAction.split('<math ').length-1,1);
+  assert.equal(gateAction.split('stretchy="false"').length-1,4);
+  assert(synthesisGuide.prose('|0⟩<sup>⊗n</sup>').includes('<msup><mrow class="sy-ket">'));
   const binary=navigate('#synthesis/exact?family=cyclotomic&dim=qubit').split('</dl>')[0];
   assert(binary.includes('Qubits use')&&!binary.includes('odd prime'));
 

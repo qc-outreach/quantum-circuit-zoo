@@ -12,12 +12,21 @@ const synthesisGuide=(()=>{
   // These are the only constructs used in the formula strings below and in
   // the results: identifiers, numbers, operators, indices, powers and roots.
   function formula(raw){
-    const tokens=normalize(raw).match(/diag|Cliff|SUM|CCX|CX|CZ|SO|SU|GL|log|det|exp|nnz|max|min|sin|cos|\d+(?:\.\d+)?|[^\s]/gu)||[];
+    const tokens=normalize(raw).match(/frac(?=\{)|diag|Cliff|SUM|CCX|CX|CZ|SO|SU|GL|log|det|exp|nnz|max|min|sin|cos|\d+(?:\.\d+)?|[^\s]/gu)||[];
     let i=0;
+    // A ket is one atom, including when the whole state is raised to a power.
+    // Its fences must not stretch to match adjacent indices or fractions.
+    const fence=c=>'<mo stretchy="false" lspace="0" rspace="0">'+c+'</mo>';
     function atom(){
       const t=tokens[i++];
       if(t==='{')return group('}');
-      if(t==='|')return '<mo lspace="0" rspace="0">|</mo>';
+      if(t==='frac')return '<mfrac>'+atom()+atom()+'</mfrac>';
+      if(t==='/')return fence(t);
+      if(t==='|'&&tokens.includes('⟩',i))
+        return '<mrow class="sy-ket">'+fence('|')+group('⟩')+fence('⟩')+'</mrow>';
+      if(t==='⟨'&&tokens.includes('|',i))
+        return '<mrow>'+fence('⟨')+group('|')+fence('|')+'</mrow>';
+      if(t==='|')return fence(t);
       if(t==='′')return '<mo lspace="0" rspace="0">′</mo>';
       if(['log','det'].includes(t)&&tokens[i]!=='('&&!['_','^'].includes(tokens[i]))
         return '<mrow><mi>'+t+'</mi><mspace width=".16em"/></mrow>';
@@ -35,6 +44,7 @@ const synthesisGuide=(()=>{
       let out='';
       while(i<tokens.length&&tokens[i]!==end){
         const base=atom();
+        if(out&&base.startsWith('<mrow class="sy-ket">'))out+='<mspace width=".1em"/>';
         let lower='',upper='';
         while(tokens[i]==='†'||(i+1<tokens.length&&['^','_'].includes(tokens[i]))){
           const mark=tokens[i++];
@@ -53,9 +63,14 @@ const synthesisGuide=(()=>{
   // Include balanced parentheses in a complexity bound, up to four levels.
   let parens='\\([^()]*\\)';
   for(let n=0;n<3;n++)parens='\\((?:[^()]|'+parens+')*\\)';
+  // Keep the gate, its input, and the output in a single mathematical run.
+  const ket='[|][^|⟩]{1,14}⟩';
+  const action='(?:[TDΘ](?:<sub>[^<]+</sub>)?)?'+ket+
+    ' *(?:=|↦) *(?:ζ(?:<sub>[^<]+</sub>)?<sup>[^<]+</sup>)?'+ket;
   const runs=new RegExp([
+    action,
     '(?:[OΘÕo]|log[₀-₉]*|SU|SO|GL|U|exp|diag|max|min|√)(?:<su[bp]>[^<]+</su[bp]>)*'+parens,
-    '‖[^‖]+‖(?:<sub>[^<]+</sub>)?','[ℤℚ]\\[[^\\]]+\\]','[⌈⌊][^⌉⌋]+[⌉⌋]','[|][^|⟩]{1,14}⟩(?:<sup>[^<]+</sup>)?',
+    '‖[^‖]+‖(?:<sub>[^<]+</sub>)?','[ℤℚ]\\[[^\\]]+\\]','[⌈⌊][^⌉⌋]+[⌉⌋]',ket+'(?:<sup>[^<]+</sup>)?',
     '(?:[A-Za-z0-9ζμωΘ]|\\(√[25]\\))(?:<su[bp]>[^<]+</su[bp]>)+['+powers+']*',
     '(?:log|[A-Za-z0-9ζμωΘ𝔽])['+powers+indices+']+','√[25NT]','det U',
     '(?<![\\p{L}\\d])[ndkmprNLKMtℓw] *(?:≥|≤|=|>|<) *[0-9]+(?![\\d.]*\\d|<su|['+powers+indices+'])',
@@ -83,8 +98,15 @@ const synthesisGuide=(()=>{
     const covers=d=>(!dim||dim==='all'||dim===d)&&rows.some(r=>(r.gates instanceof Map?r.gates.get(slug):r.dims)?.includes(d));
     const binary=covers('qubit'),higher=covers('qudit'),ternary=covers('qutrit');
     const parts=(...items)=>items.filter(Boolean).join(' ');
+    // Display long definitions on their own line. On narrow screens the two
+    // equalities wrap independently, never in the middle of a matrix.
+    function gate(a){
+      if(!Array.isArray(a))return line(a);
+      const [intro,...equations]=a;
+      return line(intro)+'<span class="sy-equation">'+equations.map(formula).join('')+'</span>';
+    }
     const pair=(a,b,first='Gate set',second='Unitary group')=>
-      `<dl class="sy-defs"><div><dt>${first}</dt><dd>${line(a)}</dd></div><div><dt>${second}</dt><dd>${line(b)}</dd></div></dl>`;
+      `<dl class="sy-defs"><div><dt>${first}</dt><dd>${gate(a)}</dd></div><div><dt>${second}</dt><dd>${line(b)}</dd></div></dl>`;
     const root='Write $ζ_{m}=e^{2πi/m}$.';
     const normalizer='Clifford gates send Pauli products to Pauli products up to phase by conjugation.';
     switch(slug){
@@ -105,12 +127,18 @@ const synthesisGuide=(()=>{
       // 2311.07741 §1, 2405.08136 §2 and 2612.11384 Theorems 1.1–1.2.
       case 'cyclotomic':{
         const odd=higher||ternary;
-        const p=ternary&&!higher?'$p=3$':'an odd prime $p$';
-        return pair(parts(
-          binary&&'Qubits use $H′=ζ₈H$, $CX$ and $P_{m}=diag(1,ζ_{m})$ for $4∣m$ and $m≥8$.',
-          odd&&`For ${p}, add $T_{p,k}|x⟩=ζ_{pᵏ}^{x}|x⟩$ to the Clifford gates, with $k≥2$.`,root),
+        const three=ternary&&!higher;
+        const p=three?'$p=3$':'an odd prime $p$';
+        const qubits=binary&&'Qubits use $H′=ζ₈H$, $CX$ and $P_{m}=diag(1,ζ_{m})$ for $4∣m$ and $m≥8$. '+root;
+        const gates=odd?[
+          parts(qubits,'For '+p+' and $k≥2$, use the Clifford gates together with'),
+          three?'T_{3,k}=diag(1,ζ,ζ²),':'T_{p,k}=diag(1,ζ,…,ζ^{p−1}),',
+          three?'ζ=exp(frac{2πi}{3ᵏ}).':'ζ=exp(frac{2πi}{pᵏ}).'
+        ]:qubits;
+        return pair(gates,
           parts(binary&&'On qubits, $⟨H′,CX,P_{m}⟩$ is a subgroup of $U(2ⁿ)$ with entries in $R_{m}=ℤ[1/2,ζ_{m}]$. The converse depends on $m$ and the workspace.',
-            odd&&'For odd $p$, take Clifford scalars $λ$ satisfying $λ^{2p}=1$. With one clean ancilla we get exactly the matrices in $U(pⁿ)$ over $ℤ[1/p,ζ_{pᵏ}]$.'));
+            three?'Take Clifford scalars $λ$ satisfying $λ⁶=1$. With one clean ancilla we get exactly the matrices in $U(3ⁿ)$ over $ℤ[1/3,ζ]$.':
+            odd&&'For odd $p$, take Clifford scalars $λ$ satisfying $λ^{2p}=1$. With one clean ancilla we get exactly the matrices in $U(pⁿ)$ over $ℤ[1/p,ζ]$.'));
       }
       // 1908.06076, Corollary 5.11. The exponent is common to all entries.
       case 'toffoli-hadamard':
