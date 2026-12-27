@@ -134,7 +134,7 @@ function catalogueDrawing(s,r){
   return svg;
 }
 function catalogueCard(s){
-  const examples={tofhad:'105',affcubic:'38',cvpassiveminimal:'3',exactqc:'5',cqc:'9',realch:'2'};
+  const examples={polycontrol:'5',tofhad:'105',affcubic:'38',cvpassiveminimal:'3',exactqc:'5',cqc:'9',realch:'2'};
   const r=s.rows.find(row=>row[0]===(s.example||examples[s.id]))||s.rows.find(row=>row[2]===2&&row[3].length>5&&row[3].length+row[4].length<40)
     ||s.rows.find(row=>row[2]>0&&row[3].length<28)||s.rows[0];
   const art=r?'<div class="drawing">'+catalogueDrawing(s,r)+'</div>':
@@ -168,7 +168,9 @@ function catalogueRules(s,rows,gallery=false,caption='',samples=null,initial=Inf
   if(gallery){
     const toggle=cards.length>(samples?samples.length:3)?`<button class="textbtn rules-toggle" aria-expanded="${!caption}" aria-controls="rules-${s.id}">
       <span>Show fewer</span><span>Show ${cards.length-(samples?samples.length:3)} more</span></button>`:'';
-    return `<section class="group"><div class="rules-group-title">${heading}${toggle}</div>
+    const title=s.id==='polycontrol'?'<div>'+heading+
+      '<p class="muted">A circle labelled <i>k</i> selects the branch |<i>k</i>⟩. For a qutrit, C₀, C₁ and C₂ select |0⟩, |1⟩ and |2⟩. <a href="#rules/qutrit">SUM</a> adds the control value to the target modulo 3.</p></div>':heading;
+    return `<section class="group"><div class="rules-group-title">${title}${toggle}</div>
       <div class="grid" id="rules-${s.id}">${cards.join('')}</div></section>`;
   }
   return '<section class="group">'+heading+
