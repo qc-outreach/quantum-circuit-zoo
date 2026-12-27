@@ -381,10 +381,29 @@ function checkRoutes({catalogueEntries,navigate,proofStatus:pv,proofRecords,$,ci
   }
   assert.deepEqual(counts,expected);
   assert(counts.human+counts.machine>=30);
-  navigate('#map/matrix');
-  const matrices=$('#ml-list').innerHTML;
-  checkSources(matrices,'matrix index');
-  assert(complete(matrices).length);
+  // Every matrix result has its own check, independent of dimension and citation.
+  for(const url of ['#map/matrix','#map/matrix?n=4&q=Selinger']){
+    navigate(url);
+    const matrices=$('#ml-list').innerHTML;
+    checkSources(matrices,url);
+    const groups=matrices.split('<div role="table"').slice(1);
+    assert(groups.length);
+    for(const group of groups){
+      const [header,...entries]=group.split('<div class="ml-line" role="row">');
+      assert.deepEqual(Array.from(header.matchAll(/role="columnheader">([^<]+)/g),m=>m[1]),
+        ['Matrix group','Dimension','Generators','Verification','Reference']);
+      assert(entries.length);
+      for(const row of entries){
+        const id=row.match(/href="#papers[\/][^/"]+[\/]([^?"]+)/)[1];
+        const cells=Array.from(row.matchAll(/<span class="ml-([a-z]+)" role="cell">/g),m=>m[1]);
+        assert.deepEqual(cells,['range','letters','verification','ref'],id);
+        const check=row.split('<span class="ml-verification" role="cell">')[1].split('</span>')[0];
+        assert.equal(marks(row).length,1,id);
+        assert(check.includes('pv-small'),id);
+        checkMark(check,id,'complete',0,pv.state(id,'complete'));
+      }
+    }
+  }
   navigate(base?'#rules':'#rules/all');
   checkSources($('#results').innerHTML,'rule gallery');
   if(!base)checkSources(navigate('#explore/qubit'),'search result');
