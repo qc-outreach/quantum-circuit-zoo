@@ -267,6 +267,13 @@ assert(el.innerHTML.includes('href="#families/all"'));
   for(const kind of ['all','clean','borrowed','catalytic','measured'])assert(glossary.includes('data-work="'+kind+'"'));
   assert.equal(glossary.split('class="sy-help sy-work-mobile"').length,glossary.split('data-label="Ancillas"').length);
   assert(!glossary.includes('>0 extra<')&&!glossary.includes('>≤ 2 extra<'));
+  // Old search terms should still lead to the corresponding task and its constraints.
+  const tableau=navigate('#synthesis?q=compile%20a%20clifford');
+  assert(tableau.includes('Turn a Clifford tableau into a circuit<small>H, S and CX'));
+  assert(tableau.includes('Find a sequence of H, S and CX gates'));
+  const encoder=navigate('#synthesis?q=encode%20on%20a%20line');
+  assert(encoder.includes(synthesisGuide.line('Encode $k$ qubits into $n$ qubits')+'<small>Clifford circuit · only adjacent pairs on a line'));
+  assert(encoder.includes('a two-qubit gate can act on wires 2 and 3'));
   const timed=navigate('#synthesis?time=1');
   assert.equal(size(timed),39);
   const none=navigate('#synthesis?ancillas=0');
@@ -283,7 +290,7 @@ assert(el.innerHTML.includes('href="#families/all"'));
   for(const slug of ['clifford-t','cyclotomic']){
     const ct=navigate('#synthesis/exact?family='+slug);
     const summaries=ct.split('<tbody class="sy-row">').slice(1).map(s=>s.split('</tr>')[0]);
-    const entryTest=synthesisGuide.line('with entries in $ℤ[1/√2,i]$');
+    const entryTest=synthesisGuide.line('· entries in $ℤ[1/√2,i]$');
     assert.equal(summaries.filter(row=>row.includes(entryTest)).length,3);
     assert(!summaries.some(row=>row.includes('over <math class="sy-formula"><mrow><mi>R</mi>')));
     assert(summaries.some(row=>row.includes(synthesisGuide.line('Every amplitude lies in $ℤ[1/√2,i]$.'))));
@@ -413,7 +420,7 @@ assert(el.innerHTML.includes('href="#families/all"'));
   }
   assert.equal(navigate('#synthesis?dim=bogus'),home);
   const mark='#synthesis/exact?family=cyclotomic&target=unitary&dim=qudit';
-  const linear='<span>Prime-dimensional qudits<small>';
+  const linear='<span>Does this qudit unitary need an ancilla?<small>';
   const paper=navigate(mark);
   assert.equal(size(paper),2);
   assert(paper.includes(linear)&&paper.includes('Deaconu')&&paper.includes('/2612.11384#page=3'));
@@ -442,12 +449,12 @@ assert(el.innerHTML.includes('href="#families/all"'));
   assert(!navigate(groupUrl(['qutrit-t'])+'&dim=qubit').includes(linear));
   assert(navigate(groupUrl(['qudit-t'])+'&dim=qutrit').includes(linear));
   assert(!navigate('#synthesis/approximate').includes(linear));
-  assert(!navigate('#synthesis?dim=qutrit').includes('Cubic T · one qudit'));
+  assert(!navigate('#synthesis?dim=qutrit').includes('Recover a cubic T circuit from a matrix'));
   const shared=navigate(mark.replace('family=cyclotomic','family=cyclotomic&family=qudit-t'));
   assert.equal(shared.split(linear).length,2);
   assert.equal(size(shared),size(navigate(mark.replace('family=cyclotomic','family=qudit-t'))));
   assert.equal(size(navigate('#synthesis?target=state&dim=qudit')),2);
-  assert(navigate('#synthesis?target=state&dim=qudit').includes(synthesisGuide.line('Pure state on $n$ qudits')));
+  assert(navigate('#synthesis?target=state&dim=qudit').includes(synthesisGuide.line('Prepare a pure state on $n$ qudits')));
   assert(navigate('#synthesis?family=clifford-t&dim=qudit').includes('Show all dimensions'));
   // Compare the expanded claims, independent of heading and alias prefix.
   assert.equal(new Set(bodies(home)).size,size(home));
