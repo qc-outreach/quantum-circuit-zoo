@@ -13,7 +13,7 @@ header.zg .zg-map-link:is(:hover,[aria-current]){color:var(--accent)}
   .dawn-view .zg .zg-entrance .zg-longname{display:inline}
   .dawn-view .zg .zg-entrance .zg-shortname{display:none}
 }
-@media(max-width:465px){
+@media(max-width:480px){
   .dawn-view header.zg .zg-entrance{gap:.65rem}
   .dawn-view header.zg .zg-brand{font-size:.95rem;gap:5px}
   .dawn-view header.zg .zg-brand img{width:26px}
@@ -21,6 +21,14 @@ header.zg .zg-map-link:is(:hover,[aria-current]){color:var(--accent)}
   header.zg #zg-open{width:40px;justify-content:center}
   #zg-open span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .zg-map-link::before{margin-right:5px}
+}
+/* Allow a separate touch target for Search even when the full name is visible. */
+@media(380px < width <= 410px){
+  .dawn-view header.zg .zg-entrance{gap:.5rem}
+  .dawn-view header.zg .zg-brand{font-size:.9rem;gap:4px}
+  .dawn-view header.zg .zg-brand img{width:23px}
+  header.zg .zg-map-link{font-size:.875rem;gap:.22em}
+  .zg-map-link::before{margin-right:2px}
 }
 @media(max-width:380px){
   .dawn-view .zg .zg-entrance .zg-longname{display:none}
