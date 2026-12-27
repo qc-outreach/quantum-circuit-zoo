@@ -391,7 +391,7 @@
   .sy-page .sy-table .sy-problem{width:21%}
 }
 @media(min-width:821px) and (max-width:980px){
-  .sy-page .sy-table .sy-time,.sy-page .sy-table .sy-ancillas{width:7.625rem}
+  .sy-page .sy-table .sy-ancillas{width:7.625rem}
 }
 @media(max-width:440px){
   .sy-page .sy-table tr:first-child td.sy-cost:has(msub>mrow>mi){grid-template-columns:1fr}

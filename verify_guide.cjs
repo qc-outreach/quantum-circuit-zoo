@@ -726,7 +726,11 @@ for(const link of ['#rules/all','#normal-forms','#map','#families/forest','#open
 const byline=overview.split('<h1>About the Zoo</h1>')[1].trimStart().split('</p>')[0];
 assert.equal(byline.replace(/<[^>]+>/g,''),'This website is curated by Sarah Meng Li, with input from John van de Wetering and Xiaoning Bian.');
 assert.deepEqual([...byline.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<[/]a>/g)].map(([,url,name])=>[name,url]),${JSON.stringify(curators)});
-assert(overview.includes('<strong>AI acknowledgement.</strong> Sarah worked extensively with ChatGPT Astra 6.3'));
+const aiNote=overview.split('<div class="zoo-ai-note">')[1].split('</div>')[0];
+assert(aiNote.includes('<h2><svg aria-hidden="true" focusable="false"'));
+assert(aiNote.includes('</svg>AI acknowledgement</h2>'));
+assert(aiNote.includes('<p>Sarah worked extensively with ChatGPT Astra 6.3'));
+assert.equal(about.split('AI acknowledgement').length-1,1);
 assert.equal(about.split('ChatGPT Astra 6.3').length-1,1);
 const keepers=about.split('<h2 id="team-heading">Meet the Zookeepers</h2>')[1].split('</section>')[0];
 assert.deepEqual([...keepers.matchAll(/<a href="([^"]+)"[^>]*>[^]*?<span class="keeper-name">([^<]+)<[/]span>/g)].map(([,url,name])=>[name,url]),
