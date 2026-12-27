@@ -9,7 +9,9 @@ function selectField(name,label,options,value,all='All'){
   return `<label class="choice">${esc(label)}<select name="${esc(name)}">
     <option value="">${esc(all)}</option>${options.map(v=>'<option '+(value===v?'selected ':'')+'value="'+esc(v)+'">'+esc(v)+'</option>').join('')}</select></label>`;
 }
-const paperCards=new Map();
+// Source records live for the lifetime of the tab. Build search text only
+// for records that pass the current filters, once per paper or problem.
+const paperCards=new Map(),libraryText=new Map();
 function paperCard(key){
   if(paperCards.has(key))return paperCards.get(key);
   const p=PAPERS[key];
@@ -220,9 +222,12 @@ function libraryPage(page,id) {
         if(filters[1]?.value&&filters[1].value!==questionType(x))return false;
       }
       if(!words[0])return true;
-      const synthesis=papers&&typeof synthesisData!=='undefined'?synthesisData.keywords(x):'';
-      const hay=papers?[...Object.values(PAPERS[x]),synthesis,citationYear(PAPERS[x]),matrixPages.keywords(x),formal[x]||'',...catalogueEntries.filter(s=>s.paper===x).map(s=>s.name+' '+s.gates)]:problemKeywords(x);
-      const haystack=norm(hay.join(' '));
+      if(!libraryText.has(x)){
+        const synthesis=papers&&typeof synthesisData!=='undefined'?synthesisData.keywords(x):'';
+        const hay=papers?[...Object.values(PAPERS[x]),synthesis,citationYear(PAPERS[x]),matrixPages.keywords(x),formal[x]||'',...catalogueEntries.filter(s=>s.paper===x).map(s=>s.name+' '+s.gates)]:problemKeywords(x);
+        libraryText.set(x,norm(hay.join(' ')));
+      }
+      const haystack=libraryText.get(x);
       return words.every(w=>haystack.includes(w));
     });
     const searching=!!search.value||chosen.length>0||!!paper||scopes.length>0;

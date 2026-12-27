@@ -251,3 +251,10 @@
   .nf-row:has(.nf-guarantee:empty){grid-template-areas:"diagram" "purpose" "refs"}
   .nf-row:has(.nf-guarantee:empty):has(.nf-verify){grid-template-areas:"diagram" "purpose" "verification" "refs"}
 }
+
+@media screen{
+  .nf-group .nf-row{content-visibility:auto;contain-intrinsic-block-size:auto 170px}
+}
+@media screen and (max-width:760px){
+  .nf-group .nf-row{contain-intrinsic-block-size:auto 360px}
+}

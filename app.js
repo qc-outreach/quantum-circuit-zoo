@@ -37,27 +37,31 @@ const alsoInFamily={
 };
 // Delorme & Perdrix, Ex. 8.8. The third example works modulo d, the first two use qubits.
 const ruleDimensions={controlbases:{3:'Finite qudits'}};
-const filterEntries=circuitRuleEntries.map(s=>{
-  const families=[s.family,...(alsoInFamily[s.id]||[])];
-  const overrides=ruleDimensions[s.id];
-  const dimensions=overrides?[s.dim,...Object.values(overrides)]:[s.dim];
-  return {...s,families,dimensions,overrides};
-});
-// Put specific dimensions before wider scopes, then keep related models together.
-const dimensionOrder=[
-  'Qubits','Qutrits','Primes above three','Odd prime qudits','Prime qudits','Finite qudits',
-  'Binary field','Bits','Wires',
-  'Optical modes','Optical paths','Real variables',
-  'Coherent branches','Measurement terms','Sum types','Typed isometries'
-];
-const availableDimensions=[...new Set(filterEntries.flatMap(s=>s.dimensions))];
-const values={
- coverage:coverageLabels,
- family:[...new Set(filterEntries.flatMap(s=>s.families))],
- // New labels stay visible even before they have a preferred position.
- dim:dimensionOrder.filter(d=>availableDimensions.includes(d))
-   .concat(availableDimensions.filter(d=>!dimensionOrder.includes(d)).sort())
-};
+let filterEntries,values;
+function initFilters(){
+  if(filterEntries)return;
+  filterEntries=circuitRuleEntries.map(s=>{
+    const families=[s.family,...(alsoInFamily[s.id]||[])];
+    const overrides=ruleDimensions[s.id];
+    const dimensions=overrides?[s.dim,...Object.values(overrides)]:[s.dim];
+    return {...s,families,dimensions,overrides};
+  });
+  // Put specific dimensions before wider scopes, then keep related models together.
+  const dimensionOrder=[
+    'Qubits','Qutrits','Primes above three','Odd prime qudits','Prime qudits','Finite qudits',
+    'Binary field','Bits','Wires',
+    'Optical modes','Optical paths','Real variables',
+    'Coherent branches','Measurement terms','Sum types','Typed isometries'
+  ];
+  const availableDimensions=[...new Set(filterEntries.flatMap(s=>s.dimensions))];
+  values={
+   coverage:coverageLabels,
+   family:[...new Set(filterEntries.flatMap(s=>s.families))],
+   // New labels stay visible even before they have a preferred position.
+   dim:dimensionOrder.filter(d=>availableDimensions.includes(d))
+     .concat(availableDimensions.filter(d=>!dimensionOrder.includes(d)).sort())
+  };
+}
 // Walk from the selected dimensions to ranges that cover every one of them.
 const broaderDimension={
   Qubits:'Prime qudits',Qutrits:'Odd prime qudits',
@@ -78,7 +82,7 @@ function match(s,k,v){
 const fmt=(s,n)=>n===Infinity?'All widths':!n?(s.id==='rev'?'Open':'Not listed'):(n>1?'Up to '+n+' ':'1 ')+(s.dim==='Bits'?'bit':s.dim==='Qutrits'?'qutrit':'qubit')+(n===1?'':'s');
 const ext=(url,label)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+label+'</a>';
 const pdf=(s)=>s.id==='prime'?'https://github.com/SarahMMMLi/QuditClifford/blob/main/Figures/Figure1.png':'https://arxiv.org/pdf/'+PAPERS[s.paper].id+'#page='+s.page;
-const paperUrl=articleURL;
+const paperUrl=p=>articleURL(p);
 const ruleHref=(s,row)=>'#rule/'+s.id+'/'+encodeURIComponent(row[0]);
 const source=s=>PAPERS[s.paper].short+' · '+citationYear(PAPERS[s.paper]);
 const getSet=id=>SETS.find(s=>s.id===id);
@@ -482,9 +486,34 @@ function closeRule(){
   }
 }
 let lastTitle=document.title;
+let routeVersion=0;
 function route(){
+  const visit=++routeVersion;
+  el.removeAttribute?.('aria-busy');
+  el.inert=false;
   let bits;
   try{bits=location.hash.slice(1).split('?')[0].split('/').map(decodeURIComponent)}catch{bits=[]}
+  // Wait only on a cold route. Never draw a stale selection after Back or
+  // a faster second click. Warm navigation stays synchronous.
+  const hash=location.hash;
+  const entry=bits[0]==='explore'&&bits[1]==='start'?'home':
+    bits[0]==='compare'||(bits[0]==='rules'&&bits[1]==='allzx')?'families':bits[0];
+  const pending=window.zooResources?.prepare(entry);
+  if(pending){
+    el.setAttribute('aria-busy','true');
+    el.inert=true;
+    const active=()=>visit===routeVersion&&hash===location.hash;
+    pending.then(()=>{if(active())route()},error=>{
+      if(!active())return;
+      console.error(error);
+      el.removeAttribute('aria-busy');
+      el.inert=false;
+      $('#hero').hidden=true;
+      el.innerHTML='<p role="alert">Could not load this section. <button type="button">Reload</button></p>';
+      el.querySelector('button').onclick=()=>location.reload();
+    });
+    return;
+  }
   // Keep old Proof Lab bookmarks usable while the feature is offline.
   if(bits[0]==='lab'){
     history.replaceState(null,'','#rules');
@@ -526,7 +555,9 @@ function route(){
     }
     if(!page)page='home';
   }
-  const s=getSet(id),presentation=byPresentation.get(id);
+  const landing=hasGuide&&(page==='home'||page==='zoo-map');
+  if(!landing)initFilters();
+  const s=landing?null:getSet(id),presentation=landing?null:byPresentation.get(id);
   if(page==='rule'&&s&&getRule(s,label)){
     if(!current){$('#hero').hidden=true;setPage(s)}
     showRule(s,getRule(s,label)); document.title=getRule(s,label)[1]+' | Quantum Circuit Zoo';
@@ -538,11 +569,11 @@ function route(){
   if(modal.open)modal.close();
   let atTarget=false;
   const previousHash=lastPage;
-  const titles={families:id==='results'&&familyName(label)?familyName(label)+' | Circuit families':'Circuit families',fragment:Object.hasOwn(FRAGMENTS,id)?FRAGMENTS[id].name:'Circuit families',contrast:'Compare theories',theories:Object.hasOwn(branches,id)?branches[id].name:'Circuit theories',theory:theoryById(id)?.name||'Circuit theories',map:'Completeness landscape',open:'Open problems',contribute:'Contribute',papers:'Papers',about:'About',sets:'',set:s?.name,rules:'Rules'};
+  const titles=landing?{}:{families:id==='results'&&familyName(label)?familyName(label)+' | Circuit families':'Circuit families',fragment:Object.hasOwn(FRAGMENTS,id)?FRAGMENTS[id].name:'Circuit families',contrast:'Compare theories',theories:Object.hasOwn(branches,id)?branches[id].name:'Circuit theories',theory:theoryById(id)?.name||'Circuit theories',map:'Completeness landscape',open:'Open problems',contribute:'Contribute',papers:'Papers',about:'About',sets:'',set:s?.name,rules:'Rules'};
   if(page==='set'&&s)titles.set=presentation.name;
   if(presentation?.kind==='edition')titles.presentation=presentation.name;
-  if(typeof synthesisData!=='undefined')titles.synthesis='Synthesis';
-  if(typeof normalForms!=='undefined')titles['normal-forms']='Normal forms';
+  if(!landing&&typeof synthesisData!=='undefined')titles.synthesis='Synthesis';
+  if(!landing&&typeof normalForms!=='undefined')titles['normal-forms']='Normal forms';
   titles.equacert='Use EquaCert';
   if(hasGuide)Object.assign(titles,{home:'','zoo-map':'Zoo map',explore:'Circuit families',try:'Try a rewrite',sets:'Rule sets'});
   if(!Object.hasOwn(titles,page)||page==='set'&&!s)page='sets';
@@ -563,7 +594,7 @@ function route(){
   const returnY=resume?.y??(restore?scrollTop:0);
   if(!browsing&&!detailPages.includes(page))galleryOrigin=null;
   current=page;lastPage=location.hash||(hasGuide?'#home':'#sets');
-  const inForest=typeof familyForest!=='undefined'&&page==='families'&&(id==='forest'||id==='tree');
+  const inForest=page==='families'&&(id==='forest'||id==='tree')&&typeof familyForest!=='undefined';
   if(inForest)titles.families=id==='tree'?'Clifford+T':familyForest.title(label);
   const section=inForest ? 'families/forest'
     : ['set','presentation'].includes(page) ? 'sets'
@@ -647,7 +678,7 @@ function route(){
   else if(page==='equacert')equaCert.page(id,label,bits[3]);
   else aboutPage();
   document.title=lastTitle=(titles[page]?titles[page]+' | ':'')+'Quantum Circuit Zoo';
-  if(!atTarget&&!familyReturn(previousHash,page))window.scrollTo(0,returnY);
+  if(!atTarget&&(landing||!familyReturn(previousHash,page)))window.scrollTo(0,returnY);
 }
 let lastList='sets',listHash='';
 modal.addEventListener('cancel',e=>{e.preventDefault();closeRule()});

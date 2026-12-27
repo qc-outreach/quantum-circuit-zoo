@@ -252,3 +252,14 @@ a.btn{text-decoration:none;display:inline-flex}
   .width-overview .key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .width-overview .key span{font-size:.8rem}
 }
+
+/* Keep all results in document order for keyboard navigation and Find. */
+@media screen{
+  .bibliography .record,.bibliography .problem-paper{
+    content-visibility:auto;contain-intrinsic-block-size:auto 104px
+  }
+  #page[aria-busy=true]:empty{min-height:60vh}
+  #page[aria-busy=true]:empty::before{
+    content:"Loading…";display:block;padding-block:2rem;color:var(--muted)
+  }
+}

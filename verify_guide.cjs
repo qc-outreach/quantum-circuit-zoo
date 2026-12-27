@@ -82,7 +82,29 @@ function loadSite(source,base='',hash=''){
   return ctx;
 }
 vm.runInContext(`
-const navigate=hash=>{location.hash=hash;route();return el.innerHTML};
+const navigate=hash=>{
+  location.hash=hash;
+  route();
+  const raw=el.innerHTML;
+  if(!hash.startsWith('#synthesis'))return raw;
+  assert(!raw.includes('class="sy-body"')&&!raw.includes('class="sy-defs"'));
+  // Exercise the real click handler before checking each panel's content.
+  return raw.replace(/<tr id="(sy-more-[^"]+)" hidden><td [^>]+>|<div id="(sy-guide-[^"]+)" class="sy-guide" hidden>/g,(tag,row,guide)=>{
+    const id=row||guide,panel=$('#'+id);
+    panel.firstElementChild={};
+    panel.innerHTML='';
+    const attrs={'aria-controls':id,'aria-expanded':'false'};
+    const button={getAttribute:k=>attrs[k],setAttribute:(k,v)=>attrs[k]=v};
+    const toggle=()=>$('#sy-list').onclick({target:{closest:()=>button}});
+    toggle();
+    assert(!panel.hidden&&attrs['aria-expanded']==='true');
+    const body=(row?panel.firstElementChild:panel).innerHTML;
+    assert(body,id);
+    toggle();
+    assert(panel.hidden&&attrs['aria-expanded']==='false');
+    return tag+body;
+  });
+};
 assert.equal(el.innerHTML,'');
 assert.equal(document.title,'Quantum Circuit Zoo');
 assert(!$('#hero').hidden);
@@ -1099,3 +1121,52 @@ if(preview.includes('collection.js')&&!preview.includes('guide.js')){
   `,loadSite(preview,'preview/'));
   console.log('The separate artwork preview keeps its own menu and interactive examples.');
 }
+
+// Exercise the browser's real lazy startup separately from the eagerly loaded
+// catalogue fixtures above. Complete queued scripts in their execution order.
+async function checkNavigation(){
+  const [before,after]=html.split('</template>');
+  const files=[...before.matchAll(/<script defer src="([^"]+)"(?: data-group="([^"]+)")?>/g)]
+    .map(([,src,group])=>({getAttribute:()=>src,dataset:{group}}));
+  const loader=after.split('<script>')[1].split('</script>')[0];
+  const ctx=loadSite(''),get=ctx.document.querySelector;
+  const queue=[],listeners=[],loaded=new Set();
+  ctx.matchMedia=()=>({matches:false});
+  Object.assign(ctx,{setTimeout,clearTimeout});
+  ctx.document.createElement=tag=>({tag});
+  ctx.document.head={appendChild(node){if(node.tag==='script')queue.push(node)}};
+  get('#zoo-catalogue').content={querySelectorAll:()=>files};
+  get('input').value='';
+  ctx.window.addEventListener=(type,fn)=>{if(type==='hashchange')listeners.push(fn)};
+  const run=src=>vm.runInContext(src,ctx);
+  const execute=file=>run(fs.readFileSync(file,'utf8'));
+  const go=hash=>{ctx.location.hash=hash;listeners.forEach(fn=>fn())};
+  async function finish(){
+    while(queue.length){
+      const node=queue.shift(),file=node.src.split('?')[0];
+      assert(!loaded.has(file),file+' loaded twice');
+      loaded.add(file);
+      execute(file);
+      node.onload();
+    }
+    await new Promise(resolve=>setImmediate(resolve));
+  }
+  run(loader);
+  for(const [,file] of after.matchAll(/<script defer src="([^"]+)\?/g))execute(file);
+  for(let i=0;i<20;i++)go(i%2?'#home':'#zoo-map');
+  assert.equal(queue.length,0);
+  go('#synthesis');
+  assert(queue.length>0);
+  go('#zoo-map');
+  await finish();
+  assert.equal(ctx.document.title,'Zoo map | Quantum Circuit Zoo');
+  assert(!loaded.has('family-forest.js'));
+  for(const [hash,title] of [['#synthesis','Synthesis'],['#families/forest','Circuit family forest'],
+    ['#normal-forms','Normal forms'],['#explore/search','Search the Zoo'],['#papers','Papers']]){
+    go(hash);
+    await finish();
+    assert.equal(ctx.document.title,title+' | Quantum Circuit Zoo',hash);
+  }
+  console.log('On-demand scripts, repeated landing visits and interrupted navigation passed.');
+}
+checkNavigation().catch(error=>{console.error(error);process.exitCode=1});
