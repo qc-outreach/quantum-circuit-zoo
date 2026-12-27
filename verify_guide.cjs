@@ -160,7 +160,16 @@ assert(el.innerHTML.includes('href="#families/all"'));
   for(const [mode,count] of [['',120],['/exact',82],['/approximate',38]]){
     const base='#synthesis'+mode,all=navigate(base);
     assert.equal(size(all),count);
-    assert.equal(all.split(proofStatus.legend('Formal checks')).length,2);
+    assert.equal(all.split('role="tablist" aria-labelledby="sy-check-title"').length,2);
+    assert.equal(all.split('aria-controls="sy-list" aria-selected="true"').length,2);
+    for(const key of ['none','machine','human']){
+      const filtered=navigate(base+'?check='+key);
+      assert.equal(size(filtered),checksFor(key));
+      assert(filtered.includes('data-status="'+key+'" aria-controls="sy-list" aria-selected="true"'));
+      assert(!filtered.includes('data-status="all" aria-controls="sy-list" aria-selected="true"'));
+    }
+    function checksFor(key){return [...all.matchAll(/class="pv-mark pv-(none|machine|human) pv-small" data-proof-id="[^"]+" data-proof-kind="synthesis"/g)].filter(m=>m[1]===key).length}
+    navigate(base);
     const checks=Array.from(all.matchAll(/class="pv-mark pv-(none|machine|human) pv-small" data-proof-id="([^"]+)" data-proof-kind="synthesis"/g));
     assert.equal(checks.length,count);
     assert.equal(new Set(checks.map(m=>m[2])).size,count);
