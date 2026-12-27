@@ -1,8 +1,8 @@
-# Quantum Circuit Rewrite Zoo
+# Quantum Circuit Zoo
 
-[Home](https://qc-outreach.github.io/rewrite-zoo/index.html) · [Search the Zoo](https://qc-outreach.github.io/rewrite-zoo/#explore/search) · [Full catalogue](https://qc-outreach.github.io/rewrite-zoo/index.html#sets)
+[Home](https://qc-outreach.github.io/rewrite-zoo/index.html) · [Zoo map](https://qc-outreach.github.io/rewrite-zoo/#zoo-map) · [Search the Zoo](https://qc-outreach.github.io/rewrite-zoo/#explore/search) · [Full catalogue](https://qc-outreach.github.io/rewrite-zoo/index.html#sets)
 
-Explore quantum circuit equations, compare the widths covered by completeness and minimality theorems, and follow references to papers and formal proofs. This independent catalogue takes inspiration from the [ZX Rewrite Zoo](https://zx-outreach.github.io/rewrite-zoo/index.html).
+Explore quantum circuit synthesis and equations, compare the widths covered by completeness and minimality theorems, and follow references to papers and formal proofs. This independent catalogue takes inspiration from the [ZX Rewrite Zoo](https://zx-outreach.github.io/rewrite-zoo/index.html).
 
 ## Homepage and search
 
@@ -10,7 +10,7 @@ Choose **Search** in the header to search across circuit families, completeness 
 
 Try [CNOT cancellation](https://qc-outreach.github.io/rewrite-zoo/#explore?q=CNOT+cancellation) to open the two rules directly, or [Clifford+T](https://qc-outreach.github.io/rewrite-zoo/#explore?q=Clifford%2BT) to compare categories. The **Rewrite rules** page keeps its own search and filters. **More** links to the circuit family graph and contribution form.
 
-On the homepage, choose **Explore circuit families** to open the circuit family forest. Older bookmarks for the simple homepage open the same illustrated home. Existing result links still open directly.
+Choose **Explore the Zoo** on the homepage or **Zoo map** beside the site name. Follow the arrows from a gate set to questions about equality and synthesis. Dashed paths show where normal forms can help. **Circuit families** still opens the forest directly. Older bookmarks for the simple homepage open the same illustrated home. Existing result links still open directly.
 
 The guide resolves the diagrams and their links from the catalogue at runtime. Run `node verify_guide.cjs` and `node verify_site_search.cjs` after adding presentations or changing the navigation. These checks cover search, exercise choices, the links for every diagram and the separate artwork preview.
 

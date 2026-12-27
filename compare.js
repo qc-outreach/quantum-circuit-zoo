@@ -46,7 +46,7 @@ function comparePage(id) {
   if(!note){
     el.innerHTML=`<section class="sub zoo-notes">
       <h1>${series}</h1>
-      <p class="notes-intro">A few things we noticed while putting together the Quantum Circuit Rewrite Zoo.</p>
+      <p class="notes-intro">A few things we noticed while putting together the Quantum Circuit Zoo.</p>
       ${notes.map(n=>`<a class="note-entry" href="#compare/${n.key}">
         <span class="note-subject">${n.subject}</span><h2>${n.title}</h2><p>${n.teaser}</p>
       </a>`).join('')}

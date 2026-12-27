@@ -500,6 +500,8 @@ const synthesisData=(()=>{
         </aside>
         <div class="sy-results">
           <div id="sy-list">${initial.list}</div>
+          <a class="sy-papers" href="#open?topic=Synthesis">Open problems in synthesis →</a>
+          <span aria-hidden="true"> · </span>
           <a class="sy-papers" href="#papers?topic=Synthesis">All synthesis papers →</a>
         </div>
       </div>
@@ -512,7 +514,7 @@ const synthesisData=(()=>{
       else chosen.delete(input.value);
       history.replaceState(null,'',href(mode));
       lastPage=location.hash;
-      document.title=lastTitle=title()+' | Quantum Circuit Rewrite Zoo';
+      document.title=lastTitle=title()+' | Quantum Circuit Zoo';
       const next=view();
       $('#sy-tabs').innerHTML=next.tabs;
       $('#sy-summary').innerHTML=next.summary;

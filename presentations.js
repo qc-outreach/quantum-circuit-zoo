@@ -239,7 +239,7 @@ function enableArtwork(s,root=el){
       desc.textContent=[s.name,label,name,note,law?.[3],s.notation,
         s.id==='qutrit'&&label==='E'?'Euler scalar ω₁₂ follows EquaCert, Table 2. '+pageURL('equa',25):'',
         PAPERS[paper].authors,citationYear(PAPERS[paper]),s.kind==='legacy'?discreteSource(s,row).url:pageURL(paper,law?.[5]||row?.[6]||s.page),
-        s.paper==='blake'?'CC BY 4.0, https://creativecommons.org/licenses/by/4.0/':'','Redrawn for the Quantum Circuit Rewrite Zoo'].filter(Boolean).join(' · ');
+        s.paper==='blake'?'CC BY 4.0, https://creativecommons.org/licenses/by/4.0/':'','Redrawn for the Quantum Circuit Zoo'].filter(Boolean).join(' · ');
       copy.appendChild(desc);
       const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml;charset=utf-8'}));
       const a=document.createElement('a');a.href=url;a.download=s.id+'-'+label+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#ffffff">
-  <title>Quantum Circuit Rewrite Zoo</title>
-  <meta name="description" content="Explore quantum circuit rewrite rules, compare completeness and minimality results, and find the corresponding papers and formal proofs.">
+  <title>Quantum Circuit Zoo</title>
+  <meta name="description" content="Explore quantum circuit families, synthesis, rewrite rules, completeness and normal forms. Find open problems, original papers and formal proofs.">
   <script>
     const layoutChoice=new URLSearchParams(location.search).get('layout');
     if(layoutChoice==='dawn'||layoutChoice==='circuit')document.documentElement.classList.add(layoutChoice+'-view');
@@ -22,6 +22,7 @@
   <link rel="icon" href="mark.svg?v=coast-1" type="image/svg+xml">
   <link rel="stylesheet" href="style.css?v=coast-1-ink1">
   <link rel="stylesheet" href="../research.css?v=papers-0a90c4c04b">
+  <link rel="stylesheet" href="../synthesis.css?v=guide-6d1d65967d">
   <link rel="stylesheet" href="../theories.css?v=coast-1">
   <link rel="stylesheet" href="../families.css?v=type-caad3b8ec3">
   <link rel="stylesheet" href="../equacert.css?v=roadmap-1">
@@ -44,9 +45,9 @@
   <script defer src="../matrix-data.js?v=math-f9982af4d2"></script>
   <script defer src="../circuits.js?v=math-0dadc90354"></script>
   <script defer src="../evidence.js?v=cite-960ee9299e"></script>
-  <script defer src="../contribution-files.js?v=files-a7dc90dd87"></script>
-  <script defer src="../open-problems.js?v=review-6d68cad383"></script>
-  <script defer src="../research.js?v=all-topics-62f0579d5e"></script>
+  <script defer src="../contribution-files.js?v=visitor-fc41b3a7cc"></script>
+  <script defer src="../open-problems.js?v=questions-7236f91b85"></script>
+  <script defer src="../research.js?v=questions-0e026dbdcd"></script>
   <script defer src="../landscape.js?v=views-5abc459b28"></script>
   <script defer src="../continuous-data.js?v=notes-d56e23a9c"></script>
   <script defer src="../control-data.js?v=graph-e36a6c5205"></script>
@@ -91,13 +92,15 @@
   <script defer src="../rules-optimisation.js?v=math-49283456f4"></script>
   <script defer src="../rules-zw.js?v=audit-e05513dc7f"></script>
   <script defer src="../rules-supplement.js?v=claims-dfe5523806"></script>
-  <script defer src="../presentations.js?v=claims-8ab87ae514"></script>
+  <script defer src="../presentations.js?v=visitor-e774dd6ac6"></script>
   <script defer src="../rule-occurrences.js?v=links-c01a20d896"></script>
   <script defer src="../paper-pages.js?v=claims-33493ca017"></script>
   <script defer src="../matrix-notation.js?v=levels-a9645e4d99"></script>
   <script defer src="../matrix-pages.js?v=levels-6c71b6f07c"></script>
   <script defer src="../normal-data.js?v=links-f56a93d866"></script>
-  <script defer src="../app.js?v=links-a6976c898a"></script>
+  <script defer src="../synthesis-guide.js?v=guide-dbf48e6983"></script>
+  <script defer src="../synthesis.js?v=visitor-2ebd1fd034"></script>
+  <script defer src="../app.js?v=visitor-fb818dbe44"></script>
   <script defer src="../featured.js?v=1"></script>
   <script defer src="collection.js?v=3"></script>
 </head>
@@ -105,7 +108,7 @@
   <a class="skip" href="#content">Skip to catalogue</a>
   <header>
     <div class="wrap bar">
-      <a class="brand" href="#sets"><img src="mark.svg?v=coast-1" alt="" width="37" height="37">QC Rewrite Zoo</a>
+      <a class="brand" href="#sets"><img src="mark.svg?v=coast-1" alt="" width="37" height="37">QC Zoo</a>
       <button type="button" class="menu" aria-controls="sections" aria-expanded="false">Menu <span aria-hidden="true">☰</span></button>
       <nav aria-label="Main" id="sections">
         <div class="nav-group">
@@ -134,7 +137,7 @@
       <div class="seascape">
         <img class="coast" src="coast.webp" width="2170" height="725" alt="" loading="lazy">
         <div class="wrap intro">
-          <h1>Quantum Circuit <span>Rewrite Zoo</span></h1>
+          <h1>Quantum <span>Circuit Zoo</span></h1>
           <p>Explore completeness and minimality across <a href="#families">circuit families</a>.</p>
           <div id="stats"></div>
         </div>

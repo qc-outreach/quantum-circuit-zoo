@@ -33,10 +33,10 @@ for(const [file,w,h] of [
   }
 }
 assert.match(artwork,/<img [^>]*src="forest-morning-2048.webp"[^>]*width="2048" height="1152"/);
-// The main tab and the homepage lead to the forest. More leads directly to the graph.
-assert.equal(html.split('href="#families/forest"').length-1,2);
+// The forest remains a main tab. The homepage opens the visitor map.
+assert.equal(html.split('href="#families/forest"').length-1,1);
 assert(html.includes('href="#families/forest">Circuit families</a>'));
-assert(html.includes('href="#families/forest">Explore circuit families</a>'));
+assert(html.includes('href="#zoo-map">Explore the Zoo</a>'));
 vm.runInContext(String.raw`
 const main='families/forest';
 familyPage('forest');

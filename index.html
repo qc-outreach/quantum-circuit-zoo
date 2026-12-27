@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <title>Quantum Circuit Rewrite Zoo</title>
-  <meta name="description" content="Explore quantum circuit rewrite rules, compare completeness and minimality results, and find the corresponding papers and formal proofs.">
+  <title>Quantum Circuit Zoo</title>
+  <meta name="description" content="Explore quantum circuit families, synthesis, rewrite rules, completeness and normal forms. Find open problems, original papers and formal proofs.">
   <link rel="icon" href="preview/observatory.svg" type="image/svg+xml">
   <script>
     if (!location.hash || location.hash === '#home' || location.hash === '#explore/start') {
@@ -53,6 +53,7 @@
   <link rel="stylesheet" href="repositories.css?v=2">
   <link rel="stylesheet" href="math-notation.css?v=levels-1c0c5d80d3">
   <link rel="stylesheet" href="relations.css?v=links-8aa103c7de">
+  <link rel="stylesheet" href="zoo-map.css?v=visitor-803292512f">
   <script defer src="verification-sync.js?v=1"></script>
   <script defer src="verification-data.js?v=ml-413d57a5b5"></script>
   <script defer src="verification.js?v=claims-7b192aa530"></script>
@@ -62,9 +63,9 @@
   <script defer src="matrix-data.js?v=math-f9982af4d2"></script>
   <script defer src="circuits.js?v=math-0dadc90354"></script>
   <script defer src="evidence.js?v=cite-960ee9299e"></script>
-  <script defer src="contribution-files.js?v=files-a7dc90dd87"></script>
-  <script defer src="open-problems.js?v=review-6d68cad383"></script>
-  <script defer src="research.js?v=all-topics-62f0579d5e"></script>
+  <script defer src="contribution-files.js?v=visitor-fc41b3a7cc"></script>
+  <script defer src="open-problems.js?v=questions-7236f91b85"></script>
+  <script defer src="research.js?v=questions-0e026dbdcd"></script>
   <script defer src="landscape.js?v=views-5abc459b28"></script>
   <script defer src="continuous-data.js?v=notes-d56e23a9c"></script>
   <script defer src="control-data.js?v=graph-e36a6c5205"></script>
@@ -115,7 +116,7 @@
   <script defer src="rules-optimisation.js?v=math-49283456f4"></script>
   <script defer src="rules-zw.js?v=audit-e05513dc7f"></script>
   <script defer src="rules-supplement.js?v=claims-dfe5523806"></script>
-  <script defer src="presentations.js?v=claims-8ab87ae514"></script>
+  <script defer src="presentations.js?v=visitor-e774dd6ac6"></script>
   <script defer src="rule-occurrences.js?v=links-c01a20d896"></script>
   <script defer src="guide-data.js?v=audit-6fb3133210"></script>
   <script defer src="guide.js?v=claims-9f6fe06fbc"></script>
@@ -123,22 +124,29 @@
   <script defer src="normal-art.js?v=nf-75da30a494"></script>
   <script defer src="normal-forms.js?v=links-fc9a0b2cbb"></script>
   <script defer src="synthesis-guide.js?v=guide-dbf48e6983"></script>
-  <script defer src="synthesis.js?v=sets-04dc539723"></script>
+  <script defer src="synthesis.js?v=sets-fdef0c396e"></script>
   <script defer src="paper-pages.js?v=claims-33493ca017"></script>
   <script defer src="matrix-notation.js?v=levels-a9645e4d99"></script>
   <script defer src="matrix-pages.js?v=levels-6c71b6f07c"></script>
   <script defer src="rule-scopes.js?v=notes-75316bbe1"></script>
   <script defer src="rule-families.js?v=claims-c1a0d329a5"></script>
   <script defer src="rule-suggestions.js?v=filters-15771023db"></script>
-  <script defer src="site-search.js?v=sy-dee7da752c"></script>
-  <script defer src="app.js?v=links-a6976c898a"></script>
+  <script defer src="site-search.js?v=visitor-3db99fc5e6"></script>
+  <script defer src="zoo-map.js?v=visitor-854ec59ff2"></script>
+  <script defer src="app.js?v=visitor-fb818dbe44"></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
   <header class="zg">
     <div class="wrap zg-bar">
       <div class="zg-identity">
-        <a class="zg-brand" href="#home" aria-label="Quantum Circuit Rewrite Zoo home"><img src="preview/observatory.svg" alt="" width="37" height="37"><span class="zg-longname">Quantum Circuit Rewrite Zoo</span><span class="zg-shortname">QC Rewrite Zoo</span></a>
+        <div class="zg-entrance">
+          <a class="zg-brand" href="#home" aria-label="Quantum Circuit Zoo home"><img src="preview/observatory.svg" alt="" width="37" height="37"><span class="zg-longname">Quantum Circuit Zoo</span><span class="zg-shortname">QC Zoo</span></a>
+          <a class="zg-map-link" href="#zoo-map">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5 9 2.8l6 2.7 7-2.7v15.7L15 21.2l-6-2.7-7 2.7ZM9 2.8v15.7M15 5.5v15.7"/></svg>
+            <span>Zoo map</span>
+          </a>
+        </div>
         <div class="repo-links" role="navigation" aria-label="GitHub repositories">
           <span><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 .6a12 12 0 0 0-3.8 23.38c.6.1.82-.26.82-.58l-.02-2.24c-3.34.72-4.04-1.42-4.04-1.42-.54-1.38-1.32-1.75-1.32-1.75-1.1-.74.08-.72.08-.72 1.2.08 1.84 1.23 1.84 1.23 1.08 1.84 2.82 1.31 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.48-1.34-5.48-5.94 0-1.32.47-2.4 1.24-3.24-.12-.31-.53-1.54.12-3.2 0 0 1.01-.32 3.31 1.23a11.6 11.6 0 0 1 6.02 0c2.3-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.89.13 3.2.77.84 1.24 1.92 1.24 3.24 0 4.62-2.82 5.63-5.49 5.93.43.38.81 1.1.81 2.23l-.01 3.29c0 .32.22.69.82.57A12 12 0 0 0 12 .6Z"/></svg> GitHub</span>
           <a href="https://github.com/qc-outreach/rewrite-zoo" target="_blank" rel="noopener noreferrer" aria-label="Rewrite Zoo on GitHub (opens in a new tab)">Rewrite Zoo <span aria-hidden="true">↗</span></a>
@@ -171,9 +179,9 @@
     <section id="hero" hidden>
       <div class="seascape">
         <div class="wrap intro">
-          <h1>Quantum Circuit <span>Rewrite Zoo</span></h1>
+          <h1>Quantum <span>Circuit Zoo</span></h1>
           <div class="home-actions">
-            <a class="home-explore" href="#families/forest">Explore circuit families</a>
+            <a class="home-explore" href="#zoo-map">Explore the Zoo</a>
           </div>
         </div>
         <div class="wrap home-signoff">
@@ -214,7 +222,7 @@
   <dialog id="detail" aria-labelledby="modalName"></dialog>
   <dialog id="tour-dialog" aria-labelledby="tour-title">
     <div class="tour-bar">
-      <span id="tour-title">Quantum Circuit Rewrite Zoo</span>
+      <span id="tour-title">Quantum Circuit Zoo</span>
       <button type="button" aria-label="Close tour" autofocus>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14m0-14L5 19"/></svg>
       </button>

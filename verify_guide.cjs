@@ -3,11 +3,18 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8');
 const shortcuts=html.split('class="zg-links"')[1].split('</div>')[0];
-assert.deepEqual([...shortcuts.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),
+const sectionLinks=[...shortcuts.matchAll(/href="([^"]+)"/g)].map(m=>m[1]);
+assert.deepEqual(sectionLinks,
   ['#families/forest','#synthesis','#map','#rules/all','#normal-forms','#open','#papers','#about']);
 assert.deepEqual([...shortcuts.matchAll(/<a [^>]+>(.*?)<\/a>/gs)].map(m=>m[1].trim()),
   ['Circuit families','Synthesis','Completeness','Rewrite rules','Normal forms','Open problems','Papers','About']);
 assert(html.includes('class="dawn-view"'));
+const headerLinks=[...html.split('<header')[1].split('</header>')[0].matchAll(/<a [^>]+>.*?<\/a>/gs)].map(m=>m[0]);
+assert.match(headerLinks[0],/href="#home"/);
+assert.match(headerLinks[0],/Quantum Circuit Zoo/);
+assert.match(headerLinks[1],/class="[^"]*\bzg-map-link\b[^"]*"/);
+assert.match(headerLinks[1],/href="#zoo-map"/);
+assert(headerLinks[1].includes('Zoo map'));
 assert.match(html,/<button [^>]*id="zg-open"[^>]*><span>More<\/span>/);
 const menu=html.split('<dialog id="zg-menu"')[1].split('</dialog>')[0];
 assert(menu.includes('<h2 id="zg-heading">More</h2>'));
@@ -20,6 +27,7 @@ for(const asset of ['observatory.svg','observatory-dawn.webp','observatory-dawn-
   assert(html.includes('preview/'+asset)&&fs.existsSync('preview/'+asset),asset);
 }
 for(const shell of [html,fs.readFileSync('preview/index.html','utf8')]){
+  assert(shell.includes('<title>Quantum Circuit Zoo</title>'));
   assert.doesNotMatch(shell,/href="#compare|Notes from the Zookeepers|(?:src|href)="(?:[.][.][/])?compare[.](?:js|css)/);
   const header=shell.split('<header')[1].split('</header>')[0];
   assert(header.includes('<a href="#map">Completeness</a>'));
@@ -39,14 +47,14 @@ const curators=[
   ['Xiaoning Bian','https://www.mathstat.dal.ca/~xbian/']
 ];
 assert.deepEqual([...intro.matchAll(/<a [^>]*href="([^"]+)"/g)].map(m=>m[1]),
-  ['#families/forest',...curators.map(([,url])=>url)]);
+  ['#zoo-map',...curators.map(([,url])=>url)]);
 for(const area of [intro,html.split('<footer>')[1].split('</footer>')[0]]){
   const credit=area.match(/class="curator-credit">((?:\s*<span>[^]*?<\/span>)+)/)[1];
   const links=[...credit.matchAll(/<a href="([^"]+)"([^>]*)>([^<]+)<\/a>/g)];
   assert.deepEqual(links.map(([,url,,name])=>[name,url]),curators);
   for(const [,,attrs] of links)assert.match(attrs,/target="_blank" rel="noopener noreferrer"/);
 }
-assert(intro.includes('>Explore circuit families</a>'));
+assert(intro.includes('href="#zoo-map">Explore the Zoo</a>'));
 assert(!intro.includes('Can rewrite rules prove every circuit equality?'));
 assert(!html.includes('href="#explore/start"')&&!html.includes('Simple homepage'));
 assert(!html.includes('id="stats"'));
@@ -74,19 +82,31 @@ function loadSite(source,base='',hash=''){
 vm.runInContext(`
 const navigate=hash=>{location.hash=hash;route();return el.innerHTML};
 assert.equal(el.innerHTML,'');
+assert.equal(document.title,'Quantum Circuit Zoo');
 assert(!$('#hero').hidden);
 {
   const headerLink=(hash,main)=>({hash,closest:()=>main,
     setAttribute(name,value){this[name]=value},removeAttribute(name){delete this[name]}});
   const tab=headerLink('#map',true),papers=headerLink('#papers',true);
+  const zoo=headerLink('#zoo-map',false);
   const queryAll=document.querySelectorAll;
-  document.querySelectorAll=sel=>sel==='#sections a, .zg-links a'?[tab,papers]:queryAll(sel);
+  document.querySelectorAll=sel=>sel==='#sections a, .zg-links a, .zg-map-link'?[tab,papers,zoo]:queryAll(sel);
+  // The visitor map and the completeness landscape have distinct URLs and active links.
+  const visitorMap=navigate('#zoo-map');
+  assert.equal(document.title,'Zoo map | Quantum Circuit Zoo');
+  assert($('#hero').hidden);
+  assert.equal(zoo['aria-current'],'page');
+  assert(!tab['aria-current']&&!papers['aria-current']);
+  assert.match(visitorMap,/<h1[^>]*>What would you like to find out[?]<[/]h1>/);
+  assert.deepEqual([...visitorMap.matchAll(/<a [^>]*href="([^"]+)"/g)].map(m=>m[1]).sort(),
+    ${JSON.stringify(sectionLinks.slice(0,7).sort())});
   for(const [hash,active] of [
     ['#map','#map'],['#map/ct/2?claim=minimal','#map'],
     ['#map/matrix?n=4','#map/matrix'],['#map/papers?q=Makary','#map/papers']
   ]){
     const page=navigate(hash);
     assert.equal(tab['aria-current'],'page',hash);
+    assert(!zoo['aria-current']);
     assert(!papers['aria-current']);
     const views=page.split('class="paper-views"')[1].split('</div>')[0];
     assert.deepEqual([...views.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\\/a>/g)].map(([,href,label])=>[href,label]),
@@ -423,7 +443,7 @@ assert(gallery.includes('class="rules-gallery"')&&gallery.includes('aria-label="
 assert(!gallery.includes('class="branches"')&&!gallery.includes('href="#theories/'));
 assert.equal(gallery,landing);
 assert.doesNotMatch(gallery,/catalogue-guide|How are diagrams counted|Fully illustrated/);
-assert.equal(document.title,'Circuit rules | Quantum Circuit Rewrite Zoo');
+assert.equal(document.title,'Circuit rules | Quantum Circuit Zoo');
 assert(!gallery.includes('Illustrated rules'));
 assert(!gallery.includes('All diagrams'));
 assert($('#total').hidden);
@@ -500,7 +520,7 @@ const setsPage=navigate('#sets');
 assert(setsPage.includes('href="#rules/all">← Circuit rules</a><h1>Rule sets</h1>'));
 assert.doesNotMatch(setsPage,/Browse all diagrams|Circuit rules →/);
 assert(setsPage.split('<h1>Rule sets</h1>')[1].trimStart().startsWith('<p class="rules-note">A rule set need not be complete. See <a href="#map">Completeness</a> for known results.</p>'));
-assert.equal(document.title,'Rule sets | Quantum Circuit Rewrite Zoo');
+assert.equal(document.title,'Rule sets | Quantum Circuit Zoo');
 checkFilterLabels(setsPage);
 assert.equal($('#total').textContent,circuitRuleEntries.length+' rule sets');
 assert(!$('#total').hidden);
@@ -547,7 +567,7 @@ assert.equal($('#results').innerHTML,matches);
   const originalDiagrams=$('#results').innerHTML;
   window.scrollY=1300;
   const matrixView=navigate('#rules/matrix');
-  assert.equal(document.title,'Matrix rules | Quantum Circuit Rewrite Zoo');
+  assert.equal(document.title,'Matrix rules | Quantum Circuit Zoo');
   assert(matrixView.includes('href="'+esc(circuitHash)+'">Circuit rules</a>'));
   assert(!matrixView.includes('class="rules-browse"'));
   $('#ml-q').value='Greylyn';$('#ml-q').oninput();
@@ -687,10 +707,11 @@ vm.runInContext(String.raw`{
   $('[data-clear]').onclick();
   assert.equal($('.index-count').textContent,total);
   const normal=ids.filter(k=>normalForms.forPaper(k));
-  const synthesis=ids.filter(k=>synthesisData.keywords(k));
+  const synthesis=ids.filter(k=>synthesisData.keywords(k)||problems.some(p=>p.kind==='Synthesis'&&citesPaper(p,k)));
   assert(normal.includes('prime'));
   assert.deepEqual(select('Normal forms'),normal.sort());
   assert.deepEqual(select('Synthesis'),synthesis.sort());
+  assert.deepEqual(select('Synthesis','Open problems'),synthesis.filter(k=>problems.some(p=>citesPaper(p,k))));
   assert.deepEqual(select('Normal forms','Synthesis'),normal.filter(k=>synthesis.includes(k)));
   assert.equal(location.hash,'#papers?topic=Normal+forms&topic=Synthesis');
   const joint=found();
