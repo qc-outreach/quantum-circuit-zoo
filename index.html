@@ -275,7 +275,7 @@
   <link rel="stylesheet" href="typography.css?v=2-ink1">
   <link rel="stylesheet" href="family-connections.css?v=diagrams-27075e04d0">
   <link rel="stylesheet" href="explore-examples.css?v=paint-dbfeba40d5">
-  <link rel="stylesheet" href="tour/watch.css?v=zh-2">
+  <link rel="stylesheet" href="tour/watch.css?v=voice-1">
   <link rel="stylesheet" href="rules-gallery.css?v=rules-7a9972c363">
   <link rel="stylesheet" href="site-search.css?v=global-dc2495fa83">
   <link rel="stylesheet" href="normal-forms.css?v=paint-e97808f41d">
@@ -343,16 +343,10 @@
           </div>
         </div>
         <div class="wrap home-signoff">
-          <div class="home-tours" role="group" aria-label="Website tours">
-            <button type="button" id="watch-tour" data-tour="tour-en" aria-haspopup="dialog" aria-controls="tour-dialog">
-              <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13"/><path d="M11 8.8 19 14l-8 5.2z"/></svg>
-              English tour <span class="tour-time">2:27</span>
-            </button>
-            <button type="button" id="watch-tour-zh" data-tour="tour-zh" aria-haspopup="dialog" aria-controls="tour-dialog">
-              <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13"/><path d="M11 8.8 19 14l-8 5.2z"/></svg>
-              <span><span lang="zh-Hans">中文导览</span> · Chinese</span> <span class="tour-time">2:39</span>
-            </button>
-          </div>
+          <button type="button" id="watch-tour" aria-haspopup="dialog" aria-controls="tour-dialog">
+            <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13"/><path d="M11 8.8 19 14l-8 5.2z"/></svg>
+            Watch the tour <span class="tour-time">4:22</span>
+          </button>
           <small class="curator-credit">
             <span>Curated by <a href="https://sarahmengli.com/" target="_blank" rel="noopener noreferrer" aria-label="Sarah Meng Li (personal website, opens in a new tab)">Sarah Meng Li</a>,</span>
             <span><a href="https://vdwetering.name/" target="_blank" rel="noopener noreferrer" aria-label="John van de Wetering (personal website, opens in a new tab)">John van de Wetering</a>,</span>
@@ -381,14 +375,17 @@
   <dialog id="tour-dialog" aria-labelledby="tour-title">
     <div class="tour-bar">
       <span id="tour-title">Quantum Circuit Zoo</span>
-      <button type="button" aria-label="Close tour" autofocus>
+      <div class="tour-languages" role="group" aria-label="Tour language">
+        <button type="button" lang="en" aria-pressed="true" data-src="tour/zoo-en.mp4" data-label="English tour">English</button>
+        <button type="button" lang="zh-Hans" aria-pressed="false" data-src="tour/zoo-zh.mp4" data-label="中文导览">中文</button>
+      </div>
+      <button type="button" id="tour-close" aria-label="Close tour" autofocus>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14m0-14L5 19"/></svg>
       </button>
     </div>
-    <video id="tour-en" aria-label="English tour" data-src="tour/english.webm" controls playsinline preload="none" hidden></video>
-    <video id="tour-zh" aria-label="中文导览 · Chinese tour" data-src="tour/mandarin.webm" controls playsinline preload="none" hidden></video>
+    <video id="tour-video" controls playsinline preload="none"></video>
     <a class="tour-fallback" hidden>Open the video directly</a>
   </dialog>
-  <script src="tour/watch.js?v=zh-2"></script>
+  <script src="tour/watch.js?v=voice-1"></script>
 </body>
 </html>
