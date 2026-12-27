@@ -156,23 +156,29 @@ for(const t of ['qudits','angles','optics'])assert(noCarousel('#families/forest/
 assert(noCarousel('#families/tree').includes('<circuit-tree'));
 assert(el.innerHTML.includes('href="#families/all"'));
 {
-  const ids=new Set(),size=markup=>markup.split('<details class="sy-row">').length-1;
-  for(const [mode,count] of [['',118],['/exact',80],['/approximate',38]]){
+  const ids=new Set(),size=markup=>markup.split('<tbody class="sy-row">').length-1;
+  for(const [mode,count] of [['',119],['/exact',81],['/approximate',38]]){
     const base='#synthesis'+mode,all=navigate(base);
     assert.equal(size(all),count);
     const unitary=navigate(base+'?target=unitary'),beyond=navigate(base+'?target=beyond');
     assert.equal(size(unitary)+size(beyond),count);
-    assert(!unitary.includes('class="sy-scope">Isometry synthesis'));
-    assert(beyond.includes('class="sy-scope">Isometry synthesis'));
+    assert(!unitary.includes('data-target="isometry"'));
+    assert(beyond.includes('data-target="isometry"'));
     const groups=[...all.matchAll(/<section class="sy-family" id="sy-([^"]+)">/g)];
     assert(groups.length>=8);
-    assert.equal(all.split('<summary>').length-1,count);
-    assert.equal(all.split('class="sy-sources">').length-1,count);
-    for(const part of all.split('<summary>').slice(1)){
-      const brief=part.split('</summary>')[0];
-      assert.equal(brief.split('<span>').length,3);
-      assert(!brief.includes('href=')&&!brief.includes('sy-sources'));
-      assert(part.indexOf('</summary>')<part.indexOf('class="sy-body"'));
+    assert.equal(all.split('<div class="sy-sources">').length-1,count);
+    assert.equal(all.split('class="sy-expand"').length-1,count);
+    assert(all.includes('>Classical time</th>')&&all.includes('>Circuit cost</th>')&&all.includes('class="sy-help sy-work-heading"'));
+    const controls=new Set();
+    for(const part of all.split('<tbody class="sy-row">').slice(1)){
+      const brief=part.split('</tr>')[0];
+      assert(brief.includes('href=')&&brief.includes('sy-sources'));
+      assert(brief.includes('data-label="Circuit cost"')||brief.includes('data-label="Result"'));
+      assert(!brief.includes('sy-body'));
+      const id=brief.split('aria-controls="')[1].split('"')[0];
+      assert(!controls.has(id));
+      controls.add(id);
+      assert(part.includes('<tr id="'+id+'" hidden>')&&part.includes('class="sy-body"'));
     }
     for(const [,slug] of groups){
       navigate(base);
@@ -185,8 +191,12 @@ assert(el.innerHTML.includes('href="#families/all"'));
         const url='#synthesis/'+m+'?family='+slug;
         assert.equal(group.includes('href="'+url+'"'),size(navigate(url))>0,url);
       }
-      for(const row of group.split('class="sy-sources">').slice(1)){
+      for(const row of group.split('<div class="sy-sources">').slice(1)){
         const links=[...row.split('</div>')[0].matchAll(/href="https:\\/\\/arxiv[.]org\\/pdf\\/([^#"]+)#page=[1-9][0-9]*"/g)];
+        if(row.startsWith('<a href="https://doi.org/10.1103/PhysRevA.107.042424"')){
+          assert(synthesisData.forPaper('liTwoQubit').includes('family='+slug+'&amp;target='));
+          continue;
+        }
         assert(links.length);
         for(const [,id] of links){
           const keys=Object.keys(PAPERS).filter(key=>PAPERS[key].id===id);
@@ -198,6 +208,45 @@ assert(el.innerHTML.includes('href="#families/all"'));
     }
   }
   assert.equal(ids.size,85);
+  const glossary=navigate('#synthesis');
+  assert.equal(glossary.split('class="sy-lead"').length-1,119);
+  assert(!glossary.includes('Also indexed under')&&!glossary.includes('class="sy-scope"'));
+  assert(glossary.includes('class="sy-stages"')&&glossary.includes('one kind of gate'));
+  for(const kind of ['tcount','bloch','matrix','rect']){
+    const cells=glossary.split('<tbody class="sy-row">').slice(1).map(part=>part.split('</tr>')[0]);
+    assert(cells.some(cell=>cell.includes('class="sy-key"')&&cell.includes('data-work="'+kind+'"')));
+  }
+  assert(glossary.includes('id="sy-work-info"')&&glossary.includes('role="tooltip"'));
+  for(const kind of ['all','clean','borrowed','catalytic','measured'])assert(glossary.includes('data-work="'+kind+'"'));
+  assert.equal(glossary.split('class="sy-help sy-work-mobile"').length,glossary.split('data-label="Ancillas"').length);
+  assert(!glossary.includes('>0 extra<')&&!glossary.includes('>≤ 2 extra<'));
+  const timed=navigate('#synthesis?time=1');
+  assert.equal(size(timed),28);
+  const none=navigate('#synthesis?ancillas=0');
+  assert.equal(size(none),57);
+  assert.equal(size(navigate('#synthesis?time=1&ancillas=0')),23);
+  for(const entry of none.split('<tbody class="sy-row">').slice(1)){
+    assert(/data-label="Ancillas"><div>0<[/]div>/.test(entry.split('</tr>')[0]));
+  }
+  assert(!timed.includes('data-label="Classical time"><div><span class="sy-dash"'));
+  assert.equal(size(navigate('#synthesis/exact?time=1'))+size(navigate('#synthesis/approximate?time=1')),size(timed));
+  assert(navigate('#synthesis/approximate?family=clifford&time=1').includes('No classical time bound'));
+  // The target condition remains readable when definitions are closed,
+  // including when the same result is reached from a related gate set.
+  for(const slug of ['clifford-t','cyclotomic']){
+    const ct=navigate('#synthesis/exact?family='+slug);
+    const summaries=ct.split('<tbody class="sy-row">').slice(1).map(s=>s.split('</tr>')[0]);
+    const entryTest=synthesisGuide.line('with entries in $ℤ[1/√2,i]$');
+    assert.equal(summaries.filter(row=>row.includes(entryTest)).length,3);
+    assert(!summaries.some(row=>row.includes('over <math class="sy-formula"><mrow><mi>R</mi>')));
+    assert(summaries.some(row=>row.includes(synthesisGuide.line('Every amplitude lies in $ℤ[1/√2,i]$.'))));
+  }
+  const two=navigate('#synthesis/exact?family=clifford-t&q=near-minimum');
+  assert.equal(size(two),1);
+  assert(two.includes('10.1103/PhysRevA.107.042424')&&two.includes('>0</div>'));
+  assert.equal(size(navigate('#synthesis/exact?q=Householder')),5);
+  assert(!navigate('#synthesis?q=%3Cscript%3E').includes('<script>'));
+  assert(navigate('#synthesis?q=nothingshouldmatch').includes('Clear search'));
   assert.equal(navigate('#synthesis?family=bogus&target=constructor'),navigate('#synthesis'));
   const iso=navigate('#synthesis/exact?family=clifford-t&target=isometry');
   assert(iso.includes('Schönnenbeck')&&iso.includes('#synthesis/approximate?family=clifford-t&amp;target=isometry'));
@@ -220,15 +269,21 @@ assert(el.innerHTML.includes('href="#families/all"'));
   $('#sy-filters').onchange({target:{value:'clifford',checked:false}});
   assert.equal(location.hash,'#synthesis/exact?family=clifford-t&target=isometry');
   assert.equal(size($('#sy-list').innerHTML),size(iso));
-  assert.equal(size(navigate('#synthesis')),118);
+  assert.equal(size(navigate('#synthesis')),119);
 
   // Every offered gate set, target and precision must lead to a nonempty result.
   const input=(html,key)=>html.split('value="'+key+'"')[1]?.split('>')[0];
   const home=navigate('#synthesis');
   for(const section of home.split('<section class="sy-family"').slice(1)){
     assert.equal(section.split('<dl class="sy-defs">').length,2);
-    assert(section.indexOf('<dl class="sy-defs">')<section.indexOf('<summary>'));
-    assert.equal(section.split('<dt>').length,3);
+    assert(section.indexOf('<dl class="sy-defs">')<section.indexOf('<table '));
+    const examples=section.startsWith(' id="sy-clifford"')||section.startsWith(' id="sy-clifford-t"');
+    assert.equal(section.split('<dt>').length-1,examples?5:2);
+    if(examples)assert(section.includes('<dt>Example</dt>'));
+    assert.equal(section.split('<dt>').length,section.split('<dd>').length);
+    assert(section.includes('class="sy-guide" hidden>'));
+    assert(section.includes('class="sy-definition-toggle"'));
+    assert(section.indexOf('class="sy-guide" hidden>') < section.indexOf('<dl class="sy-defs">'));
   }
   assert(home.includes('<dt>Gate set</dt>')&&home.includes('<dt>Unitary group</dt>'));
   assert(home.includes('<dt>Operations</dt>')&&home.includes('<dt>Access model</dt>'));
@@ -242,6 +297,10 @@ assert(el.innerHTML.includes('href="#families/all"'));
   assert(display.includes('<mi>diag</mi>')&&display.includes('<mfrac>')&&!display.includes('<msubsup>'));
   const three=navigate('#synthesis/exact?family=cyclotomic&dim=qutrit').split('</dl>')[0];
   assert(three.includes('sy-equation')&&three.includes('<mn>3</mn>')&&!three.includes('…'));
+  const cd=navigate('#synthesis/exact?family=clifford&dim=qudit').split('</dl>')[0];
+  assert(cd.includes('<dt>Qudit gates</dt>')&&!cd.includes('<dt>Qubit gates</dt>'));
+  const cb=navigate('#synthesis/exact?family=clifford&dim=qubit').split('</dl>')[0];
+  assert(cb.includes('<dt>Qubit gates</dt>')&&!cb.includes('<dt>Qudit gates</dt>'));
   const sparse=synthesisGuide.prose('O(min{s, √(s log(2<sup>n+1</sup>/s))} + √(sL) + L)');
   assert(sparse.includes('<mi>min</mi><mo>{</mo>')&&sparse.includes('<mo>}</mo>'));
   assert.equal(sparse.split('<mo>{</mo>').length-1,1);
@@ -299,7 +358,7 @@ assert(el.innerHTML.includes('href="#families/all"'));
 
   // Local dimension is independent of the target, precision and family.
   assert(home.includes('<legend>Dimension</legend>'));
-  const dimensions={qubit:[92,64,28,58,34],qutrit:[30,22,8,21,9],qudit:[24,17,7,16,8]};
+  const dimensions={qubit:[93,65,28,59,34],qutrit:[30,22,8,21,9],qudit:[24,17,7,16,8]};
   const dimensionKey=(url,d)=>url+(url.includes('?')?'&':'?')+'dim='+d;
   for(const [d,counts] of Object.entries(dimensions)){
     const views=['#synthesis','#synthesis/exact','#synthesis/approximate','#synthesis?target=unitary','#synthesis?target=beyond'];
@@ -307,15 +366,15 @@ assert(el.innerHTML.includes('href="#families/all"'));
   }
   assert.equal(navigate('#synthesis?dim=bogus'),home);
   const mark='#synthesis/exact?family=cyclotomic&target=unitary&dim=qudit';
-  const linear='Prime-dimensional qudits · phase order';
+  const linear='Prime-dimensional qudits';
   const paper=navigate(mark);
   assert.equal(size(paper),2);
   assert(paper.includes(linear)&&paper.includes('Deaconu')&&paper.includes('/2612.11384#page=3'));
   assert(navigate(mark.replace('dim=qudit','dim=qutrit')).includes(linear));
   assert(navigate(mark.replace('dim=qudit','dim=qubit')).includes(linear));
-  assert(paper.includes(synthesisGuide.prose('Qubits (p = 2'))&&paper.includes('Odd-prime qudits'));
-  assert(paper.includes(synthesisGuide.prose('2<sup>max(k + 1 − n, 0)</sup>'))&&paper.includes(synthesisGuide.prose('p<sup>max(k − n, 0)</sup>')));
-  assert(paper.includes(synthesisGuide.prose('m = 8 or 16'))&&!paper.includes(synthesisGuide.prose('On qubits P<sub>m</sub>')));
+  assert(paper.includes(synthesisGuide.line('Qubits ($p=2$).'))&&paper.includes('Odd-prime qudits'));
+  assert(paper.includes(synthesisGuide.line('$r=2^{max(k+1−n,0)}$.'))&&paper.includes(synthesisGuide.line('$r=p^{max(k−n,0)}$.')));
+  assert(paper.includes(synthesisGuide.line('$m=8$ or $16$.'))&&!paper.includes(synthesisGuide.prose('On qubits P<sub>m</sub>')));
   const primeGroups=['cyclotomic','qudit-t','qutrit-t'];
   const groupUrl=groups=>'#synthesis/exact?family='+groups.join('&family=');
   const individual=primeGroups.map(g=>navigate(groupUrl([g])));
@@ -324,7 +383,7 @@ assert(el.innerHTML.includes('href="#families/all"'));
     assert.equal(view.split(linear).length-1,1);
     assert.equal(view.split('2612.11384#page=3"').length-1,1);
   }
-  const bodies=markup=>markup.split('<div class="sy-body">').slice(1).map(s=>s.split('</details>')[0]);
+  const bodies=markup=>markup.split('<div class="sy-body">').slice(1).map(s=>s.split('</tbody>')[0]);
   assert.deepEqual(bodies(combined).sort(),[...new Set(individual.flatMap(bodies))].sort());
   assert(combined.includes('2612.11384#page=33"'));
   for(const g of primeGroups){
@@ -341,7 +400,7 @@ assert(el.innerHTML.includes('href="#families/all"'));
   assert.equal(shared.split(linear).length,2);
   assert.equal(size(shared),size(navigate(mark.replace('family=cyclotomic','family=qudit-t'))));
   assert.equal(size(navigate('#synthesis?target=state&dim=qudit')),2);
-  assert(navigate('#synthesis?target=state&dim=qudit').includes('Pure state on n qudits'));
+  assert(navigate('#synthesis?target=state&dim=qudit').includes(synthesisGuide.line('Pure state on $n$ qudits')));
   assert(navigate('#synthesis?family=clifford-t&dim=qudit').includes('Show all dimensions'));
   // Compare the expanded claims, independent of heading and alias prefix.
   assert.equal(new Set(bodies(home)).size,size(home));
@@ -370,11 +429,11 @@ assert(el.innerHTML.includes('href="#families/all"'));
   assert(!paper.includes('Cubic phase, CS or Toffoli'));
   assert(shared.includes('Cubic phase, CS or Toffoli'));
   assert(!size(navigate('#synthesis?family=qutrit-t&dim=qudit')));
-  assert(navigate(both+'&target=state&dim=qutrit').includes('W state'));
-  assert(!navigate('#synthesis?family=cyclotomic&dim=qudit').includes('transposition library'));
-  assert(navigate('#synthesis?family=cyclotomic&dim=qutrit').includes('transposition library'));
-  assert(navigate('#synthesis/exact?family=toffoli-hadamard').includes('Exact encoded simulation'));
-  assert(!navigate('#synthesis/approximate?family=toffoli-hadamard').includes('Exact encoded simulation'));
+  assert(navigate(both+'&target=state&dim=qutrit').includes(synthesisGuide.line('$W$ state')));
+  assert(!navigate('#synthesis?family=cyclotomic&dim=qudit').includes(synthesisGuide.line('Single-dit and controlled swaps')));
+  assert(navigate('#synthesis?family=cyclotomic&dim=qutrit').includes(synthesisGuide.line('Single-dit and controlled swaps')));
+  assert(navigate('#synthesis/exact?family=toffoli-hadamard').includes(synthesisGuide.line('Simulate a complex circuit')));
+  assert(!navigate('#synthesis/approximate?family=toffoli-hadamard').includes(synthesisGuide.line('Simulate a complex circuit')));
   const choose=(name,value)=>$('#sy-filters').onchange({target:{name,value,checked:true}});
   // Filter on target wires, independently of local dimension and workspace.
   assert(home.includes('<legend>Target size</legend>'));
@@ -400,6 +459,11 @@ assert(el.innerHTML.includes('href="#families/all"'));
   assert.equal(size($('#sy-list').innerHTML),size(navigate(location.hash)));
   choose('sy-size','all');
   assert(!location.hash.includes('size='));
+  // With search and workspace filters, preserve size on links and reset it independently.
+  const scoped='#synthesis/exact?family=clifford-t&dim=qubit&size=2&time=1&ancillas=0';
+  assert.equal(size(navigate(scoped+'&q=near-minimum')),1);
+  assert.equal(size(navigate(scoped.replace('size=2','size=1')+'&q=near-minimum')),0);
+  assert(navigate(scoped+'&q=nomatch').includes(scoped.replaceAll('&','&amp;')+'"'));
   for(const order of [['dim','target','family'],['target','family','dim'],['family','dim','target']]){
     navigate('#synthesis/exact');
     for(const axis of order)choose('sy-'+axis,{target:'unitary',family:'cyclotomic',dim:'qudit'}[axis]);
