@@ -7,8 +7,8 @@ const proofStatus=(()=>{
   const labels={none:'Unverified',machine:'Machine verified',human:'Human reviewed'};
   const meanings={
     none:'No matching machine-checked proof is recorded in the Zoo.',
-    machine:'A proof assistant checked this claim. The Zoo has no record of final human review and publication for this version.',
-    human:'A proof assistant checked this claim. The published formalisation has a documented human review.'
+    machine:'A proof assistant checked this claim. Human approval is pending.',
+    human:'A proof assistant checked this claim and a human reviewed the formalisation.'
   };
   const glyphs={
     none:'<circle cx="12" cy="12" r="9"/><path d="M8.5 12h7"/>',
@@ -16,7 +16,7 @@ const proofStatus=(()=>{
     human:'<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 11-5.7M13 18l3 3 6-7"/>'
   };
   const icon=state=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+glyphs[state]+'</svg>';
-  const terms={normal:'Normal form',complete:'Completeness',minimal:'Independence',minimum:'Minimum size'};
+  const terms={normal:'Normal form',synthesis:'Synthesis',complete:'Completeness',minimal:'Independence',minimum:'Minimum size'};
   const edition=id=>({dyadic:'cxr',dyadicx:'dyadic',affcore:'affine0',afflinear:'affine'})[id]||id;
   // Unlike the family index the matrix groups the three phase degrees.
   const matrix=id=>({ch:'realch',affine:'affine affquadratic affcubic'})[id]||id;
@@ -25,15 +25,29 @@ const proofStatus=(()=>{
   const scope=(id,kind)=>kind==='complete'?scopeLabels[id]||terms.complete:terms[kind];
   const matrixRecord=id=>Object.hasOwn(proofRecords.matrix||{},id)?proofRecords.matrix[id]:null;
   function record(id,kind){
-    if(kind==='normal')return Object.hasOwn(proofRecords.normal||{},id)?proofRecords.normal[id]:null;
+    if(kind==='normal'||kind==='synthesis'){
+      const records=proofRecords[kind];
+      return Object.hasOwn(records||{},id)?records[id]:null;
+    }
     if(matrixRecord(id))return matrixRecord(id);
     return kind==='minimal'&&Object.hasOwn(proofRecords.indexedMinimal||{},id)?
       proofRecords.indexedMinimal[id]:results[id];
   }
+  function confirmed(id,kind){
+    if(kind!=='normal'&&kind!=='synthesis')return false;
+    const c=proofRecords.collaboratorReview,p=record(id,kind);
+    if(!c||!p?.scope)return false;
+    if(!p.source)return c.unlinked?.[kind]?.includes(id)===true;
+    return p.source==='archive'&&c.revision===sources.archive.revision&&c[kind]?.includes(id)===true;
+  }
   const eligible=(id,kind,w)=>{
     const entry=record(id,kind);
-    if(kind==='normal')return w===0&&!!(entry?.agda||entry?.lean||entry?.declarations?.length)&&
-      /^[a-f0-9]{40}$/.test(sources[entry.source]?.revision);
+    if(kind==='normal'||kind==='synthesis'){
+      if(w!==0||!entry)return false;
+      if(!entry.source)return confirmed(id,kind);
+      return !!(entry.agda||entry.lean||entry.declarations?.length)&&
+        /^[a-f0-9]{40}$/.test(sources[entry.source]?.revision);
+    }
     if(!['complete','minimal'].includes(kind))return false;
     if(matrixRecord(id))return kind==='complete'&&w===0;
     if(!Object.hasOwn(results,id)&&!(kind==='minimal'&&entry?.indexedOnly))return false;
@@ -53,7 +67,7 @@ const proofStatus=(()=>{
   function releaseEntry(id,kind){
     if(!releaseReview||record(id,kind).source!=='archive'||
        releaseReview.revision!==sources.archive.revision)return;
-    if(kind!=='normal'&&matrixRecord(id))return releaseReview.matrix?.[id];
+    if(kind==='complete'&&matrixRecord(id))return releaseReview.matrix?.[id];
     return releaseReview[kind]?.[id];
   }
   // No automatic promotion on merge or on a successful Actions run.
@@ -61,7 +75,7 @@ const proofStatus=(()=>{
     const ids=id.split(' ');
     if(!ids.every(key=>eligible(key,kind,w)))return 'none';
     return ids.every(key=>{
-      if(releaseEntry(key,kind))return true;
+      if(confirmed(key,kind)||releaseEntry(key,kind))return true;
       const a=approvals[key]?.[kind];
       return a?.revision===sources[record(key,kind).source].revision&&
         a.review?.startsWith(repo+'/pull/')&&/^\d+#pullrequestreview-\d+$/.test(a.review.slice((repo+'/pull/').length))&&
@@ -77,18 +91,18 @@ const proofStatus=(()=>{
     const descriptions={
       none:meanings.none,
       machine:'The formal proof has passed machine checking and awaits human approval.',
-      human:'The machine-checked formalisation has been reviewed and published.'
+      human:meanings.human
     };
     return '<dl class="pv-guide">'+Object.keys(labels).map(k=>
       '<dt class="pv-status pv-'+k+'">'+icon(k)+labels[k]+'</dt><dd>'+descriptions[k]+'</dd>'
     ).join('')+'</dl>';
   }
   const normalForm=id=>typeof normalData!=='undefined'&&normalData.forms.find(f=>f.id===id);
-  function mark(id,kind='complete',w=0,compact=false){
+  function mark(id,kind='complete',w=0,compact=false,subject=''){
     const status=state(id,kind,w);
     const label=w?terms[kind]:scope(id,kind);
     const form=kind==='normal'&&normalForm(id);
-    const what=[record(id,kind)?.title||form?.name||'',w?(w===5?'5+':w)+' '+(w===1?'wire':'wires'):''].filter(Boolean).join(' · ');
+    const what=[record(id,kind)?.title||form?.name||subject,w?(w===5?'5+':w)+' '+(w===1?'wire':'wires'):''].filter(Boolean).join(' · ');
     const title=[what,label,labels[status],meanings[status]].filter(Boolean).join(' · ');
     return '<button type="button" class="pv-mark pv-'+status+(compact?' pv-small':'')+'" data-proof-id="'+esc(id)+'" data-proof-kind="'+kind+
       '" data-proof-width="'+w+'" aria-haspopup="dialog" aria-label="'+esc(title)+'" title="'+esc(title)+'">'+
@@ -141,6 +155,11 @@ const proofStatus=(()=>{
   function evidence(id,kind,w){
     const p=record(id,kind),pin=sources[p.source],review=approvals[id]?.[kind];
     const links=[];
+    const confirmation='<p>A collaborator confirmed the human review of this formalisation.</p>';
+    if(!pin&&confirmed(id,kind)){
+      return '<section><h3>'+esc(p.title)+'</h3><p>'+esc(p.scope)+'</p>'+confirmation+
+        '<p>The Zoo has no public proof link for this result yet.</p></section>';
+    }
     for(const lang of ['agda','lean']){
       const proof=kind==='minimal'&&lang==='lean'?p.independenceLean:p[lang];
       if(!proof)continue;
@@ -155,7 +174,9 @@ const proofStatus=(()=>{
     if(pin.run)links.push(source(repo+'/actions/runs/'+pin.run,'GitHub Actions'));
     const entry=releaseEntry(id,kind);
     let account='';
-    if(entry){
+    if(confirmed(id,kind)){
+      account=confirmation;
+    }else if(entry){
       const reversible=entry==='§6';
       account=reversible?
         '<p>The EquaCert authors worked through the reversible-circuit proof after Agda checked it (§6).</p>':
@@ -195,6 +216,8 @@ const proofStatus=(()=>{
         explanation+='<p>'+esc(part.scope)+'</p><div class="pv-links">'+
           source(repo+'/blob/'+sources[entry.source].revision+'/'+part.agda,'Agda · Decomposition')+'</div>';
       }
+    }else if(kind==='synthesis'){
+      explanation='<p>A formal proof for the same gate set may cover a different synthesis algorithm.</p>';
     }else explanation='<p>The publication may still contain a mathematical proof. Diagram checks and numerical tests do not establish this claim.</p>';
     return '<div class="pv-body"><form method="dialog"><button aria-label="Close verification details" autofocus>×</button></form>'+
       '<h2 id="pv-title">'+esc(terms[kind])+' verification</h2>'+
