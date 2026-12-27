@@ -1,17 +1,8 @@
-/* Only the individual Rules catalogue uses the original green layout. */
+/* Keep the catalogue full-width and inherit the shared Zoo palette. */
 #page:has(> .rules-gallery) {width:100%;margin:0;max-width:none}
-body:has(#page > .rules-gallery) header.zg {
-  --deep:#fff;--muted:#c0e0da;--accent:#a2eddc;--line:#497072;
-  background:#0f3335;color:white;box-shadow:none;
-}
-body:has(#page > .rules-gallery) .zg-brand img {filter:invert(1) hue-rotate(155deg)}
-.rules-gallery {
-  --ink:#172e32;--muted:#52666b;--accent:#00695b;--accent-hover:#00574c;
-  --line:#dce6e4;--edge:#c8d6d4;--wash:#edf8f5;--deep:#0f3335;
-  --selected:#c7e9dd;--highlight:#6eafa4;--paper:#f7faf9;
-  color:var(--ink);
-}
-.rules-banner {background:#e2f6ef;overflow:hidden;border-bottom:1px solid #d5ece6}
+.rules-banner {background:var(--ground);overflow:hidden;border-bottom:1px solid var(--line)}
+.rules-banner h1 {color:#143b37}
+.rules-banner .rules-views {border-bottom-color:var(--line)}
 .rules-stats,.rules-stats a {display:flex;align-items:center;flex-wrap:wrap}
 .rules-stats {margin-top:20px;gap:12px 20px}
 .rules-stats a {gap:5px;font-size:.95rem;color:#315653;line-height:1.1;text-decoration:none}
