@@ -461,7 +461,7 @@ const editionNotes = {
 };
 const discreteResults={
   qubit:'Peter Selinger (2015) proved completeness with adjacent CZ gates. With structural swaps, Blake’s eight rules derive every exact Clifford equality at any width. All eight are independent. Makary (2026b) proves that seven is the minimum under this convention.',
-  prime:'Building on the qutrit result of Li et al. (2025), Bian, Li, Ross et al. give sixteen rules for exact Clifford equality at every width in each odd prime dimension. No rule acts on more than three wires.',
+  prime:'Building on the qutrit result of Li et al. (2025), '+PAPERS.prime.short+' give sixteen rules for exact Clifford equality at every width in each odd prime dimension. No rule acts on more than three wires.',
   ct:'Starting from Bian and Selinger’s two-qubit presentation (2023a), Blake gives eleven rules with CX and structural swaps. They are complete on one or two qubits. Blake proves independence on one qubit. It remains open for the full two-qubit list.',
   qutrit:'Blake adapts the CZ rules of Li et al. (2025) to SUM, structural swaps and a scalar of order twelve. The ten rules, with the corrected Euler phase, are complete at every width. Independence holds through two qutrits.',
   real:'Building on Makary, Ross and Selinger (2021), Blake gives ten rules for exact real Clifford equality at every width with structural swaps. All ten are independent. Makary (2026b) proves that seven is the minimum under this convention.',
