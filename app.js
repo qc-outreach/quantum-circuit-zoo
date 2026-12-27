@@ -420,6 +420,7 @@ function setPage(s){
   enableArtwork(byPresentation.get(s.id));
 }
 function aboutPage(){
+  const line=synthesisGuide.line;
   // Alphabetical by surname.
   const team=[
     ['Xiaoning Bian','Tsinghua University','https://www.mathstat.dal.ca/~xbian/','xiaoning-bian.svg'],
@@ -457,15 +458,15 @@ function aboutPage(){
       <p><strong>Minimality</strong> means that no rule can be derived from the others. <strong>Minimum size</strong> is the smallest number of rules in a sound and complete rule set for the given gates and conventions.</p>
       <p><strong>Synthesis</strong> asks how to implement a target operation over a given gate set, exactly or to a specified precision, and what resources are required.</p>
       <p><strong>A normal form</strong> specifies a standard way to write circuits in a given family. Uniqueness and optimality are separate properties.</p>
-      <p><strong><a href="#map">Circuit width</a></strong> counts wires. In <strong><a href="#map/matrix">Matrix presentations</a></strong>, dimension <var>n</var> refers to <var>n</var> × <var>n</var> matrices.</p>
+      <p><strong><a href="#map">Circuit width</a></strong> counts wires. In <strong><a href="#map/matrix">Matrix presentations</a></strong>, ${line('dimension $n$ refers to $n × n$ matrices.')}</p>
       <h3 class="pv-guide-title">Verification status</h3>
       ${proofStatus.aboutKey?.() ?? proofStatus.legend()}
     </section>
     <section><h2>Circuit diagram conventions</h2>
       <p>Read circuit diagrams from left to right, but apply matrices in a product from right to left. Follow the direction of each rewrite arrow.</p>
-      <p><strong>Qubits.</strong> A filled circle (●) tests for 1 and an open circle (○) tests for 0. The target ⊕ flips the bit.</p>
-      <p><strong>Qudits.</strong> A circle labelled <i>k</i> applies the target gate only when the control is |<i>k</i>⟩, with <i>k</i> = 0, …, <i>d</i> − 1. For a qutrit, the <a href="#theory/polycontrol/5">three possible control values</a> give C₀, C₁ and C₂.</p>
-      <p><strong>SUM.</strong> The ⊕ in a <a href="#rules/qutrit">qutrit SUM gate</a> adds the control value to the target modulo 3. In dimension <i>d</i>, the addition is modulo <i>d</i>.</p>
+      <p><strong>Qubits.</strong> ${line('A filled circle ($●$) tests for $1$ and an open circle ($○$) tests for $0$. The target $⊕$ flips the bit.')}</p>
+      <p><strong>Qudits.</strong> ${line('A circle labelled $k$ applies the target gate only when the control is $|k⟩$, with $k = 0, …, d − 1$.')} For a qutrit, the <a href="#theory/polycontrol/5">three possible control values</a> ${line('give $C₀$, $C₁$ and $C₂$.')}</p>
+      <p><strong>SUM.</strong> ${line('The $⊕$ in a')} <a href="#rules/qutrit">qutrit SUM gate</a> ${line('adds the control value to the target modulo $3$. In dimension $d$, the addition is modulo $d$.')}</p>
     </section>
     <p>We collect open questions, conjectures and research directions from the literature. If you know of progress on any of them, <a href="#contribute/update">we’d love to hear from you</a>!</p>
     <p><a href="#contribute">Suggest a paper, proof, problem or correction</a></p></article>`;
