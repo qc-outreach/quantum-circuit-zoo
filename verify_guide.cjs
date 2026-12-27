@@ -31,6 +31,7 @@ for(const shell of [html,fs.readFileSync('preview/index.html','utf8')]){
   assert.doesNotMatch(shell,/href="#compare|Notes from the Zookeepers|(?:src|href)="(?:[.][.][/])?compare[.](?:js|css)/);
   const footer=shell.split('<footer>')[1].split('</footer>')[0];
   assert(footer.includes('Inspired by the <a href="https://zx-outreach.github.io/rewrite-zoo/index.html">ZX Rewrite Zoo</a>'));
+  assert(!footer.includes('<details')&&footer.includes('Diagram credits')&&footer.includes('Colin Blake’s Figures 2–7')&&footer.includes('https://creativecommons.org/licenses/by/4.0/'));
   const header=shell.split('<header')[1].split('</header>')[0];
   assert(header.includes('<a href="#map">Completeness</a>'));
   assert(!header.includes('href="#theories"'));
@@ -743,8 +744,11 @@ assert.deepEqual([...keepers.matchAll(/<img class="keeper-photo" src="([^"]+)"/g
   ['xiaoning-bian.svg','sarah-meng-li.svg','john-van-de-wetering.svg']);
 assert.equal(keepers.split('class="keeper-affiliation"').length-1,3);
 assert.doesNotMatch(about,/diagram count|examples and derived equations|counts three times|one instance of a general rule/i);
-assert(about.includes('<section><h2>Circuit diagram conventions</h2>')&&about.includes('Read circuits from left to right.'));
-assert(about.includes('<section><h2>Sources and acknowledgements</h2>'));
+assert(about.includes('<section><h2>Circuit diagram conventions</h2>')&&about.includes('Read circuit diagrams from left to right, but apply matrices in a product from right to left.'));
+assert(about.includes('Follow the direction of each rewrite arrow.'));
+assert.doesNotMatch(about,/<details|Sources, checks and credits|Sources and acknowledgements|identifies a question in the source|#papers[?]evidence=|verify_rules[.]py|H gate followed by an X gate/);
+assert(about.includes('<strong>Soundness.</strong> If the rules let us rewrite one circuit into another, the two circuits have the same semantics.'));
+assert(about.includes('<strong>Completeness.</strong> If two circuits in the family have the same semantics, the rules let us rewrite one into the other.'));
 const setsPage=navigate('#sets');
 assert(setsPage.includes('href="#rules/all">← Circuit rules</a><h1>Rule sets</h1>'));
 assert.doesNotMatch(setsPage,/Browse all diagrams|Circuit rules →/);
@@ -904,7 +908,7 @@ vm.runInContext(String.raw`{
   const corrected=Object.keys(PAPERS).filter(key=>visit('#papers/'+key).includes('<summary>Correction notes</summary>'));
   assert(checked.length&&corrected.length);
 
-  const topics=['Rewrite rules','Normal forms','Synthesis','Completeness','Minimality','Formal verification','Open problems'];
+  const topics=['Rewrite rules','Normal forms','Synthesis','Completeness','Minimality','Formal verification','Open problems','Corrections'];
   const boxes=topics.map(value=>({name:'topic',value,checked:false}));
   el.querySelectorAll=selector=>{
     if(selector!=='input[name="topic"]')return [];
@@ -947,6 +951,7 @@ vm.runInContext(String.raw`{
   visit(location.hash);
   assert.deepEqual(found(),joint);
   assert.deepEqual(select('Formal verification'),checked.sort());
+  assert.deepEqual(select('Corrections'),corrected.sort());
   assert.deepEqual(select('Open problems'),ids.filter(k=>problems.some(p=>citesPaper(p,k))).sort());
   const ruleSources=[...circuitRuleEntries,...matrixLibrary.all].map(s=>s.paper);
   assert.deepEqual(select('Rewrite rules'),[...new Set(ruleSources)].sort());
@@ -966,7 +971,12 @@ vm.runInContext(String.raw`{
   assert.equal(location.hash,'#papers?topic=Formal+verification');
   assert.deepEqual(found().sort(),checked);
   visit('#papers?evidence=Corrections');
-  assert.deepEqual(found().sort(),corrected.sort());
+  assert.equal(location.hash,'#papers?topic=Corrections');
+  assert.deepEqual(found().sort(),corrected);
+  visit('#papers?topic=Completeness&evidence=Corrections');
+  assert.equal(location.hash,'#papers?topic=Completeness&topic=Corrections');
+  visit(location.hash);
+  assert.deepEqual(found().sort(),corrected.filter(k=>completeness.includes(k)));
   $('[data-clear]').onclick();
   assert.equal(location.hash,'#papers');
   assert.equal($('.index-count').textContent,total);
