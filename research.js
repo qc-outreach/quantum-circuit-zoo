@@ -143,11 +143,11 @@ function paperTopicIndex(){
   topics.set('Minimality',minimal);
   topics.set('Formal verification',new Set(papers.filter(paperPages.hasEvidence)));
   topics.set('Open problems',new Set(problems.flatMap(p=>p.sources.map(([key])=>key))));
+  topics.set('Corrections',new Set(papers.filter(paperPages.hasCorrections)));
   return topics;
 }
 
-// Keep old bookmarks and the About page's Corrections link usable. Show any
-// legacy restriction beside the count so it is visible and can be cleared.
+// Map old evidence links to visible filters. Show any remaining scope beside the count.
 function paperScopes(params,topics){
   const scopes=[];
   const old=params.get('topic'),evidence=params.get('evidence');
@@ -155,12 +155,11 @@ function paperScopes(params,topics){
     scopes.push({name:'topic',label:old,match:k=>PAPERS[k].topic===old});
   }
   const prior=new Map([
-    ['Formal evidence',paperPages.hasEvidence],['Corrections',paperPages.hasCorrections],
     ['Illustrated sets',k=>catalogueEntries.some(s=>s.paper===k&&s.rows.length)],
     ['Theory entries',k=>theories.some(t=>t.paper===k)],['Other references',k=>!catalogueSources.has(k)]
   ]);
-  if(evidence==='Formal evidence'&&!old){
-    params.set('topic','Formal verification');
+  if(evidence==='Corrections'||evidence==='Formal evidence'){
+    params.append('topic',evidence==='Corrections'?'Corrections':'Formal verification');
   }else if(prior.has(evidence))scopes.push({name:'evidence',label:evidence,match:prior.get(evidence)});
   return scopes;
 }
