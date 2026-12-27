@@ -265,7 +265,19 @@ const synthesisData=(()=>{
     ['exact','clifford-v','unitary',["Pauli+V · projective one-qubit synthesis",{"problem":"1-qubit unitary","method":"Pauli+V · up to phase","cost":"$≤L$ V gates","ancillas":"0","key":"$5^L$ = sum of four integer squares"},{wires:'1'}],'1 qubit','With only Pauli gates free, four integers certify that the target is reachable up to global phase.','A representative must have the form $5^{−L/2}(aI+ibX+icY+idZ)$ with integers satisfying $a²+b²+c²+d²=5^L$. Factoring this representation constructs the circuit, so the test is also sufficient.',['1303.1411',3,'Thms 1–2']],
     ['approximate','clifford-v','unitary',["Axial rotations · randomised search",{"problem":"$R_z(θ)$ rotation","method":"Randomised search · trace overlap","cost":"$≤4 log₅(1/ε)+O(1)$ V gates","time":"Expected $polylog(1/ε)$~Conjecture 1","ancillas":"0","key":"$θ$ rotation angle · $ε$ trace-overlap error tolerance"},{wires:'1'}],'1 qubit','The compiler samples candidates and returns one circuit, so execution needs no random choices.','For sufficiently small $ε$, the target $U$ and approximation $W$ satisfy $√(1−|tr(UW†)|/2)<ε$, independent of global phase. Conjecture 1 underlies the expected search time.',['1303.1411',6,'Problem 1, Conj. 1 & Thm 3']],
     ['exact','cyclotomic','unitary',["One qubit · diagonal phase, 4 divides m",{"problem":"Diagonal 1-qubit gate","method":"$diag(1,z)$","cost":"Exactly the phases $z^m=1$.","ancillas":"0","type":"test","key":"$z$ target phase · $m$ phase gate order"},{wires:'1',also:['clifford-t']}],'1 qubit','For Clifford+$T$, the only possible relative phases are multiples of $π/4$.','More generally, with $4∣m$, every reachable $z$ is a power of $e^{2πi/m}$. If $s$ is the odd part of $m$, the ring $ℤ[1/2,e^{2πi/m}]$ contains additional unit-modulus values exactly when no positive $r$ satisfies $2^r≡−1$ modulo $s$.',['1501.04944',12,'Thm 5.2 & Cor. 5.4']],
-    ['exact','toffoli-hadamard','unitary',["Three qubits · parity reduction",{"problem":"3-qubit orthogonal matrix","method":"Parity reduction · $k>0$","cost":"$O(k)$ gates","key":"$k$ least exponent clearing denominators with $√2$"},{wires:'3'}],'3 qubits','On three qubits the parity pattern tells you how to lower the denominator exponent.','Reduce rows and columns of the integer matrix $(√2)^k U$ using generators of constant gate cost at this width. At $k=0$ only a signed permutation remains, which takes $O(1)$ gates.',['2305.11305',12,'§5.3, Prop. 11']],
+    ['exact','toffoli-hadamard','unitary',['Global synthesis · parity reduction',{
+      problem:'Orthogonal matrix on 1–3 qubits',method:'Global synthesis',
+      cost:'$O(1)$ gates for 1–2 qubits~$O(k)$ for 3 qubits when $k>0$',
+      key:'$k$ is the least integer $k≥0$ such that $(√2)^k U$ has integer entries.'
+    },{wires:{
+      1:{problem:'1-qubit orthogonal matrix',cost:'$O(1)$ gates~$k≤1$'},
+      2:{problem:'2-qubit orthogonal matrix',cost:'$O(1)$ gates~$k≤2$'},
+      3:{problem:'3-qubit orthogonal matrix',cost:'$O(k)$ gates for $k>0$~$O(1)$ for $k=0$'}
+    }}],'1, 2 or 3 qubits','Each step lowers the denominator exponent of the whole matrix.',[
+      ['1 qubit.','At $k=1$, a Hadamard reduces the matrix to a signed permutation.'],
+      ['2 qubits.','Pair rows of $(√2)^k U$ with the same parity pattern and apply a Hadamard. At most two reductions suffice.'],
+      ['3 qubits.','For $k≥2$, each of the 14 parity patterns admits a constant-cost reduction. The cases $k≤1$ take a constant number of gates.']
+    ],['2305.11305',11,'§§5.2–5.3, Props. 8–11']],
     ['exact','cnot-dihedral','unitary',["Parity networks · Gray-Synth",{"problem":"Phase polynomial","method":"Gray-Synth · phase order $m$","cost":"Heuristic CX count","ancillas":"0"},{wires:'n'}],'n qubits','Reuse a parity that is already on a wire to avoid computing the next one from scratch.','Gray-Synth inserts rotations in multiples of $2π/m$ as the required parities appear, then corrects the final invertible linear map. It preserves the target up to global phase with no guarantee of minimum $CX$ count.',['1712.01859',12,'Alg. 1 & Example 4.2']],
     ['exact','cnot-dihedral','unitary',["Dyadic phases · order 2ᵏ, k ≥ 2",{"problem":"Dyadic phase polynomial","method":"Order $2^k$, $k≥2$","cost":"Parity weights at most $min(n,k)$ suffice.","type":"test","key":"$n$ input bits · weight counts bits in the parity"},{wires:'n'}],'n qubits','The more bits a parity involves, the fewer distinct phase exponents you need to keep.','For a reachable circuit, reduce the exponent of each $j$-bit parity modulo $2^{k−j+1}$ for $j≤k$, then append the linear map. For affine circuits, keep the bit flips and the overall phase as well.',['2612.09396',11,'Defs. 5.1, 5.5 & Lemmas 8.2–8.3']],
     ['exact','cnot-dihedral','unitary',["Disjoint CCZ gates · no Hadamards",{"problem":"$m$ disjoint CCZ gates","method":"No Hadamards or measurements","cost":"$6m+1$ T gates · optimal in this model","ancillas":"Clean ancillas allowed"},{wires:'triples'}],'m ≥ 1 triples','Compiling two disjoint $CCZ$ gates together cuts the $T$ count from $14$ to $13$.','The matching lower bound for $m$ disjoint gates allows $CX$, $T$, free diagonal Cliffords and clean ancillas, with no measurements. It leaves optimality with arbitrary intermediate Clifford gates open.',['2610.01024',22,'v3 · Cor. 13 & Thm 35']],
@@ -634,6 +646,7 @@ const synthesisData=(()=>{
   const sizeLabels={all:'All sizes',1:'1 wire',2:'2 wires',3:'3 wires',n:'Arbitrary n',m:'Arbitrary m × m'};
   function fitsSize(wires,size,d){
     if(size==='all'||size===wires)return true;
+    if(wires&&typeof wires==='object')return Object.hasOwn(wires,size);
     if(size==='m')return false;
     // The n view includes general results with a stated lower bound.
     // Order m need not be a power of the local dimension.
@@ -693,7 +706,11 @@ const synthesisData=(()=>{
         const gates=[...item.families.keys()].filter(g=>item.families.get(g).some(local=>
           (d==='all'||local===d)&&fitsSize(item.wires,width,local)));
         const slug=slugs.size?gates.find(g=>slugs.has(g)):gates[0];
-        if(slug)rows.push({...item,slug,gates});
+        if(!slug)continue;
+        // A single result can have different costs at each supported width.
+        const variant=typeof item.wires==='object'&&item.wires?.[width];
+        const label=variant?{...item.label,...variant}:item.label;
+        rows.push({...item,slug,gates,label});
       }
       return rows;
     }
