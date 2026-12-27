@@ -5,9 +5,9 @@ const html=fs.readFileSync('index.html','utf8');
 const shortcuts=html.split('class="zg-links"')[1].split('</div>')[0];
 const sectionLinks=[...shortcuts.matchAll(/href="([^"]+)"/g)].map(m=>m[1]);
 assert.deepEqual(sectionLinks,
-  ['#families/forest','#synthesis','#map','#rules/all','#normal-forms','#open','#papers','#about']);
+  ['#families/forest','#rules/all','#map','#synthesis','#normal-forms','#open','#papers','#about']);
 assert.deepEqual([...shortcuts.matchAll(/<a [^>]+>(.*?)<\/a>/gs)].map(m=>m[1].trim()),
-  ['Circuit families','Synthesis','Completeness','Rewrite rules','Normal forms','Open problems','Papers','About']);
+  ['Circuit families','Rewrite rules','Completeness','Synthesis','Normal forms','Open problems','Papers','About']);
 assert(html.includes('class="dawn-view"'));
 const headerLinks=[...html.split('<header')[1].split('</header>')[0].matchAll(/<a [^>]+>.*?<\/a>/gs)].map(m=>m[0]);
 assert.match(headerLinks[0],/href="#home"/);
