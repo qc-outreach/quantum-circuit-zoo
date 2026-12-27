@@ -26,7 +26,22 @@ assert.deepEqual([...menu.matchAll(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs)].
 for(const asset of ['observatory.svg','observatory-dawn.webp','observatory-dawn-4k.avif','observatory-portrait.webp','observatory-portrait-hd.avif']){
   assert(html.includes('preview/'+asset)&&fs.existsSync('preview/'+asset),asset);
 }
+// Keep the first paint independent of the full-size downloads. Check the
+// local WebP previews without requiring an image encoder on CI.
+const artworkCSS=fs.readFileSync('art-previews.css','utf8');
+assert(require('node:zlib').gzipSync(artworkCSS).length<=36000);
+for(const selector of ['.zoo-arches','.zoo-dome','.zoo-lookout','.zoo-mill','.nf-banner','.ff-scene picture','.zm picture','--dawn-preview','--portrait-preview']){
+  assert(artworkCSS.includes(selector),selector);
+}
+const previews=[...artworkCSS.matchAll(/data:image\/webp;base64,([^"]+)/g)];
+assert(previews.length>=10);
+for(const [,encoded] of previews){
+  const image=Buffer.from(encoded,'base64');
+  assert.equal(image.toString('ascii',8,12),'WEBP');
+  assert.equal(image.readUInt32LE(4)+8,image.length);
+}
 for(const shell of [html,fs.readFileSync('preview/index.html','utf8')]){
+  assert(shell.includes('art-previews.css?v='));
   assert(shell.includes('<title>Quantum Circuit Zoo</title>'));
   assert.doesNotMatch(shell,/href="#compare|Notes from the Zookeepers|(?:src|href)="(?:[.][.][/])?compare[.](?:js|css)/);
   const footer=shell.split('<footer>')[1].split('</footer>')[0];
@@ -1147,14 +1162,21 @@ async function checkNavigation(){
     .map(([,src,group])=>({getAttribute:()=>src,dataset:{group}}));
   const loader=after.split('<script>')[1].split('</script>')[0];
   const ctx=loadSite(''),get=ctx.document.querySelector;
-  const queue=[],listeners=[],loaded=new Set();
+  const queue=[],listeners=[],loaded=new Set(),hints=[],images=[],idle=[];
+  let onLoad,onVisibility;
+  ctx.document.addEventListener=(type,fn)=>{if(type==='visibilitychange')onVisibility=fn};
+  ctx.navigator={connection:{saveData:false}};
+  ctx.Image=class{
+    set src(value){this.url=value;images.push(this)}
+  };
+  ctx.window.requestIdleCallback=fn=>idle.push(fn);
   ctx.matchMedia=()=>({matches:false});
   Object.assign(ctx,{setTimeout,clearTimeout});
-  ctx.document.createElement=tag=>({tag});
-  ctx.document.head={appendChild(node){if(node.tag==='script')queue.push(node)}};
+  ctx.document.createElement=tag=>({tag,relList:{supports:()=>true},remove(){}});
+  ctx.document.head={appendChild(node){if(node.tag==='script')queue.push(node);else hints.push(node)}};
   get('#zoo-catalogue').content={querySelectorAll:()=>files};
-  get('input').value='';
-  ctx.window.addEventListener=(type,fn)=>{if(type==='hashchange')listeners.push(fn)};
+  get('input').value=get('input[type=search]').value=get('#dial0').value='';
+  ctx.window.addEventListener=(type,fn)=>{if(type==='hashchange')listeners.push(fn);if(type==='load')onLoad=fn};
   const run=src=>vm.runInContext(src,ctx);
   const execute=file=>run(fs.readFileSync(file,'utf8'));
   const go=hash=>{ctx.location.hash=hash;listeners.forEach(fn=>fn())};
@@ -1172,12 +1194,66 @@ async function checkNavigation(){
   for(const [,file] of after.matchAll(/<script defer src="([^"]+)\?/g))execute(file);
   for(let i=0;i<20;i++)go(i%2?'#home':'#zoo-map');
   assert.equal(queue.length,0);
+  // A slow connection, data-saver setting or background tab should never
+  // start speculative work. Warming only issues hints, never script execution.
+  const initial=hints.length;
+  ctx.document.hidden=true;
+  onLoad();
+  for(const [hidden,connection] of [[false,{saveData:true}],[true,{}],[false,{effectiveType:'3g'}],[false,{downlink:1}]]){
+    ctx.document.hidden=hidden;
+    ctx.navigator.connection=connection;
+    onVisibility();
+    assert.equal(idle.length,0);
+    assert.equal(hints.length,initial);
+    assert.equal(images.length,0);
+  }
+  ctx.navigator.connection={};
+  onVisibility();
+  idle.shift()();
+  onVisibility();
+  idle.shift()();
+  assert.equal(images.length,2);
+  assert.equal(hints.length,initial+4);
+  assert.equal(queue.length,0);
+  const opening=images[0];
+  go('#families/forest');
+  assert.equal(queue.length,2);
+  await finish();
+  assert.match(get('#page').innerHTML,/class="ff-forest"/);
+  assert.equal(ctx.document.title,'Circuit family forest | Quantum Circuit Zoo');
+  go('#about');
+  assert.equal(queue.length,6); // circuits.js is shared with the forest
+  await finish();
+  assert.match(get('#page').innerHTML,/About the Zoo/);
+  const about=get('#page').innerHTML;
+  go('#map');
+  assert.equal(opening.fetchPriority,'high');
   go('#synthesis');
   assert(queue.length>0);
   go('#zoo-map');
   await finish();
   assert.equal(ctx.document.title,'Zoo map | Quantum Circuit Zoo');
   assert(!loaded.has('family-forest.js'));
+  // An image error must leave room for a later explicit request.
+  opening.onerror();
+  go('#map');
+  assert(hints.some(h=>h.rel==='preload'&&h.href===opening.url));
+  for(let i=1;i<images.length;i++)images[i].onload();
+  for(let i=initial;i<hints.length;i++)if(hints[i].rel==='prefetch')hints[i].onload();
+  assert(!images.some(image=>/forest-morning|zoo-valley|observatory-dawn/.test(image.url)));
+  assert.equal(queue.length,0);
+  go('#about');
+  assert.equal(get('#page').innerHTML,about);
+  go('#families/forest/qudits');
+  await finish();
+  assert(loaded.has('family-forest.js'));
+  assert.equal(ctx.document.title,'Qudit circuits | Quantum Circuit Zoo');
+  for(const hash of ['#theories/control','#contrast','#explore/search','#rules/all','#papers','#open']){
+    go(hash);
+    await finish();
+    assert.equal(get('#page').inert,false);
+    assert(get('#page').innerHTML.length>100,hash);
+  }
   for(const [hash,title] of [['#synthesis','Synthesis'],['#families/forest','Circuit family forest'],
     ['#normal-forms','Normal forms'],['#explore/search','Search the Zoo'],['#papers','Papers']]){
     go(hash);
