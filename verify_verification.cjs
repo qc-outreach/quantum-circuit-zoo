@@ -142,8 +142,26 @@ function checkRelease({proofRecords:records,esc}){
   // A completeness proof or its review cannot certify a normal form with
   // the same ID. Changing the reviewed revision drops just that approval.
   assert.equal(pv.state('qubit','complete'),'human');
-  assert.equal(pv.state('qubit','normal'),'machine');
-  assert.equal(pv.state('affine','normal'),'none');
+  for(const id of ['qubit','qudit','symplectic','affine','dihedral','alt-n','sym-n']){
+    assert.equal(pv.state(id,'normal'),'human',id);
+    assert.equal(trial(c=>delete c.collaboratorReview).state(id,'normal'),'machine',id);
+    assert.equal(trial(c=>c.sources.archive.revision='0'.repeat(40)).state(id,'normal'),'machine',id);
+    assert.equal(pv.state(id,'synthesis'),'none',id);
+  }
+  for(const [id,kind] of [['ma','normal'],['cs-two','synthesis']]){
+    assert.equal(pv.state(id,kind),'human');
+    assert.equal(pv.state(id,kind,1),'none');
+    assert.equal(trial(c=>delete c.collaboratorReview).state(id,kind),'none');
+    assert.equal(trial(c=>delete c[kind][id]).state(id,kind),'none');
+    assert.equal(trial(c=>Object.assign(c[kind][id],{source:'archive',lean:'sample'})).state(id,kind),'machine');
+    assert.deepEqual(links(pv.details(id,kind,0)),[]);
+    assert.match(pv.details(id,kind,0),/collaborator confirmed/);
+    assert.match(pv.details(id,kind,0),/no public proof link/);
+  }
+  assert.equal(pv.state('cs-two','normal'),'none');
+  assert.equal(pv.state('ma','synthesis'),'none');
+  assert.equal(pv.state('mlgauss','synthesis'),'none');
+  assert.equal(pv.state('qubit','synthesis'),'none');
   assert.equal(pv.state('dyadic','normal'),'none');
   assert.equal(pv.state('stairs','normal'),'human');
   assert.equal(pv.state('stairs','complete'),'none');
