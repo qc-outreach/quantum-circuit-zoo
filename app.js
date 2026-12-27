@@ -521,9 +521,7 @@ function route(){
   // Wait only on a cold route. Never draw a stale selection after Back or
   // a faster second click. Warm navigation stays synchronous.
   const hash=location.hash;
-  const entry=bits[0]==='explore'&&bits[1]==='start'?'home':
-    bits[0]==='compare'||(bits[0]==='rules'&&bits[1]==='allzx')?'families':bits[0];
-  const pending=window.zooResources?.prepare(entry);
+  const pending=window.zooResources?.prepare(...bits);
   if(pending){
     el.setAttribute('aria-busy','true');
     el.inert=true;
@@ -580,7 +578,10 @@ function route(){
     }
     if(!page)page='home';
   }
-  const landing=hasGuide&&(page==='home'||page==='zoo-map');
+  // The forest overview is a static set of links. Only individual trees
+  // and result pages need the complete family and catalogue data.
+  const overview=hasGuide&&page==='families'&&id==='forest'&&!label;
+  const landing=hasGuide&&(page==='home'||page==='zoo-map'||page==='about'||overview);
   if(!landing)initFilters();
   const s=landing?null:getSet(id),presentation=landing?null:byPresentation.get(id);
   if(page==='rule'&&s&&getRule(s,label)){
@@ -594,7 +595,7 @@ function route(){
   if(modal.open)modal.close();
   let atTarget=false;
   const previousHash=lastPage;
-  const titles=landing?{}:{families:id==='results'&&familyName(label)?familyName(label)+' | Circuit families':'Circuit families',fragment:Object.hasOwn(FRAGMENTS,id)?FRAGMENTS[id].name:'Circuit families',contrast:'Compare theories',theories:Object.hasOwn(branches,id)?branches[id].name:'Circuit theories',theory:theoryById(id)?.name||'Circuit theories',map:'Completeness landscape',open:'Open problems',contribute:'Contribute',papers:'Papers',about:'About',sets:'',set:s?.name,rules:'Rules'};
+  const titles=landing?{about:'About',families:'Circuit family forest'}:{families:id==='results'&&familyName(label)?familyName(label)+' | Circuit families':'Circuit families',fragment:Object.hasOwn(FRAGMENTS,id)?FRAGMENTS[id].name:'Circuit families',contrast:'Compare theories',theories:Object.hasOwn(branches,id)?branches[id].name:'Circuit theories',theory:theoryById(id)?.name||'Circuit theories',map:'Completeness landscape',open:'Open problems',contribute:'Contribute',papers:'Papers',about:'About',sets:'',set:s?.name,rules:'Rules'};
   if(page==='set'&&s)titles.set=presentation.name;
   if(presentation?.kind==='edition')titles.presentation=presentation.name;
   if(!landing&&typeof synthesisData!=='undefined')titles.synthesis='Synthesis';
@@ -619,9 +620,9 @@ function route(){
   const returnY=resume?.y??(restore?scrollTop:0);
   if(!browsing&&!detailPages.includes(page))galleryOrigin=null;
   current=page;lastPage=location.hash||(hasGuide?'#home':'#sets');
-  const inForest=page==='families'&&(id==='forest'||id==='tree')&&typeof familyForest!=='undefined';
+  const inForest=!overview&&page==='families'&&(id==='forest'||id==='tree')&&typeof familyForest!=='undefined';
   if(inForest)titles.families=id==='tree'?'Clifford+T':familyForest.title(label);
-  const section=inForest ? 'families/forest'
+  const section=inForest||overview ? 'families/forest'
     : ['set','presentation'].includes(page) ? 'sets'
     : page==='fragment' ? 'families'
     : ['contrast','theory'].includes(page) ? 'theories' : page;
@@ -666,6 +667,7 @@ function route(){
   else if(hasGuide&&['explore','try'].includes(page))titles[page]=zooGuide.render(page,id,label);
   else if(page==='synthesis')titles[page]=synthesisData.render(id);
   else if(page==='normal-forms')titles[page]=normalForms.render(id,label);
+  else if(overview)el.innerHTML=forestMap.landing();
   else if(page==='families')atTarget=familyPage(id,label);
   else if(page==='fragment')familyDetail(id);
   else if(page==='contrast')compareTheories(id,label);
