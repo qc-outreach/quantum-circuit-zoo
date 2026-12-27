@@ -244,7 +244,18 @@
   .sy-table td:is(.sy-cost,.sy-time,.sy-ancillas) math{font-size:1.04em}
 }
 .sy-table tbody th{font-size:inherit}
-.sy-table+.sy-table{margin-top:16px}
+.sy-table-wrap+.sy-table-wrap{margin-top:16px}
+/* Keep real tables and searchable summaries. Skip layout of distant formulas
+   until their table approaches the viewport. Print always lays out every row. */
+@media screen{
+  .sy-table-wrap{
+    content-visibility:auto;
+    contain-intrinsic-block-size:auto calc(44px + var(--sy-rows)*84px)
+  }
+}
+@media screen and (max-width:820px){
+  .sy-table-wrap{contain-intrinsic-block-size:auto calc(var(--sy-rows)*260px)}
+}
 .sy-table tbody th{background-color:white}
 .sy-table :is(td,th) math{max-width:none}
 .sy-page .sy-body p{overflow-wrap:anywhere}
