@@ -3,12 +3,10 @@
 const zooContributions=(()=>{
   const endpoint='https://afcxtxnwtdtzpfjdztvp.supabase.co/functions/v1/zoo-files';
   const email='sarah.li@uva.nl';
-  const formats=new Map(Object.entries({pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',
-    jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',txt:'text/plain',md:'text/markdown',tex:'text/plain'}));
+  const formats=new Set(['pdf','png','jpg','jpeg','gif','webp','txt','md','tex']);
   const extension=file=>file.name.split('.').pop().toLowerCase();
   const size=bytes=>bytes<1048576?Math.ceil(bytes/1024)+' KB':(bytes/1048576).toFixed(1)+' MB';
-  const help=endpoint?'Only “Upload files for GitHub” sends files to storage. Email drafts are created on your device.':
-    'For GitHub, add a link or attach files in the issue editor.';
+  const help='Sending by email? Attach files in your email app.';
   function check(file,items){
     if(!file.name.includes('.')||!formats.has(extension(file)))return 'Choose a PDF, PNG, JPEG, GIF, WebP, TXT, MD or TeX file.';
     if(!file.size)return 'This file is empty.';
@@ -21,13 +19,6 @@ const zooContributions=(()=>{
     const subject=('[Quantum Circuit Zoo] '+title).replace(/[\r\n]/g,' ');
     return 'mailto:'+email+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body.replace(/\r?\n/g,'\r\n'));
   }
-  function download(blob,name){
-    const link=document.createElement('a');
-    link.href=URL.createObjectURL(blob);
-    link.download=name;
-    link.click();
-    setTimeout(()=>URL.revokeObjectURL(link.href),60000);
-  }
   async function upload(item){
     const abort=new AbortController();
     const timeout=setTimeout(()=>abort.abort(),60000);
@@ -36,8 +27,8 @@ const zooContributions=(()=>{
         method:'POST',body:item.file,headers:{'Content-Type':'application/octet-stream','X-Zoo-Upload':item.id},
         referrerPolicy:'no-referrer',credentials:'omit',redirect:'error',signal:abort.signal
       });
-      if(!response.ok)throw Error(response.status===429?'Upload limit reached. Try later or use an email draft.':
-        response.status===415?'This file does not match its format.':'Could not upload this file. Retry or use an email draft.');
+      if(!response.ok)throw Error(response.status===429?'Upload limit reached. Try later or use email.':
+        response.status===415?'This file does not match its format.':'Could not upload this file. Retry or use email.');
       const result=await response.json();
       if(result.id!==item.id)throw Error('Could not verify the file link. Please retry.');
       item.url=endpoint+'?file='+item.id;
@@ -46,7 +37,7 @@ const zooContributions=(()=>{
   function attach(form,reset){
     const drop=$('#file-drop'), input=$('#local-files'), list=$('#attached-files'), notice=$('#file-notice');
     const git=$('#github-draft'), mail=$('#email-draft'), instructions=$('#file-help');
-    const items=[], uploadButton=$('#upload-files'), save=$('#download-draft');
+    const items=[], uploadButton=$('#upload-files');
     let busy=false;
     const pending=()=>items.some(item=>!item.url);
     function refresh(){
@@ -87,12 +78,10 @@ const zooContributions=(()=>{
       git.disabled=busy||git.hidden;
       uploadButton.textContent=busy?'Please wait…':'Upload files for GitHub';
       git.textContent=!endpoint&&pending()?'Open GitHub without files':'Review on GitHub';
-      if(save)save.disabled=busy;
-      else mail.textContent=items.length?'Download email draft (.eml)':'Draft email';
       const github=pending()?(endpoint?'Anyone with a Supabase link can download the file, even before you post. Email Sarah to remove it.':
         'For GitHub, attach the files in the issue editor.'):'Your GitHub draft will include the uploaded links.';
       instructions.textContent=items.length?
-        'Attach the files manually in your email app. The downloaded draft includes them. '+github:help;
+        help+' '+github:help;
     }
     function addFiles(files){
       if(busy)return;
@@ -134,19 +123,8 @@ const zooContributions=(()=>{
         }
         notice.textContent='Links added. Review your draft on GitHub when you’re ready.';
       }catch(err){
-        notice.textContent=err.name==='AbortError'?'Upload timed out. Retry or use an email draft.':
-          (err instanceof TypeError?'Upload unavailable. Retry or use an email draft.':err.message);
-      }finally{busy=false;refresh()}
-    }
-    async function saveMail(title,body){
-      if(busy)return;
-      busy=true;
-      refresh();
-      try{
-        download(await makeDraftEmail('[Quantum Circuit Zoo] '+title,body,items.map(i=>i.file)),'Quantum-Circuit-Zoo-contribution.eml');
-        notice.textContent='Open the .eml in your email app and click Send. If it opens read-only, use “Edit as new” or forward it to '+email+'.';
-      }catch{
-        notice.textContent='Could not create the draft. Email '+email+' and attach the files directly.';
+        notice.textContent=err.name==='AbortError'?'Upload timed out. Retry or use email.':
+          (err instanceof TypeError?'Upload unavailable. Retry or use email.':err.message);
       }finally{busy=false;refresh()}
     }
     // A deliberate click is required. Enter in a text field must never upload a file.
@@ -155,42 +133,8 @@ const zooContributions=(()=>{
       get count(){return items.length},
       get urls(){return items.map(item=>item.url).filter(Boolean)},
       get needsUpload(){return endpoint&&pending()},
-      get busy(){return busy},
-      saveMail
+      get busy(){return busy}
     };
   }
-  async function makeDraftEmail(subject,body,files){
-    const utf8=new TextEncoder(), boundary='=_RewriteZoo_'+crypto.randomUUID();
-    const clean=s=>s.replace(/[\u0000-\u001f\u007f-\u009f\u2028-\u202e\u2066-\u2069\ud800-\udfff]/gu,' ').trim();
-    const base64=bytes=>btoa(String.fromCharCode(...bytes));
-    // Each encoded word stays below 75 characters, even for four-byte code points.
-    const title=(clean(subject)||'Quantum Circuit Zoo').match(/.{1,10}/gu)
-      .map(s=>'=?UTF-8?B?'+base64(utf8.encode(s))+'?=').join('\r\n ');
-    const lines=['X-Unsent: 1','To: '+email,'Subject: '+title,'MIME-Version: 1.0',
-      'Content-Type: multipart/mixed;\r\n boundary="'+boundary+'"',''];
-    function part(headers,bytes){
-      lines.push('--'+boundary,...headers,'Content-Transfer-Encoding: base64','');
-      // 57 bytes encode to one 76-character MIME line. Bound the spread argument count.
-      for(let i=0;i<bytes.length;i+=57*256)
-        lines.push(...base64(bytes.subarray(i,i+57*256)).match(/.{1,76}/g));
-    }
-    part(['Content-Type: text/plain; charset=UTF-8'],utf8.encode(body.replace(/\r\n?|\n/g,'\r\n')));
-    for(const file of files){
-      const name=clean(file.name).replace(/[\\/:*?"<>|]/g,'_').replace(/^\.+/,'')||'attachment';
-      const type=formats.get(name.split('.').pop().toLowerCase())||'application/octet-stream';
-      // RFC 2231 continuations preserve Unicode names without interpolating raw header text.
-      const chunks=["UTF-8''"];
-      for(const c of name){
-        const escaped=encodeURIComponent(c).replace(/['()*]/g,x=>'%'+x.charCodeAt(0).toString(16));
-        if(chunks[chunks.length-1].length+escaped.length>54)chunks.push('');
-        chunks[chunks.length-1]+=escaped;
-      }
-      const params=chunks.map((s,i)=>' filename*'+(chunks.length===1?'':i+'*')+'='+s);
-      part(['Content-Type: '+type,'Content-Disposition: attachment;\r\n'+params.join(';\r\n')],
-        new Uint8Array(await file.arrayBuffer()));
-    }
-    lines.push('--'+boundary+'--','');
-    return new Blob([lines.join('\r\n')],{type:'message/rfc822'});
-  }
-  return {attach,check,email,help,mailURL,makeDraftEmail};
+  return {attach,check,email,help,mailURL};
 })();
