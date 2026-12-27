@@ -44,11 +44,13 @@ for(const base of ['','preview/']){
     const found=links(navigate('#explore?q=C₂'));
     assert(found.has('#theory/polycontrol/5')&&found.has('#theory/polycontrol/3'));
   }
-  assert.equal(PAPERS.equa.short,'Bian, Li et al.');
+  assert.equal(PAPERS.prime.short,'Bian, Li et al.');
+  assert.equal(PAPERS.equa.short,'Bian, Li, van de Wetering et al.');
   // Theory entries also present in the rule catalogue are a single result.
   const entries=[...catalogueEntries.filter(s=>s.kind!=='topic'),...theories];
   const index=links(visible(navigate('#map/papers')+$('.paper-list').innerHTML));
-  assert($('.paper-list').innerHTML.includes('Bian, Li et al.'),'EquaCert credit in the paper list');
+  assert($('.paper-list').innerHTML.includes(PAPERS.prime.short),'Qudit Clifford credit in the paper list');
+  assert($('.paper-list').innerHTML.includes('Bian, Li, van de Wetering et al.'),'EquaCert credit in the paper list');
   assert(index.has('#map'),'Width matrix unavailable from Completeness');
   for(const key of new Set(['cvheurtel',...entries.filter(s=>!s.role).map(s=>s.paper)])){
     assert(index.has('#papers/'+key),'Missing paper '+key);
@@ -78,7 +80,7 @@ for(const base of ['','preview/']){
     assert(links(visible(info)).has('#papers/'+m.paper),'Missing direct paper link for '+m.id);
     const examples=[...links(info)].filter(href=>/^#(?:theory|presentation)\//.test(href));
     assert.deepEqual(examples,m.id==='poly'?['#theory/polycontrol/5']:[],m.id);
-    if(['tofhad','bscs'].includes(m.id))assert(info.includes('Bian, Li et al. · Figure 6'),m.id);
+    if(['tofhad','bscs'].includes(m.id))assert(info.includes('Bian, Li, van de Wetering et al. · Figure 6'),m.id);
   }
 
   // A resolved question should lead to its theorem from old bookmarks as well.
