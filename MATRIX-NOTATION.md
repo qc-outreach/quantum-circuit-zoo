@@ -1,6 +1,6 @@
 # A guide to multi-level gates
 
-[Matrix rules](https://qc-outreach.github.io/rewrite-zoo/#rules/matrix) · [Matrix presentations](https://qc-outreach.github.io/rewrite-zoo/#map/matrix)
+[Matrix rules](https://qc-outreach.github.io/quantum-circuit-zoo/#rules/matrix) · [Matrix presentations](https://qc-outreach.github.io/quantum-circuit-zoo/#map/matrix)
 
 **What do the indices mean?** In $X_{[1,3]}$ they name two basis vectors. In a four-dimensional space, counting from 1, the gate sends $(x_1,x_2,x_3,x_4)$ to $(x_3,x_2,x_1,x_4)$. A circuit SWAP exchanges wires, which can move many pairs of basis vectors at once.
 
@@ -67,13 +67,13 @@ The table follows the Zoo's generator lists. Some presentations include an expli
 
 | Family | One level | Two levels | Four levels | Whole space |
 | --- | --- | --- | --- | --- |
-| [Clifford+T](https://qc-outreach.github.io/rewrite-zoo/#fragment/ct) | $\omega$ | $X,H$ | | |
-| [Integral](https://qc-outreach.github.io/rewrite-zoo/#fragment/integral) | $-1$ | $X$ | $H\otimes H$ | |
-| [Toffoli+H](https://qc-outreach.github.io/rewrite-zoo/#fragment/tofhad) | $-1$ | $X$ | $H\otimes H$ | $J$ |
-| [Real](https://qc-outreach.github.io/rewrite-zoo/#fragment/fullreal) | $-1$ | $X,H$ | | |
-| [Imaginary](https://qc-outreach.github.io/rewrite-zoo/#fragment/imaginary) | $-1$ | $F$ | | |
-| [Gaussian](https://qc-outreach.github.io/rewrite-zoo/#fragment/gaussian) | $i$ | $X,\omega^{-1}H$ | | |
-| [Super-Gaussian](https://qc-outreach.github.io/rewrite-zoo/#fragment/superg) | $i$ | $\omega H$ | | $\omega I_n$ |
+| [Clifford+T](https://qc-outreach.github.io/quantum-circuit-zoo/#fragment/ct) | $\omega$ | $X,H$ | | |
+| [Integral](https://qc-outreach.github.io/quantum-circuit-zoo/#fragment/integral) | $-1$ | $X$ | $H\otimes H$ | |
+| [Toffoli+H](https://qc-outreach.github.io/quantum-circuit-zoo/#fragment/tofhad) | $-1$ | $X$ | $H\otimes H$ | $J$ |
+| [Real](https://qc-outreach.github.io/quantum-circuit-zoo/#fragment/fullreal) | $-1$ | $X,H$ | | |
+| [Imaginary](https://qc-outreach.github.io/quantum-circuit-zoo/#fragment/imaginary) | $-1$ | $F$ | | |
+| [Gaussian](https://qc-outreach.github.io/quantum-circuit-zoo/#fragment/gaussian) | $i$ | $X,\omega^{-1}H$ | | |
+| [Super-Gaussian](https://qc-outreach.github.io/quantum-circuit-zoo/#fragment/superg) | $i$ | $\omega H$ | | $\omega I_n$ |
 
 ### Presentations and their index conventions
 

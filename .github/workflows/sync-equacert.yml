@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   sync:
-    if: github.repository == 'qc-outreach/rewrite-zoo' && github.ref == 'refs/heads/main'
+    if: github.repository == 'qc-outreach/quantum-circuit-zoo' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:

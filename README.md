@@ -1,6 +1,6 @@
 # Quantum Circuit Zoo
 
-[Home](https://qc-outreach.github.io/rewrite-zoo/index.html) · [Zoo map](https://qc-outreach.github.io/rewrite-zoo/#zoo-map) · [Search the Zoo](https://qc-outreach.github.io/rewrite-zoo/#explore/search) · [Full catalogue](https://qc-outreach.github.io/rewrite-zoo/index.html#sets)
+[Home](https://qc-outreach.github.io/quantum-circuit-zoo/index.html) · [Zoo map](https://qc-outreach.github.io/quantum-circuit-zoo/#zoo-map) · [Search the Zoo](https://qc-outreach.github.io/quantum-circuit-zoo/#explore/search) · [Full catalogue](https://qc-outreach.github.io/quantum-circuit-zoo/index.html#sets)
 
 Explore quantum circuit synthesis and equations, compare the widths covered by completeness and minimality theorems, and follow references to papers and formal proofs. This independent catalogue takes inspiration from the [ZX Rewrite Zoo](https://zx-outreach.github.io/rewrite-zoo/index.html).
 
@@ -8,7 +8,7 @@ Explore quantum circuit synthesis and equations, compare the widths covered by c
 
 Choose **Search** in the header to search across circuit families, completeness results, rewrite rules, rule sets, normal forms, open problems, papers and site pages. Type a keyword or pick a suggestion with the arrow keys and Enter. Press Escape to dismiss suggestions. Select a category to see all its matches. The URL keeps your query, category and page.
 
-Try [CNOT cancellation](https://qc-outreach.github.io/rewrite-zoo/#explore?q=CNOT+cancellation) to open the two rules directly, or [Clifford+T](https://qc-outreach.github.io/rewrite-zoo/#explore?q=Clifford%2BT) to compare categories. The **Rewrite rules** page keeps its own search and filters. **More** links to the circuit family graph and contribution form.
+Try [CNOT cancellation](https://qc-outreach.github.io/quantum-circuit-zoo/#explore?q=CNOT+cancellation) to open the two rules directly, or [Clifford+T](https://qc-outreach.github.io/quantum-circuit-zoo/#explore?q=Clifford%2BT) to compare categories. The **Rewrite rules** page keeps its own search and filters. **More** links to the circuit family graph and contribution form.
 
 Choose **Explore the Zoo** on the homepage or **Zoo map** beside the site name. Follow the arrows from a gate set to questions about equality and synthesis. Dashed paths show where normal forms can help. **Circuit families** still opens the forest directly. Older bookmarks for the simple homepage open the same illustrated home. Existing result links still open directly.
 
@@ -16,7 +16,7 @@ The guide resolves the diagrams and their links from the catalogue at runtime. R
 
 ## Normal forms
 
-[Normal forms](https://qc-outreach.github.io/rewrite-zoo/#normal-forms) groups diagrams by circuit family. Select one or more purposes to see results matching any of them, then narrow the list by family or search term. For example, [compare completeness and sampling for qubit Cliffords](https://qc-outreach.github.io/rewrite-zoo/#normal-forms?family=qubit-clifford&purpose=completeness&purpose=sampling). Each matching form appears once. The selection includes canonical forms, qualified variants and structured decompositions with a specified circuit layout.
+[Normal forms](https://qc-outreach.github.io/quantum-circuit-zoo/#normal-forms) groups diagrams by circuit family. Select one or more purposes to see results matching any of them, then narrow the list by family or search term. For example, [compare completeness and sampling for qubit Cliffords](https://qc-outreach.github.io/quantum-circuit-zoo/#normal-forms?family=qubit-clifford&purpose=completeness&purpose=sampling). Each matching form appears once. The selection includes canonical forms, qualified variants and structured decompositions with a specified circuit layout.
 
 Each row shows the circuit structure, scope, purposes, guarantees and source. Select a diagram for a larger view, notation, the precise use in the cited result and a stable link. Read circuit time from left to right. Blocks can represent entire subcircuits. Wire counts illustrate a template unless the scope fixes a width. The Papers index links back to these entries. Dates for newly indexed preprints refer to first submission.
 
@@ -24,9 +24,9 @@ To add a result, edit `normal-data.js`. Keep the original category and ID stable
 
 ## Reading a result
 
-Completeness opens on [Circuit presentations](https://qc-outreach.github.io/rewrite-zoo/#map), where you can compare completeness and minimality by circuit width. [Matrix presentations](https://qc-outreach.github.io/rewrite-zoo/#map/matrix) lists matrix groups, generators and relations by dimension.
+Completeness opens on [Circuit presentations](https://qc-outreach.github.io/quantum-circuit-zoo/#map), where you can compare completeness and minimality by circuit width. [Matrix presentations](https://qc-outreach.github.io/quantum-circuit-zoo/#map/matrix) lists matrix groups, generators and relations by dimension.
 
-[Browse by paper](https://qc-outreach.github.io/rewrite-zoo/#map/papers) covers both kinds of presentation, including related work and limits of completeness. Search by author, title, gate or theorem. Select a paper to read its results and illustrated rules together. The links above the results jump to individual theorems on the same page.
+[Browse by paper](https://qc-outreach.github.io/quantum-circuit-zoo/#map/papers) covers both kinds of presentation, including related work and limits of completeness. Search by author, title, gate or theorem. Select a paper to read its results and illustrated rules together. The links above the results jump to individual theorems on the same page.
 
 The paper pages use the same claims, diagrams, corrections and source links as individual presentations. Each result in a paper has a link of the form `#papers/<key>/<result>`. Run `node verify_paper_pages.cjs` to check the index, matrix, citations and illustrated tables in both site layouts.
 
@@ -36,15 +36,15 @@ Keep the short statements in `result-notes.js` in sync with the source records. 
 
 ## Rule set catalogue
 
-Rewrite rules opens on [Circuit rules](https://qc-outreach.github.io/rewrite-zoo/#rules/all). Browse by circuit family or by rule set, then return to the same search, filters and scroll position. [Matrix rules](https://qc-outreach.github.io/rewrite-zoo/#rules/matrix) lists rule sets by matrix family. Open any row to see the numbered relations, conditions and sources. You can compare several sets and share a link with them open. Filter by matrix dimension, group, generator or author. The single-photon rules retain their diagrams and rewrite directions.
+Rewrite rules opens on [Circuit rules](https://qc-outreach.github.io/quantum-circuit-zoo/#rules/all). Browse by circuit family or by rule set, then return to the same search, filters and scroll position. [Matrix rules](https://qc-outreach.github.io/quantum-circuit-zoo/#rules/matrix) lists rule sets by matrix family. Open any row to see the numbered relations, conditions and sources. You can compare several sets and share a link with them open. Filter by matrix dimension, group, generator or author. The single-photon rules retain their diagrams and rewrite directions.
 
 Both matrix views share **How to read matrix notation**. The [guide to multi-level gates](MATRIX-NOTATION.md) compares the definitions, phase conventions and sources. Hover over, focus or tap a dotted generator to see its meaning in that presentation. The definitions in `matrix-notation.js` distinguish symbols such as D and K that vary by source. The site serves Libertinus Math and a small set of extra index glyphs locally. Their SIL Open Font License notices are in `fonts/`.
 
-The [paper-by-paper audit](RULES-AUDIT.md) records the source locations, coverage and exceptions for the 26 December 2026 review. A search such as [Blake 2026b](https://qc-outreach.github.io/rewrite-zoo/#rules/all?q=Blake+2026b) selects a single publication. For a repeated author and year, the letters follow title order. **Selected rewrites** identify examples from normalisation and optimisation. They carry no extra completeness claim.
+The [paper-by-paper audit](RULES-AUDIT.md) records the source locations, coverage and exceptions for the 26 December 2026 review. A search such as [Blake 2026b](https://qc-outreach.github.io/quantum-circuit-zoo/#rules/all?q=Blake+2026b) selects a single publication. For a repeated author and year, the letters follow title order. **Selected rewrites** identify examples from normalisation and optimisation. They carry no extra completeness claim.
 
-[Rule sets](https://qc-outreach.github.io/rewrite-zoo/index.html#sets) groups the discrete presentations, selected circuit theories and references to other presentations. Browse the [full illustrations](https://qc-outreach.github.io/rewrite-zoo/index.html#sets?coverage=Fully+illustrated) or [index entries](https://qc-outreach.github.io/rewrite-zoo/index.html#sets?coverage=Indexed). The labels describe diagram coverage. A fully illustrated list can show a particular instance of a parameterised law. Completeness and independence depend on the precise source theorem. Repeated laws, inherited axioms and selected derived equations each count once per appearance.
+[Rule sets](https://qc-outreach.github.io/quantum-circuit-zoo/index.html#sets) groups the discrete presentations, selected circuit theories and references to other presentations. Browse the [full illustrations](https://qc-outreach.github.io/quantum-circuit-zoo/index.html#sets?coverage=Fully+illustrated) or [index entries](https://qc-outreach.github.io/quantum-circuit-zoo/index.html#sets?coverage=Indexed). The labels describe diagram coverage. A fully illustrated list can show a particular instance of a parameterised law. Completeness and independence depend on the precise source theorem. Repeated laws, inherited axioms and selected derived equations each count once per appearance.
 
-The [diagrams](https://qc-outreach.github.io/rewrite-zoo/index.html#rules) link to their presentation, source and SVG downloads. The gallery includes labelled examples, applications and witnesses from the theory pages. [Matrix presentations](https://qc-outreach.github.io/rewrite-zoo/#map/matrix) list relations on matrix coordinates. [Other references](https://qc-outreach.github.io/rewrite-zoo/index.html#papers?evidence=Other+references) lists the bibliography entries that supply no separate catalogue record.
+The [diagrams](https://qc-outreach.github.io/quantum-circuit-zoo/index.html#rules) link to their presentation, source and SVG downloads. The gallery includes labelled examples, applications and witnesses from the theory pages. [Matrix presentations](https://qc-outreach.github.io/quantum-circuit-zoo/#map/matrix) list relations on matrix coordinates. [Other references](https://qc-outreach.github.io/quantum-circuit-zoo/index.html#papers?evidence=Other+references) lists the bibliography entries that supply no separate catalogue record.
 
 - `presentations.js` combines existing sources without changing the original identifiers. Check each whole list against the source before marking it fully illustrated. The theory index keeps its original equation numbers.
 - `more-sets.js`, `affine-art.js` and `boolean-art.js` use the circuit word format below, followed by an optional caption and PDF page. The `art-*.js` files attach diagrams to a specific theory and one-based equation number. The same formula can have different conventions in two sources.
@@ -56,17 +56,17 @@ The [diagrams](https://qc-outreach.github.io/rewrite-zoo/index.html#rules) link 
 
 ## Circuit families
 
-The [family forest](https://qc-outreach.github.io/rewrite-zoo/#families/forest) groups circuits by what a wire represents. Start with [classical bits](https://qc-outreach.github.io/rewrite-zoo/#families/forest/classical), [qubits](https://qc-outreach.github.io/rewrite-zoo/#families/tree), [qudits](https://qc-outreach.github.io/rewrite-zoo/#families/forest/qudits) or [optical and continuous-variable modes](https://qc-outreach.github.io/rewrite-zoo/#families/forest/optics). Select a connection to see its scope and an example. Qubit circuits have two views, discrete gate sets and [arbitrary angles and channels](https://qc-outreach.github.io/rewrite-zoo/#families/forest/angles). Each map includes a fold-out directory. The directories give each family a home, while the diagrams can share nodes. Run `node verify_forest.cjs` to check the artwork sizes, diagrams, citations, links and return paths.
+The [family forest](https://qc-outreach.github.io/quantum-circuit-zoo/#families/forest) groups circuits by what a wire represents. Start with [classical bits](https://qc-outreach.github.io/quantum-circuit-zoo/#families/forest/classical), [qubits](https://qc-outreach.github.io/quantum-circuit-zoo/#families/tree), [qudits](https://qc-outreach.github.io/quantum-circuit-zoo/#families/forest/qudits) or [optical and continuous-variable modes](https://qc-outreach.github.io/quantum-circuit-zoo/#families/forest/optics). Select a connection to see its scope and an example. Qubit circuits have two views, discrete gate sets and [arbitrary angles and channels](https://qc-outreach.github.io/quantum-circuit-zoo/#families/forest/angles). Each map includes a fold-out directory. The directories give each family a home, while the diagrams can share nodes. Run `node verify_forest.cjs` to check the artwork sizes, diagrams, citations, links and return paths.
 
-[Read the Clifford+T tree](https://qc-outreach.github.io/rewrite-zoo/#families/tree) from the bottom up. Each branch adds gates to generate the family above at the same positive qubit width, including global phase and without ancillas. The tree shows 15 families together. Hover over a family or focus it to see its neighbours, or choose **Show all generators**. Select a branch for the gate identities or a family for results and additional routes. **Completeness** shows the widths covered by the cited proofs. Three gold branches illustrate how a proof uses an earlier result. Inclusion alone does not transfer completeness.
+[Read the Clifford+T tree](https://qc-outreach.github.io/quantum-circuit-zoo/#families/tree) from the bottom up. Each branch adds gates to generate the family above at the same positive qubit width, including global phase and without ancillas. The tree shows 15 families together. Hover over a family or focus it to see its neighbours, or choose **Show all generators**. Select a branch for the gate identities or a family for results and additional routes. **Completeness** shows the widths covered by the cited proofs. Three gold branches illustrate how a proof uses an earlier result. Inclusion alone does not transfer completeness.
 
 Choose **Explore all families** to open the full graph. The searchable directory below the figure lists every family. The data and both screen layouts live in gate-tree.js. Run `node verify_families.cjs` to check the diagrams, directory and return links. The separate artwork preview keeps its illustrated tree.
 
-The [full graph](https://qc-outreach.github.io/rewrite-zoo/index.html#families/all) shows each family once. Hover over a line or tap it to see how two families are related. Select a node to compare the sources, gates and completeness statements for that family. A number on a node counts table entries. These can include an alternative gate signature, a special case or a second treatment of the same proof. Bounds, normal forms and partial results are identified separately. Use the graph or its list view to explore connections between families.
+The [full graph](https://qc-outreach.github.io/quantum-circuit-zoo/index.html#families/all) shows each family once. Hover over a line or tap it to see how two families are related. Select a node to compare the sources, gates and completeness statements for that family. A number on a node counts table entries. These can include an alternative gate signature, a special case or a second treatment of the same proof. Bounds, normal forms and partial results are identified separately. Use the graph or its list view to explore connections between families.
 
-For example, the [Qubit Clifford page](https://qc-outreach.github.io/rewrite-zoo/index.html#families/results/qubit) distinguishes structural swaps and ordered wires. The [Qutrit Clifford page](https://qc-outreach.github.io/rewrite-zoo/index.html#families/results/qutrit) includes the specialisation to p = 3.
+For example, the [Qubit Clifford page](https://qc-outreach.github.io/quantum-circuit-zoo/index.html#families/results/qubit) distinguishes structural swaps and ordered wires. The [Qutrit Clifford page](https://qc-outreach.github.io/quantum-circuit-zoo/index.html#families/results/qutrit) includes the specialisation to p = 3.
 
-The [Clifford+T diagram](https://qc-outreach.github.io/rewrite-zoo/index.html#families/fragments) uses the 13 gate sets and 18 inclusions of [Bian, Li et al., Figure 2](https://arxiv.org/pdf/2612.27300#page=4). Circuit completeness follows [Figure 6](https://arxiv.org/pdf/2612.27300#page=12). The matrix groups allow up to one clean ancilla. The arrows compare exact expressibility without ancillas at the same width.
+The [Clifford+T diagram](https://qc-outreach.github.io/quantum-circuit-zoo/index.html#families/fragments) uses the 13 gate sets and 18 inclusions of [Bian, Li et al., Figure 2](https://arxiv.org/pdf/2612.27300#page=4). Circuit completeness follows [Figure 6](https://arxiv.org/pdf/2612.27300#page=12). The matrix groups allow up to one clean ancilla. The arrows compare exact expressibility without ancillas at the same width.
 
 Choose **Across families** for translations between models. In every view, the node opens the family’s results, and **List** gives the connections in text. The search covers all views. **Locate** highlights a family and its neighbours.
 
@@ -76,9 +76,9 @@ The source records live in fragment-data.js and family-data.js. Register the fam
 
 ## Theories
 
-- [Continuous angles](https://qc-outreach.github.io/rewrite-zoo/index.html#theories/angles) covers exact and projective unitaries, ancillas, isometries, channels, measurement, axiom width and symbolic parameters.
-- [Controlled circuits](https://qc-outreach.github.io/rewrite-zoo/index.html#theories/control) distinguishes fixed controlled gates, structural control, value controls, generalised control, coherent branching and routing.
-- [Continuous variables](https://qc-outreach.github.io/rewrite-zoo/index.html#theories/cv) covers Gaussian theories, single-photon optics, finite-support sources, bosonic amplitudes and infinite-dimensional lifting.
+- [Continuous angles](https://qc-outreach.github.io/quantum-circuit-zoo/index.html#theories/angles) covers exact and projective unitaries, ancillas, isometries, channels, measurement, axiom width and symbolic parameters.
+- [Controlled circuits](https://qc-outreach.github.io/quantum-circuit-zoo/index.html#theories/control) distinguishes fixed controlled gates, structural control, value controls, generalised control, coherent branching and routing.
+- [Continuous variables](https://qc-outreach.github.io/quantum-circuit-zoo/index.html#theories/cv) covers Gaussian theories, single-photon optics, finite-support sources, bosonic amplitudes and infinite-dimensional lifting.
 
 Each topic has a live phase example. The example uses its stated convention.
 
@@ -86,9 +86,9 @@ A result describes one theorem or a group of closely related theorems with a sha
 
 ## Explore
 
-- [Completeness](https://qc-outreach.github.io/rewrite-zoo/index.html#map) compares theorems by width, dimension, semantics, available operations and auxiliary wires. A blank in the literature index carries no mathematical claim.
-- [Papers](https://qc-outreach.github.io/rewrite-zoo/index.html#papers) records research scope, corrections and links to proof developments. The browser does not run Agda or Lean.
-- [Open problems](https://qc-outreach.github.io/rewrite-zoo/index.html#open) and [contributions](https://qc-outreach.github.io/rewrite-zoo/index.html#contribute) connect research questions to sources and public GitHub issue drafts.
+- [Completeness](https://qc-outreach.github.io/quantum-circuit-zoo/index.html#map) compares theorems by width, dimension, semantics, available operations and auxiliary wires. A blank in the literature index carries no mathematical claim.
+- [Papers](https://qc-outreach.github.io/quantum-circuit-zoo/index.html#papers) records research scope, corrections and links to proof developments. The browser does not run Agda or Lean.
+- [Open problems](https://qc-outreach.github.io/quantum-circuit-zoo/index.html#open) and [contributions](https://qc-outreach.github.io/quantum-circuit-zoo/index.html#contribute) connect research questions to sources and public GitHub issue drafts.
 
 ## Preview and check
 
@@ -123,11 +123,11 @@ The site redraws and labels equations from the following papers. Rule occurrence
 - [Bian, Li, van de Wetering and Feng, EquaCert, 2026](https://arxiv.org/abs/2612.27300), Figure 7 and Tables 1–2.
 - [Makary, 2026](https://arxiv.org/abs/2612.04550), §6.1 and Figures 1 and 5. The comparison also uses [Makary's dyadic minima](https://arxiv.org/abs/2612.09396), Theorem 1.1.
 
-For corrections, [open an issue](https://github.com/qc-outreach/rewrite-zoo/issues) with a rule link and a reference.
+For corrections, [open an issue](https://github.com/qc-outreach/quantum-circuit-zoo/issues) with a rule link and a reference.
 
 ## Formal verification
 
-Select a verification icon on a [completeness result](https://qc-outreach.github.io/rewrite-zoo/#map/papers) to see the exact claim, the proof at its checked revision and any recorded Actions run.
+Select a verification icon on a [completeness result](https://qc-outreach.github.io/quantum-circuit-zoo/#map/papers) to see the exact claim, the proof at its checked revision and any recorded Actions run.
 
 - **Unverified** means the Zoo has no matching machine-checked proof on record. A mathematical proof may exist.
 - **Machine verified** means a proof assistant checked the stated claim. The Zoo has no record of final human review and publication for this version.
@@ -135,7 +135,7 @@ Select a verification icon on a [completeness result](https://qc-outreach.github
 
 The [original public release](https://github.com/qc-outreach/EquaCert/commit/3e47983c4cf53e3f85b8d48f6071206b7d050ea1) was published directly on main. For the [v1.0.0 archive](https://doi.org/10.5281/zenodo.24562505), the authors [checked the Agda statements and definitions against the source papers](https://arxiv.org/pdf/2612.27300v1#page=10). They also [worked through the reversible-circuit proof](https://arxiv.org/pdf/2612.27300v1#page=18). The release review covers the listed results at that revision. It does not imply a line-by-line human audit of generated proofs or a separate review of every Lean translation.
 
-[Sync EquaCert verification](https://github.com/qc-outreach/rewrite-zoo/actions/workflows/sync-equacert.yml) checks the public EquaCert expansion branches every 15 minutes. A successful typed proof run must validate its proof index and pass the Agda safe-mode check. Delorme 3.33 also needs the Lean theorem audit. The workflow reads `docs/zoo-proofs.json` at that exact commit and matches the Zoo family, result and claim. It runs the site checks before pushing only `verification-sync.js` and requesting a Pages build. A concurrent change to main makes the push fail safely. The next check starts from the new main.
+[Sync EquaCert verification](https://github.com/qc-outreach/quantum-circuit-zoo/actions/workflows/sync-equacert.yml) checks the public EquaCert expansion branches every 15 minutes. A successful typed proof run must validate its proof index and pass the Agda safe-mode check. Delorme 3.33 also needs the Lean theorem audit. The workflow reads `docs/zoo-proofs.json` at that exact commit and matches the Zoo family, result and claim. It runs the site checks before pushing only `verification-sync.js` and requesting a Pages build. A concurrent change to main makes the push fail safely. The next check starts from the new main.
 
 To include a new result, the proof branch should index the declaration under its existing Zoo family and result IDs. Use `completeness` or `circuit-presentation` for completeness and `minimality` for independence. The theorem's scope appears in the details. New entries do not fill individual wire-width cells until their limits are curated. Additional typed examples with a null result ID appear only inside the matching family's verification details when the same run checks the main claim. They never earn a completeness badge. Missing checks, changed scopes and ambiguous matches leave earlier proofs in place.
 
@@ -143,7 +143,7 @@ Run `node scripts/sync-equacert.cjs` to preview changes with Node 20 or later. A
 
 Human reviews and the fallback records live in `verification-data.js`. Match the presentation, statement, width and hypotheses to the pinned proof. For a pull request, check the human approval and merged diff on GitHub, then add the exact revision, approving review URL and merge commit URL under the specific result and claim. Automation leaves those pins and the reviewed release alone.
 
-Where a proof is available, follow the links under **Sources and proof details** for the relevant result. For example, the [reversible circuit presentation](https://qc-outreach.github.io/rewrite-zoo/index.html#set/rev) links to the [formal record for R2](https://qc-outreach.github.io/rewrite-zoo/index.html#equacert/verify/rev/R2) and the [EquaCert v1.0.0 proof archive](https://doi.org/10.5281/zenodo.24562505). A rule declaration specifies an equation. The completeness theorem states which circuits the proof covers.
+Where a proof is available, follow the links under **Sources and proof details** for the relevant result. For example, the [reversible circuit presentation](https://qc-outreach.github.io/quantum-circuit-zoo/index.html#set/rev) links to the [formal record for R2](https://qc-outreach.github.io/quantum-circuit-zoo/index.html#equacert/verify/rev/R2) and the [EquaCert v1.0.0 proof archive](https://doi.org/10.5281/zenodo.24562505). A rule declaration specifies an equation. The completeness theorem states which circuits the proof covers.
 
-- Run `node verify_equacert.cjs` with Node 18 or later to exercise these views. Pass a ZIP filename as the optional first argument to save a fresh test project. The [reproduction guide](https://qc-outreach.github.io/rewrite-zoo/index.html#equacert/run) separates the exercises, the published checks and the working GitHub release.
+- Run `node verify_equacert.cjs` with Node 18 or later to exercise these views. Pass a ZIP filename as the optional first argument to save a fresh test project. The [reproduction guide](https://qc-outreach.github.io/quantum-circuit-zoo/index.html#equacert/run) separates the exercises, the published checks and the working GitHub release.
 - Keep the MIT notice on the Agda excerpts in `ec-source.js`. When updating versions, compare the declarations, theorem statements, paths and source line numbers against the pinned archive and commit before changing links.

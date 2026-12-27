@@ -34,8 +34,8 @@ for(const shell of [html,fs.readFileSync('preview/index.html','utf8')]){
   assert(!header.includes('href="#theories"'));
   const repositories=header.split('class="repo-links"')[1].split('</div>')[0];
   assert.deepEqual([...repositories.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),
-    ['https://github.com/qc-outreach/rewrite-zoo','https://github.com/qc-outreach/EquaCert']);
-  assert.match(repositories,/>Rewrite Zoo /);
+    ['https://github.com/qc-outreach/quantum-circuit-zoo','https://github.com/qc-outreach/EquaCert']);
+  assert.match(repositories,/>Circuit Zoo /);
   assert.match(repositories,/>EquaCert /);
   assert.doesNotMatch(shell,/href="#(?:equacert|try)|Try EquaCert/i);
 }

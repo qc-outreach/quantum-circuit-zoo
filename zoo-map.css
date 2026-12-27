@@ -60,8 +60,8 @@ header.zg .zg-map-link:is(:hover,[aria-current]){color:var(--accent)}
   display:flex;flex-direction:column;align-items:flex-start;gap:.15em;
   text-align:left;text-decoration:none;text-wrap:pretty;
   width:max-content;max-width:min(var(--w,16em),22vw);min-height:44px;
-  background:linear-gradient(155deg,#fffdfa 2%,var(--cream) 65%,#ffedcb);
-  border:1px solid #95662d;border-radius:.72em;
+  background:linear-gradient(155deg,#fffefb,var(--cream));
+  border:1px solid #bba985;border-radius:.72em;
   box-shadow:0 2px 6px #1f1b0c5e,0 6px 18px #19281938;
   color:var(--pine);padding:.52em .78em .6em;
   transition:box-shadow .16s,background-color .16s
@@ -80,7 +80,7 @@ header.zg .zg-map-link:is(:hover,[aria-current]){color:var(--accent)}
 .zm-complete{--x:45%;--y:23%;--w:15em}
 .zm-synthesis{--x:19%;--y:83%;--w:15em}
 .zm-normal{--x:74%;--y:83%;--w:19em}
-.zm-open{--x:86%;--y:30%}
+.zm-open{--x:86%;--y:20%}
 .zm-papers{--x:86%;--y:55%;--w:13.6em}
 .zm-math,.zm i{font-family:var(--math);font-weight:400;font-size:1.1em}
 .zm-math i{font-size:1em}
@@ -109,8 +109,8 @@ header.zg .zg-map-link:is(:hover,[aria-current]){color:var(--accent)}
   .zm-group{--x:50%;--y:27%;max-width:min(85vw,20em)}
   .zm-rules{--x:25.5%;--y:42%}
   .zm-synthesis{--x:74.5%;--y:42%}
-  .zm-complete{--x:25.5%;--y:57%}
-  .zm-normal{--x:74.5%;--y:63.5%}
+  .zm-complete{--x:25.5%;--y:54.5%}
+  .zm-normal{--x:74.5%;--y:68%}
   .zm-papers{--x:25.5%;--y:85%}
   .zm-open{--x:74.5%;--y:85%}
 }

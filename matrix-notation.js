@@ -52,7 +52,7 @@ const matrixNotation=(()=>{
   // Sections share the same ordered-block convention. Keep scalar phases
   // inside their blocks, even when a circuit paper suppresses global phase.
   const source=(id,page,text)=>ext('https://arxiv.org/pdf/'+id+'#page='+page,esc(text)+' ↗');
-  const review='https://github.com/qc-outreach/rewrite-zoo/blob/main/MATRIX-NOTATION.md';
+  const review='https://github.com/qc-outreach/quantum-circuit-zoo/blob/main/MATRIX-NOTATION.md';
   const expr=text=>'<span class="mn-formula">'+math(text)+'</span>';
   function rows(entries){
     return '<dl>'+entries.map(([key,value])=>'<dt>'+expr(key)+'</dt><dd>'+value+'</dd>').join('')+'</dl>';

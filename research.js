@@ -256,7 +256,7 @@ function contributePage(kind,key){
   const paper=['correction','diagrams'].includes(kind)&&paperKey(key)?PAPERS[key]:null;
   const issue=kind==='update'&&problems.find(p=>p.id===key);
   const context=paper?paper.title:issue?issue.title:'';
-  const url=paper?articleURL(paper):issue?'https://qc-outreach.github.io/rewrite-zoo/#open/'+issue.id:'';
+  const url=paper?articleURL(paper):issue?'https://qc-outreach.github.io/quantum-circuit-zoo/#open/'+issue.id:'';
   el.innerHTML=`<article class="sub research single-record"><h1>Contribute to the Zoo</h1>
     <p class="lede">You can suggest a paper, correct an entry, or share a circuit diagram or proof. You can also propose an open problem or report progress on one.</p>
     <form class="suggest" action="${REPO}/issues/new" method="get" target="_blank" rel="noopener noreferrer">

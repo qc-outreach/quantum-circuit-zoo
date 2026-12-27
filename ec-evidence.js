@@ -168,7 +168,7 @@ const EC_EVIDENCE = (() => {
     }).join('\n');
     return [
       '{-# OPTIONS --safe #-}', 'module RuleSketch where','',
-      '-- '+SETS.find(s=>s.id===id).name+' · https://qc-outreach.github.io/rewrite-zoo/index.html#set/'+id,
+      '-- '+SETS.find(s=>s.id===id).name+' · https://qc-outreach.github.io/quantum-circuit-zoo/index.html#set/'+id,
       '-- '+caption(id),
       '-- The constructors below DECLARE rules. They do not prove any equations.',
       '-- Composite labels (powers, scalars and abbreviations) are atomic words.',

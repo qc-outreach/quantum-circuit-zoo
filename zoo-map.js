@@ -20,10 +20,10 @@ const zooMap=(()=>{
     return `<section class="zm" aria-labelledby="zm-title" aria-describedby="zm-guide">
       <p hidden id="zm-guide">Start with a circuit family and the group its gates generate. Follow rewrite rules to completeness, or build a circuit by synthesis. Normal forms can help with both tasks.</p>
       <picture aria-hidden="true">
-        <source media="(max-width: 48rem)" type="image/avif" srcset="zoo-valley-tall-hd.avif">
-        <source media="(max-width: 48rem)" srcset="zoo-valley-tall.webp">
-        <source media="(min-resolution: 1.25dppx), (min-width: 1600px)" type="image/avif" srcset="zoo-valley-4k.avif">
-        <img src="zoo-valley.webp" fetchpriority="high" width="1672" height="941" alt="">
+        <source media="(max-width: 48rem)" type="image/avif" srcset="zoo-valley-tall-hd.avif?v=dawn">
+        <source media="(max-width: 48rem)" srcset="zoo-valley-tall.webp?v=dawn">
+        <source media="(min-resolution: 1.25dppx), (min-width: 1600px)" type="image/avif" srcset="zoo-valley-4k.avif?v=dawn">
+        <img src="zoo-valley.webp?v=dawn" fetchpriority="high" width="1672" height="941" alt="">
       </picture>
       <h1 id="zm-title">What would you like to find out?</h1>
       <svg class="zm-trails" width="100%" height="100%" aria-hidden="true">
@@ -79,7 +79,7 @@ const zooMap=(()=>{
       down('group','synthesis',frame.width*.14);
       down('rules','complete');
       path('normal','synthesis',`M${n.x} ${n.top} L${s.x} ${s.bottom+4}`,true);
-      path('normal','complete',`M${n.left} ${n.y} Q${c.x} ${n.y} ${c.x} ${c.bottom+4}`,true);
+      path('normal','complete',`M${n.left} ${n.y} Q${c.right-12} ${n.y} ${c.right-12} ${c.bottom+4}`,true);
     }else{
       path('group','rules',`M${g.right} ${g.y} L${r.left-4} ${r.y}`);
       path('rules','complete',`M${r.x} ${r.top} L${c.x} ${c.bottom+4}`);

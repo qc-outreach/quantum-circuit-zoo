@@ -1,4 +1,4 @@
-const REPO = 'https://github.com/qc-outreach/rewrite-zoo';
+const REPO = 'https://github.com/qc-outreach/quantum-circuit-zoo';
 const ARCHIVE = 'https://doi.org/10.5281/zenodo.24562505';
 const PAPERS = {
   blake: {
