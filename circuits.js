@@ -55,6 +55,13 @@ function layout(word,id,n){
       while(tokens[i+1]===token){times++;i++}
     }
     let label=literal?literal[0].replace(/^[:&<>]/,''):gateLabel(type.replace(/^[Co]+/,''))+(times>1?power(times):'');
+    // C[a,b]f@012 tests levels a and b on wires 0 and 1, then applies f on wire 2.
+    const test=type==='gate'&&label.match(/^C\[([^\]]+)\](.+)$/);
+    const levels=test?test[1].split(','):null;
+    if(test){
+      if(levels.length!==wires.length-1)throw Error('Control levels do not match wires: '+token);
+      label=test[2];
+    }
     if(type==='divide'||type==='merge')label=label.replace(/^[+−]/,'');
     // Some fonts lack subscript h. Typeset the port order explicitly.
     if(/[ₕᵥ]/.test(label))label=label.replaceAll('ₕ','h').replaceAll('ᵥ','v');
@@ -66,7 +73,7 @@ function layout(word,id,n){
       c={w:0,items:[]}; cols.push(c);
     }
     c.w=Math.max(c.w,w);
-    c.items.push({type,wires,lo,hi,label,times});
+    c.items.push({type,wires,lo,hi,label,times,levels});
   }
   if(!n&&!factors.length)factors.push('1');
   const factor=factors.join(' · '), pad=factor?labelLength(factor)*11+16:0;
@@ -74,7 +81,7 @@ function layout(word,id,n){
 }
 // Horizontal wires and vertical connectors both stop at the edge of a symbol.
 // The same bounds drive the drawing and the gaps, even on a transparent SVG.
-function gateSymbols({type,label,wires,lo,hi}){
+function gateSymbols({type,label,wires,lo,hi,levels}){
   const symbol=(kind,i,dx,dy=dx,end=i)=>({kind,lo:i,hi:end,dx,dy});
   const control=(i,open=false)=>open?symbol('open',i,5.1):symbol('dot',i,0);
   const box=(i,end=i)=>symbol('box',i,Math.max(34,labelLength(label)*10+14)/2,17,end);
@@ -85,7 +92,9 @@ function gateSymbols({type,label,wires,lo,hi}){
   if(type.startsWith('CZ'))return wires.map(i=>control(i));
   // Assign polarity in token order, then connect neighboring symbols in wire
   // order. In particular a multi-controlled X can target the middle wire.
-  const parts=wires.slice(0,-1).map((i,j)=>control(i,type==='openGate'||type[j]==='o'));
+  const parts=wires.slice(0,-1).map((i,j)=>levels
+    ?{...symbol('level',i,levels[j].length>1?19:14),value:levels[j]}
+    :control(i,type==='openGate'||type[j]==='o'));
   const target=wires.at(-1);
   parts.push(type.endsWith('X')||type==='CXi'?symbol('plus',target,13.5):box(target));
   return parts;
@@ -129,6 +138,8 @@ function equation(id,row,variant='full',emphasizeFrom=Infinity,directed=false){
             glyph+=line(x-dx,top,x+dx,bottom)+line(x-dx,bottom,x+dx,top);
           }else if(kind==='dot'){
             glyph+=circle(x,top,5.1,INK);
+          }else if(kind==='level'){
+            glyph+=circle(x,top,dx)+text(x,top,part.value,part.value.length>1?15:18);
           }else if(kind==='open'){
             glyph+=circle(x,top,dx);
           }else if(kind==='plus'){
