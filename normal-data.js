@@ -2,7 +2,15 @@
 // Every drawing runs in circuit time. The publication locator is paired with
 // a PDF page where available. Dates for new arXiv records are first submissions.
 const normalData=(()=>{
+  PAPERS.csOptimal={title:'CS-count-optimal quantum circuits for arbitrary multi-qubit unitaries',
+    authors:'Priyanka Mukhopadhyay',short:'Mukhopadhyay',year:2024,topic:'Normal forms',
+    venue:'Scientific Reports 14, 13916',url:'https://doi.org/10.1038/s41598-024-64558-8',
+    pdf:'https://www.nature.com/articles/s41598-024-64558-8.pdf',
+    note:'Clifford conjugates of controlled S give a generating set for multiqubit synthesis.',
+    scope:'Theorem 3.2 and Lemma 5.5. Exact search certifies the CS-count. The faster pruning rules are heuristic.'};
   const bibliography={
+    '2611.19671':['Shallow Clifford circuits on square lattices','Dmitri Maslov','Maslov',2026],
+    '2507.05055':['Disentangling strategies and entanglement transitions in unitary circuit games with matchgates','Raúl Morral-Yepes, Marc Langer, Adam Gammon-Smith, Barbara Kraus and Frank Pollmann','Morral-Yepes et al.',2025],
     '0806.3834': ['Representation of quantum circuits with Clifford and π/8 gates','Ken Matsumoto and Kazuyuki Amano','Matsumoto & Amano',2008],
     '1501.04944': ['Exact synthesis of single-qubit unitaries over Clifford-cyclotomic gate sets','Simon Forest, David Gosset, Vadym Kliuchnikov, and David McKinnon','Forest et al.',2015],
     '1803.05047': ['Canonical forms for single-qutrit Clifford+T operators','Andrew N. Glaudell, Neil J. Ross, and Jacob M. Taylor','Glaudell et al.',2018],
@@ -16,6 +24,8 @@ const normalData=(()=>{
     '1308.4134': ['An algorithm for the T-count','David Gosset, Vadym Kliuchnikov, Michele Mosca, and Vincent Russo','Gosset et al.',2013],
     '1603.08788': ['An optimal design for universal multiport interferometers','William R. Clements, Peter C. Humphreys, Benjamin J. Metcalf, W. Steven Kolthammer, and Ian A. Walmsley','Clements et al.',2016],
     '2603.05675': ['Matchgate circuit representation of fermionic Gaussian states: optimal preparation, approximation, and classical simulation','Marc Langer, Raúl Morral-Yepes, Adam Gammon-Smith, Frank Pollmann, and Barbara Kraus','Langer et al.',2026],
+    '2504.12710': ['Quantum circuit synthesis with qudit phase gadget method', 'Shuai Yang, Lihao Xu, Guojing Tian, Xiaoming Sun', 'Yang et al.', 2025],
+    '1412.1033': ['Optimal Ancilla-free Pauli+V Circuits for Axial Rotations', 'Andreas Blass, Alex Bocharov, Yuri Gurevich', 'Blass et al.', 2014],
     '1409.4355': ['Optimal ancilla-free Clifford+V approximation of z-rotations','Neil J. Ross','Ross',2014],
     'quant-ph/0701194': ['Computation at a distance','Samuel A. Kutin, David Petrie Moulton, and Lawren M. Smithline','Kutin et al.',2007],
     '2302.07040': ['Optimal Hadamard gate count for Clifford+T synthesis of Pauli rotations sequences','Vivien Vandaele, Simon Martiel, Simon Perdrix, and Christophe Vuillot','Vandaele et al.',2023],
@@ -242,12 +252,24 @@ const normalData=(()=>{
     'Minimise π/n rotations with free Cliffords.',
     'Unique up to phase. Minimum cost is the sum of min(a, n/2 − a) over the rotations.',
     ['1501.04944','Lemma 3.1 & Cor. 4.2',10]);
+  add('cs-many','extensions','Clifford+CS','n qubits · n ≥ 2','Controlled phases on Pauli axes',3,
+    'C G₁ G₂ … Gₘ',
+    'Apply a Clifford C, then m Clifford conjugates of CS. Each factor applies i on the joint −1 eigenspace of two independent commuting signed Paulis and fixes its complement.',
+    'Search for short circuits up to global phase by counting the controlled phases.',
+    'Each factor costs one CS. The decomposition alone need not minimise m.',
+    ['csOptimal','Eq. (2) & Thm. 3.2',5]);
   add('cs-two','extensions','Clifford+CS','2 qubits','CS syllables',2,
     'C R₁ R₂ … Rₖ',
     'Apply Clifford C, then R₁ through Rₖ. Each R is one of 15 Clifford conjugates of controlled-S.',
     'Synthesise an exact circuit with the fewest CS gates.',
     'Choosing the first eligible factor in Figure 1 at each reduction selects a unique minimum-CS word.',
     ['2001.05997','Thm. 4.15 & Def. 5.8',11]);
+  add('pauli-v','extensions','Pauli+V','1 qubit · up to phase','Reduced Pauli+V word',1,
+    'B V₁ V₂ … Vₜ',
+    'B is I, X, Y or Z. Each Vⱼ is (I ± 2iP)/√5 for P = X, Y or Z. Adjacent V gates cannot be inverses. The word is shown in circuit order.',
+    'Cancel redundant V gates and collect the Pauli gates at the input.',
+    'Unique up to global phase. The reduced word uses the fewest V gates with Pauli gates free.',
+    ['1412.1033','§II.B, Eq. (1), Thm. 4 & Prop. 6',6]);
   add('v-count','extensions','Clifford+V','1 qubit · no ancillas','V-gate sequence',1,
     'C V₁ V₂ … Vₖ',
     'C is Clifford and Vⱼ = (I ± 2iP)/√5 for P ∈ {X, Y, Z}. Arbitrary sequences can be redundant.',
@@ -349,6 +371,12 @@ const normalData=(()=>{
 
 
   category='others';
+  add('qudit-gadgets','phase','Qudit diagonal unitaries','n qudits · prime d','Ordered phase gadgets',3,
+    'G₁ G₂ … Gₘ',
+    'List nonzero vectors s modulo d in lexicographic order. The gadget for s multiplies |x⟩ by exp(iαₛ) when s·x = 1 modulo d and acts trivially otherwise.',
+    'Synthesise any diagonal unitary up to a global phase.',
+    'At most dⁿ−1 phase gadgets suffice. A gadget can require several elementary gates.',
+    ['2504.12710','§3.2, Lemma 1',5]);
   add('tableau','cliff','Qubit Clifford','n qubits','Eleven-stage tableau form',3,
     'H C S C S C H S C S C',
     'C is a CNOT network. The first H acts on a subset, the second on all wires. S stages allow powers, including S² for signs.',
@@ -442,6 +470,10 @@ const normalData=(()=>{
 
   // Supporting results have their own scope. Only the main references support
   // the guarantee in the table. Reuse an existing paper record when possible.
+  related('global-four','2611.19671','Eq. (26) & Lemma 11',23,
+    'With fixed outputs on an even cycle of n ≥ 4 sites, four diagonal layers yield two-qubit depth at most 4n−4 for n = 4k+2 and 4n for n = 4k.');
+  related('matchgate','2507.05055','§§3.3–3.4.1',6,
+    'The original right standard form comes with an algorithm for absorbing the next matchgate.');
   function related(id,source,where,page,note){
     const f=forms.find(f=>f.id===id);
     const ref=reference([source,where,page],note,'See also '+f.family+' · '+f.name+'.');
