@@ -641,7 +641,7 @@ const synthesisData=(()=>{
     const columns=[['problem','Problem'],['cost',test?'Result':'Circuit cost']];
     if(time)columns.push(['time','Classical time']);
     if(space)columns.push(['ancillas','Ancillas']);
-    columns.push(['sources','Reference']);
+    columns.push(['verification','Verification'],['sources','Reference']);
     const header=columns.map(([key,title])=>`<th scope="col" class="sy-${key}">${key==='ancillas'?workspaceHeader(false):title}</th>`).join('');
     const caption={test:'Criteria and guarantees',bound:'Lower bounds and existence',algorithm:'Algorithms'}[type];
     const rows=items.map(item=>{
@@ -650,10 +650,11 @@ const synthesisData=(()=>{
       const cells=columns.map(([key,title])=>{
         if(key==='problem')return `<th scope="row"><button type="button" class="sy-expand" aria-expanded="false" aria-controls="sy-more-${id}">
           <span>${field(label.problem)}${method?'<small>'+method+'</small>':''}</span></button></th>`;
-        if(key==='sources'){
+        if(key==='verification'){
           const check=proofStatus.mark(item.claim,'synthesis',0,true,family+' · '+label.problem.replace(/[$~{}]/g,' '));
-          return `<td class="sy-references" data-label="${title}"><div class="sy-ref-group">${check}<div class="sy-sources">${row.slice(4).map(citation).join('')}</div></div></td>`;
+          return `<td class="sy-verification" data-label="${title}">${check}</td>`;
         }
+        if(key==='sources')return `<td class="sy-references" data-label="${title}"><div class="sy-sources">${row.slice(4).map(citation).join('')}</div></td>`;
         const cell=field(label[key]);
         if(key==='ancillas'){
           const value=label.ancillas==='1 measured'?'1 '+workspaceButton('measured','measured','sy-work-term'):explainTerms(cell);
