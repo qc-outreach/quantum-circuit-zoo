@@ -103,6 +103,40 @@ for(const [key,expected] of Object.entries(settings)){
   assert.deepEqual(ids().sort(),expected.filter(id=>formById(id).category==='completeness'));
   assert.equal(list.innerHTML.split('data-proof-kind="normal"').length-1,ids().length);
 }
+// Target width counts data wires. Diagram examples do not determine the scope.
+const width=value=>{$('#nf-size').value=value;$('#nf-size').onchange()};
+const fixedSizes={1:'real-one euler ma qutrit-t cyclotomic v-count qudit-t alternating hierarchy pauli-v'.split(' '),
+  2:'pauli-standard cs-two cx-classes three-cx kak'.split(' '),
+  3:'cs-three'.split(' '),
+  4:'stairs'.split(' ')};
+const general=forms.filter(f=>!Object.values(fixedSizes).flat().includes(f.id));
+assert.match(el.innerHTML,/aria-label="Target size" id="nf-size"/);
+for(const value of ['1','2','3','4','n']){
+  show();width(value);
+  const fixed=fixedSizes[value]||[];
+  const valid=general.filter(f=>value==='n'||(f.id==='rectangular'?Number(value)>=3:
+    ['shannon','cs-many'].includes(f.id)?Number(value)>=2:true));
+  expected([...valid,...fixed.map(formById)]);
+  assert.equal(location.hash,'#normal-forms?size='+value);
+  const filtered=ids();show(location.hash);
+  assert.equal($('#nf-size').value,value);assert.deepEqual(ids(),filtered);
+  if(fixed.length)assert(fixed.includes(filtered[0]));
+}
+assert(!ids().includes('stairs')&&ids().includes('sym-n')&&ids().includes('alt-n'));
+show('#normal-forms?size=4');assert.equal(ids()[0],'stairs');
+query('NOT CNOT Toffoli');assert.equal(ids()[0],'stairs');
+show('#normal-forms?family=x-cx-ccx&dim=qubit&size=4&purpose=completeness&construction=sequences&guarantee=uniqueness');
+assert.deepEqual(ids(),['stairs']);
+for(const w of ['1','2','3','n']){width(w);assert.deepEqual(ids(),[])}
+list.onclick({target:{closest:s=>s==='[data-nf-reset]'}});
+assert.equal($('#nf-size').value,'');assert.equal(list.innerHTML,all);
+show('#normal-forms?dim=qutrit&size=1');assert(ids().includes('qutrit-t')&&!ids().includes('ma'));
+width('4');assert(ids().includes('qutrit')&&!ids().includes('qutrit-t')&&!ids().includes('stairs'));
+width('n');assert.equal($('#nf-size-hint').textContent,'');
+dimension('optical');assert(ids().includes('rectangular'));
+assert($('#nf-size-hint').textContent.includes('minimum width'));width('2');assert(!ids().includes('rectangular'));
+$('#nf-clear').onclick();assert.equal(location.hash,'#normal-forms');assert.equal($('#nf-size').value,'');
+show('#normal-forms?size=constructor');assert.equal(location.hash,'#normal-forms');
 show('#normal-forms?dim=qutrit&purpose=completeness');
 assert.deepEqual(ids().sort(),['alt-n','phase-affine','qudit','qutrit','sym-n','symplectic']);
 choose('qudit-clifford');query('symplectic');show(location.hash);
