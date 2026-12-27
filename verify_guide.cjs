@@ -31,7 +31,7 @@ for(const shell of [html,fs.readFileSync('preview/index.html','utf8')]){
   assert.doesNotMatch(shell,/href="#compare|Notes from the Zookeepers|(?:src|href)="(?:[.][.][/])?compare[.](?:js|css)/);
   const footer=shell.split('<footer>')[1].split('</footer>')[0];
   assert(footer.includes('Inspired by the <a href="https://zx-outreach.github.io/rewrite-zoo/index.html">ZX Rewrite Zoo</a>'));
-  assert(!footer.includes('<details')&&footer.includes('Diagram credits')&&footer.includes('Colin Blake’s Figures 2–7')&&footer.includes('https://creativecommons.org/licenses/by/4.0/'));
+  assert.doesNotMatch(footer,/<details|Diagram credits|Colin Blake|creativecommons[.]org|Euler scalar/);
   const header=shell.split('<header')[1].split('</header>')[0];
   assert(header.includes('<a href="#map">Completeness</a>'));
   assert(!header.includes('href="#theories"'));
@@ -710,6 +710,8 @@ checkMatchCount();
 const bookmarked=location.hash;
 const about=navigate('#about');
 assert(about.includes('<h1>About the Zoo</h1>'));
+assert(about.includes('href="https://arxiv.org/abs/2602.09874"')&&about.includes('Colin Blake’s Figures 2–7'));
+assert(about.includes('href="https://creativecommons.org/licenses/by/4.0/"')&&about.includes('CC BY 4.0'));
 const overview=about.split('<section>')[0];
 assert(overview.includes('What if we go from qubits to qutrits to qudits?'));
 assert(about.includes('href="#map">Circuit width</a>'));
