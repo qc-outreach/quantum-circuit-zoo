@@ -743,8 +743,8 @@ assert.deepEqual([...keepers.matchAll(/<img class="keeper-photo" src="([^"]+)"/g
   ['xiaoning-bian.svg','sarah-meng-li.svg','john-van-de-wetering.svg']);
 assert.equal(keepers.split('class="keeper-affiliation"').length-1,3);
 assert.doesNotMatch(about,/diagram count|examples and derived equations|counts three times|one instance of a general rule/i);
-assert(about.includes('<summary>Circuit diagram conventions</summary>')&&about.includes('Read circuits from left to right.'));
-assert(about.includes('<summary>Sources and acknowledgements</summary>'));
+assert(about.includes('<section><h2>Circuit diagram conventions</h2>')&&about.includes('Read circuits from left to right.'));
+assert(about.includes('<section><h2>Sources and acknowledgements</h2>'));
 const setsPage=navigate('#sets');
 assert(setsPage.includes('href="#rules/all">← Circuit rules</a><h1>Rule sets</h1>'));
 assert.doesNotMatch(setsPage,/Browse all diagrams|Circuit rules →/);
