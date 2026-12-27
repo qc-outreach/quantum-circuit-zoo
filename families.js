@@ -42,7 +42,7 @@ function familyDetail(id){
       <p>The group description allows up to one clean ancilla. ${refLink('equa',4,'Figure 2 ↗')}</p>`:''}
     ${notation.length?'<p class="fr-notation">'+esc(notation.join(' · '))+'</p>':''}
     ${f.group?`<details class="fr-related"><summary>Matrix generators</summary>
-      <p>${matrixNotation.math(f.generators)}</p><p>Brackets give the basis indices on which each gate acts. ${refLink('equa',22,'Appendix A ↗')}</p></details>`:''}
+      <p>${matrixNotation.generators(f)}</p><p>Brackets list the basis vectors in order. Select a generator for its definition. ${refLink('equa',22,'Appendix A ↗')}</p></details>`:''}
   </article>`;
 }
 // Intersect the centre line of a connection with the rectangle boundary.
@@ -138,7 +138,7 @@ function graphDefinitions(){
   return `<details class="fg-notes"><summary>Gate conventions, matrix groups and generators</summary>
     <p>For m qubits the matrix dimension is n = 2ᵐ. Here 𝔻 = ℤ[1/2], ω = exp(iπ/4) and F = (H + iI)/√2. The group descriptions allow up to one clean ancilla. The arrows compare circuits without ancillas.</p>
     <p>Brackets give the basis indices of an embedded gate. A matrix presentation gives relations between these multi-level gates. Turning them into local circuit rewrites is a separate proof step.</p>
-    <div class="fg-groups">${Object.entries(FRAGMENTS).map(([id,f])=>`<section><h3><a href="#fragment/${id}">${esc(f.name)} ↗</a></h3>${f.group?'<p>'+esc(f.group)+' · '+matrixNotation.math(f.generators)+'</p>':''}<p>${esc(f.note)}</p></section>`).join('')}</div>
+    <div class="fg-groups">${Object.entries(FRAGMENTS).map(([id,f])=>`<section><h3><a href="#fragment/${id}">${esc(f.name)} ↗</a></h3>${f.group?'<p>'+esc(f.group)+' · '+matrixNotation.generators(f)+'</p>':''}<p>${esc(f.note)}</p></section>`).join('')}</div>
   </details>`;
 }
 function familySearchMatches(q,viewId){

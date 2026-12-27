@@ -253,11 +253,19 @@ for(const base of ['','preview/']){
   // Rewrite rules exposes the relations themselves, including the two optical
   // tables. Compare by position because some source numbers occur twice.
   const rulesPage=navigate('#rules/matrix');
-  const notation=html=>html.match(/<details class="mn-guide">[\s\S]*?<\/details>/g)||[];
+  const notation=html=>html.match(/<details class="mn-guide">[\s\S]*?<\/details>(?=\s*<div class="paper-filters">)/g)||[];
   const guide=notation(rulesPage);
   assert.equal(guide.length,1);
   assert(guide[0].includes('How to read matrix notation'));
   assert(guide[0].includes('0 0 1 0, 0 1 0 0, 1 0 0 0, 0 0 0 1'));
+  const guideText=guide[0].replace(/<[^>]+>/g,'');
+  for(const label of ['(−1)[a]','i[a]','ω[a]','λ[a]','X[a,b]','H[a,b]','F[a,b]','(ω⁻¹H)[a,b]',
+    '(ωH)[a,b]','H[a,b,c]','(H ⊗ H)[a,b,c,d]','ωIₙ','Iₙ⁄₂ ⊗ H','p and 2p levels','U[A] = Iₙ + V(U − Iₘ)V†']){
+    assert(guideText.includes(label),'Missing block definition '+label);
+  }
+  assert(guide[0].includes('MATRIX-NOTATION.md'));
+  assert(guide[0].includes('2405.08136#page=5')&&guide[0].includes('2405.08147#page=3'));
+  assert.doesNotMatch(guide[0],/\bundefined\b|\(null\)/);
   const terms=html=>Array.from(html.matchAll(/<button type="button" class="mn-term" aria-description="([^"]+)">([\s\S]+?)<\/button>/g),
     ([,description,label])=>[label.replace(/<[^>]+>/g,''),description]);
   assert.match(rulesPage,/<a [^>]*href="#rules\/matrix"[^>]*aria-current="page"/);
@@ -291,6 +299,8 @@ for(const base of ['','preview/']){
     }
     assert(links(body).has('#papers/'+s.paper+'/'+id),id);
     if(s.existing){
+      assert(body.includes('B(θ) = matrix, rows cos θ i sin θ, i sin θ cos θ'));
+      assert(body.includes('exp(iφ)'));
       const t=theories.find(entry=>entry.id===id);
       assert.equal((body.match(/<tr class="scheme"/g)||[]).length,t.rules.length,id);
       if(id==='cvpprs')assert.equal((body.match(/aria-label="[^"]* rewrites to /g)||[]).length,t.rules.length,id);
@@ -410,6 +420,19 @@ for(const base of ['','preview/']){
         assert(refs.length>0);
         for(const [url] of refs)assert(url.startsWith('https://')&&links(block).has(esc(url)),url);
       }
+    }
+  }
+  for(const [id,f] of Object.entries(FRAGMENTS)){
+    if(!f.group)continue;
+    const buttons=terms(navigate('#fragment/'+id));
+    assert.deepEqual(buttons.map(([label])=>label),f.generators.split(', '),'Missing family generator in '+id);
+    for(const [label,definition] of buttons){
+      assert.doesNotMatch(definition,/undefined|null/,label);
+      if(label==='(−1)[a]')assert.match(definition,/coordinate a by −1/);
+      if(label==='(ωH)[a,b]')assert.match(definition,/both outputs by ω/);
+      if(label==='(ω⁻¹H)[a,b]')assert.match(definition,/exp\(−iπ\/4\)/);
+      if(label==='ωIₙ')assert.match(definition,/all n coordinates/);
+      if(label==='F[a,b]')assert.match(definition,/F² = iH/);
     }
   }
   assert(visible(navigate('#papers/cvgsa/cvdiscard')).includes('a ≠ 0'));

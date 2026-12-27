@@ -9,8 +9,10 @@ const matrixPages=(()=>{
   function mode(id){
     const s=all.find(s=>s.existing&&s.id===id);
     return s?'<p class="ml-mode">Mode matrices · Uₙ(ℂ) for n ≥ 1. On the single-photon space, parallel composition is direct sum. '+
-      matrixNotation.term(s,'P')+' acts on one coordinate and '+matrixNotation.term(s,'B')+' on two adjacent coordinates.'+
-      (s.gates.includes('swaps')?' Wire '+matrixNotation.term(s,'swaps')+' are structural.':'')+'</p>':'';
+      matrixNotation.term(s,'P')+'(φ) multiplies one mode by exp(iφ). The beam splitter '+
+      matrixNotation.term(s,'B')+'(θ) acts on adjacent modes.'+
+      (s.gates.includes('swaps')?' Wire '+matrixNotation.term(s,'swaps')+' exchange modes structurally.':'')+
+      '</p><div class="ml-blocks">'+block('B')+'</div>':'';
   }
   const family=id=>{
     const ids={ct:['mlgrey'],integral:['mlorth'],tofhad:['mlscaled'],fullreal:['mlpi','mlclem'],gaussian:['mlgauss']}[id];
@@ -137,6 +139,7 @@ const matrixPages=(()=>{
     G:['K = 1/(1+i) ×','1 1','1 −1'],
     T:['K = ½ ×','1 1 1 1','1 −1 1 −1','1 1 −1 −1','1 −1 −1 1'],
     P:['t[i]','0 ζ⁻ⁱ','ζⁱ 0'],
+    B:['B(θ) =','cos θ i sin θ','i sin θ cos θ'],
     R:['R(θ)','cos θ −sin θ','sin θ cos θ']
   };
   function block(k){

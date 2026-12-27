@@ -26,7 +26,7 @@ svg[font-family^="DM Sans"],svg g[font-family^="DM Sans"]{font-family:var(--sans
 .math :is(b,strong){font-weight:400}
 .ml-group-name strong,.ml-identity strong{font-size:1.28rem}
 .ml-block,.mn-body .ml-op{font-size:1.19rem}
-.ml-defs .ml-op,.fr-related .ml-op,.fg-groups .ml-op{font:1.13em/1.35 var(--math)}
+.ml-defs .ml-op,.fr-related .mn-term,.fg-groups .mn-term{font:1.13rem/1.35 var(--math)}
 .ml-range,.ml-grid .ml-range,.ml-reference>span:first-child{font-size:1.1rem}
 .ml-range small{font-family:var(--sans)}
 .ml-equation{font-size:clamp(1.14rem,1.06rem + .3vw,1.26rem);line-height:1.75}
@@ -34,16 +34,29 @@ svg[font-family^="DM Sans"],svg g[font-family^="DM Sans"]{font-family:var(--sans
 main :is(sup,sub):not(.ml-op sub){font-size:.8em;line-height:0}
 
 .mn-guide{color:var(--body);margin:16px 0 18px;font:1rem/1.55 var(--sans)}
-.mn-guide>summary{cursor:pointer;color:var(--accent);font-weight:600;width:fit-content;padding:4px 0}
-.mn-guide>summary:hover{text-decoration:underline;text-underline-offset:.2em}
-.mn-guide>summary:focus-visible,.mn-term:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.mn-guide summary{cursor:pointer;color:var(--accent);font-weight:600;width:fit-content;padding:4px 0}
+.mn-guide summary:hover{text-decoration:underline;text-underline-offset:.2em}
+.mn-guide summary:focus-visible,.mn-term:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .mn-body{padding:10px 0 14px;border-bottom:1px solid var(--line);max-width:58rem}
 .ml-index .mn-body p{margin:0;max-width:79ch;font-size:1rem;line-height:1.55}
-.mn-examples{display:flex;flex-wrap:wrap;gap:14px 36px;align-items:center;margin:14px 0}
-.mn-examples dl{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:baseline;gap:6px 20px;flex:1 1 28rem}
-.mn-examples dt,.mn-examples dd{margin:0}
-.mn-examples dt,.mn-body .ml-op{color:var(--deep)}
-.mn-examples figure{margin:0;max-width:16rem;text-align:center}
+.mn-examples{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:18px 40px;align-items:start;margin:15px 0}
+.mn-body .mn-levels h3{margin:14px 0 5px;padding:8px 0 0;border-top:1px solid var(--line);font:600 .99rem/1.45 var(--sans);color:var(--accent)}
+.mn-body .mn-levels h3:first-child{margin-top:0}
+.mn-body dl{display:grid;grid-template-columns:8.5rem minmax(0,1fr);align-items:baseline;gap:5px 16px;margin:0;padding:0;border:0}
+.mn-body dt,.mn-body dd{margin:0;border:0;padding:0}
+.mn-body dt,.mn-body .ml-op{color:var(--deep)}
+.mn-formula{font:400 1.15rem/1.4 var(--math);letter-spacing:normal}
+.mn-nowrap{white-space:nowrap}
+.mn-examples figure{margin:0 auto 16px;max-width:16rem;text-align:center}
+.mn-aside{padding:18px 20px;background:var(--paper);border-radius:8px}
+.ml-index .mn-aside p{font-size:.97rem}
+.ml-index .mn-aside p+p{margin-top:12px}
+.mn-more{margin-top:9px}
+.ml-index .mn-more p{margin:8px 0 12px}
+.mn-more dl{gap:12px 18px;grid-template-columns:10rem minmax(0,1fr)}
+.mn-more dt .mn-formula{font:600 .98rem/1.45 var(--sans)}
+.mn-more dd a{font-size:.93rem}
+.mn-more .mn-extra{margin-bottom:18px}
 .mn-examples .ml-block{justify-content:center}
 .mn-examples figcaption,.ml-index .mn-body p.mn-hint{margin-top:8px;color:var(--muted);font-size:.93rem}
 .mn-term{
@@ -57,13 +70,21 @@ main :is(sup,sub):not(.ml-op sub){font-size:.8em;line-height:0}
   background:var(--deep);color:#fff;padding:10px 14px;border-radius:7px;
   font:400 .96rem/1.5 var(--sans);box-shadow:0 3px 14px #18383824;overflow-wrap:anywhere
 }
+@media(max-width:850px){
+  .mn-examples{grid-template-columns:minmax(0,1fr)}
+  .mn-aside{padding:14px}
+}
 @media(max-width:760px){
-  .mn-examples figure{margin-inline:auto}
-  .mn-examples dl{gap:9px 14px}
+  .mn-body dl{gap:8px 12px;grid-template-columns:7.3rem minmax(0,1fr)}
   .mn-body .ml-op{font-size:1.1rem}
   .mn-term{min-height:2rem;min-width:1.85rem}
 }
-@media(max-width:410px){
-  .mn-examples dl{display:block}
-  .mn-examples dd+dt{margin-top:6px}
+@media(max-width:480px){
+  .mn-more dl{display:block}
+  .mn-more dd+dt{margin-top:14px}
+  .mn-levels dl{grid-template-columns:max-content minmax(0,1fr)}
+}
+@media(max-width:359px){
+  .mn-levels dl{display:block}
+  .mn-levels dd+dt{margin-top:7px}
 }
