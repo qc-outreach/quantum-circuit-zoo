@@ -1,0 +1,16 @@
+name: Suggest a paper or result
+description: Point us to a missing result, an open problem or a recent development.
+title: "[Paper or result] "
+body:
+  - type: input
+    id: source
+    attributes:
+      label: Paper or source
+      description: Give a link, DOI, arXiv identifier or citation.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Which result should we include?
+      description: A theorem, figure or page number helps us find it. If this updates an open problem, link to the entry.
