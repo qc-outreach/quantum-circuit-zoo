@@ -653,10 +653,11 @@ vm.runInContext(String.raw`{
   $('[data-clear]').onclick();
   assert.equal($('.index-count').textContent,total);
   const normal=ids.filter(k=>normalForms.forPaper(k));
-  const synthesis=ids.filter(k=>synthesisData.keywords(k));
+  const synthesis=ids.filter(k=>synthesisData.keywords(k)||problems.some(p=>p.kind==='Synthesis'&&citesPaper(p,k)));
   assert(normal.includes('prime'));
   assert.deepEqual(select('Normal forms'),normal.sort());
   assert.deepEqual(select('Synthesis'),synthesis.sort());
+  assert.deepEqual(select('Synthesis','Open problems'),synthesis.filter(k=>problems.some(p=>citesPaper(p,k))));
   assert.deepEqual(select('Normal forms','Synthesis'),normal.filter(k=>synthesis.includes(k)));
   assert.equal(location.hash,'#papers?topic=Normal+forms&topic=Synthesis');
   const joint=found();

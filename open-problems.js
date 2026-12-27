@@ -1,4 +1,33 @@
 'use strict';
+// Bibliography for synthesis questions beyond the results catalogue. Use the
+// same arXiv keys as synthesis.js so that later results reuse these entries.
+Object.assign(PAPERS,{
+  syn261207095:{
+    id:'2612.07095', title:'Exact non-Clifford gates from non-Abelian topological order',
+    authors:'Jakub Mareček and Rufus Lawrence', short:'Mareček & Lawrence', year:2026, venue:'arXiv', topic:'Synthesis',
+    note:'For phase order 4pᵃ, with p an odd prime and a ≥ 1, a congruence obstruction rules out exact CCZ with clean ancillas.',
+    scope:'Corollary 13 covers qubit circuits. Theorem 14 and Conjecture 15 concern coupled qubits and qutrits.'
+  },
+  syn261018589:{
+    id:'2610.18589', title:'T-efficient unitary synthesis via block-sparse Hamiltonian simulation',
+    authors:'Diyi Liu, Shuchen Zhu, Wibe Albert de Jong, Di Fang, David Williams-Young and Chao Yang', short:'Liu et al.', year:2026, venue:'arXiv', topic:'Synthesis',
+    note:'At fixed error the T-count upper bound for general unitaries has exponent 8/7 in the matrix dimension, up to logarithmic factors.',
+    scope:'Theorem 3 allows clean ancillas and includes them in the error. The matching lower bound assumes a restricted sequential block-SELECT model.'
+  },
+  syn251214588:{
+    id:'2512.14588', title:'Sequential realization of Quantum Instruments',
+    authors:'Soham Sau and Michal Sedlák', short:'Sau & Sedlák', year:2025, venue:'arXiv', topic:'Synthesis',
+    note:'An adaptive circuit can implement a quantum instrument in stages, reusing ancillary qubits.',
+    scope:'Section 7 asks how to extend the exact constructions to approximate implementations.'
+  },
+  syn231111365:{
+    id:'2311.11365', title:'Circuit complexity of quantum access models for encoding classical data',
+    authors:'Xiao-Ming Zhang and Xiao Yuan', short:'Zhang & Yuan', year:2023, venue:'arXiv', topic:'Synthesis',
+    note:'Theorem 7 gives circuits for block encodings of normalised sums of Pauli strings.',
+    scope:'Section III asks how to recognise matrices that admit efficient block encodings.'
+  }
+});
+
 // A source is [paper key, PDF page, displayed locator, optional edition URL].
 // Use page 0 for a section reference in a paper without a public PDF.
 // A direction is a proposed line of work, not a claim of unresolved status.
@@ -233,18 +262,70 @@ const problems = [
     sources:[["nf210103142",15,"§5 · Conjecture 1(a) · p. 15"]]},
 
   // Synthesis
-  {id:'cyclotomic-rounding', kind:'Synthesis',
-    title:"Can Clifford-cyclotomic approximation achieve logarithmic gate count efficiently?",
-    detail:"Fix even n ≥ 4. Using Cliffords and diag(1, exp(iπ/n)), approximate a single-qubit unitary up to global phase within ε. Can we achieve O(log(1/ε)) gates in time polynomial in log(1/ε)? State any number-theoretic assumptions.",
-    sources:[["nf150104944",3,"§1, item (c) · p. 3"]]},
-  {id:'qutrit-membership', kind:'Synthesis',
+  {id:'cyclotomic-orders', kind:'Synthesis', synthesis:'exact?family=cyclotomic',
+    title:"For which phase orders do ring entries suffice for exact qubit synthesis?",
+    detail:"Let m ≥ 8 be divisible by 4 and set ζ = exp(2πi/m). With clean ancillas, when do exp(iπ/4)H, CNOT and diag(1, ζ) realise every multiqubit unitary over ℤ[1/2, ζ]? This holds for m = 2ᵏ and 3 · 2ᵏ with k ≥ 3. For m = 4pᵃ with p an odd prime and a ≥ 1, even CCZ is impossible.",
+    sources:[["syn231107741",7,"§5 · see Theorem 1"],["syn250814674",12,"§8 · question 1 and Corollary 7.8"],["syn261207095",8,"Corollary 13"]]},
+  {id:'cyclotomic-ancillas', kind:'Synthesis', synthesis:'exact?family=cyclotomic',
+    title:"How many clean ancillas are needed at phase order 3 · 2ᵏ?",
+    detail:"For k ≥ 3 set m = 3 · 2ᵏ and ζ = exp(2πi/m). Over qubit Cliffords and diag(1, ζ), k − 1 clean ancillas suffice for every unitary over ℤ[1/2, ζ]. What is the minimum that works for all widths? Deaconu’s one-ancilla theorem covers phase orders 2ᵏ on qubits.",
+    sources:[["syn250814674",12,"§8 · question 2 and Corollary 7.8"],["syn261211384",3,"Theorem 1.2"]]},
+  {id:'qutrit-membership', kind:'Synthesis', synthesis:'exact?family=qutrit-t',
     title:"Which arithmetic conditions characterise single-qutrit Clifford+T?",
     detail:"Normal-form reduction already decides membership. Can one give necessary and sufficient conditions directly on entries in ℤ[ζ₉, 1/3], without synthesising the circuit? Ring membership alone is insufficient for a single qutrit without ancillas.",
-    sources:[["nf180303228",15,"§VI.B–C"]]},
-  {id:'register-additions', kind:'Synthesis',
+    sources:[["nf180303228",15,"§VI.B–C"],["syn240116120",12,"Theorem 3.8"]]},
+  {id:'qudit-cubic-uniqueness', kind:'Synthesis', synthesis:'exact?family=qudit-t',
+    title:"Is the single-qudit Clifford+T normal form unique for every prime p ≥ 5?",
+    detail:"Let ζ = exp(2πi/p). The cubic gate multiplies |x⟩ by ζ raised to x³/6 modulo p. Can two distinct words in the normal form of Jain, Kalra and Prakash represent the same operator? Uniqueness would imply optimal T-count when each nonzero power of T costs one.",
+    sources:[["nf201107970",14,"§§6.2–6.3 · pp. 13–14"]]},
+  {id:'strange-state', kind:'Synthesis', type:'conjecture', synthesis:'exact?target=state',
+    title:"Can coupled qutrits prepare the strange state without measurement?",
+    detail:"Initialise qubits and at least two qutrits in |0⟩. Allow Clifford gates, including qutrit SUM, and qubit-controlled negation modulo 3. Mareček and Lawrence conjecture that a unitary circuit can prepare (|1⟩ − |2⟩)/√2 exactly. Their measured preparation succeeds with probability 1/2.",
+    sources:[["syn261207095",8,"Theorem 14 and Conjecture 15"]]},
+  {id:'register-additions', kind:'Synthesis', synthesis:'exact?family=clifford',
     title:"Are register additions still depth-optimal with ancillas or restricted connectivity?",
     detail:"The construction uses binary register additions (x, y) ↦ (x, y + Kx) to attain the optimal leading constant for Clifford depth. Does this approach attain the best leading constant with linearly many auxiliary qubits, or separately with restricted connectivity?",
     sources:[["nf261211583",22,"§7 · p. 22"]]},
+  {id:'isometry-search', kind:'Synthesis', synthesis:'exact?family=clifford-t&target=isometry',
+    title:"When is best-first search efficient for exact isometry synthesis?",
+    detail:"Kliuchnikov and Schönnenbeck prove efficiency for certain unitary gate sets. Can their lattice method give a comparable bound on the number of search steps for a representable rectangular isometry? Table 5.2 reports experiments with Clifford+T and Clifford+CS.",
+    sources:[["syn240519302",40,"§8 · see also Table 5.2"]]},
+  {id:'channel-cnot', kind:'Synthesis', synthesis:'exact?target=channel',
+    title:"How many CNOTs suffice for channels with fewer output qubits than input qubits?",
+    detail:"Consider exact synthesis of an arbitrary channel from m to n qubits with m > n. Allow free one-qubit gates, clean ancillas, discarding, measurements and classical control. Can the worst-case lower bound of Ω(4ⁿ) CNOTs be strengthened? The construction uses O(n · 4ᵐ).",
+    sources:[["syn160908103",6,"§III.B · Table I, model 3"]]},
+  {id:'cyclotomic-rounding', kind:'Synthesis', synthesis:'approximate?family=cyclotomic',
+    title:"Can Clifford-cyclotomic approximation achieve logarithmic gate count efficiently?",
+    detail:"For each fixed multiple m of 4 with m ≥ 8, use single-qubit Cliffords and diag(1, exp(2πi/m)). Can a compiler approximate any unitary up to phase within ε using O(log(1/ε)) gates in time polynomial in log(1/ε)? When 8 divides m, the gate set already contains Clifford+T.",
+    sources:[["nf150104944",3,"§1 · item (c), pp. 2–3"]]},
+  {id:'single-qubit-optimal-time', kind:'Synthesis', synthesis:'approximate?family=clifford-t',
+    title:"Can we find a T-optimal one-qubit approximation in polynomial time?",
+    detail:"Given any one-qubit unitary, find an ancilla-free Clifford+T circuit of minimum T-count at diamond distance below ε. Can this be done in time polynomial in log(1/ε)? For a random mixture of circuits, minimise the largest T-count of any branch at the same accuracy for the averaged channel.",
+    sources:[["syn251005816",23,"§6 · Problems 3.1 and 4.1"]]},
+  {id:'arithmetic-rotation-count', kind:'Synthesis', type:'conjecture', synthesis:'approximate?family=clifford-t&family=clifford-v',
+    title:"Do certain Z rotations require a leading coefficient of 4 in T-count or V-count?",
+    detail:"Fix a rotation with tan(θ/2) in ℚ(√2) for Clifford+T or in ℚ for Clifford+V. Exclude channels exactly realisable in the chosen gate set. For a single ancilla-free circuit within diamond distance ε, divide the minimum T-count or V-count by log₂(1/ε) or log₅(1/ε), respectively. The lower limit is at least 4. Is the limit 4?",
+    sources:[["syn251007627",3,"Table 1 · Z-rotation case of Theorem 2"]]},
+  {id:'inverse-free-exponent', kind:'Synthesis', synthesis:'approximate?target=unitary',
+    title:"Can inverse-free Solovay–Kitaev compilation use one exponent in every dimension?",
+    detail:"For each fixed d, let a finite, efficiently computable gate set densely generate SU(d). A compiler can approximate any target to operator-norm error ε in time polynomial in log(1/ε) using only these gates. Can it also bound the gate count by a polynomial in log(1/ε) whose degree is independent of d?",
+    sources:[["syn230613158",4,"§2.2 · p. 4"]]},
+  {id:'unitary-t-count', kind:'Synthesis', synthesis:'approximate?family=clifford-t&target=unitary',
+    title:"What is the worst-case T-count for approximating an n-qubit unitary?",
+    detail:"Let N = 2ⁿ. Fix a small constant operator-norm error on the full output, including any clean ancillas. The lower bound is Ω(N). Liu et al. give an upper bound with exponent 8/7 in N, up to logarithmic factors. Their matching lower bound applies only to a restricted class of circuits.",
+    sources:[["syn241104790",6,"§1.1 · see Theorem 4.3"],["syn261018589",12,"§VIII · pp. 12–13"]]},
+  {id:'batched-rotations', kind:'Synthesis', synthesis:'approximate?family=clifford-t&target=unitary',
+    title:"Can different one-qubit gates be batched as cheaply as identical copies?",
+    detail:"Let L = log(1/ε). Can O(L) T gates and O(L) clean ancillas approximate a tensor product of Θ(L) arbitrary one-qubit unitaries? Measure operator-norm error ε on the whole product, including the workspace. This cost suffices for O(log L) different gates or Θ(L) copies of one gate.",
+    sources:[["syn241104790",5,"§1.1 · Theorems 1.3–1.4, pp. 5–6"]]},
+  {id:'state-ancilla-budget', kind:'Synthesis', synthesis:'approximate?target=state',
+    title:"How does the ancilla budget change the T-count for state preparation?",
+    detail:"Prepare an arbitrary n-qubit pure state from zeros within Euclidean error ε using Clifford+T. Given a budget of b ancillas that must return exactly to zero, what is the optimal worst-case T-count as a function of n, b and ε? With unlimited workspace it is Θ(√(2ⁿ L) + L), where L = log(1/ε).",
+    sources:[["syn241104790",7,"§1.1 · see Theorem 1.1"]]},
+  {id:'qudit-nonclifford-cost', kind:'Synthesis', synthesis:'approximate?target=unitary',
+    title:"How many non-Clifford gates are needed to approximate a general multiqudit unitary?",
+    detail:"For example, consider n qutrits with free Clifford gates and R = diag(1, 1, −1). At fixed small operator-norm error up to phase, how does the worst-case R-count grow with n if clean ancillary qutrits are allowed?",
+    sources:[["syn261018589",13,"§VIII · final paragraph"]]},
 
   // Complexity
   {id:'qc-derivations', kind:'Complexity',
@@ -399,6 +480,26 @@ const problems = [
     sources:[["nf261206602",6,"§VII · pp. 6–7"]]},
 
   // Directions · Synthesis
+  {id:'cyclotomic-search-cost', kind:'Synthesis', type:'direction', synthesis:'exact?family=cyclotomic',
+    title:"How long are the circuits produced by one-ancilla Clifford-cyclotomic synthesis?",
+    detail:"For prime local dimension p and phase order pᵏ, bound the circuit length and running time in terms of the width and input entries. Deaconu’s proof searches for support reductions and commutator decompositions. It proves termination for k ≥ 3 on qubits and k ≥ 2 for odd primes.",
+    sources:[["syn261211384",33,"§7.5 · search procedure"]]},
+  {id:'cyclotomic-depth', kind:'Synthesis', type:'direction', synthesis:'approximate?family=cyclotomic',
+    title:"Can four-level approximations give low-depth Clifford-cyclotomic circuits?",
+    detail:"On at least two qudits of prime dimension p, fix a phase order pᵏ as in Theorem 1.1. Up to phase, split the target into determinant-one gates that each act on four levels. How much circuit depth is needed to approximate the factors over the cyclotomic ring and compile their product to error ε?",
+    sources:[["syn261211384",6,"§1.6 · p. 6"]]},
+  {id:'global-denominator', kind:'Synthesis', type:'direction', synthesis:'exact?family=toffoli-hadamard',
+    title:"Can global denominator reduction work beyond 8 × 8 matrices?",
+    detail:"For circuits over X, CNOT, Toffoli and Hadamard, write a real orthogonal matrix as M/(√2)ᵏ with M integral and k minimal. Can residue patterns guide a short sequence of operations that reduces k for the whole matrix at once in larger dimensions?",
+    sources:[["syn230511305",13,"§6 · p. 13"]]},
+  {id:'sequential-instruments', kind:'Synthesis', type:'direction', synthesis:'approximate?target=measurement',
+    title:"How well can an adaptive circuit approximate a quantum instrument?",
+    detail:"Fix the number of measurement steps and ancillary qubits. Determine how closely a sequential implementation can reproduce both the classical outcome and the corresponding quantum output state.",
+    sources:[["syn251214588",23,"§7 · p. 23"]]},
+  {id:'block-encoding-families', kind:'Synthesis', type:'direction', synthesis:'approximate?target=block',
+    title:"Which matrix families admit efficient block encodings?",
+    detail:"Fix the normalisation. For a 2ⁿ × 2ⁿ matrix, when do polynomially many Clifford+T gates in n and log(1/ε) suffice for operator-norm error ε? At scale one, a convex combination of polynomially many signed Pauli strings is one sufficient condition.",
+    sources:[["syn231111365",6,"§III · see Theorem 7"]]},
   {id:'optics-synthesis', kind:'Synthesis', type:'direction',
     title:"Can LO_fi normal forms help synthesise linear optical circuits?",
     detail:"Determine whether the normal forms and operators introduced in §4 can be used to simulate, compile or synthesise linear optical circuits with finite photon-number sources and detectors.",

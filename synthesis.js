@@ -418,6 +418,8 @@ const synthesisData=(()=>{
         </aside>
         <div class="sy-results">
           <div id="sy-list">${initial.list}</div>
+          <a class="sy-papers" href="#open?topic=Synthesis">Open problems in synthesis →</a>
+          <span aria-hidden="true"> · </span>
           <a class="sy-papers" href="#papers?topic=Synthesis">All synthesis papers →</a>
         </div>
       </div>

@@ -134,6 +134,12 @@ for(const base of ['','preview/']){
   assert.equal(new Set(problems.map(p=>p.id)).size,problems.length);
   assert.equal(new Set(problems.map(p=>p.title)).size,problems.length);
   const papersWithQuestions=new Set();
+  assert(links(navigate('#synthesis')).has('#open?topic=Synthesis'));
+  for(const item of problems.filter(p=>p.synthesis)){
+    const dest='#synthesis/'+item.synthesis;
+    assert(links(navigate('#open/'+item.id)).has(esc(dest)),item.id);
+    assert(navigate(dest).includes('class="sy-row"'),dest);
+  }
   for(const entry of problems){
     const {id,title,detail,kind,sources,type}=entry;
     assert.match(id,/^[a-z0-9-]+$/);
