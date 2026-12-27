@@ -9,13 +9,13 @@ const PAPERS = {
   prime: {
     title: 'A Complete and Natural Rule Set for Multi-Qudit Clifford Circuits in All Odd Prime Dimensions',
     authors: 'Xiaoning Bian, Sarah Meng Li, Neil J. Ross, John van de Wetering and Yuming Zhao',
-    short: 'Bian, Li, Ross et al.', venue: 'Preprint', year: 2026, id: '2609.40106',
+    short: 'Bian, Li et al.', venue: 'Preprint', year: 2026, id: '2609.40106',
     note: 'Theorem 4.10 proves completeness for every odd prime dimension. The proof uses a symplectic normal form and tracks both Pauli and scalar corrections.'
   },
   equa: {
     title: 'EquaCert: Verifying Completeness Results for Quantum Circuits in Agda',
     authors: 'Xiaoning Bian, Sarah Meng Li, John van de Wetering and Yuan Feng',
-    short: 'Bian, Li et al.', venue: 'Preprint', year: 2026, id: '2612.27300',
+    short: 'Bian, Li, van de Wetering et al.', venue: 'Preprint', year: 2026, id: '2612.27300',
     note: 'Table 1 catalogues formal proofs. Section 6 proves completeness for reversible circuits on up to four wires without ancillas.'
   },
   li: {

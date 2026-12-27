@@ -22,10 +22,10 @@ function comparePage(id) {
       teaser:'Put three qutrit Hadamards side by side and you’ll find three different matrices.',
       opening:`<p>If one paper gives 18 rules for qutrit Clifford circuits and another gives 10, can we cross out eight rules in the first paper?</p>
         <p>Try copying a circuit from one paper into the other. You might get stuck at the very first H.</p>
-        <p>Write F for the unitary Fourier transform with a positive exponent. Li et al. use <strong>iF</strong>, Blake uses <strong>F</strong>, and the odd-prime convention of Bian, Li, Ross et al. gives <strong>−iF</strong> at p = 3. Apply each H twice. Blake’s gives F², while the other two give −F². That sign matters when we ask for exact equality.</p>
+        <p>Write F for the unitary Fourier transform with a positive exponent. Li et al. use <strong>iF</strong>, Blake uses <strong>F</strong>, and the odd-prime convention of ${esc(PAPERS.prime.short)} gives <strong>−iF</strong> at p = 3. Apply each H twice. Blake’s gives F², while the other two give −F². That sign matters when we ask for exact equality.</p>
         <p>What about the other gates? Pick one to see what each paper means by it.</p>`,
       closing:`<p>Now look at the swaps. Blake lets us permute wires for free. The other two presentations include equations for swaps. Counting rules alone won’t tell us which ones we could delete.</p>
-        <p>All three lists in the Zoo are complete at every width. For Blake’s list we use the corrected Euler phase in ${refLink('equa',25,'Bian, Li et al., Table 2')}.</p>`
+        <p>All three lists in the Zoo are complete at every width. For Blake’s list we use the corrected Euler phase in ${refLink('equa',25,PAPERS.equa.short+', Table 2')}.</p>`
     },
     {
       key:'cnot', subject:'CNOT-dihedral',
@@ -112,14 +112,14 @@ function comparePage(id) {
       two:['CZ','SUM','CZ','SUM adds the first label to the second modulo three. Apply F† on the target, then SUM, then F on the target to obtain CZ, whose phase on |x,y⟩ is ω raised to xy.'],
       swap:['−P','P','P','P exchanges the two basis labels. Li’s derived swap carries a minus sign. Two swaps cancel, since (−P)² = I.']
     }[gate];
-    const rows=[['li','Li et al.','−ω · 6'],['qutrit','Blake','ζ · 12'],['prime','Bian, Li, Ross et al.','−ω · 6']];
+    const rows=[['li','Li et al.','−ω · 6'],['qutrit','Blake','ζ · 12'],['prime',PAPERS.prime.short,'−ω · 6']];
     const definitions={h:'F is the positive unitary Fourier transform.',s:'D = diag(1, 1, ω).',two:'F is the positive unitary Fourier transform.',swap:''};
     return `<div class="table cmp-counts"><table><caption>Qutrit gates at p = 3</caption>
       <thead><tr><th scope="col">Source</th><th scope="col">Rules</th><th scope="col">Scalar · order</th><th scope="col">${gates[gate]}</th></tr></thead>
       <tbody>${rows.map(([set,name,scalar],i)=>`<tr><th scope="row">${link(set,name)}</th><td>${RULES[set].length}</td><td>${scalar}</td><td><strong>${data[i]}</strong></td></tr>`).join('')}</tbody></table></div>
       <p class="cmp-note">${data[3]}</p>
       <p class="cmp-context">ζ = exp(iπ/6) and ω = ζ⁴. ${definitions[gate]} The last row specialises the odd-prime rules to p = 3.</p>
-      <div class="note-sources">${refLink('li',5,'Li et al. · Definition 2.4')}${refLink('blake',8,'Blake · §3.2')}${refLink('prime',35,'Bian, Li, Ross et al. · Appendix A.2')}</div>`;
+      <div class="note-sources">${refLink('li',5,'Li et al. · Definition 2.4')}${refLink('blake',8,'Blake · §3.2')}${refLink('prime',35,PAPERS.prime.short+' · Appendix A.2')}</div>`;
   }
   function renderBody() {
     const query=new URLSearchParams();

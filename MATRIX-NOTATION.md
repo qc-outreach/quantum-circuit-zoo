@@ -18,7 +18,7 @@ Read the amplitudes in the order given by $A$, apply $U$, and write the outputs 
 
 For a zero-based example, [Amy, Glaudell, Li and Ross, Definition 7](https://arxiv.org/pdf/2305.11305#page=3) insert $H$ on coordinates 0 and 2 of a four-dimensional vector. These are precisely the first and third coordinates. The other two stay fixed.
 
-See also [Amy, Glaudell and Ross, Definition 3.7](https://arxiv.org/pdf/1908.06076#page=6), [Li, Ross and Selinger, Definitions 2.4–2.5](https://arxiv.org/pdf/2106.01175#page=2) and [Bian, Li et al., EquaCert, §2.1 and Figure 2](https://arxiv.org/pdf/2612.27300#page=4).
+See also [Amy, Glaudell and Ross, Definition 3.7](https://arxiv.org/pdf/1908.06076#page=6), [Li, Ross and Selinger, Definitions 2.4–2.5](https://arxiv.org/pdf/2106.01175#page=2) and [Bian, Li, van de Wetering et al., EquaCert, §2.1 and Figure 2](https://arxiv.org/pdf/2612.27300#page=4).
 
 ## Blocks in the qubit families
 

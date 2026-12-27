@@ -13,12 +13,12 @@ groupFamily('qubit','Qubit Clifford','qubit','selinger qubit makqubit orderedQ',
 groupFamily('real','Real Clifford','qubit','stabilizer real makreal orderedR','',
   'Equality includes the sign of the real unitary. Structural swaps are free. Ordered wires require a circuit for each swap.');
 groupFamily('ct','Clifford+T','qubit','bst ct','normal rigdiscrete signaturewidth',
-  'Bian, Li et al. list completeness for three or more qubits as open for this fixed gate set.');
+  'Bian, Li, van de Wetering et al. list completeness for three or more qubits as open for this fixed gate set.');
 groupFamily('cnot','CNOT-dihedral','qubit','acr cnot dyadic','',
   'These circuits include X. The arrow into Clifford+T uses k = 3, where Rₖ = T. The dyadic row also covers higher levels.');
 groupFamily('cxr','CNOT+Rₖ','qubit','cxt cxr','',
   'Rₖ = diag(1, exp(2πi/2ᵏ)) equals T at k = 3. The minimum assumes exact phases, structural wire permutations and no ancillas.');
-groupFamily('cs','Clifford+CS+ω','qubit','cs','','This convention has ordinary H and a separate eighth-root scalar. Bian, Li et al. list completeness beyond three qubits as open.');
+groupFamily('cs','Clifford+CS+ω','qubit','cs','','This convention has ordinary H and a separate eighth-root scalar. Bian, Li, van de Wetering et al. list completeness beyond three qubits as open.');
 groupFamily('bscs','Clifford+CS (ωH)','qubit','bscs','','The scaled Hadamard absorbs the phase. This presentation has the scalar i, with no free eighth-root scalar.');
 groupFamily('realch','Real Clifford+CH','qubit');
 groupFamily('tofhad','Toffoli+H','qubit','tofhad','','Conjugating the target by H exchanges X, CX and CCX with Z, CZ and CCZ. At three qubits the presentation includes r_K.');
@@ -369,7 +369,7 @@ function familySubtitle(id){
   const authors=g.items.map(k=>{
     const {paper}=familyEntry(g,k);
     const {short}=PAPERS[paper];
-    return paper==='equa'?short:short.split(/,| and | & | et al/)[0];
+    return paper==='equa'||paper==='prime'?short:short.split(/,| and | & | et al/)[0];
   });
   if(!authors.length)return 'Partial results';
   return [...new Set(authors)].join(' · ');
