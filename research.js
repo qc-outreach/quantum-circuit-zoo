@@ -71,10 +71,11 @@ function problemPaper(items,query){
 function problemDetail(item){
   const {id,kind,width,title,detail,sources,followUp}=item;
   const m=width&&LANDSCAPE.find(x=>x.id===id);
-  const related=m?`<a href="#map/${id}/${width}">Width map</a>${m.set?'<a href="#set/'+id+'">Equations</a>':'<a href="#papers/'+m.paper+'">Presentation</a>'}`:
+  const related=item.synthesis?`<a href="#synthesis/${esc(item.synthesis)}">Browse synthesis results</a>`:
+    m?`<a href="#map/${id}/${width}">Width map</a>${m.set?'<a href="#set/'+id+'">Equations</a>':'<a href="#papers/'+m.paper+'">Presentation</a>'}`:
     width?`<a href="#fragment/${id}">Circuit family</a>`:'';
   return `<section class="record problem">
-    <div class="overline">${esc(questionType(item))} · ${esc(kind)}</div>
+    <div class="overline">${esc(questionType(item))} · ${item.synthesis?(item.synthesis.startsWith('exact')?'Exact synthesis':'Approximate synthesis'):esc(kind)}</div>
     <h1>${esc(title)}</h1><p>${esc(detail)}</p>
     <div class="question-sources">${sources.map(source=>`<p>${problemSource(source)} <a href="#papers/${source[0]}">Paper entry</a></p>`).join('')}
       ${followUp?`<p>${ext(followUp[1],esc(followUp[0])+' ↗')}</p>`:''}</div>
@@ -84,6 +85,7 @@ function problemDetail(item){
 const citesPaper=(item,key)=>item.sources.some(([source])=>source===key);
 function problemKeywords(item){
   const words=[item.title,item.detail,item.kind,questionType(item)];
+  if(item.synthesis)words.push(item.synthesis.split('?')[0]+' synthesis');
   if(item.followUp)words.push(item.followUp[0]);
   if(item.width)words.push(item.width+' wires',item.width+' qubits',item.width+(item.id==='fullreal'?'':'+'));
   for(const [key,,where] of item.sources){
@@ -130,7 +132,11 @@ function paperTopicIndex(){
   const normal=new Set();
   for(const f of normalData.forms)for(const r of f.refs.concat(f.related||[]))normal.add(r.key);
   const topics=new Map([['Rewrite rules',rules],['Normal forms',normal]]);
-  if(typeof synthesisData!=='undefined')topics.set('Synthesis',new Set(papers.filter(k=>synthesisData.forPaper(k))));
+  if(typeof synthesisData!=='undefined'){
+    const synthesis=new Set(papers.filter(k=>synthesisData.forPaper(k)));
+    for(const item of problems)if(item.kind==='Synthesis')for(const [key] of item.sources)synthesis.add(key);
+    topics.set('Synthesis',synthesis);
+  }
   topics.set('Completeness',complete);
   topics.set('Minimality',minimal);
   topics.set('Formal verification',new Set(papers.filter(paperPages.hasEvidence)));
@@ -160,7 +166,7 @@ function paperScopes(params,topics){
 function libraryPage(page,id) {
   const papers=page==='papers', heading=papers?'Papers':'Open problems';
   const record=!papers&&problems.find(p=>p.id===id);
-  const review='<p class="muted footnote">Literature last reviewed on 26 December 2026. Know of a solution or recent progress? <a href="#contribute/update">Let us know.</a></p>';
+  const review='<p class="muted footnote">Literature last reviewed on 27 December 2026 for synthesis and 26 December 2026 for other topics. Know of a solution or recent progress? <a href="#contribute/update">Let us know.</a></p>';
   if(record){
     const back=hashParams().toString();
     el.innerHTML=`<article class="sub research single-record publication"><div class="crumb"><a href="#open${back?'?'+esc(back):''}">← ${back?'Search results':'All open problems'}</a></div>
