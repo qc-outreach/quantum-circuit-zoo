@@ -20,14 +20,14 @@ const ruleSuggestions=(()=>{
     for(const s of entries){
       if(!s.rows.length)continue;
       for(const family of s.families||[s.family])add('family',family);
-      add('set',s.name);
+      add('set',s.name,'',controlTerms(s.id));
       add('paper',paperName(s),s.family,PAPERS[s.paper].authors);
-      for(const row of s.rows)add('rule',row[1]);
+      for(const row of s.rows)add('rule',row[1],'',controlTerms(s.id,row));
     }
     return [...choices.values()].filter(item=>item.text);
   }
   function suggest(items,text){
-    const q=clean(text.replace(/controlled[ -]not/gi,'CNOT').replace(/\bcno?\b/gi,'CX'));
+    const q=clean(controlQuery(text).replace(/controlled[ -]not/gi,'CNOT').replace(/\bcno?\b/gi,'CX'));
     if(!q){
       if(text.trim())return [];
       const preferred=examples.map(name=>items.find(x=>x.label===name)).filter(Boolean);
