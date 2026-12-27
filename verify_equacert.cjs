@@ -6,6 +6,7 @@ const env=vm.createContext({assert,console,URLSearchParams,Blob,TextEncoder});
 for(const [,file] of html.matchAll(/<script defer src="(.+?)\?/g)){
   if(file==='app.js')continue;
   const src=fs.readFileSync(file,'utf8');
+  assert(!src.toLowerCase().includes('onestruggler/acir'),file);
   vm.runInContext(file==='equacert.js'?src.replace('return {page};','return {home,inspect,scope,cases,reproduce,starter,tutorial,derivation,truth,independence};'):src,env,{filename:file});
 }
 vm.runInContext(`
@@ -28,7 +29,11 @@ vm.runInContext(`
       for(const file of ['FirstRewrite','BitFlip'])assert(guide.includes(repo+'/blob/main/Agda/Examples/'+file+'.agda'));
     }
   }
-  assert(ec.inspect('rev','R2').includes('onestruggler/acir/blob/955eaa2'));
+  const publicAgda=repo+'/blob/3e47983c4cf53e3f85b8d48f6071206b7d050ea1/Agda/';
+  assert(ec.inspect('rev','R2').includes(publicAgda+'Examples/Groups/Alt16-RevCir/Theory.agda#L69-L69'));
+  assert(ec.inspect('prime','C0').includes(publicAgda+'Examples/Groups/ProjectiveClifford/Qupit/Paper-V0/Presentation.agda#L133-L139'));
+  assert.equal(SIMPLIFIED_AGDA,publicAgda+'Examples/Groups/ProjectiveClifford/Qupit/Simplified-V1/Presentation.agda#L153-L161');
+  assert.equal(PROJECTIVE_ISO,publicAgda+'Examples/Groups/ProjectiveClifford/Qupit/Paper-V1/Iso.agda#L365-L375');
   safe(ec.starter());safe(ec.reproduce());
   for(const c of EC_EVIDENCE.cases)safe(ec.cases(c.id));
   assert(ec.cases('qutrit').includes('href="#equacert/verify/qutrit/E"'));

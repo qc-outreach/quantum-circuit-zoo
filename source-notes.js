@@ -41,9 +41,9 @@ const sourceNotes = {
   prime: {summary:"Source notes", entries:[
     {
       label: "Equality in the formal proofs",
-      issue: "The original Agda proof uses projective equality. The website also links to two later proof statements.",
+      issue: "The projective Agda proof identifies circuits up to global phase. The algebraic and exact matrix results below retain phases.",
       basis: "EquaCert’s Agda presentation models the Clifford group algebraically with phases. The Lean theorem proves exact matrix completeness. The displayed circuit theorem retains the scalar −ω.",
-      links: [["https://arxiv.org/pdf/2609.40106#page=3", "Theorem 4.10"], ["https://github.com/onestruggler/acir/blob/v1.0-quantum-submission/MainTheorems.agda#L116-L170", "Original Agda"], ["https://github.com/qc-outreach/EquaCert/blob/3e47983c4cf53e3f85b8d48f6071206b7d050ea1/Agda/Examples/Groups/Clifford+MinusOne/Qupit/MainTheorem.agda#L63", "EquaCert · Agda"], ["https://github.com/qc-outreach/EquaCert/blob/3e47983c4cf53e3f85b8d48f6071206b7d050ea1/Lean/QCert/QuditClifford/Theorem.lean#L70", "EquaCert · Lean"]],
+      links: [["https://arxiv.org/pdf/2609.40106#page=3", "Theorem 4.10"], [AGDA, "Agda · projective"], [PROJECTIVE_ISO, "Agda · equivalent presentations"], [SIMPLIFIED_AGDA, "Agda · simplified rules"], ["https://github.com/qc-outreach/EquaCert/blob/3e47983c4cf53e3f85b8d48f6071206b7d050ea1/Agda/Examples/Groups/Clifford+MinusOne/Qupit/MainTheorem.agda#L63", "EquaCert · Agda"], ["https://github.com/qc-outreach/EquaCert/blob/3e47983c4cf53e3f85b8d48f6071206b7d050ea1/Lean/QCert/QuditClifford/Theorem.lean#L70", "EquaCert · Lean"]],
     },
   ]},
   li: {summary:"Correction notes", entries:[

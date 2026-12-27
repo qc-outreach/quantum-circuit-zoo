@@ -8,8 +8,7 @@ const equaCert = (() => {
   const github=repository+'/blob/main/', quickstart=repository+'#run-your-first-example';
   const proofIndex=github+'docs/PROOFS.md';
   // The archived excerpts use file paths and line numbers from this exact revision.
-  const archivedSource='https://github.com/onestruggler/acir/blob/955eaa2a933e5614e4a65a51f964f1f7d4d4dee6/';
-  const gitLines=(file,[n,text])=>archivedSource+file+'#L'+n+'-L'+(n+text.split('\n').length-1);
+  const gitLines=(file,[n,text])=>EQUACERT_AGDA+file+'#L'+n+'-L'+(n+text.split('\n').length-1);
   const steps=[['check','Check an equation'],['derive','Derive a rule'],['replace','Replace a rule'],['remove','Remove a rule']];
   const link=(s,label,style='')=>`<a href="${url(s)}" class="${style}">${label}</a>`;
   const btn=(s,label,primary=false)=>link(s,label,primary?'btn primary':'btn');
