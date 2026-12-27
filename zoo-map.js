@@ -3,7 +3,7 @@
 const zooMap=(()=>{
   let observer;
   const destinations={
-    families:['#families/forest','Circuit families','Choose a gate set <i>G</i>.'],
+    families:['#families/forest','Circuit families','Pick a gate set <i>G</i>.'],
     rules:['#rules/all','Rewrite rules','How can I rewrite a circuit?'],
     complete:['#map','Completeness','Can I prove all valid equalities?'],
     synthesis:['#synthesis','Synthesis','How do I build a target unitary?'],
@@ -40,7 +40,7 @@ const zooMap=(()=>{
       <button type="button" class="zm-stop zm-group" data-place="group" aria-haspopup="dialog" aria-controls="zm-example">
         <strong>Unitary group <span class="zm-math">⟨<i>G</i>⟩</span></strong>
         <span class="zm-caption">What does <i>G</i> generate?</span>
-        <span class="zm-more">See an example →</span>
+        <span class="zm-more">Definition &amp; example →</span>
       </button>
       ${sign('rules')}${sign('complete')}${sign('synthesis')}${sign('normal')}${sign('papers')}${sign('open')}
       <div class="zm-key" aria-hidden="true"><span>Questions</span><span>Shared tool</span><span>Further reading</span></div>
@@ -78,7 +78,7 @@ const zooMap=(()=>{
     if(tall){
       path('families','group',`M${f.right} ${f.y} Q${g.x+12} ${f.y} ${g.x+12} ${g.top-3}`);
       path('group','rules',`M${g.left} ${g.y} Q${r.x+16} ${g.y} ${r.x+16} ${r.top-3}`);
-      path('group','synthesis',`M${s.x+7} ${g.bottom} V${s.top-3}`);
+      path('group','synthesis',`M${s.x+16} ${g.bottom} V${s.top-3}`);
       path('rules','complete',`M${r.left+16} ${r.bottom} C${x(1)} ${y(34)} ${x(1)} ${y(39)} ${c.left+16} ${c.top-3}`);
       path('normal','synthesis',`M${n.right-14} ${n.top} C${x(99)} ${y(42)} ${x(98)} ${y(36)} ${s.right-12} ${s.bottom+3}`,'tool');
       path('normal','complete',`M${n.left+18} ${n.top} Q${x(55)} ${c.y} ${c.right+3} ${c.y}`,'tool');
