@@ -132,6 +132,63 @@ for(const entry of all.split('<article ').slice(1)){
   if(id==='clausal')assert(proof.includes('ClausalForm.agda#L76')&&!proof.includes('CNOT/Sound.agda'));
 }
 show();
+// Browse by the guarantees of this form, independently of its purposes.
+const uniqueIds='qubit real real-one qutrit qudit affine stairs mixed poly dihedral dyadic phase-affine euler pbs triangle photon ma qutrit-t cyclotomic cs-two sample pzx graph alternating hierarchy'.split(' ');
+const optimalIds='ma qutrit-t cyclotomic cs-two v-count global-four cx-classes parity-network t-count parity-layers t-depth internal-h three-cx matchgate'.split(' ');
+const boundIds='bruhat gs-lc shallow linear rectangular tableau genpzx qudit-t bloch sample global-four cx-classes three-cx matchgate'.split(' ').sort();
+const blankIds='clausal pauli-standard cs-three channel instrument fermion kak shannon qif'.split(' ');
+const bar=$('#nf-guarantees');
+const filters=Array.from(el.innerHTML.split('id="nf-guarantees"')[1].split('</div>')[0].matchAll(/value="([^"]*)" aria-pressed/g),
+  m=>({value:m[1],setAttribute(name,state){this[name]=state}}));
+bar.querySelectorAll=()=>filters;
+const guarantee=value=>{
+  bar.onclick({target:{closest:()=>filters.find(b=>b.value===value)}});
+  assert.deepEqual(filters.filter(b=>b['aria-pressed']==='true').map(b=>b.value),[value]);
+};
+assert.deepEqual(filters.map(b=>b.value),['','uniqueness','optimality','bounds']);
+for(const {value} of filters.slice(1)){
+  guarantee(value);
+  assert.equal(location.hash,'#normal-forms?guarantee='+value);
+  const hits=ids();
+  assert(hits.length&&$('#nf-prompt').textContent.endsWith('?'));
+  for(const block of list.innerHTML.split('<article ').slice(1))assert(block.includes('data-kind="'+value+'"'));
+  show(location.hash);assert.deepEqual(ids(),hits);
+}
+guarantee('bounds');assert.deepEqual(ids().sort(),boundIds);
+query('optimality');assert.deepEqual(ids().sort(),['cx-classes','global-four','matchgate','three-cx']);
+query('');
+guarantee('uniqueness');assert.deepEqual(ids().sort(),uniqueIds.sort());
+guarantee('optimality');assert.deepEqual(ids().sort(),optimalIds.sort());
+purpose('optimisation');choose('clifford-plus-t');assert.deepEqual(ids().sort(),['ma','t-depth']);
+query('uniqueness');assert.deepEqual(ids(),['ma']);
+show(location.hash);assert.deepEqual(ids(),['ma']);
+$('#nf-clear').onclick();
+assert.equal(list.innerHTML,all);assert.equal(location.hash,'#normal-forms');
+show('#normal-forms?dim=qutrit&purpose=completeness&guarantee=uniqueness');
+assert.deepEqual(ids().sort(),['phase-affine','qudit','qutrit']);
+assert.equal(list.innerHTML.split('data-proof-kind="normal"').length-1,3);
+$('#nf-clear').onclick();
+query('Resource bounds');assert.deepEqual(ids().sort(),boundIds);
+query('Optimality');assert.deepEqual(ids().sort(),optimalIds);
+query('Uniqueness');assert.deepEqual(ids().sort(),uniqueIds);
+query('Uniqueness Optimality');assert.deepEqual(ids().sort(),['cs-two','cyclotomic','ma','qutrit-t']);
+show('#normal-forms?guarantee=unknown');assert.equal(location.hash,'#normal-forms');
+guarantee('optimality');guarantee('');assert.equal(list.innerHTML,all);
+for(const row of all.split('<article ').slice(1)){
+  const f=formById(row.match(/data-form="([^"]+)"/)[1]);
+  const blank=blankIds.includes(f.id);
+  assert.equal(row.includes('<p class="nf-guarantee"></p>'),blank,f.id);
+  assert.equal(row.includes('data-kind="uniqueness"'),uniqueIds.includes(f.id),f.id);
+  assert.equal(row.includes('data-kind="optimality"'),optimalIds.includes(f.id),f.id);
+  assert.equal(row.includes('data-kind="bounds"'),boundIds.includes(f.id),f.id);
+  if(blank)continue;
+  assert(row.includes('data-claim="'+f.id+'"')&&row.includes('class="nf-tag"')&&row.includes('class="nf-scope-note"'),f.id);
+  assert(!row.includes(esc(f.guarantee)),f.id);
+  list.onclick({target:{closest:s=>s==='button[data-claim]'?{dataset:{claim:f.id}}:null}});
+  assert($('.nf-detail').open&&$('.nf-detail').innerHTML.includes(esc(f.guarantee)),f.id);
+  $('button').onclick();
+}
+console.log('Guarantees checked for all forms, including filters, search, shared links and details.');
 show();
 const purposes=Array.from(el.innerHTML.matchAll(/name="purpose" value="([^"]+)"/g),m=>m[1]);
 const allPurposes=$('#nf-all-purposes'),picker=$('#nf-purposes');

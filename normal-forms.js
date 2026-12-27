@@ -101,6 +101,75 @@ const normalForms=(()=>{
       '<p class="nf-verify"><b>Verification</b>'+proofStatus.mark(f.id,'normal')+'</p>':'';
   }
 
+  // Summarise the primary result only. A use, a conjecture or a related
+  // paper is not evidence that the displayed form has a given guarantee.
+  const guaranteeLabels={
+    uniqueness:'Uniqueness',optimality:'Optimality',bounds:'Resource bounds'
+  };
+  const guaranteePrompts={
+    uniqueness:'Is there just one representation under the stated conventions?',
+    optimality:'Which resource does this form minimise?',
+    bounds:'How many gates, layers or computational steps suffice?'
+  };
+  const claim=(summary,...kinds)=>({summary,kinds});
+  // Only add bounds alongside optimality for a separate, explicit resource
+  // bound. Leave a form out if none of the three conclusions applies.
+  const guarantees={
+    qubit:claim('Exact operator, including the phase ω₈ᵏ.','uniqueness'),
+    real:claim('Exact operator, including the sign ±1.','uniqueness'),
+    'real-one':claim('One word per operator, including its sign.','uniqueness'),
+    qutrit:claim('Phase exponent taken modulo 6.','uniqueness'),
+    qudit:claim('Symplectic part modulo Paulis. With Pauli corrections, up to phase.','uniqueness'),
+    affine:claim('One circuit per invertible affine map.','uniqueness'),
+    stairs:claim('One circuit per even permutation.','uniqueness'),
+    mixed:claim('For a fixed Hamiltonian path.','uniqueness'),
+    poly:claim('Reduced polynomial up to term order.','uniqueness'),
+    dihedral:claim('Including the global phase ω₈ᵏ.','uniqueness'),
+    dyadic:claim('Both linear and affine forms, without ancillas.','uniqueness'),
+    'phase-affine':claim('In a fixed basis, through degree 1 for all primes, 2 for odd primes and 3 for d > 3.','uniqueness'),
+    euler:claim('Angles in the prescribed ranges with β₃ = 0 when β₂ is 0 or π.','uniqueness'),
+    pbs:claim('For fixed routing and path labels.','uniqueness'),
+    triangle:claim('Under the prescribed angle and zero conventions.','uniqueness'),
+    photon:claim('One form per representable map, including zero.','uniqueness'),
+    ma:claim('Minimum T-count for each operator.','uniqueness','optimality'),
+    'qutrit-t':claim('Minimum T-count with the phase conventions of §2.','uniqueness','optimality'),
+    cyclotomic:claim('Unique up to phase. Fewest π/n rotations with free Cliffords.','uniqueness','optimality'),
+    'cs-two':claim('Minimum CS-count. Choose the first eligible factor to break ties.','uniqueness','optimality'),
+    'v-count':claim('Minimum V-count for exactly representable targets.','optimality'),
+    bruhat:claim('Two-qubit depth ≤ 14n − 4.','bounds'),
+    'gs-lc':claim('Two-qubit depth ≤ 9n − 2 with local S powers, up to phase.','bounds'),
+    shallow:claim('CNOT depth ≤ 6n, or ≤ 5n with output permutations.','bounds'),
+    'global-four':claim('≤ 4 global interactions up to phase. Tight in the worst case for n ≥ 3.','optimality','bounds'),
+    'cx-classes':claim('0, 1, 2 or 3 CX gates by class, up to phase with native CS.','optimality','bounds'),
+    'parity-network':claim('A shortest network minimises CNOTs for the fixed expansion and output map.','optimality'),
+    't-count':claim('Minimum T-count with CNOT, S and Z free.','optimality'),
+    'parity-layers':claim('Minimum T-depth for the fixed parities and ancilla budget.','optimality'),
+    't-depth':claim('Minimum T-depth for a fixed list with only commuting swaps and grouping.','optimality'),
+    'internal-h':claim('Minimum internal H-count for the fixed sequence.','optimality'),
+    linear:claim('Nearest-neighbour CNOT depth ≤ 5n.','bounds'),
+    'three-cx':claim('≤ 3 CNOTs with free local U(2) gates. Generic gates need all 3.','optimality','bounds'),
+    rectangular:claim('Optical depth N with N(N − 1)/2 beam splitters.','bounds'),
+    matchgate:claim('≤ ⌊n²/4⌋ matchgates. Minimal if each first-layer gate entangles its pair and both angles of each later gate avoid multiples of π/2.','optimality','bounds'),
+    tableau:claim('11 stages up to phase. O(n²/log n) gates.','bounds'),
+    sample:claim('Up to phase with the stated factor restrictions. O(n²) sampling time.','uniqueness','bounds'),
+    genpzx:claim('O(ℓn²) operations for ℓ input H, S or CNOT gates.','bounds'),
+    pzx:claim('Binary parameters only. CNOT circuits can vary.','uniqueness'),
+    graph:claim('Graph and local labels up to global phase.','uniqueness'),
+    'qudit-t':claim('T-count never increases. Each nonzero power of T costs one gate.','bounds'),
+    alternating:claim('One word per element of the presented monoid.','uniqueness'),
+    hierarchy:claim('Up to phase for fixed representatives.','uniqueness'),
+    bloch:claim('At most one parallel squeezing stage.','bounds')
+  };
+
+  function guarantee(f,full=false){
+    const g=guarantees[f.id];
+    if(!g)return esc(f.guarantee);
+    const tags=g.kinds.map(k=>`<span class="nf-tag" data-kind="${k}">${guaranteeLabels[k]}</span>`).join(' ');
+    const content=`<span class="nf-tags">${tags}</span><span class="nf-scope-note">${esc(full?f.guarantee:g.summary)}</span>`;
+    return full?`<span>${content}</span>`:
+      `<button type="button" class="nf-claim" data-claim="${f.id}" aria-haspopup="dialog" title="Full guarantee for ${esc(f.name)}">${content}</button>`;
+  }
+
   // The same family can occur in more than one topic, e.g. Clifford+T.
   const familyKey=name=>name.toLowerCase().replaceAll('+',' plus ').replace(/[^a-z0-9]+/g,'-');
   const families=new Map();
@@ -155,8 +224,10 @@ const normalForms=(()=>{
         const p=PAPERS[r.key];
         return [p.title,p.authors,citationYear(p),p.id,r.where,r.note||''];
       };
+      const g=guarantees[f.id];
       const main=fold([f.family,f.scope,topics[f.topic],f.name,f.legend,f.purpose,
-        ...purposes.get(f).map(k=>labels[k]),f.guarantee,f.word,...f.refs.flatMap(source)].join(' '));
+        ...purposes.get(f).map(k=>labels[k]),g?.kinds.map(k=>guaranteeLabels[k]).join(' '),g?.summary,
+        f.guarantee,f.word,...f.refs.flatMap(source)].join(' '));
       const extra=fold((f.related||[]).flatMap(source).join(' '));
       index.set(f,{main,full:main+' '+extra});
     }
@@ -175,8 +246,8 @@ const normalForms=(()=>{
           ${single?diagram(f,false):normalCircuit(f)}
         </button></h3>
         <figcaption>${esc(f.legend)}</figcaption></figure>
-      <p class="nf-purpose"><b>Purpose</b>${purposes.get(f).map(k=>esc(labels[k])).join(' · ')}<span>${esc(f.purpose)}</span>${single?usedIn(f):''}</p>
-      <p class="nf-guarantee"><b>Guarantees</b>${esc(f.guarantee)}</p>
+      <p class="nf-purpose"><b>Purpose</b>${purposes.get(f).map(k=>esc(labels[k])).join(' · ')}<span>${esc(f.purpose)}</span>${single&&!guarantees[f.id]?`<span>${esc(f.guarantee)}</span>`:''}${single?usedIn(f):''}</p>
+      <p class="nf-guarantee">${guarantees[f.id]?`<b>Guarantees</b>${guarantee(f,single)}`:''}</p>
       ${verification(f)}
       ${sources(f)}
       ${more(f,expanded)}${correction(f)}
@@ -202,6 +273,8 @@ const normalForms=(()=>{
     if(legacy&&!focus)selected.add(category);
     const choices={...labels};
     if(selected.has('others'))choices.others=classes.others;
+    const requested=params.get('guarantee');
+    let kind=Object.hasOwn(guaranteeLabels,requested)?requested:'';
     const topic=params.get('family');
     const oldTopic=Object.hasOwn(topics,topic);
     const familyOptions=options.map(name=>`<option value="${familyKey(name)}">${esc(name)}</option>`).join('');
@@ -231,12 +304,17 @@ const normalForms=(()=>{
             <label class="search">${icon('search')}<input id="nf-search" type="search" aria-label="Search normal forms by gate, family or author" placeholder="Gate or author"></label>
             <button type="button" id="nf-clear" hidden>Clear filters</button>`}
         </div>
+        ${focus?'':`<div id="nf-guarantees" role="group" aria-label="Filter by guarantee">
+          ${Object.entries({'':'All guarantees',...guaranteeLabels}).map(([key,label])=>
+            `<button type="button" value="${key}" aria-pressed="${key===kind}">${label}</button>`).join('')}
+          <span id="nf-prompt"></span>
+        </div>`}
         <div id="nf-live" role="status"></div><div id="nf-list"></div>
         <dialog class="nf-detail" aria-labelledby="nf-detail-name"></dialog>
       </div></div>`;
     const list=$('#nf-list'),filter=$('#nf-family'),search=$('#nf-search'),zoom=$('.nf-detail');
     const picker=$('#nf-purposes'),clear=$('#nf-clear'),dimension=$('#nf-dim');
-    const allPurposes=$('#nf-all-purposes');
+    const allPurposes=$('#nf-all-purposes'),bar=$('#nf-guarantees');
     function refresh(){
       // Open supporting evidence when it is the reason for the visit.
       const expanded=new Set();
@@ -247,7 +325,12 @@ const normalForms=(()=>{
       }
       const q=search.value, group=filter.value, dim=dimension.value;
       const terms=fold(q).split(' ').filter(Boolean);
+      // Exact guarantee terms should not pick up a conjecture or a cross-reference.
+      const required=terms.filter(t=>t==='uniqueness'||t==='optimality');
+      if(terms.includes('resource')&&terms.includes('bounds'))required.push('bounds');
+      if(kind)required.push(kind);
       const hits=new Set(forms.filter(f=>{
+        if(!required.every(k=>guarantees[f.id]?.kinds.includes(k)))return false;
         if(dim&&!dimensionsById.get(f.id)?.includes(dim))return false;
         if(group&&group!==familyKey(f.family)&&group!==f.topic)return false;
         if(selected.size&&!purposes.get(f).some(k=>selected.has(k))&&
@@ -265,12 +348,15 @@ const normalForms=(()=>{
       for(const box of picker.querySelectorAll('input[name="purpose"]'))box.checked=selected.has(box.value);
       $('#nf-choice').textContent=active.length>1?active.length+' purposes':active[0]||'All purposes';
       picker.querySelector('summary').title=active.join(', ')||'All purposes';
-      clear.hidden=!(dim||group||q||selected.size);
+      for(const button of bar.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.value===kind));
+      $('#nf-prompt').textContent=guaranteePrompts[kind]||'';
+      clear.hidden=!(dim||group||q||selected.size||kind);
       $('#nf-live').textContent=hits.size+' matching normal form'+(hits.size===1?'':'s');
       const next=new URLSearchParams();
       if(group)next.set('family',group);
       if(dim)next.set('dim',dim);
       for(const key of selected)next.append('purpose',key);
+      if(kind)next.set('guarantee',kind);
       if(q)next.set('q',q);
       saveHash('normal-forms',next);
     }
@@ -281,6 +367,12 @@ const normalForms=(()=>{
       dimension.value=Object.hasOwn(dimensions,dim)?dim:'';
       dimension.onchange=filter.onchange=refresh;
       search.oninput=refresh;
+      bar.onclick=e=>{
+        const button=e.target.closest('button');
+        if(!button)return;
+        kind=button.value;
+        refresh();
+      };
       picker.onchange=e=>{
         const {value,checked}=e.target;
         if(e.target===allPurposes)selected.clear();
@@ -303,19 +395,19 @@ const normalForms=(()=>{
       clear.onclick=()=>{
         selected.clear();
         picker.open=false;
-        search.value=dimension.value=filter.value='';
+        kind=search.value=dimension.value=filter.value='';
         refresh();filter.focus();
       };
     }
     list.onclick=e=>{
       if(e.target.closest('[data-nf-reset]')){clear.onclick();return}
-      const button=e.target.closest('button[data-form]');
+      const button=e.target.closest('button[data-form]')||e.target.closest('button[data-claim]');
       if(!button)return;
-      const f=forms.find(r=>r.id===button.dataset.form);
+      const f=forms.find(r=>r.id===(button.dataset.form||button.dataset.claim));
       zoom.innerHTML=`<div class="nf-modal-head"><span>${esc(f.family)} · ${esc(f.scope)}</span><button aria-label="Close diagram" autofocus>×</button></div>
         <h2 id="nf-detail-name">${esc(f.name)}</h2>
         <figure>${diagram(f,true)}<figcaption>${esc(f.legend)}</figcaption></figure>
-        <p><b>Purpose</b>${esc(f.purpose)}</p><p><b>Guarantees</b>${esc(f.guarantee)}</p>
+        <p><b>Purpose</b>${esc(f.purpose)}</p><p><b>${guarantees[f.id]?'Guarantees':'Result'}</b>${guarantee(f,true)}</p>
         ${verification(f)}${usedIn(f)}
         ${more(f,button.closest?.('article')?.querySelector('.nf-reading')?.open)}${correction(f)}
         <div class="nf-modal-foot">${sources(f)}<a class="nf-perma" href="${permanent(f)}">Link to this form</a></div>`;
