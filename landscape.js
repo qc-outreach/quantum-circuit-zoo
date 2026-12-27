@@ -21,8 +21,8 @@ const MAP_MORE=[
   ['ancilla','QC with clean ancillas','Universal languages','Qubits','Isometry','Clean release','Continuous gates',12,'Theorem 23','Input and output widths may differ. Temporary wires must return to their initial state before release. The local equations can have bounded arity.'],
   ['iso','Isometries','Universal languages','Qubits','Isometry','Initialisation','Continuous gates',10,'Theorem 17','Fresh wires can be prepared. Input and output widths may differ.'],
   ['discard','Circuits with discard','Universal languages','Qubits','Channel','Discard','Continuous gates',15,'Theorem 27','Wires may be discarded, so the semantics compare quantum channels.'],
-  ['control','Control as a constructor','Universal languages','Qubits','Exact unitary','None','Control constructor',14,'Theorem 2','Control acts on circuits with equal input and output widths. It preserves identity and composition. The nine additional axioms use at most three qubits.'],
-  ['poly','Value-controlled qudits','Universal languages','All finite d ≥ 2','Exact unitary','None','Control constructor',13,'Theorem 4.17','A control can select a local basis value. A translation through linear optics gives completeness at each finite local dimension.']
+  ['control','Control as a constructor','Universal languages','Qubits','Exact unitary','None','Controlled circuits',14,'Theorem 2','Control acts on circuits with equal input and output widths. It preserves identity and composition. The nine additional axioms use at most three qubits.'],
+  ['poly','Value-controlled qudits','Qutrits and qudits','All finite d ≥ 2','Exact unitary','None','Controlled circuits',13,'Theorem 4.17','Cₖ(f) applies f only when the control has value k, where k = 0,…,d−1. For a qutrit, C₂(f) applies f on |2⟩ and leaves the |0⟩ and |1⟩ branches unchanged.']
 ].map(([id,name,group,dim,sem,aux,syntax,page,theorem,detail])=>({
   id,name,group,dim,sem,aux,syntax,page,theorem,detail,
   paper:({projective:'minimal',ancilla:'extensions',iso:'extensions',discard:'extensions'})[id]||id,
@@ -78,6 +78,7 @@ function mapInfo(m,w,mode) {
     ${s?'<div><span>Gates</span><b>'+esc(s.gates)+'</b></div>':''}</div>
     ${s?'':'<p>'+esc(m.detail)+'</p>'}
     <a class="map-paper" href="#papers/${m.paper}">${esc(PAPERS[m.paper].short)} (${citationYear(PAPERS[m.paper])}) · Results and rules →</a>
+    ${m.id==='poly'?'<p><a href="#theory/polycontrol/5">See all three control values in a rewrite rule (d = 3) →</a></p>':''}
     ${m.id==='feng'&&mode==='complete'?'<p><a href="#papers/fengrefined">Theorem 1 of Feng, Xiong and Li</a> proves that the original Rule 8 can replace Rule 5.</p>':''}
     <div class="refs">${source}${s?'<a href="#set/'+s.id+'">'+RULES[s.id].length+' rules</a>':''}${listed?'<a href="#open/'+question+'">Open problem</a>':''}</div>
     ${s||detailSource||evidence?`<details class="record-more"><summary>Sources and proof details</summary>
@@ -88,6 +89,7 @@ function mapInfo(m,w,mode) {
 }
 function mapPage(id,width) {
   const params=hashParams();
+  if(params.get('syntax')==='Control constructor')params.set('syntax','Controlled circuits');
   let selected=id||'ct', w=mapChoices.includes(+width)?+width:2, mode=params.get('claim')==='minimal'?'minimal':'complete';
   const filters=Object.keys(mapFields).map(k=>selectField(k,mapFields[k],[...new Set(LANDSCAPE.map(m=>m[k]))],params.get(k))).join('');
   const filtered=Object.keys(mapFields).some(k=>params.has(k));
@@ -109,7 +111,10 @@ function mapPage(id,width) {
       'A minimal set of rules loses completeness if you remove any one of them.';
     const activeFilters=fields.filter(f=>f.value).length;
     $('.filter-options summary').textContent=activeFilters?'Filters ('+activeFilters+')':'Filters';
-    const rows=LANDSCAPE.filter(m=>fields.every(field=>!field.value||field.value===m[field.name]));
+    const rows=LANDSCAPE.filter(m=>fields.every(({name,value})=>{
+      if(!value||m[name]===value)return true;
+      return name==='dim'&&coversDimension(m.dim==='All finite d ≥ 2'?'Finite qudits':m.dim,value);
+    }));
     const active=rows.find(m=>m.id===selected)||rows[0];
     if(active)selected=active.id;
     el.querySelectorAll('[data-claim]').forEach(b=>b.setAttribute('aria-pressed',mode===b.dataset.claim));

@@ -36,18 +36,15 @@
   const bases = panel('controlbases');
   bases(1, 1, 'H0', '#exp(−iπ/4) A@0 B@0 A@0');
   bases(2, 2, 'f@01 X0', 'X0 :f@01', target);
-  bases(3, 2, '&Cₖ(f)@01 T@0', 'T@0 &C[k+1](f)@01', 'Take one target. The top wire tests the indicated level modulo d. T denotes the cyclic shift.');
+  bases(3, 2, 'C[k]f@01 T@0', 'T@0 C[k+1]f@01', 'The top wire tests k before the cyclic shift T, or k + 1 modulo d after it.');
 
-  // A rectangular box on several qudits denotes the whole operation.
-  // Reserve open and closed control markers for tests of 0 and 1.
   const poly = panel('polycontrol');
-  const dots = 'An open dot tests level 0 and a filled dot tests level 1.';
-  const twoLevels = 'Shown at d = 2. ' + dots;
-  poly(1, 3, 'W01 &Cₐ(Cᵦ(f))@012', '&Cᵦ(Cₐ(f))@012 W01', 'The upper two wires control f on the third wire.');
-  poly(2, 2, ':g@01 f@01', 'f@01 :g@01', 'Take a = 1 and b = 0 with one target. ' + dots);
-  poly(3, 2, ':f@01 f@01', 'f@1', twoLevels + ' The target has one wire.');
+  const phase = 'P[j](θ) multiplies level j by exp(iθ) and fixes the other levels.';
+  poly(1, 3, 'W01 C[a,b]f@012', 'C[b,a]f@012 W01', 'Both labelled controls must match for f to act on the third wire.');
+  poly(2, 2, 'C[b]g@01 C[a]f@01', 'C[a]f@01 C[b]g@01', 'The top wire selects f at level a and g at level b, with a ≠ b.');
+  poly(3, 2, 'C[0]f@01 C[1]f@01 C[2]f@01', 'f@1', 'Shown on a qutrit. Every level selects f, so the control can be removed.');
   poly(4, 1, 'P₀(θ)@0 P₁(θ)@0 P₂(θ)@0', '#s(θ)', 'Shown on a qutrit. Each of the three basis states receives the same phase.');
-  poly(5, 2, '&C₀(Hᵢⱼ)@01 &C₁(Hᵢⱼ)@01 &C₂(Hᵢⱼ)@01', 'Hᵢⱼ@1', 'Shown at d = 3. The first wire selects the branch.');
+  poly(5, 2, 'C[0]Hᵢⱼ@01 C[1]Hᵢⱼ@01 C[2]Hᵢⱼ@01', 'Hᵢⱼ@1', 'Shown on a qutrit. The first wire selects the branch.');
   poly(6, 1, 'Hₖₗ@0 Hᵢⱼ@0', 'Hᵢⱼ@0 Hₖₗ@0');
   poly(7, 1, 'Pₖ(θ)@0 Hᵢⱼ@0', 'Hᵢⱼ@0 Pₖ(θ)@0');
   poly(8, 0, '#s(α) #s(β)', '#s(α+β)');
@@ -56,18 +53,18 @@
   poly(11, 1, 'Hᵢ,ᵢ₊₁@0 Hᵢ,ᵢ₊₁@0', '');
   poly(12, 1, 'Hᵢⱼ@0 Pⱼ(α₀)@0 Hᵢⱼ@0 Pⱼ(α₂)@0 Hᵢⱼ@0', 'Pⱼ(β₀)@0 Hᵢⱼ@0 Pᵢ(β₁)@0 Pⱼ(β₂)@0 Hᵢⱼ@0 Pⱼ(β₃)@0');
   poly(13, 1, 'Rᵣₛ(γ₁)@0 Rₛₜ(γ₂)@0 Rᵣₛ(γ₃)@0', 'Rₛₜ(δ₁)@0 Rᵣₛ(δ₂)@0 Rₛₜ(δ₃)@0');
-  poly(14, 2, 'oX01 CX10 oX01', 'oX10 CX01 oX10', 'Take a = c = 0 and b = e = 1. ' + twoLevels);
-  poly(15, 2, 'oX01 oX10 oX01', 'W01', twoLevels);
-  poly(16, 2, '&D(k,m,π)@01 Hᵢⱼ@0', 'Hᵢⱼ@0 &D(k,m,π)@01');
+  poly(14, 2, 'C[c]X(a,b)@01 C[b]X(c,e)@10 C[c]X(a,b)@01', 'C[a]X(c,e)@10 C[e]X(a,b)@01 C[a]X(c,e)@10', 'X(u,v) swaps levels u and v on the target wire.');
+  poly(15, 2, 'C[0]X₀₁@01 C[0]X₀₁@10 C[0]X₀₁@01', 'W01', 'Shown at d = 2. X₀₁ swaps levels 0 and 1.');
+  poly(16, 2, 'C[k]P[m](π)@01 Hᵢⱼ@0', 'Hᵢⱼ@0 C[k]P[m](π)@01', phase);
   poly(17, 1, 'Pₖ(α)@0 Pℓ(β)@0', 'Pℓ(β)@0 Pₖ(α)@0');
-  poly(18, 2, '&D(k,m,π)@01 Pℓ(β)@0', 'Pℓ(β)@0 &D(k,m,π)@01');
-  poly(19, 3, 'Pₘ(π)@01 :Pₕ(π)@02', ':Pₕ(π)@02 Pₘ(π)@01', 'Take k = 1 and ℓ = 0. ' + dots);
-  poly(20, 3, '&D(k,m,p,π)@012 &Cℓ(Hᵢⱼ)@01', '&Cℓ(Hᵢⱼ)@01 &D(k,m,p,π)@012');
-  poly(21, 2, '&Cℓ(H(g,h))@01 &Cₖ(Hᵢⱼ)@01', '&Cₖ(Hᵢⱼ)@01 &Cℓ(H(g,h))@01');
-  poly(22, 2, '&D(k,m,α)@01 &Cℓ(Hᵢⱼ)@01', '&Cℓ(Hᵢⱼ)@01 &D(k,m,α)@01');
-  poly(23, 2, '&D(k,m,π)@01 &D(ℓ,h,π)@01', '&D(ℓ,h,π)@01 &D(k,m,π)@01');
-  poly(24, 2, 'W01 &D(a,b,α)@01', '&D(b,a,α)@01 W01');
-  poly(25, 3, 'W01 &D(a,b,c,π)@012', '&D(b,a,c,π)@012 W01');
+  poly(18, 2, 'C[k]P[m](π)@01 Pℓ(β)@0', 'Pℓ(β)@0 C[k]P[m](π)@01', phase);
+  poly(19, 3, 'C[k]P[m](π)@01 C[ℓ]P[h](π)@02', 'C[ℓ]P[h](π)@02 C[k]P[m](π)@01', phase);
+  poly(20, 3, 'C[k,m]P[p](π)@012 C[ℓ]Hᵢⱼ@01', 'C[ℓ]Hᵢⱼ@01 C[k,m]P[p](π)@012', phase);
+  poly(21, 2, 'C[ℓ]H(g,h)@01 C[k]Hᵢⱼ@01', 'C[k]Hᵢⱼ@01 C[ℓ]H(g,h)@01');
+  poly(22, 2, 'C[k]P[m](α)@01 C[ℓ]Hᵢⱼ@01', 'C[ℓ]Hᵢⱼ@01 C[k]P[m](α)@01', phase);
+  poly(23, 2, 'C[k]P[m](π)@01 C[ℓ]P[h](π)@01', 'C[ℓ]P[h](π)@01 C[k]P[m](π)@01', phase);
+  poly(24, 2, 'W01 C[a]P[b](α)@01', 'C[b]P[a](α)@01 W01', phase);
+  poly(25, 3, 'W01 C[a,b]P[c](π)@012', 'C[b,a]P[c](π)@012 W01', phase);
 
   // HQC treats a product as a single operation. Only use ordinary control
   // markers for the cases where the product really has that interpretation.
