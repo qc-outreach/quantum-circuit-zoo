@@ -61,6 +61,8 @@ p:has(> .pv-mark.pv-small){text-wrap:pretty}
 .pv-dialog h3{margin:0;font-size:1.04rem;line-height:1.45}
 .pv-dialog p{font-size:.95rem;line-height:1.5;margin:6px 0 0;color:var(--body)}
 .pv-status{font-size:.96rem;font-weight:640}
+.reading .pv-guide-title{margin-top:1.35rem;font-size:1.08rem;line-height:1.4}
+.pv-guide-title+.pv-guide{margin-top:.65rem}
 .pv-guide{
   display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:baseline;
   gap:.55rem 1.15rem;border:0;padding:0;margin:1rem 0 0;line-height:1.5

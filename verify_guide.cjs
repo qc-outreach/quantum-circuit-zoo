@@ -714,6 +714,8 @@ assert(overview.includes('What if we go from qubits to qutrits to qudits?'));
 assert(about.includes('href="#map">Circuit width</a>'));
 assert(about.includes('href="#map/matrix">Matrix presentations</a>')&&about.includes('dimension <var>n</var> refers to <var>n</var> × <var>n</var> matrices.'));
 assert(!about.includes('A two-qubit unitary acts on two wires'));
+assert(about.includes('<h2>Terminology and notation</h2>'));
+assert(about.split('<dl class="pv-guide">')[0].trimEnd().endsWith('<h3 class="pv-guide-title">Verification status</h3>'));
 const key=about.split('<dl class="pv-guide">')[1].split('</dl>')[0];
 for(const label of ['Unverified','Machine verified','Human reviewed']){
   assert(key.includes('</svg>'+label+'</dt><dd>'),label);
@@ -741,7 +743,8 @@ assert.deepEqual([...keepers.matchAll(/<img class="keeper-photo" src="([^"]+)"/g
   ['xiaoning-bian.svg','sarah-meng-li.svg','john-van-de-wetering.svg']);
 assert.equal(keepers.split('class="keeper-affiliation"').length-1,3);
 assert.doesNotMatch(about,/diagram count|examples and derived equations|counts three times|one instance of a general rule/i);
-assert(about.includes('Reading a circuit diagram')&&about.includes('Read circuits from left to right.'));
+assert(about.includes('<summary>Circuit diagram conventions</summary>')&&about.includes('Read circuits from left to right.'));
+assert(about.includes('<summary>Sources and acknowledgements</summary>'));
 const setsPage=navigate('#sets');
 assert(setsPage.includes('href="#rules/all">← Circuit rules</a><h1>Rule sets</h1>'));
 assert.doesNotMatch(setsPage,/Browse all diagrams|Circuit rules →/);
