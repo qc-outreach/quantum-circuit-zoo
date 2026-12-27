@@ -140,8 +140,8 @@ const ruleOccurrences=(()=>{
       const paper=PAPERS[s.topic?sourceForLaw(s.topic,s.topic.rules[key-1]):s.rulePaper||s.paper];
       const ref=s.topic?s.topic.rules[key-1][4]:'Rule '+key;
       const paired=['integralBase','integral','tofhad'].includes(id);
-      const repair=!paired?'':key==='rK'?' · restored by Bian, Li et al. (2026), §5.1':
-        [33,97,100].includes(Number(key))?' · corrected by Bian, Li et al. (2026), Table 2':'';
+      const repair=!paired?'':key==='rK'?' · restored by '+PAPERS.equa.short+' (2026), §5.1':
+        [33,97,100].includes(Number(key))?' · corrected by '+PAPERS.equa.short+' (2026), Table 2':'';
       const variant=r[1].match(/ · (QC′?)$/);
       const name=variant?names[id].replace('QC / QC′',variant[1]):names[id];
       const description=name+' · '+paper.short+' ('+citationYear(paper)+') · '+ref+repair;
