@@ -82,11 +82,11 @@ for(const [family,rows] of grouped){
 // Dimension describes an individual wire. Cover each specialisation, while
 // counting each record only once when dimensions are unrestricted.
 const dimension=value=>{$('#nf-dim').value=value;$('#nf-dim').onchange()};
-const nonBinary='qutrit qutrit-t qudit qudit-t pbs triangle photon rectangular bloch'.split(' ');
+const nonBinary='qutrit qutrit-t qudit symplectic qudit-t pbs triangle photon rectangular bloch'.split(' ');
 const settings={
   qubit:forms.filter(f=>!nonBinary.includes(f.id)).map(f=>f.id),
-  qutrit:['qutrit','qutrit-t','qudit','phase-affine','hierarchy','qif'],
-  qudit:['qudit','qudit-t','phase-affine','hierarchy','qif'],
+  qutrit:['qutrit','qutrit-t','qudit','phase-affine','hierarchy','qif','alt-n','sym-n','symplectic'],
+  qudit:['qudit','qudit-t','phase-affine','hierarchy','qif','alt-n','sym-n','symplectic'],
   optical:['pbs','triangle','photon','rectangular','bloch']
 };
 assert.match(el.innerHTML,/aria-label="Dimension" id="nf-dim"/);
@@ -101,9 +101,9 @@ for(const [key,expected] of Object.entries(settings)){
   assert.equal(list.innerHTML.split('data-proof-kind="normal"').length-1,ids().length);
 }
 show('#normal-forms?dim=qutrit&purpose=completeness');
-assert.deepEqual(ids().sort(),['phase-affine','qudit','qutrit']);
+assert.deepEqual(ids().sort(),['alt-n','phase-affine','qudit','qutrit','sym-n','symplectic']);
 choose('qudit-clifford');query('symplectic');show(location.hash);
-assert.deepEqual(ids(),['qudit']);
+assert.deepEqual(ids().sort(),['qudit','symplectic']);
 $('#nf-clear').onclick();
 assert.equal($('#nf-dim').value,'');assert.equal(location.hash,'#normal-forms');
 assert.equal(list.innerHTML,all);
@@ -112,28 +112,31 @@ list.onclick({target:{closest:s=>s==='[data-nf-reset]'}});
 assert.equal(list.innerHTML,all);
 show('#normal-forms?dim=constructor');assert.equal(location.hash,'#normal-forms');
 purpose('optimisation');
-assert.doesNotMatch(list.innerHTML,/data-proof-kind|<div>Verification<[/]div>/);
-const normalStates={qubit:'machine',real:'machine','real-one':'machine',qutrit:'machine',
-  qudit:'machine',stairs:'human',clausal:'machine'};
+assert(list.innerHTML.includes('data-proof-id="ma" data-proof-kind="normal"'));
+assert.equal(all.split(proofStatus.legend('Formal checks')).length,2);
+const normalStates={qubit:'human',real:'machine','real-one':'machine',qutrit:'machine',
+  qudit:'human',symplectic:'human',stairs:'human',clausal:'machine',ma:'human',
+  'alt-n':'human','sym-n':'human',affine:'human',dihedral:'human'};
 for(const entry of all.split('<article ').slice(1)){
   const row=entry.split('</article>')[0],id=row.match(/data-form="([^"]+)"/)[1];
-  const checked=formById(id).category==='completeness';
-  assert.equal(row.split('data-proof-id=').length-1,Number(checked),id);
-  if(!checked)continue;
+  assert.equal(row.split('data-proof-id=').length-1,1,id);
   const state=normalStates[id]||'none';
-  assert(row.includes('class="pv-mark pv-'+state+'"'),id);
+  assert(row.includes('class="pv-mark pv-'+state+' pv-small"'),id);
+  assert(row.split('data-proof-kind="normal"')[1].split('</button>')[0].endsWith('</svg>'),id);
   assert(row.includes('data-proof-id="'+id+'" data-proof-kind="normal"'),id);
   assert(!row.split('class="nf-refs"')[1].includes('data-proof-id'),id);
   const proof=proofStatus.details(id,'normal',0);
   assert(proof.includes('Normal form verification')&&proof.includes(esc(formById(id).name)),id);
-  assert.equal(proof.includes('Author review'),state==='human',id);
-  if(state!=='none')assert(proof.includes('/EquaCert/blob/'),id);
+  assert.equal(proof.includes('Author review'),id==='stairs',id);
+  assert.equal(proof.includes('collaborator confirmed'),state==='human'&&id!=='stairs',id);
+  assert.equal(proof.includes('no public proof link'),id==='ma',id);
+  if(state!=='none'&&id!=='ma')assert(proof.includes('/EquaCert/blob/'),id);
   if(state==='machine')assert(proof.includes('pv-status pv-machine'),id);
   if(id==='clausal')assert(proof.includes('ClausalForm.agda#L76')&&!proof.includes('CNOT/Sound.agda'));
 }
 show();
 // Browse by the guarantees of this form, independently of its purposes.
-const uniqueIds='qubit real real-one qutrit qudit affine stairs mixed poly dihedral dyadic phase-affine euler pbs triangle photon ma qutrit-t cyclotomic cs-two sample pzx graph alternating hierarchy'.split(' ');
+const uniqueIds='qubit real real-one qutrit qudit symplectic alt-n sym-n affine stairs mixed poly dihedral dyadic phase-affine euler pbs triangle photon ma qutrit-t cyclotomic cs-two sample pzx graph alternating hierarchy'.split(' ');
 const optimalIds='ma qutrit-t cyclotomic cs-two v-count global-four cx-classes parity-network t-count parity-layers t-depth internal-h three-cx matchgate'.split(' ');
 const boundIds='bruhat gs-lc shallow linear rectangular tableau genpzx qudit-t bloch sample global-four cx-classes three-cx matchgate'.split(' ').sort();
 const blankIds='clausal pauli-standard cs-three channel instrument fermion kak shannon qif'.split(' ');
@@ -165,8 +168,8 @@ show(location.hash);assert.deepEqual(ids(),['ma']);
 $('#nf-clear').onclick();
 assert.equal(list.innerHTML,all);assert.equal(location.hash,'#normal-forms');
 show('#normal-forms?dim=qutrit&purpose=completeness&guarantee=uniqueness');
-assert.deepEqual(ids().sort(),['phase-affine','qudit','qutrit']);
-assert.equal(list.innerHTML.split('data-proof-kind="normal"').length-1,3);
+assert.deepEqual(ids().sort(),['alt-n','phase-affine','qudit','qutrit','sym-n','symplectic']);
+assert.equal(list.innerHTML.split('data-proof-kind="normal"').length-1,6);
 $('#nf-clear').onclick();
 query('Resource bounds');assert.deepEqual(ids().sort(),boundIds);
 query('Optimality');assert.deepEqual(ids().sort(),optimalIds);
@@ -355,7 +358,7 @@ for(const f of forms){
   const url='#normal-forms/'+f.category+'/'+f.id;
   location.hash=url;normalForms.render(f.category,f.id);
   assert.equal(list.innerHTML.split('<article ').length-1,1);
-  assert.equal(list.innerHTML.includes('data-proof-kind="normal"'),f.category==='completeness',f.id);
+  assert.equal(list.innerHTML.includes('data-proof-kind="normal"'),true,f.id);
   const views=f.variants?.map(v=>({...f,...v}))||[f];
   for(const view of views)assert(list.innerHTML.includes(normalCircuit(view)));
   assert(list.innerHTML.includes(esc(f.guarantee)));
@@ -380,7 +383,7 @@ for(const f of forms){
   }
   list.onclick({target:{closest:s=>s==='button[data-form]'?{dataset:{form:f.id}}:null}});
   assert($('.nf-detail').open&&$('.nf-detail').innerHTML.includes(url));
-  assert.equal($('.nf-detail').innerHTML.includes('data-proof-kind="normal"'),f.category==='completeness',f.id);
+  assert.equal($('.nf-detail').innerHTML.includes('data-proof-kind="normal"'),true,f.id);
   checkRelated(f,$('.nf-detail').innerHTML);
   assert($('.nf-detail').innerHTML.includes(esc(f.legend))&&$('.nf-detail').innerHTML.includes(esc(f.purpose)));
   for(const view of views)assert($('.nf-detail').innerHTML.includes(normalCircuit(view,true)));

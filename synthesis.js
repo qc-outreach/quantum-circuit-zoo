@@ -4,6 +4,7 @@ const synthesisData=(()=>{
   const families=[
     ['clifford','Clifford','Qubits use H, S and CX. For qudits the Pauli operators and arithmetic depend on the local dimension.'],
     ['clifford-t','Clifford+T','Qubit T = diag(1, ζ₈). The exact synthesis ring is ℤ[1/√2, i].'],
+    ['clifford-cs','Clifford+CS','Two-qubit Clifford gates and controlled S, with CS = diag(1,1,1,i).'],
     ['clifford-v','Clifford+V','V gates are (I ± 2iP)/√5 for P = X, Y, Z. Cliffords are free in the V-count.'],
     ['cyclotomic','Clifford-cyclotomic','On qubits P<sub>m</sub> = diag(1, ζ<sub>m</sub>) and R<sub>m</sub> = ℤ[1/2, ζ<sub>m</sub>]. On qudits the linear phase multiplies |x⟩ by ζ<sub>m</sub><sup>x</sup>. For standard qubit and qutrit T the orders are 8 and 9 respectively, up to Clifford factors.'],
     ['toffoli-hadamard','Toffoli–Hadamard','The real gate library uses X, CX, CCX and H. All four matrices are real.'],
@@ -16,7 +17,7 @@ const synthesisData=(()=>{
   const dimensions={all:'All dimensions',qubit:'Qubits',qutrit:'Qutrits',qudit:'Qudits'};
   const anyDimension=['qubit','qutrit','qudit'];
   const defaults={
-    'clifford':['qubit'],'clifford-t':['qubit'],'clifford-v':['qubit'],'cyclotomic':['qubit'],
+    'clifford':['qubit'],'clifford-t':['qubit'],'clifford-cs':['qubit'],'clifford-v':['qubit'],'cyclotomic':['qubit'],
     'toffoli-hadamard':['qubit'],'cnot-dihedral':['qubit'],'qutrit-t':['qutrit'],'qudit-t':['qudit'],
     'qudit-shift':['qutrit','qudit'],'qutrit-r':['qutrit'],
     'reversible':['qubit'],'local':['qubit'],'qudit-local':anyDimension,'adaptive':['qubit'],'access':['qubit']
@@ -40,6 +41,12 @@ const synthesisData=(()=>{
       [["n qubits · ring entries",{"problem":"$n$-qubit unitary with entries in $ℤ[1/√2,i]$","method":"Column reduction","cost":"$O(3^{2ⁿ}nκ)$ total gates","time":"$poly(2ⁿ,3^{2ⁿ}nκ)$","ancillas":"≤ 1 clean","order":3,"key":"$(√2)^κ$ = common denominator of $U$","term":"matrix"},{wires:'n',also:['cyclotomic']}],'n qubits','One clean qubit suffices at every circuit width.','Eliminate the columns of $U$ one at a time. The entry condition is necessary and sufficient for exact synthesis. Choose an integer $κ≥1$ so that every entry of $(√2)^κ U$ lies in $ℤ[√2,i]$.',['1212.0506',7,'Thm 1 & §7'],['liTwoQubit',null,'Table I · time estimate']],
       [["n qubits · no ancillas",{"problem":"$n$-qubit unitary","method":"Exact matrix equality","cost":"Entries in $ℤ[1/√2,i]$ and a determinant constraint depending on $n$.","ancillas":"0","type":"test","order":11},{wires:'n',also:['cyclotomic']}],'No ancillas','Once the entries pass the test, only the determinant remains.','For one, two or three qubits the determinant must be an eighth, fourth or second root of unity, respectively. From four qubits onwards it must equal 1. Together these conditions give exact equality, including phase.',['1212.0506',6,'Cor. 2']],
       [["Minimum T-count · up to phase",{"problem":"$n$-qubit unitary","method":"Meet-in-the-middle · up to phase","cost":"$t$ T gates · optimal","time":"$O(2^{nt}poly(t,2ⁿ))$","ancillas":"0","order":5,"key":"$t$ = fewest T gates without ancillas","term":"tcount"},{wires:'n',also:['cyclotomic']}],'n qubits','This search certifies the smallest possible number of T gates.','For a reachable target up to phase, try successive T budgets $m$. The search groups candidates that differ by a Clifford. Testing one budget takes $O(2^{nm}poly(m,2ⁿ))$ time and space under unit-cost arithmetic.',['1308.4134',10,'§5, Thm 2']]
+    ],
+    'clifford-cs':[
+      [['Minimum CS-count',{problem:'Minimise CS gates',method:'2-qubit Clifford+CS unitary',cost:'$k$ CS gates · optimal',key:'$k$ = fewest CS gates for this target',time:'$O(k)$ arithmetic operations',ancillas:'0'},{wires:'2',proof:'cs-two'}],
+        '2 qubits','Each step removes one CS gate. The remaining Clifford costs no CS gates.',
+        'For a representable target, form its six-dimensional rotation matrix $R$. The minimum CS-count is the smallest integer $k≥0$ for which $(√2)^k R$ has integer entries.',
+        ['2001.05997',11,'Thm. 4.15']]
     ],
     'clifford-v':[
       [["One qubit · exact V-count",{"problem":"1-qubit unitary","method":"Clifford+V · exact matrix","cost":"$k$ V gates · optimal","ancillas":"0","key":"$k$ = least exponent of $√5$ in the denominator","time":"$O(k)$ arithmetic operations"},{wires:'1'}],'1 qubit','The denominators of the matrix entries tell you exactly how many V gates you need.','Allow the Clifford phase $e^{iπ/4}$. Exact synthesis requires a fourth root of unity as the determinant and integer real and imaginary parts for all entries of $(√5)^k(√2)^ℓ U$, for some $k≥0$ and $ℓ=0,1,2$. These tests suffice. The smallest such $k$ gives the minimum V-count.',['1409.4355',6,'Eq. (1) & Prop. 7']]
@@ -316,7 +323,7 @@ const synthesisData=(()=>{
   for(const [slug,,description] of families){
     for(const [mode,groups] of Object.entries(modes)){
       for(const row of groups[slug]||[]){
-        const [[nameOfCase,comparison,{dims=defaults[slug],also=[],wires,note}={}],scope,condition,result,...refs]=row;
+        const [[nameOfCase,comparison,{dims=defaults[slug],also=[],wires,note,proof}={}],scope,condition,result,...refs]=row;
         const kind=kinds.get(row)||'unitary';
         const gates=new Map([[slug,dims]]);
         for(const tag of also){
@@ -326,7 +333,9 @@ const synthesisData=(()=>{
           gates.set(s,ds);
         }
         const label=typeof comparison==='string'?{problem:nameOfCase,cost:comparison,type:'test'}:comparison;
-        const entry={mode,kind,row,dims,wires,label,description,primary:slug,families:gates,id:entries.length};
+        // Explicit proof keys belong to a result, independent of filters or row order.
+        const claim=proof||[mode,slug,kind,refs[0][0],nameOfCase.replace(/<[^>]*>/g,'')].join('-').replace(/\s+/g,'-');
+        const entry={mode,kind,row,dims,wires,label,description,primary:slug,families:gates,id:entries.length,claim};
         entries.push(entry);
         const terms=[nameOfCase,...[label.problem,label.method,label.cost,label.time,label.ancillas,label.key]
           .filter(Boolean).map(s=>s.replace(/[$~{}]/g,' ')),scope,...[condition,resultText(result)].map(s=>s.replace(/[$~{}]/g,''))];
@@ -555,8 +564,11 @@ const synthesisData=(()=>{
             count.includes('catalyst')?'Catalyst restored':'';
           return `<td class="sy-ancillas" data-label="Ancillas"><div>${value}${note?'<small>'+synthesisGuide.line(note)+'</small>':''}</div>${workspaceHeader(true)}</td>`;
         }
-        const text=key==='cost'?explainTerms(cell)+parameterKey(label):cell;
-        return `<td class="sy-${key}" data-label="${title}"><div>${text}</div></td>`;
+        if(key==='cost'){
+          const check=proofStatus.mark(item.claim,'synthesis',0,true,family+' · '+label.problem.replace(/[$~{}]/g,' '));
+          return `<td class="sy-cost" data-label="${title}"><div class="sy-claim"><span>${explainTerms(cell)}${parameterKey(label)}</span>${check}</div></td>`;
+        }
+        return `<td class="sy-${key}" data-label="${title}"><div>${cell}</div></td>`;
       }).join('');
       return `<tbody class="sy-row"><tr>${cells}</tr>
         <tr id="sy-more-${id}" hidden><td colspan="${columns.length}" data-target="${item.kind}">${explainTerms(detailHTML(item))}</td></tr></tbody>`;
@@ -729,8 +741,8 @@ const synthesisData=(()=>{
           ${constraint('zero','No ancillas<small>Output wires don’t count.</small>',noExtra,results(mode,target,chosen,dim,timed,true).length)}
           ${constraint('timed','Classical time bound<small>— means no bound listed.</small>',timed,results(mode,target,chosen,dim,true,noExtra).length)}
         </fieldset>
-        ${groups('Gate sets',families.slice(0,8))}
-        ${groups('Other models',families.slice(8))}`;
+        ${groups('Gate sets',families.slice(0,9))}
+        ${groups('Other models',families.slice(9))}`;
       const count=chosen.size+Number(size!=='all')+Number(target!=='all')+Number(dim!=='all')+Number(timed)+Number(noExtra);
       const overlap=chosen.size>1&&rows.some(r=>r.gates.filter(s=>chosen.has(s)).length>1);
       const summary=`<span>${rows.length} ${rows.length===1?'result':'results'}${overlap?' · Shared results counted once':''}</span>${limited?'<a href="#synthesis">Reset</a>':''}`;
@@ -778,6 +790,7 @@ const synthesisData=(()=>{
             <div id="sy-options">${initial.options}</div>
           </aside>
           <div class="sy-results">
+            ${proofStatus.legend('Formal checks')}
             <div id="sy-list">${initial.list}</div>
             <div class="sy-links">
               <a href="#open?topic=Synthesis">Open problems in synthesis →</a>

@@ -16,7 +16,7 @@ const normalForms=(()=>{
   proof('selinger','qubit','Clifford with adjacent CZ','Prop. 5.5',8);
   proof('stabilizer','real','Real Clifford with adjacent CZ','Prop. 4.15',7);
   proof('li','qutrit','Qutrit Clifford with CZ','Prop. 4.3',14);
-  proof('prime','qudit','Odd-prime Clifford','Abstract',1,'modulo Paulis');
+  proof('prime','symplectic qudit','Odd-prime Clifford','Props. 3.8 & 3.13',19,'symplectic part modulo Paulis, Clifford up to phase');
   proof('realch','real-one','Real Clifford+CH','Lemma 7.1',9,'one-qubit case');
   proof('lafontAffine','affine','Affine permutations','Fig. 41',29);
   proof('acr','dihedral affine','CNOT-dihedral','Prop. 6.4',11);
@@ -77,7 +77,7 @@ const normalForms=(()=>{
   // Recursive means a smaller register, not just another syllable of a word.
   const constructions={
     recursive:['Recursive','Repeat the construction on fewer wires or modes.',
-      'qubit real qutrit qudit affine shannon triangle matchgate'],
+      'qubit real qutrit qudit symplectic sym-n alt-n affine shannon triangle matchgate'],
     stages:['Fixed stages','The number of main stages is fixed. Each stage can contain many gates.',
       'euler pbs photon bruhat gs-lc shallow global-four cx-classes linear three-cx tableau sample genpzx pzx graph channel instrument hierarchy fermion kak bloch phase-affine'],
     sequences:['Gate sequences','Build a word from successive gates or short blocks.',
@@ -117,16 +117,16 @@ const normalForms=(()=>{
     optical:'pbs triangle photon rectangular bloch'
   };
   const dimensionsById=new Map([
-    ['qudit',['qutrit','qudit']], // Odd primes include 3.
+    // Wire permutations are independent of the local dimension.
+    ['sym-n',allFinite],['alt-n',allFinite],
+    ['symplectic',['qutrit','qudit']],['qudit',['qutrit','qudit']], // Odd primes include 3.
     ['phase-affine',allFinite],['hierarchy',allFinite],['qif',allFinite]
   ]);
   for(const [key,ids] of Object.entries(settings)){
     for(const id of ids.split(' '))dimensionsById.set(id,[key]);
   }
-  const usesCompleteness=f=>purposes.get(f).includes('completeness');
-  function verification(f){
-    return usesCompleteness(f)?
-      '<p class="nf-verify"><b>Verification</b>'+proofStatus.mark(f.id,'normal')+'</p>':'';
+  function verification(f,compact=true){
+    return '<p class="nf-verify"><b>Verification</b>'+proofStatus.mark(f.id,'normal',0,compact)+'</p>';
   }
 
   // Summarise the primary result only. A use, a conjecture or a related
@@ -147,7 +147,10 @@ const normalForms=(()=>{
     real:claim('Exact operator, including the sign ±1.','uniqueness'),
     'real-one':claim('One word per operator, including its sign.','uniqueness'),
     qutrit:claim('Phase exponent taken modulo 6.','uniqueness'),
-    qudit:claim('Symplectic part modulo Paulis. With Pauli corrections, up to phase.','uniqueness'),
+    symplectic:claim('One circuit per symplectic matrix.','uniqueness'),
+    qudit:claim('Up to global phase.','uniqueness'),
+    'sym-n':claim('All permutations of N wires.','uniqueness'),
+    'alt-n':claim('Even permutations of N wires.','uniqueness'),
     affine:claim('One circuit per invertible affine map.','uniqueness'),
     stairs:claim('One circuit per even permutation.','uniqueness'),
     mixed:claim('For a fixed Hamiltonian path.','uniqueness'),
@@ -227,7 +230,7 @@ const normalForms=(()=>{
       return '<a href="'+href+'">'+(primary?'Normal form':'Related result')+' · '+esc(f.name)+'</a>';
     }).join('');
   }
-  const heading=showVerification=>`<div class="nf-head nf-grid" aria-hidden="true"><div>Normal form</div><div>Purpose</div><div>Guarantees</div>${showVerification?'<div>Verification</div>':''}<div>Reference</div></div>`;
+  const heading=`<div class="nf-head nf-grid" aria-hidden="true"><div>Normal form</div><div>Purpose</div><div>Guarantees</div><div class="nf-verification-head">Verification</div><div>Reference</div></div>`;
   const correction=f=>normalData.corrections[f.id]
     ?sourceDisclosure('nf-'+f.id,normalData.corrections[f.id]):'';
   function sources(f){
@@ -285,7 +288,7 @@ const normalForms=(()=>{
   }
   function draw(hits,expanded,single=false){
     if(!hits.size)return '<p class="nf-empty">No matches. <button data-nf-reset>Clear filters</button></p>';
-    let markup=heading([...hits].some(usesCompleteness));
+    let markup=proofStatus.legend('Formal checks')+heading;
     for(const [name,group] of families){
       const rows=group.filter(f=>hits.has(f));
       if(rows.length)markup+=`<section class="nf-group"><h2>${esc(name)}</h2>${rows.map(f=>row(f,single,expanded.has(f))).join('')}</section>`;
@@ -469,7 +472,7 @@ const normalForms=(()=>{
         <figure>${diagram(f,true)}<figcaption>${esc(f.legend)}</figcaption></figure>
         <p><b>Construction</b>${esc(constructionLabel(f))}</p>
         <p><b>Purpose</b>${esc(f.purpose)}</p><p><b>${guarantees[f.id]?'Guarantees':'Result'}</b>${guarantee(f,true)}</p>
-        ${verification(f)}${usedIn(f)}
+        ${verification(f,false)}${usedIn(f)}
         ${more(f,button.closest?.('article')?.querySelector('.nf-reading')?.open)}${correction(f)}
         <div class="nf-modal-foot">${sources(f)}<a class="nf-perma" href="${permanent(f)}">Link to this form</a></div>`;
       zoom.querySelector('button').onclick=()=>zoom.close();

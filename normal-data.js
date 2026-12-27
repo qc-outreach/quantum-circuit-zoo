@@ -116,12 +116,29 @@ const normalData=(()=>{
     'Reduce qutrit Clifford equations one wire at a time.',
     'Unique with the phase exponent t taken modulo 6.',
     ['li','Fig. 11, Lem. 3.8 & Prop. 3.9',11]);
-  add('qudit','cliff','Qudit Clifford','n qudits · odd prime d','Symplectic normal form',3,
+  add('symplectic','cliff','Qudit Clifford','n qudits · odd prime d','Symplectic normal form',3,shrink,
+    'Each pair of L and M blocks fixes the images of one pair of Pauli generators, ignoring phases.',
+    'Represent the action of a Clifford on Pauli operators modulo phase.',
+    'Each symplectic matrix has exactly one such circuit. Cliffords differing by a Pauli have the same symplectic action.',
+    ['prime','Def. 3.2 & Prop. 3.8',19]);
+  add('qudit','cliff','Qudit Clifford','n qudits · odd prime d','Clifford form with Pauli correction',3,
     'L₃ M₃ N₂@12 Z(b₁)@1|Z(b₂)@2|Z(b₃)@3 X(a₁)@1|X(a₂)@2|X(a₃)@3',
-    'L and M denote W_Z and W_X. The symplectic part ends at N₂ here. Z then X supplies the Pauli correction. Exact equality also requires a scalar.',
-    'Lift symplectic relations to Clifford equations.',
-    'The symplectic part is unique modulo Paulis. Adding the Paulis fixes the operator up to phase.',
-    ['prime','Defs. 3.2, 3.12 & Props. 3.8, 3.13',19]);
+    'L₃, M₃ and N₂ give the symplectic part. The final Z and X powers supply the Pauli correction.',
+    'Recover the Clifford operator up to global phase.',
+    'Every Clifford operator has a unique representative up to global phase once the Pauli correction is included.',
+    ['prime','Def. 3.12 & Prop. 3.13',20]);
+  add('sym-n','reversible','Wire permutations','N wires · adjacent swaps','Sym(N) · Swap stairs',4,
+    'S₂@12 S₃@123 S₄',
+    'Each step Sₖ moves the new wire to its destination by adjacent swaps. It can be empty. Four wires are shown.',
+    'Decide when two swap circuits permute the wires in the same way.',
+    'Each permutation of N wires has a unique sequence of swap stairs.',
+    ['lafont','Thm. 1 & Lemma 1',3]);
+  add('alt-n','reversible','Wire permutations','N wires · adjacent 3-cycles','Alt(N) · Three-cycle stairs',4,
+    'A₃@123 A₄',
+    'Each step Aₖ uses consecutive 3-cycles and may repeat the last cycle to reach the final position. A step can be empty. Four wires are shown.',
+    'Compare circuits built from cyclic permutations of three adjacent wires.',
+    'Each even permutation of N wires has a unique sequence of three-cycle stairs.',
+    ['lafont','Thm. 4 & Lemma 6',8]);
   add('affine','reversible','Affine reversible','n bits','Lafont ladders',3,
     'L₁@1 L₂@12 L₃ Xᵃ@1|Xᵇ@2|Xᶜ@3',
     'CNOT and swap ladders grow by one wire. Final flips add the translation.',
