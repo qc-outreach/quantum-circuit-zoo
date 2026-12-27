@@ -13,7 +13,8 @@
 }
 .zoo-banner::before{
   content:"";position:absolute;inset:0 0 0 auto;z-index:-1;
-  width:min(80%,1250px);background:var(--view) center var(--horizon)/cover no-repeat;
+  width:min(80%,1250px);background-image:var(--view),var(--preview,none);
+  background-position:center var(--horizon);background-size:cover;background-repeat:no-repeat;
   mask-image:linear-gradient(95deg,transparent 4%,#0001 16%,#000 46%)
 }
 .zoo-banner .wrap,.nf-banner .wrap{
@@ -29,14 +30,15 @@
 }
 /* Bring the original sun and armillary into view on large displays. */
 @media(min-width:701px){
-  .nf .nf-banner{background-position:center,right 92%}
+  .nf .nf-banner{background-position:center,right 92%,right 92%}
   .zoo-banner .wrap p,.nf .nf-banner p{min-height:2.96em}
 }
 @media(min-width:1700px){
   .nf .nf-banner{position:relative;isolation:isolate;background:#fcf8ee}
   .nf .nf-banner::before{
     content:"";position:absolute;inset:0 0 0 auto;z-index:-1;width:min(77%,1710px);
-    background:url("family-valley.webp") right 92%/cover no-repeat;
+    background-image:url("family-valley.webp"),var(--preview,none);
+    background-repeat:no-repeat;background-position:right 92%;background-size:cover;
     mask-image:linear-gradient(95deg,transparent 4%,#000 55%)
   }
 }
@@ -87,9 +89,15 @@
   .nf .nf-banner{position:relative;isolation:isolate;background:#fcf8ee}
   .nf .nf-banner::before{
     content:"";position:absolute;inset:auto 0 0;height:145px;z-index:-1;
-    background:url("family-valley.webp") right bottom/max(100%,680px) auto no-repeat;
+    background-image:url("family-valley.webp"),var(--preview,none);
+    background-repeat:no-repeat;background-position:right bottom;background-size:max(100%,680px) auto;
     mask-image:linear-gradient(transparent,#000 44%)
   }
+}
+/* The low-resolution layer uses the same crop and sits behind opaque artwork. */
+@media screen{
+  .ff-scene picture,.zm picture{background-size:100% 100%;background-repeat:no-repeat}
+  .zoo-team h2{background-image:url("family-valley.webp"),var(--preview,none)}
 }
 @media print{
   .zoo-banner::before,.nf .nf-banner::before{display:none}

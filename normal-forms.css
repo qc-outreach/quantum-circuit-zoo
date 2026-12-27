@@ -7,7 +7,8 @@
 }
 .nf-banner{
   background:linear-gradient(95deg,#fcf8ee 1%,#fcf8eefc 23%,#fcf8eed4 36%,#fcf8ee00 67%),
-    url("family-valley.webp") right 83% / 77% auto no-repeat,#fcf8ee;
+    url("family-valley.webp") right 83% / 77% auto no-repeat,
+    var(--preview,none) right 83% / 77% auto no-repeat,#fcf8ee;
   border-bottom:1px solid #e6e2d6
 }
 .nf-banner .wrap{padding:clamp(28px,3vw,46px) 0}
@@ -156,7 +157,7 @@
   .nf-source small{display:inline;margin-left:.5em}
 }
 @media(max-width:740px){
-  .nf-banner{background-position:center,right 86%;background-size:auto,100% auto}
+  .nf-banner{background-position:center,right 86%,right 86%;background-size:auto,100% auto,100% auto}
   .nf-banner .wrap{padding:22px 0 30px}
   .nf-banner p{max-width:min(310px,74%);font-size:.94rem;margin-top:6px;text-wrap:pretty}
   .nf-picker label{padding:11px 12px}
