@@ -427,13 +427,11 @@ function aboutPage(){
       <ul role="list">${profiles}</ul>
     </section>
     <section><h2>Reading a result</h2>
-      <p><strong>Soundness</strong> means each rule preserves the operation. <strong>Completeness</strong> means the rules derive every valid equality in the specified circuit family.</p>
-      <p><strong>Minimality</strong> means no rule follows from the others. <strong>Minimum size</strong> is the smallest number of rules in any complete presentation with the same gates and conventions.</p>
+      <p><strong>Soundness.</strong> If the rules let us rewrite one circuit into another, the two circuits have the same semantics. <strong>Completeness.</strong> If two circuits in the family have the same semantics, the rules let us rewrite one into the other.</p>
+      <p><strong>Minimality</strong> means that no rule can be derived from the others. <strong>Minimum size</strong> is the smallest number of rules in a sound and complete rule set for the given gates and conventions.</p>
       <p><strong>Synthesis</strong> asks how to implement a target operation over a given gate set, exactly or to a specified precision, and what resources are required.</p>
-      <p><strong>A normal form</strong> specifies a standard structure for circuits in a given family. Uniqueness and optimality are additional guarantees.</p>
-      <p><strong><a href="#map">Circuit width</a></strong> counts wires. <strong><a href="#map/matrix">Matrix dimension</a></strong> counts the rows of a square matrix. A two-qubit unitary acts on two wires and has a 4 × 4 matrix.</p>
-      <p>A result at a given width depends on which gates, phases and auxiliary wires the proof allows.</p>
-      <p>Select the verification icon beside a result to see the exact claim and, where available, its formal proof.</p>
+      <p><strong>A normal form</strong> specifies a standard way to write circuits in a given family. Uniqueness and optimality are separate properties.</p>
+      <p><strong><a href="#map">Circuit width</a></strong> counts wires. In <strong><a href="#map/matrix">Matrix presentations</a></strong>, dimension <var>n</var> refers to <var>n</var> × <var>n</var> matrices.</p>
       ${proofStatus.aboutKey?.() ?? proofStatus.legend()}
     </section>
     <details class="study-more"><summary>Reading a circuit diagram</summary>
