@@ -89,9 +89,9 @@ A monomial unitary permutes basis vectors and assigns a phase to each. In this s
 
 | Presentation | One level | Two levels |
 | --- | --- | --- |
-| [$G(r,1,n)$ with one phase, §2](https://arxiv.org/pdf/1205.3459#page=4) | $t=(\zeta_r)_{[1]}$ | $s_j=X_{[j,j+1]}$ for $1\le j<n$ |
+| $G(r,1,n)$ with one phase, [§2](https://arxiv.org/pdf/1205.3459#page=4) | $t=(\zeta_r)_{[1]}$ | $s_j=X_{[j,j+1]}$ for $1\le j<n$ |
 | [Wreath product, §5.2](https://arxiv.org/pdf/2611.40581#page=15) | $D_{[a]}=(\zeta_r)_{[a]}$ for $0\le a<n$ | $s_j=X_{[j,j+1]}$ for $0\le j<n-1$ |
-| [$G(de,e,n)$, Corollary 3.4](https://arxiv.org/pdf/1404.5430#page=13) | $z=(\zeta_{de}^e)_{[1]}$ when $d>1$ | $s_j=X_{[j-1,j]}$ for $3\le j\le n$, and $t_i$ below |
+| $G(de,e,n)$, [Corollary 3.4](https://arxiv.org/pdf/1404.5430#page=13) | $z=(\zeta_{de}^e)_{[1]}$ when $d>1$ | $s_j=X_{[j-1,j]}$ for $3\le j\le n$, and $t_i$ below |
 
 In the wreath product, the Zoo represents the cyclic factor at each coordinate by a phase. This gives a sign change when $r=2$. In the third row, $t_i$ always acts on coordinates 1 and 2. Its index is an exponent modulo $de$. With $\zeta=\zeta_{de}$ the block is
 
@@ -116,7 +116,7 @@ On the single-photon space, $P(\phi)$ phases the selected mode by $e^{i\phi}$. P
 
 ## Determinant-one variants in restricted Clifford+T synthesis
 
-Let $Z=\operatorname{diag}(1,-1)$ and $S=\operatorname{diag}(1,i)$. The [imaginary and Gaussian constructions of Amy, Glaudell and Ross, pp. 14–16](https://arxiv.org/pdf/1908.06076#page=14) use the following two-level blocks.
+Let $Z=\mathrm{diag}(1,-1)$ and $S=\mathrm{diag}(1,i)$. The [imaginary and Gaussian constructions of Amy, Glaudell and Ross, pp. 14–16](https://arxiv.org/pdf/1908.06076#page=14) use the following two-level blocks.
 
 | Family | Blocks of determinant one |
 | --- | --- |
@@ -131,12 +131,12 @@ A synthesis theorem explains how to express a target matrix as a product of gate
 
 ### Qubit phases and two-level blocks
 
-[Giles and Selinger, §4, pp. 3–4, Lemma 6](https://arxiv.org/pdf/1212.0506#page=3) use the one-level phase $\omega=\zeta_8$ and two-level copies of $X$, $H$ and $T=\operatorname{diag}(1,\omega)$. In particular, $T_{[a,b]}=\omega_{[b]}$.
+[Giles and Selinger, §4, pp. 3–4, Lemma 6](https://arxiv.org/pdf/1212.0506#page=3) use the one-level phase $\omega=\zeta_8$ and two-level copies of $X$, $H$ and $T=\mathrm{diag}(1,\omega)$. In particular, $T_{[a,b]}=\omega_{[b]}$.
 
 For a target of determinant one, their [ancilla-free construction, p. 6, Lemma 7, Eq. (6)](https://arxiv.org/pdf/1212.0506#page=6) uses three types of two-level block, each of determinant one. With $s$ an integer taken modulo eight, these are
 
 $$
-iX,\qquad T^{-s}(iH)T^s,\qquad W=\operatorname{diag}(\omega,\omega^{-1}).
+iX,\qquad T^{-s}(iH)T^s,\qquad W=\mathrm{diag}(\omega,\omega^{-1}).
 $$
 
 The factor $i$ multiplies only the chosen block. For example, $(iX)_{[a,b]}$ sends $e_a$ to $i e_b$ and $e_b$ to $i e_a$ while fixing every other basis vector.
@@ -149,7 +149,7 @@ $$
 
 ### Qutrit shifts, swaps and Fourier phases
 
-Here $\omega=\zeta_3$, $\zeta=\zeta_9$ and $F=(\omega^{rs})_{r,s=0}^{2}$ is the unnormalised Fourier matrix. Both papers use the qutrit shift $X\lvert x\rangle=\lvert x+1\bmod 3\rangle$ and $S=\operatorname{diag}(1,1,\omega)$. The symbols $X$, $H$ and $T$ depend on the construction.
+Here $\omega=\zeta_3$, $\zeta=\zeta_9$ and $F=(\omega^{rs})_{r,s=0}^{2}$ is the unnormalised Fourier matrix. Both papers use the qutrit shift $X\lvert x\rangle=\lvert x+1\bmod 3\rangle$ and $S=\mathrm{diag}(1,1,\omega)$. The symbols $X$, $H$ and $T$ depend on the construction.
 
 [Glaudell, Ross, van de Wetering and Yeh, Definitions 2.3 and 3.1–3.3, pp. 46 and 48](https://arxiv.org/pdf/2405.08136#page=5) use one-level $-1$ and $\omega$, a two-level transposition $X_{[a,b]}$, and a three-level block $H_{[a,b,c]}$ with
 
@@ -157,13 +157,13 @@ $$
 H=\frac{-\omega^2}{1-\omega}F=\frac{i}{\sqrt3}F.
 $$
 
-Their [single-qutrit circuit gates, p. 45](https://arxiv.org/pdf/2405.08136#page=2) use $X$ for the cyclic shift and display a different prefactor for $H$, namely $-\omega^2/\sqrt{-3}$. They set $T_k=\operatorname{diag}(1,\zeta_{3^k},\zeta_{3^k}^2)$ and call $T_2$ the qutrit $T$ gate. A phase multiplying a block becomes a relative phase when other coordinates are fixed.
+Their [single-qutrit circuit gates, p. 45](https://arxiv.org/pdf/2405.08136#page=2) use $X$ for the cyclic shift and display a different prefactor for $H$, namely $-\omega^2/\sqrt{-3}$. They set $T_k=\mathrm{diag}(1,\zeta_{3^k},\zeta_{3^k}^2)$ and call $T_2$ the qutrit $T$ gate. A phase multiplying a block becomes a relative phase when other coordinates are fixed.
 
-[Kalra, Saikia, Valluri, Winnick and Yard, Definitions 2.1–2.3 and Notation 2.4, pp. 3–4](https://arxiv.org/pdf/2405.08147#page=3) use $H=F/\sqrt{-3}$, $T=\operatorname{diag}(1,\zeta,\zeta^{-1})$ and $R=\operatorname{diag}(1,1,-1)$. In their two diagonal families the brackets contain **exponents**.
+[Kalra, Saikia, Valluri, Winnick and Yard, Definitions 2.1–2.3 and Notation 2.4, pp. 3–4](https://arxiv.org/pdf/2405.08147#page=3) use $H=F/\sqrt{-3}$, $T=\mathrm{diag}(1,\zeta,\zeta^{-1})$ and $R=\mathrm{diag}(1,1,-1)$. In their two diagonal families the brackets contain **exponents**.
 
 $$
-\mathcal D_{[a,b,c]}=\operatorname{diag}(\zeta^a,\zeta^b,\zeta^c),
-\qquad R_{[a,b,c]}=\operatorname{diag}((-1)^a,(-1)^b,(-1)^c).
+\mathcal D_{[a,b,c]}=\mathrm{diag}(\zeta^a,\zeta^b,\zeta^c),
+\qquad R_{[a,b,c]}=\mathrm{diag}((-1)^a,(-1)^b,(-1)^c).
 $$
 
 Their [Remark 3.3 and Lemma 3.10, pp. 6 and 9](https://arxiv.org/pdf/2405.08147#page=6) distinguish the three-level shift $X$ from a separate two-level swap. On an ordered triple, $S$ and $R$ are simply one-level phases $\omega$ and $-1$ on its last coordinate.
