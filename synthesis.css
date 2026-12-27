@@ -308,7 +308,10 @@
 .sy-table .sy-stages li+li::before{content:"";width:clamp(.65rem,1.3vw,1.25rem);height:1px;background:#95aba4;margin:0 6px}
 .sy-page .sy-table .sy-body{max-width:none;padding:17px 26px 19px 31px;overflow-x:visible;line-height:1.56}
 .sy-page .sy-body p{margin:0;max-width:76ch;text-wrap:pretty}
-.sy-page .sy-body p+p{margin-top:6px}
+.sy-page .sy-body .sy-points{list-style:disc outside;margin:9px 0 0;padding-inline-start:1.25em;max-width:76ch}
+.sy-page .sy-points>li+li{margin-top:5px}
+.sy-page .sy-points>li::marker{color:var(--accent)}
+.sy-page .sy-points .sy-points{list-style-type:circle;margin-top:4px}
 .sy-page .sy-body .sy-lead{font-size:1.065rem;line-height:1.36;letter-spacing:-.01em;color:var(--deep);font-weight:600;max-width:67ch}
 .sy-page .sy-body .sy-locations{margin-top:11px;display:flex;flex-wrap:wrap;gap:3px 20px;font-size:.84rem;line-height:1.42;color:var(--muted)}
 .sy-page .sy-table .sy-row:has(.sy-expand[aria-expanded=true]) tr:first-child>*{border-bottom-color:transparent;padding-bottom:5px}

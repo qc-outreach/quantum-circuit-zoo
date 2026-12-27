@@ -63,13 +63,16 @@ const synthesisData=(()=>{
         'n qudits of prime dimension p',
         'One clean ancilla removes the determinant restriction for every prime dimension.',
         [
-          ["","Use $T_{p,k}|x⟩=ζ^x|x⟩$ with $ζ=e^{2πi/m}$ and $m=p^k$. Take $k≥3$ for qubits and $k≥2$ for odd primes. For odd $p$, the Clifford scalars satisfy $λ^{2p}=1$."],
+          ["Phase gate.","Use $T_{p,k}|x⟩=ζ^x|x⟩$ with $ζ=e^{2πi/m}$ and $m=p^k$."],
+          ["Parameters.","Take $k≥3$ for qubits and $k≥2$ for odd primes. For odd $p$, the Clifford scalars satisfy $λ^{2p}=1$."],
           ["With one clean ancilla.","For $n≥1$, exact synthesis is possible precisely when every entry of $U$ lies in $ℤ[1/p,ζ]$."],
-          ["Without ancillas.","For $n≥2$, the entries must pass the same test and the determinant must satisfy the condition below. Together the two tests suffice."],
-          ["Qubits ($p=2$).","Require $(det U)^r=1$ for $r=2^{max(k+1−n,0)}$. The choice $k=3$ gives Clifford+T."],
-          ["Odd-prime qudits.","Require $(det U)^r=±1$ for $r=p^{max(k−n,0)}$."],
-          ["Qutrit example.","At $p=3$ and $k=2$, the phase gate differs from T by a Clifford. For $n≥2$ the test reduces to $det U=±1$."],
-          ["","Some matrices passing the entry test need an ancilla, except on one qubit with $m=8$ or $16$. For $n≥2$, the ancilla-free group has finite index in the group passing the entry test."],
+          ["Without ancillas.","For $n≥2$, the entries must pass the same test and the determinant must satisfy the condition below. Together the two tests suffice.",[
+            ["Qubits ($p=2$).","Require $(det U)^r=1$ for $r=2^{max(k+1−n,0)}$. The choice $k=3$ gives Clifford+T."],
+            ["Odd-prime qudits.","Require $(det U)^r=±1$ for $r=p^{max(k−n,0)}$."],
+            ["Qutrit example.","At $p=3$ and $k=2$, the phase gate differs from T by a Clifford. For $n≥2$ the test reduces to $det U=±1$."]
+          ]],
+          ["Need for an ancilla.","Some matrices passing the entry test need an ancilla, except on one qubit with $m=8$ or $16$."],
+          ["Index.","For $n≥2$, the ancilla-free group has finite index in the group passing the entry test."],
           ["Cost.","The search in §7.5 terminates. The paper gives no bound on running time or circuit length."]
         ],
         ['2612.11384',3,'Thms 1.1–1.2, §§7.1, 7.5 · preprint']
@@ -319,7 +322,7 @@ const synthesisData=(()=>{
   // Some gate sets cover just one case of a theorem. Keep a single result
   // and index it under each applicable family for search and paper links.
   const familyBySlug=new Map(families.map(f=>[f[0],f]));
-  const resultText=result=>Array.isArray(result)?result.flat().join(' '):result;
+  const resultText=result=>Array.isArray(result)?result.flat(Infinity).join(' '):result;
   for(const [slug,,description] of families){
     for(const [mode,groups] of Object.entries(modes)){
       for(const row of groups[slug]||[]){
@@ -386,6 +389,15 @@ const synthesisData=(()=>{
     const p=PAPERS[keys.get(source)],title=p.title+' · '+where;
     return `<a href="${esc(pageURL(keys.get(source),page))}" title="${esc(title)}" aria-label="${esc(title)}" target="_blank" rel="noopener noreferrer">${esc(p.short)} (${citationYear(p)})</a>`;
   }
+  // Structured points are [heading, text, optional subpoints]. Short prose
+  // uses sentence boundaries before capitals or formulas, keeping Eq. (28) intact.
+  function detailList(detail){
+    const points=Array.isArray(detail)?detail:detail.split(/(?<=\.)\s+(?=[A-Z$])/).map(text=>['',text]);
+    const line=synthesisGuide.line;
+    return '<ul class="sy-points">'+points.map(([title,text,children])=>
+      '<li><p>'+(title?'<strong>'+line(title)+'</strong> ':'')+line(text)+'</p>'+
+      (children?detailList(children):'')+'</li>').join('')+'</ul>';
+  }
   // Each panel opens with the consequence of the result. A compact citation
   // identifies the exact location in each paper linked from the row.
   function detailHTML({row,label}){
@@ -394,12 +406,9 @@ const synthesisData=(()=>{
     const stages=label.stages
       ?'<ol class="sy-stages" aria-label="Gate types in circuit order">'+label.stages.map(g=>'<li>'+esc(g)+'</li>').join('')+'</ol>'
       :'';
-    const paragraphs=Array.isArray(detail)?detail.map(([title,text])=>
-      '<p>'+(title?'<strong>'+line(title)+'</strong> ':'')+line(text)+'</p>').join('')
-      :'<p>'+line(detail)+'</p>';
     const refs=sources.map(([id,,where])=>'<span>'+esc(PAPERS[keys.get(id)].short)+' · '+esc(where)+'</span>').join('');
     return '<div class="sy-body"><p class="sy-lead">'+line(lead)+'</p>'+stages+
-      paragraphs+'<p class="sy-locations">'+refs+'</p></div>';
+      detailList(detail)+'<p class="sy-locations">'+refs+'</p></div>';
   }
   const lines=new Map();
   function field(text){
