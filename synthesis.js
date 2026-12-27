@@ -142,6 +142,15 @@ const synthesisData=(()=>{
   };
 
   const bibliography={
+    '2603.16492':['Reducing C-NOT Counts for State Preparation and Block Encoding via Diagonal Matrix Migration','Zexian Li, Guofeng Zhang, Xiao-Ming Zhang','Li, Zhang & Zhang',2026],
+    '2312.08861':['Block encoding of matrix product operators','Martina Nibbi, Christian B. Mendl','Nibbi & Mendl',2024],
+    '2203.10236':['Explicit Quantum Circuits for Block Encodings of Certain Sparse Matrices','Daan Camps, Lin Lin, Roel Van Beeumen, Chao Yang','Camps et al.',2024],
+    '2302.10949':['Block-encoding structured matrices for data input in quantum computing','Christoph Sünderhauf, Earl Campbell, Joan Camps','Sünderhauf et al.',2024],
+    '2007.01417':['Approximate quantum circuit synthesis using block-encodings','Daan Camps, Roel Van Beeumen','Camps & Van Beeumen',2020],
+    '2507.07900':['Methods for Reducing Ancilla-Overhead in Block Encodings','Francisca Vasconcelos, András Gilyén','Vasconcelos & Gilyén',2025],
+    '2607.01843':['Quantum space-depth tradeoffs for coherent block encodings','Yuxin Zhang, Changpeng Shao','Zhang & Shao',2026],
+    '2609.11153':['Optimal T-Count for Block Encodings of Fermionic and Spin Hamiltonians','Jiaxin Ma, Kevin J. Joven, Yuan Liu','Ma et al.',2026],
+    '2612.20863':['Structural Resource Laws for Quantum Block Encoding','Xi-Ning Zhuang, Chao Wang, Menghan Dou, Zhao-Yun Chen, Yu-Chun Wu, Guo-Ping Guo','Zhuang et al.',2026],
     '1408.6202':["The Exact Synthesis of 1- and 2-Qubit Clifford+T Circuits","Travis Russell","Russell",2014],
     '2601.19166':["High-Performance Exact Synthesis of Two-Qubit Quantum Circuits","Andrew N. Glaudell, Michael Jarret, Swan Klein, Samuel S. Mendelson, T. C. Mooney, Mingzhen Tian","Glaudell et al.",2026],
     '2006.12440':["A polynomial time and space heuristic algorithm for T-count","Michele Mosca, Priyanka Mukhopadhyay","Mosca & Mukhopadhyay",2020],
@@ -242,6 +251,133 @@ const synthesisData=(()=>{
   );
   // Initialised output wires in an isometry are distinct from returned workspace.
   const extra=[
+    // Block encodings. Each cost counts only the gates or supplied oracles named in the row.
+    ['exact','local','block',['Single-ancilla block encoding · full rank',{
+      problem:'Encode a full-rank matrix', method:'Single ancilla · spectral scale $α=‖A‖₂$',
+      cost:'At most $11N²/12−2N+7/3$ CX', key:'$N=2ⁿ$ · $n≥2$', ancillas:'1 block qubit'
+    },{wires:'from2',also:['access']}],'SIABLE CNOT count',
+      'For a full-rank complex $N×N$ matrix $A$, construct $U$ with $U₀₀=A/‖A‖₂$.',
+      'Use the singular vectors as basis changes and encode the singular values by controlled rotations. The count assumes arbitrary one-qubit gates. The paper counts the block qubit in its circuit width.',
+      ['2603.16492',3,'Thm 1 · Table II, p. 8']],
+    ['exact','local','block',['Single-ancilla block encoding · low rank',{
+      problem:'Encode a low-rank matrix', method:'Rank $1≤K<N$ · spectral scale $α=‖A‖₂$',
+      cost:'$O(NK)$ CX', key:'$N=2ⁿ$ · $n≥2$', ancillas:'1 block qubit'
+    },{wires:'from2',also:['access']}],'SIABLE CNOT count',
+      'For a complex $N×N$ matrix of rank $K$, encode only the singular vectors with nonzero singular values.',
+      'Two isometries suffice. Rounding $K$ up to the next power of two gives $K′=2^{⌈log₂ K⌉}$. The CX bound is $2N(K′+11/12)+O(K′(n+1)²)$ with arbitrary one-qubit gates.',
+      ['2603.16492',8,'Thm 4 & Eq. (5)']],
+    ['exact','local','block',['Matrix product operator',{
+      problem:'Encode a matrix product operator', method:'Open boundaries · bond dimension $χ$',
+      cost:'$O(nχ²)$ gates', key:'$n$ sites · $D=⌈log₂ χ⌉$', ancillas:'$n+D$ block qubits'
+    },{wires:'n',also:['access']}],'MPO Hamiltonian',
+      'Given an $n$-qubit Hamiltonian in MPO form with normalised boundary vectors, dilate each site tensor to a unitary.',
+      'Reuse the $D$ bond qubits and add one flag per site. The scale is the product of the local scales, each at least the spectral norm of its reshaped tensor. It can grow exponentially even for fixed $χ$.',
+      ['2312.08861',3,'§III, Fig. 2 & Eq. (11) · Table I, p. 7']],
+    ['exact','access','block',['Density operator from purification',{
+      problem:'Encode a density matrix', method:'Purification circuit $G$ · scale 1',
+      cost:'$G$, $n$ swaps and $G†$', ancillas:'$a+n$ block qubits'
+    },{wires:'n'}],'Purified access',
+      'Let $G$ prepare a purification of an $n$-qubit state $ρ$ with an $a$-qubit purifying register.',
+      'Swap the prepared system with the input between $G$ and $G†$. The zero block on the preparation registers equals $ρ$.',
+      ['1806.01838',41,'Lemma 45']],
+    ['exact','access','block',['POVM effect from a coherent flag',{
+      problem:'Encode one POVM effect', method:'Coherent measurement $U$ · scale 1',
+      cost:'$U$, one CX and $U†$', ancillas:'$a+1$ block qubits'
+    },{wires:'n'}],'Measurement operator',
+      'Suppose $U$ uses $a$ auxiliary qubits and its flag is zero with probability tr$(ρM)$ for every input state $ρ$.',
+      'Copy the flag to a fresh qubit before undoing $U$. The zero block is the effect $M$. A uniform probability error of at most $ε$ gives operator error at most $ε$.',
+      ['1806.01838',42,'Lemma 46 · exact case']],
+    ['exact','access','block',['Column permutations',{
+      problem:'Encode a sparse matrix with reversible indexing', method:'$s=2ᵐ$ slots per column · scale $s$',
+      cost:'2 oracle calls and $2m$ Hadamards', ancillas:'$m+1$ block qubits'
+    },{wires:'n'}],'Sparse access',
+      'For each slot, the map from a column to its row must be a permutation. Pad missing entries with zeros.',
+      'Prepare a uniform slot register. Write the entry as the zero amplitude of a flag, permute the column into the row and undo the Hadamards. Each nonzero entry appears once and has magnitude at most one. The two oracles are supplied.',
+      ['2203.10236',7,'Thm 4.1']],
+    ['exact','access','block',['Repeated data in a sparse matrix',{
+      problem:'Encode a sparse matrix with repeated values', method:'Reversible index maps · $D$ distinct values',
+      cost:'$D$ data values~Scale $√(rc)‖A‖_{max}$', ancillas:'$2+log₂ S$ flags plus workspace'
+    },{wires:'n'}],'Structured matrices',
+      'For a real matrix with at most $r$ nonzeros per row and $c$ per column, index each entry by its value and occurrence.',
+      'The base scheme needs reversible maps to row and column slots, a validity check and exact rotations. Here $S$ is the padded power-of-two slot count and $‖A‖_{max}$ is the largest entry magnitude. The data count excludes the cost of the maps.',
+      ['2302.10949',7,'§2.1.2, Eqs. (16)–(17) · Table 1, p. 4']],
+    ['exact','access','block',['Linear combination of block encodings',{
+      problem:'Encode a linear combination', method:'LCU · common scale $α$ · coefficient norm $β$',
+      cost:'One SELECT, prepare and unprepare', ancillas:'$a+b$ block qubits'
+    },{wires:'n'}],'PREPARE SELECT sums of tensor products',
+      'Combine $m$ exact encodings on $a$ block qubits with coefficients $cⱼ$. Set $β=∑ⱼ|cⱼ|>0$ and $b=⌈log₂ m⌉$.',
+      'Prepare amplitudes $√(|cⱼ|/β)$, select the encoding with its coefficient phase and undo preparation. The scale is $αβ$. For a tensor product, multiply the factor scales and add their block widths before combining terms.',
+      ['1806.01838',46,'Lemma 52 · exact case'],['2007.01417',3,'Thm 1 · exact tensor factors']],
+    ['exact','access','block',['Product of two blocks',{
+      problem:'Encode a matrix product', method:'Disjoint block registers · scales $α$ and $β$',
+      cost:'One call to each encoding~Scale $αβ$', ancillas:'$a+b$ block qubits'
+    },{wires:'n'}],'Matrix multiplication',
+      'To encode $AB$, apply the encoding of $B$ first, then the encoding of $A$ on the same data qubits.',
+      'Use separate registers of $b$ and $a$ block qubits. Projecting both onto zero selects the product of the two zero blocks.',
+      ['1806.01838',47,'Lemma 53 · exact case']],
+    ['exact','access','block',['Coherent multiplication with a counter',{
+      problem:'Reuse the block register across a product', method:'$K$ factors · coherent measurement model',
+      cost:'$K$ calls and $K−1$ controlled increments', ancillas:'$a+⌈log₂ K⌉$ block qubits'
+    },{wires:'n'}],'MCM compression gadget',
+      'Multiply $K$ exact scale-one encodings sharing an $a$-qubit block register, with $a≥1$.',
+      'After each of the first $K−1$ calls, increment a counter if the block register is nonzero. The final zero block selects the product. The $⌈log₂ K⌉$ extra qubits are necessary in the multiple coherent measurement model, which must reject every failure history.',
+      ['2507.07900',13,'Def. 2 & Thm 3 · Thm 10, p. 31']],
+    ['approximate','access','block',['Stored matrix from a quantum data structure',{
+      problem:'Encode a matrix already stored for quantum access', method:'$N=2ⁿ$ · Frobenius scale $α=‖A‖_F$',
+      cost:'$O(poly(n log(1/ε)))$ access time', ancillas:'$n+2$ block qubits'
+    },{wires:'n'}],'Quantum accessible data structure QRAM',
+      'Assume a quantum-accessible data structure for the matrix, with enough precision for operator error $ε$.',
+      'Prepare normalised rows and their norm weights coherently. The bound covers access to an existing data structure. Building and storing it incur separate costs.',
+      ['1806.01838',45,'Lemma 50, part 2']],
+    ['approximate','access','block',['Hermitian contraction from time evolution',{
+      problem:'Recover a Hermitian matrix from its evolution', method:'$‖A‖₂≤1$ · scale $π/2$',
+      cost:'Depth $O(d log(1/ε))$', key:'$d$ is the controlled evolution depth', ancillas:'1 block qubit'
+    },{wires:'n'}],'Generalised quantum signal processing GQSP',
+      'Given depth-$d$ controlled implementations of $e^{iA}$ and $e^{−iA}$, encode $A$ to operator error $ε$.',
+      'Generalised quantum signal processing approximates the inverse sine on the relevant spectral interval. It uses $O(log(1/ε))$ controlled calls.',
+      ['2607.01843',12,'Thm 2.6']],
+    ['approximate','access','block',['Ancilla lower bound for repeated LCU queries',{
+      problem:'How much space does averaging unitaries require?', method:'LCU · $L$ unitaries · $q$ controlled queries',
+      type:'bound', cost:'$2ᵃ=Ω_η(L²/(L+q))$', key:'$N≥q(L+1)²$ · error $η/L$', ancillas:'$a$ query ancillas'
+    },{wires:'large'}],'Repeated queries',
+      'One circuit must encode the mean of any $L$ unitaries of size $N×N$ at scale one, with fixed $0≤η<1$.',
+      'Each query applies one input unitary controlled by the all-zero ancilla state. Queries may repeat, with only ancilla unitaries between them. For zero error this model requires $a≥⌈log₂ L⌉$.',
+      ['2607.01843',7,'Eq. (1.10) & Thm 1.4']],
+    ['approximate','clifford-t','block',['Real matrix · fixed-precision Select-Swap',{
+      problem:'Encode a real matrix with fixed-precision angles', method:'Select-Swap · $N=2ⁿ$ · $α=‖A‖_F$',
+      cost:'$O(Nt+nt²)$ T gates', key:'$t=⌈log₂(2παn/ε)⌉$ bits', ancillas:'$O(Nt)$',order:26
+    },{wires:'n',also:['access','adaptive']}],'Classical data T-count',
+      'For a classically specified real matrix and $0<ε<α$, use the Select-Swap construction with $λ=0$.',
+      'Table IV counts loading and rotations. Substituting $O(t)$ T gates per elementary rotation gives this bound. The estimates allow intermediate measurement and classical control.',
+      ['2206.03505',19,'Table IV · Eqs. (45)–(47), p. 22']],
+    ['approximate','clifford-t','block',['Compress the block register',{
+      problem:'Reduce the number of block qubits', method:'Unitary Clifford+T · scale may change',
+      cost:'At most $t$ T gates', key:'$n$ data qubits · $t$ original T gates', ancillas:'At most $min{a,n+2t}$'
+    },{wires:'n',also:['access']}],'Ancilla compression',
+      'Start with an encoding on $n$ data qubits and $a$ auxiliary qubits initialised to zero.',
+      'Compression preserves the absolute error bound and does not increase the T count. The scale may change. The circuit uses no intermediate measurements or classical feedback.',
+      ['2609.11153',1,'Abstract · ancilla compression']],
+    ['approximate','clifford-t','block',['Sparse block encoding · worst-case T count',{
+      problem:'How many T gates can a sparse matrix require?', method:'Adaptive Clifford+T · fixed $α=Θ(s)$',
+      type:'bound',cost:'$Ω(√(2ⁿs(n+L))+L)$ expected T gates', key:'$L=log₂(1/ε)$ · $4≤s≤2ⁿ$', ancillas:'Unrestricted'
+    },{wires:'from2',also:['access','adaptive']}],'Sparse lower bound',
+      'For sufficiently small $ε>0$, some $2ⁿ×2ⁿ$ matrices with at most $s$ nonzeros per row and column require this many T gates in expectation.',
+      'Entry magnitudes are at most one. The circuit implements the encoding unitary exactly, with error $ε$ in the encoded matrix. At the construction’s normalization, the two bounds match asymptotically in this range, even with measurement and feed-forward.',
+      ['2607.28260',40,'Thm 5.6 · compare Thm 4.7']],
+    ['approximate','clifford-t','block',['Diagonal sign matrices',{
+      problem:'Can one nonzero per row still be hard?', method:'Diagonal entries $±1$ · $0<ε<1/2$',
+      type:'bound',cost:'$C log₂(C+n)=Ω(N)$', key:'$C$ total gates · $N=2ⁿ$',ancillas:'Unrestricted'
+    },{wires:'n',also:['access']}],'Sparse gate lower bound',
+      'Over a fixed finite set of one- and two-qubit gates, some diagonal sign matrices require nearly linear gate count in $N$.',
+      'At this error the real part of each diagonal entry fixes its sign for every positive scale. The $2^N$ sign patterns therefore require distinct circuits. This counts all gates, including Cliffords.',
+      ['2311.11365',18,'Eqs. (S-12)–(S-14) · restricted error range']],
+    ['approximate','clifford-t','block',['Packing bound for connectivity matrices',{
+      problem:'How does circuit width limit graph encodings?', method:'Fixed scale · $2^S$ distinguishable matrices',
+      type:'bound',cost:'$Ω(S/log₂ Q)$ gates', key:'$Q$ total qubits · $Q=Θ(n)$',ancillas:'$Q−n$'
+    },{wires:'n',also:['access']}],'Adjacency matrix packing entropy',
+      'Take $2^S$ adjacency matrices on $2ⁿ$ vertices with pairwise operator distance greater than $2ε$.',
+      'No circuit at the same scale can approximate two of them to error $ε$. Count Clifford+T gates on arbitrary pairs in the worst case. Even with unrestricted workspace the lower bound is $Ω(S/log₂(2+n+S))$.',
+      ['2612.20863',6,'Thm 1(i) · Eq. (5)']],
     ['exact','reversible','oracle',["Linear maps on a line",{"problem":"Implement a binary linear map on a line","method":"Nearest-neighbour CX · fixed output order","aliases":"Invertible linear map Nearest-neighbour CX on a line","cost":"CX depth $≤5n$","time":{"kind":"worst","value":"$poly(n)$","note":"Start from an invertible binary matrix. The two passes in §7 use polynomially many adjacent column updates, each on $n$ bits. The depth counts parallel CX layers separately.","derived":true},"ancillas":"0","key":"$n$ input bits"},{wires:'n',also:['clifford']}],'Linear maps',"Given an invertible binary matrix $A$, use adjacent CX gates to send each bit string $x$ to $Ax$ modulo two in the specified wire order.","Only adjacent pairs need to interact, even when the map couples the two ends of the line. One sweep puts the binary matrix in northwest triangular form in at most $2n$ layers. Another reduces it to the identity in at most $3n$ layers. Reverse the reduction to implement the target with the specified output order.",['quant-ph/0701194',13,'Thm 7.1']],
     ['exact','clifford','unitary',["Clifford depth with work qubits",{"problem":"Reduce the depth of a Clifford circuit","method":"Any pair can interact · $m≥0$ clean ancillas","aliases":"Parallelise a Clifford All-to-all · $m≥0$ clean ancillas","cost":"Depth $O(max{log n,n²/((n+m)log(n+m))})$","time":{"kind":"worst","value":"$poly(n)$","note":"Start from a stabilizer tableau. Apply the deterministic binary elimination algorithm to each CX block in the Clifford decomposition. Reading an arbitrary gate list would also depend on its length.","derived":true},"ancillas":"$m$ clean","key":"$n$ data qubits"},{wires:'n'}],'n qubits',"Given an $n$-qubit Clifford and $m$ work qubits, arrange gates in parallel layers and return the work qubits to zero.","With no workspace, the depth bound is $O(n/log n)$. With enough workspace it reaches $O(log n)$. Parallelise each CX block of the stabilizer decomposition and return the work qubits to zero. The same depth bound holds for CX-only synthesis and is asymptotically tight in the worst case.",['1907.05087',2,'Thm 1.1 & Cor. 1.2']],
     ['exact','clifford','unitary',["ZX extraction on a line",{"problem":"Turn a Clifford ZX diagram into a circuit","method":"Only neighbours on a line interact","aliases":"Extract a Clifford circuit Graph state with local Cliffords (GS-LC) · line","cost":"Two-qubit depth $≤9n−2$","time":{"kind":"worst","value":"$poly(n)$","note":"Start with a simplified GS-LC diagram. Binary elimination and the two CZ networks in §6 take polynomial work. The bound excludes prior simplification.","derived":true},"ancillas":"0","key":"$n$ qubits"},{wires:'n'}],'n qubits',"Given a Clifford ZX diagram in graph-state form with local Cliffords, build a circuit that implements it on a chain of qubits.","A simplified Clifford ZX diagram yields two CZ stages and one CX stage. Map the three entangling stages of the extracted circuit to a nearest-neighbour line. This bound applies to the GS-LC extraction method and omits single-qubit gates.",['1902.03178',14,'Eq. (12) & Prop. 6.1']],
@@ -373,7 +509,7 @@ const synthesisData=(()=>{
     ['approximate','clifford-t','oracle',["Sparse QROM · s nonzero m-bit words",{"problem":"Look up $m$-bit words in sparse QROM","method":"$s,m≥2$ · random hashing · fixed $0<ε<1/128$","aliases":"Sparse memory lookup QROM · $s$ nonzero $m$-bit words · fixed error","cost":"$O(min{s,√(sm)})$ T gates","ancillas":"$O(m+log s+c)$~$c=min{s,√(sm)}$","order":24},{wires:'from3',also:['adaptive','access','cyclotomic']}],'2ⁿ addresses',"Given $s$ nonzero $m$-bit words among $2ⁿ$ addresses, implement an adaptive lookup whose average channel has diamond-norm error at most $ε$.","At fixed accuracy, the T cost depends on the nonzero words and their width, regardless of the address length. For $s,m≥2$ and fixed $0<ε<1/128$, an adaptive circuit uses a random hash to check each lookup. Every random choice meets the resource bounds, while the averaged channel has diamond-norm error at most $ε$.",['2607.28260',21,'Thm 3.4']],
     ['approximate','clifford-t','state',["Sparse pure state · L = log(1/ε)",{"problem":"Prepare a sparse $n$-qubit pure state","method":"$s$ nonzero amplitudes · short basis labels","aliases":"$s$ nonzero amplitudes on $n$ qubits","cost":"$O(a+√(sL)+L)$ T gates~$a=min{s,√(s log(2^{n+1}/s))}$","order":23,"key":"$L=log(1/ε)$ · $ε$ trace distance"},{wires:'n',also:['cyclotomic']}],'n qubits',"Given $1≤s≤2ⁿ$ nonzero amplitudes and their basis strings, prepare the corresponding state to trace distance at most $ε$ for $0<ε<1$.","Prepare just the nonzero amplitudes on short labels, then map them to their full basis states. Prepare a state on the short labels, load the corresponding basis strings, then erase the labels. For $1≤s≤2ⁿ$ and $0<ε<1$, the final state is within trace distance $ε$ of the target.",['2607.28260',23,'Thm 4.2']],
     ['approximate','clifford-t','block',["Sparse block encoding · L = log(1/ε)",{"problem":"Encode a sparse matrix in a unitary block","method":"$2ⁿ×2ⁿ$ · at most $s$ nonzeros per row and column","aliases":"$2ⁿ×2ⁿ$ matrix · at most $s$ nonzeros per row and column","cost":"$O(√(2ⁿs(n+L))+L)$ T gates","ancillas":"$O(n+log(s/ε))$ block qubits plus workspace","order":25,"key":"$L=log(1/ε)$ · $ε$ operator error"},{wires:'n',also:['access','cyclotomic']}],'2ⁿ × 2ⁿ matrices',"Given $A$ with $|a_{ij}|≤1$ and $1≤s≤2ⁿ$, find a unitary $U$ whose block $U_{00}$ scaled by $α=2·2^{⌈log₂ s⌉}$ approximates $A$ to operator-norm tolerance $0<ε<1$.","Adding a control preserves the T scaling of the sparse block encoding. For $1≤s≤2ⁿ$, $|a_{ij}|≤1$ and $0<ε<1$, the block selected by zero ancillas satisfies $‖A−αU_{00}‖≤ε$ in operator norm with $α=2·2^{⌈log₂ s⌉}$. Including clean lookup workspace, the total qubit bound scales like the T count.",['2607.28260',30,'Lemma 4.6 & Thm 4.7']],
-    ['approximate','clifford-t','block',["Real matrix · pre-rotated construction",{"problem":"Encode a real $N×N$ matrix in a unitary","method":"Parallel rotations · $N=2ⁿ$ · $α=‖A‖_F$","aliases":"Parallel block encoding","cost":"T-depth $O(log N+log(α/ε))$~$O(N²)$ total qubits","order":26,"key":"$α=‖A‖_F$ · $ε$ operator error"},{wires:'n',also:['access','cyclotomic']}],'N = 2ⁿ',"Given a classically specified real matrix $A$ and $0<ε<α$, find a unitary $U$ such that $αU_{00}$ approximates $A$ within operator-norm error $ε$.","Preparing rotations in parallel buys logarithmic T depth at the cost of quadratic space. For a classically supplied real matrix $A$ and $0<ε<α$, the block selected by zero ancillas satisfies $‖A−αU_{00}‖≤ε$ in operator norm. T depth counts sequential layers of T gates.",['2206.03505',3,'Table I & Eqs. (48)–(49)']]
+    ['approximate','clifford-t','block',["Real matrix · pre-rotated construction",{"problem":"Encode a real $N×N$ matrix in a unitary","method":"Parallel rotations · $N=2ⁿ$","aliases":"Parallel block encoding","cost":"T-depth $O(log N+log(α/ε))$","ancillas":"$O(N²)$","order":26,"key":"$α=‖A‖_F$ · $ε$ operator error"},{wires:'n',also:['access','cyclotomic','adaptive']}],'N = 2ⁿ',"Given a classically specified real matrix $A$ and $0<ε<α$, find a unitary $U$ such that $αU_{00}$ approximates $A$ within operator-norm error $ε$.","Preparing rotations in parallel buys logarithmic T depth at the cost of quadratic space. For a classically supplied real matrix $A$ and $0<ε<α$, the block selected by zero ancillas satisfies $‖A−αU_{00}‖≤ε$ in operator norm. T depth counts sequential layers of T gates. The resource estimates allow intermediate measurement and classical control.",['2206.03505',3,'Table I & Eqs. (48)–(49)']]
   ];
   const modes={exact,approximate};
   const titles={exact:'Exact synthesis',approximate:'Approximate synthesis'};
@@ -953,6 +1089,7 @@ const synthesisData=(()=>{
       }else if(missing.length){
         list=`<p class="sy-empty">No matching results for ${esc(missing.join(', '))}. <a href="${esc(withQuery(route(mode,selected().map(f=>f[0]).filter(s=>available.has(s)),target,dim)))}">Remove unmatched filters</a></p>`+list;
       }
+      if(target==='block')list='<p class="sy-time-hint">We cover general block encoding constructions, circuit costs and lower bounds. We leave out algorithms that only use a given block encoding.</p>'+list;
       const active=labels(false);
       const selection=active.length?`<span class="sy-active">${esc(active.join(' · '))}</span>`:'';
       return {tabs,checks,options,summary:selection+summary,list,mobile:count?'Filters ('+count+')':'Filters'};
