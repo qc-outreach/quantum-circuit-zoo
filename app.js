@@ -442,7 +442,7 @@ function aboutPage(){
       <p class="zoo-questions">Is there a complete set of rewrite rules for a particular gate set? Can we get away with fewer rules? Which unitaries can we synthesise, and at what cost? Can normal forms help us prove completeness or optimise circuits? What if we go from qubits to qutrits to qudits?</p>
       <div class="zoo-answer">
         <p>Quantum Circuit Zoo is built to help you explore these questions! You can compare different <a href="${hasGuide?'#families/forest':'#families'}">circuit families</a>, their <a href="${hasGuide?'#rules/all':'#rules'}">rewrite rules</a>, and what’s known about their <a href="#map">completeness and minimality</a>. Discover which unitaries can be <a href="${hasGuide?'#synthesis':'../#synthesis'}">synthesised</a> and at what cost. Then see how <a href="${hasGuide?'#normal-forms':'../#normal-forms'}">normal forms</a> can help prove completeness or optimise circuits.</p>
-        <p>References and machine-checked proofs where available. We hope you’ll find the Zoo useful, and perhaps stumble upon an interesting <a href="#open">open problem</a> along the way!</p>
+        <p>We provide references for every result and link to machine-checked proofs where available. We hope you’ll find the Zoo useful, and perhaps stumble upon an interesting <a href="#open">open problem</a> along the way!</p>
       </div>
     </div>
     <section class="zoo-team" aria-labelledby="team-heading">
@@ -459,16 +459,10 @@ function aboutPage(){
       ${proofStatus.aboutKey?.() ?? proofStatus.legend()}
     </section>
     <section><h2>Circuit diagram conventions</h2>
-      <p>Read circuits from left to right. A rewrite arrow points from the original circuit to its replacement.</p>
+      <p>Read circuit diagrams from left to right, but apply matrices in a product from right to left. Follow the direction of each rewrite arrow.</p>
       <p><strong>Qubits.</strong> A filled circle (●) tests for 1 and an open circle (○) tests for 0. The target ⊕ flips the bit.</p>
       <p><strong>Qudits.</strong> A circle labelled <i>k</i> applies the target gate only when the control is |<i>k</i>⟩, with <i>k</i> = 0, …, <i>d</i> − 1. For a qutrit, the <a href="#theory/polycontrol/5">three possible control values</a> give C₀, C₁ and C₂.</p>
       <p><strong>SUM.</strong> The ⊕ in a <a href="#rules/qutrit">qutrit SUM gate</a> adds the control value to the target modulo 3. In dimension <i>d</i>, the addition is modulo <i>d</i>.</p>
-      <p>In the <a href="#sets">catalogue</a>, “Open” identifies a question in the source. “Not listed” makes no claim.</p>
-    </section>
-    <section><h2>Sources and acknowledgements</h2>
-      <p>Reviewed ${ZOO_REVIEW}. The diagrams redraw equations from the <a href="#papers">source papers</a>. Blake’s figures are adapted under ${ext('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')} with new labels, colours, gate groupings and the corrected qutrit Euler scalar.</p>
-      <p>The ${ext(REPO+'/blob/main/verify_rules.py','numerical tests')} check the original discrete rules on all basis inputs, retaining phase. Prime-dimensional instances use p = 3, 5 and 7.</p>
-      <div class="refs"><a href="#papers?evidence=Formal+evidence">Formal proofs</a><a href="#papers?evidence=Corrections">Corrections</a></div>
     </section>
     <p>We collect open questions, conjectures and research directions from the literature. If you know of progress on any of them, <a href="#contribute/update">we’d love to hear from you</a>!</p>
     <p><a href="#contribute">Suggest a paper, proof, problem or correction</a></p></article>`;
