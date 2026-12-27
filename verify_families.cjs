@@ -14,8 +14,10 @@ for(const [,file] of html.matchAll(/<script defer src="(.+?)\?/g)){
 vm.runInContext(`
 assert.equal(Object.keys(FRAGMENTS).length,13);
 assert.equal(figEdges.length,18);
+assert.equal(familySubtitle('prime'),'Bian, Li et al.');
+for(const id of ['ct','cs'])assert(circuitFamilies.get(id).intro.includes(PAPERS.equa.short),id);
 for(const id of ['rev','fullreal','imaginary','gaussian','superg']){
-  assert.equal(familySubtitle(id),'Bian, Li et al.',id);
+  assert.equal(familySubtitle(id),'Bian, Li, van de Wetering et al.',id);
 }
 for(const id of [...Object.keys(FRAGMENTS),...Object.keys(mapOfFamilies.subfamilies)]){
   familyDetail(id);
@@ -26,7 +28,7 @@ for(const id of [...Object.keys(FRAGMENTS),...Object.keys(mapOfFamilies.subfamil
 assert.deepEqual(Object.keys(figPositions).sort(),Object.keys(FRAGMENTS).sort());
 
 // The repaired three-qubit proof uses CCZ and a negatively controlled K.
-assert.equal(familySubtitle('integral'),'Amy · Bian, Li et al.');
+assert.equal(familySubtitle('integral'),'Amy · Bian, Li, van de Wetering et al.');
 familyLanding('integral');
 const integralRows=el.innerHTML.split('<tbody>')[1].split('</tbody>')[0].split('<tr>').slice(1);
 assert.equal(integralRows.length,2);
