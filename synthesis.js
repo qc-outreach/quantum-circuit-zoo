@@ -922,6 +922,7 @@ const synthesisData=(()=>{
       // Filters can change the label or the applicable definitions for the same ID.
       pending.clear();
       let list=families.map(f=>section(f,rows,mode,dim,guides,pending)).join('');
+      if(rows.some(r=>r.label.time))list='<p class="sy-time-hint">Time bounds are worst-case unless marked&nbsp;*. Select a bound for its assumptions and derivation.</p>'+list;
       if(check!=='all'&&!rows.length&&matching.length){
         const note={
           none:'No matching results are unverified.',
