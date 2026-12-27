@@ -8,7 +8,7 @@ const zooContributions=(()=>{
   const extension=file=>file.name.split('.').pop().toLowerCase();
   const size=bytes=>bytes<1048576?Math.ceil(bytes/1024)+' KB':(bytes/1048576).toFixed(1)+' MB';
   const help=endpoint?'Only “Upload files for GitHub” sends files to storage. Email drafts are created on your device.':
-    'Email drafts include the files. For GitHub, add a link or attach files in the issue editor.';
+    'For GitHub, add a link or attach files in the issue editor.';
   function check(file,items){
     if(!file.name.includes('.')||!formats.has(extension(file)))return 'Choose a PDF, PNG, JPEG, GIF, WebP, TXT, MD or TeX file.';
     if(!file.size)return 'This file is empty.';
@@ -46,7 +46,7 @@ const zooContributions=(()=>{
   function attach(form,reset){
     const drop=$('#file-drop'), input=$('#local-files'), list=$('#attached-files'), notice=$('#file-notice');
     const git=$('#github-draft'), mail=$('#email-draft'), instructions=$('#file-help');
-    const items=[], uploadButton=$('#upload-files');
+    const items=[], uploadButton=$('#upload-files'), save=$('#download-draft');
     let busy=false;
     const pending=()=>items.some(item=>!item.url);
     function refresh(){
@@ -87,11 +87,12 @@ const zooContributions=(()=>{
       git.disabled=busy||git.hidden;
       uploadButton.textContent=busy?'Please wait…':'Upload files for GitHub';
       git.textContent=!endpoint&&pending()?'Open GitHub without files':'Review on GitHub';
-      mail.textContent=items.length?'Download email draft (.eml)':'Draft email';
-      instructions.textContent=!items.length?help:
-        (pending()?(endpoint?'Anyone with a Supabase link can download the file, even before you post. Email Sarah to remove it.':
-          'For GitHub, attach the files in the issue editor.'):
-          'Your GitHub draft will include the uploaded links.')+' The email draft includes the original files.';
+      if(save)save.disabled=busy;
+      else mail.textContent=items.length?'Download email draft (.eml)':'Draft email';
+      const github=pending()?(endpoint?'Anyone with a Supabase link can download the file, even before you post. Email Sarah to remove it.':
+        'For GitHub, attach the files in the issue editor.'):'Your GitHub draft will include the uploaded links.';
+      instructions.textContent=items.length?
+        'Attach the files manually in your email app. The downloaded draft includes them. '+github:help;
     }
     function addFiles(files){
       if(busy)return;
@@ -143,7 +144,7 @@ const zooContributions=(()=>{
       refresh();
       try{
         download(await makeDraftEmail('[Quantum Circuit Zoo] '+title,body,items.map(i=>i.file)),'Quantum-Circuit-Zoo-contribution.eml');
-        notice.textContent='Open the .eml in a compatible mail app and review it before sending. If it opens read-only, use “Edit as new” or forward it to '+email+'.';
+        notice.textContent='Open the .eml in your email app and click Send. If it opens read-only, use “Edit as new” or forward it to '+email+'.';
       }catch{
         notice.textContent='Could not create the draft. Email '+email+' and attach the files directly.';
       }finally{busy=false;refresh()}
