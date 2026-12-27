@@ -455,6 +455,19 @@ assert(el.innerHTML.includes('href="#families/all"'));
   const threeWireView=sized('toffoli-hadamard','3');
   assert(threeWireView.includes('3 wires (8 × 8)')&&threeWireView.includes('2305.11305'));
   assert(size(threeWireView)>size(sized('toffoli-hadamard','n')));
+  // The same paper also gives a general Householder algorithm. Check the specific row.
+  const globalRows=html=>html.split('<tbody class="sy-row">').slice(1).filter(part=>part.split('</tr>')[0].includes('Global synthesis'));
+  for(const w of ['1','2','3']){
+    const rows=globalRows(sized('toffoli-hadamard',w));
+    assert.equal(rows.length,1);
+    const brief=rows[0].split('</tr>')[0];
+    assert(brief.includes(w+'-qubit orthogonal matrix'));
+    assert(brief.includes(synthesisGuide.line(w==='3'?'$O(k)$ gates for $k>0$':'$O(1)$ gates')));
+    assert(brief.includes('2305.11305#page=11'));
+  }
+  assert.equal(globalRows(sized('toffoli-hadamard','all')).length,1);
+  assert.equal(globalRows(sized('toffoli-hadamard','n')).length,0);
+  assert.equal(globalRows(navigate('#synthesis/approximate?family=toffoli-hadamard')).length,0);
   assert(!sized('cnot-dihedral','3').includes('1601.07363'));
   assert(sized('cnot-dihedral','n').includes('1601.07363'));
   assert(sized('qutrit-t','1','qutrit').includes('2202.09235'));
