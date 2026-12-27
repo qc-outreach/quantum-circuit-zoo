@@ -29,6 +29,8 @@ for(const asset of ['observatory.svg','observatory-dawn.webp','observatory-dawn-
 for(const shell of [html,fs.readFileSync('preview/index.html','utf8')]){
   assert(shell.includes('<title>Quantum Circuit Zoo</title>'));
   assert.doesNotMatch(shell,/href="#compare|Notes from the Zookeepers|(?:src|href)="(?:[.][.][/])?compare[.](?:js|css)/);
+  const footer=shell.split('<footer>')[1].split('</footer>')[0];
+  assert(footer.includes('Inspired by the <a href="https://zx-outreach.github.io/rewrite-zoo/index.html">ZX Rewrite Zoo</a>'));
   const header=shell.split('<header')[1].split('</header>')[0];
   assert(header.includes('<a href="#map">Completeness</a>'));
   assert(!header.includes('href="#theories"'));
@@ -677,7 +679,8 @@ for(const label of ['Unverified','Machine verified','Human reviewed']){
 }
 assert(key.includes('awaits human approval')&&key.includes('a human reviewed the formalisation'));
 assert(about.includes('href="#contribute/update"')&&about.includes('href="#contribute"'));
-for(const link of ['#rules/all','#normal-forms','#map','#families/forest','#open','https://zx-outreach.github.io/rewrite-zoo/index.html']){
+assert.doesNotMatch(about,/These are questions we keep asking ourselves|ZX Rewrite Zoo/);
+for(const link of ['#rules/all','#normal-forms','#map','#families/forest','#open']){
   assert(overview.includes('href="'+link+'"'), link);
 }
 const byline=overview.split('<h1>About the Zoo</h1>')[1].trimStart().split('</p>')[0];
