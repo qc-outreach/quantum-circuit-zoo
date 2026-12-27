@@ -31,6 +31,21 @@ const proofRecords = {
     minimal: {qubit:16, real:16, qutrit:16, ct:16, cs:16, cnot:16}
   },
   approvals: {},
+  // Confirmed by a collaborator on 2026-12-27. Keep these decisions separate
+  // from the paper's Table 1, GitHub approvals and generated CI records.
+  // A reported result without a public proof link must be reassessed when
+  // an implementation is attached. Never inherit a review across claims.
+  collaboratorReview: {
+    revision:'3e47983c4cf53e3f85b8d48f6071206b7d050ea1',
+    normal:['qubit','symplectic','qudit','affine','dihedral','alt-n','sym-n'],
+    unlinked:{normal:['ma'],synthesis:['cs-two']}
+  },
+  synthesis: {
+    'cs-two': {
+      title:'Two-qubit Clifford+CS',
+      scope:'Exact synthesis of two-qubit Clifford+CS operators. The review covers the construction. The cost and runtime bounds are reported from the paper.'
+    }
+  },
   // Table 1, rows 1–5. These certificates do not fill circuit-width cells.
   matrix: {
     "mlgrey": {
@@ -99,13 +114,58 @@ const proofRecords = {
       scope:'The normal forms, with phase exponent modulo 6, are in bijection with the qutrit Clifford group at each width.',
       lean:'Lean/QCert/QutritClifford/Count.lean#L107-L136'
     },
-    qudit: {
+    symplectic: {
       source:'archive', title:'Symplectic normal form',
-      scope:'In odd prime dimension each symplectic action has a unique representative. A Pauli correction specifies the Clifford up to a scalar.',
+      scope:'In odd prime dimension each symplectic action has a unique representative.',
+      declarations:[
+        ['Agda · Existence','Agda/Examples/Groups/Symplectic/Surjectivity.agda#L423-L435'],
+        ['Agda · Uniqueness','Agda/Examples/Groups/Symplectic/Normalization/NF-Inj.agda#L164-L171']
+      ]
+    },
+    qudit: {
+      source:'archive', title:'Clifford form with Pauli correction',
+      scope:'In odd prime dimension the symplectic form and a Pauli correction specify the Clifford up to global phase.',
       declarations:[
         ['Agda · Existence','Agda/Examples/Groups/Symplectic/Surjectivity.agda#L423-L435'],
         ['Agda · Uniqueness','Agda/Examples/Groups/Symplectic/Normalization/NF-Inj.agda#L164-L171'],
         ['Lean · Pauli correction','Lean/QCert/QuditClifford/PauliInj.lean#L250-L270']
+      ]
+    },
+    ma: {
+      title:'Matsumoto–Amano form',
+      scope:'The review covers the single-qubit Clifford+T normal form. The T-count bound is a separate result.'
+    },
+    affine: {
+      source:'archive', title:'Lafont ladders',
+      scope:'An invertible affine map on bits has a unique linear ladder followed by a translation.',
+      declarations:[
+        ['Agda · Ladders','Agda/Examples/Groups/CNOT+Dihedral/Linear/Steps.agda#L314-L320'],
+        ['Agda · Uniqueness','Agda/Examples/Groups/CNOT+Dihedral/Linear/Completeness.agda#L122-L134'],
+        ['Agda · Translations','Agda/Examples/Groups/CNOT+Dihedral/Affine.agda#L108-L125']
+      ]
+    },
+    dihedral: {
+      source:'archive', title:'Ordered parity phases',
+      scope:'The Amy–Chen–Ross normal form for CNOT-dihedral circuits with X, CX and T includes the scalar phase.',
+      declarations:[
+        ['Lean · Existence','Lean/QCert/CNOTDihedral/Complete.lean#L101-L112'],
+        ['Lean · Uniqueness','Lean/QCert/CNOTDihedral/Complete.lean#L127-L156']
+      ]
+    },
+    'alt-n': {
+      source:'archive', title:'Alt(N) · Three-cycle stairs',
+      scope:'Lafont’s normal form for even permutations on N wires uses adjacent 3-cycles.',
+      declarations:[
+        ['Agda · Existence','Agda/Examples/Groups/Alternating/Surjectivity.agda#L103'],
+        ['Agda · Uniqueness','Agda/Examples/Groups/Alternating/UniqueNormalForm.agda#L60']
+      ]
+    },
+    'sym-n': {
+      source:'archive', title:'Sym(N) · Swap stairs',
+      scope:'Lafont’s normal form for permutations on N wires uses adjacent swaps.',
+      declarations:[
+        ['Agda · Normalisation','Agda/Examples/Groups/Symmetric/Normalization.agda#L466-L497'],
+        ['Agda · Uniqueness','Agda/Examples/Groups/Symmetric/UniqueNormalForm.agda#L90-L93']
       ]
     },
     stairs: {
