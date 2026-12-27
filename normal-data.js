@@ -155,6 +155,18 @@ const normalData=(()=>{
     'Separate the linear map from the offset.',
     'One representative for each invertible map x ↦ Ax ⊕ b.',
     ['acr','Def. 4.3 & Lemma 5.4',6],['lafont','Thm. 11 & Fig. 41',28]);
+  // The symmetric group acts on basis strings here.
+  add('swap-stairs','reversible','X, CX, CCX','1–3 bits · no ancillas','Gray-code swap stairs',3,
+    'T₆ T₅ … T₁ T₀',
+    'Number the strings from 0 in reflected Gray order. Tᵢ moves string i to any position j ≥ i by adjacent swaps. Three bits are shown.',
+    'Decide circuit equality by comparing permutations of basis strings.',
+    'For a fixed implementation of each swap, every permutation of the 2ⁿ basis strings has exactly one circuit in this form.',
+    ['equa','§6.3 · Coxeter transfer',16],['lafont','Lemma 1 · swap stairs',3]);
+  forms.at(-1).bySize={
+    1:{scope:'1 bit · no ancillas',rails:1,word:'[optional X ]',legend:'The two forms are the identity and X.'},
+    2:{scope:'2 bits · no ancillas',rails:2,word:'T₂ T₁ T₀',legend:'Number 00, 01, 11, 10 from 0. Tᵢ moves string i to any position j ≥ i by adjacent swaps, each a CX controlled on 0 or 1.'},
+    3:{scope:'3 bits · no ancillas',rails:3,word:'T₆ T₅ … T₁ T₀',legend:'Number the strings from 0 in reflected Gray order. Tᵢ moves string i to any position j ≥ i by adjacent swaps, each a CCX with controls on 0 or 1.'}
+  };
   add('stairs','reversible','X, CX, CCX','4 bits · no ancillas','Gray-code stairs',4,
     'S₁₃ S₁₂ … S₁ S₀',
     'Each stair is a sequence of 3-cycles on consecutive Gray-code positions.',

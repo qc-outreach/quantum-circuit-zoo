@@ -80,7 +80,7 @@ const normalForms=(()=>{
     stages:['Fixed stages','The number of stages stays fixed. Each stage can contain many gates.',
       'euler pbs photon bruhat gs-lc shallow global-four cx-classes linear three-cx tableau sample genpzx pzx graph channel instrument hierarchy fermion kak bloch phase-affine dihedral'],
     sequences:['Variable-length words','The form is a sequence of gates or short blocks. Its length can vary.',
-      'real-one stairs mixed pauli-standard cs-three ma qutrit-t cyclotomic cs-two cs-many pauli-v v-count t-depth internal-h qudit-t alternating qif clausal parity-network t-count qudit-gadgets']
+      'real-one swap-stairs stairs mixed pauli-standard cs-three ma qutrit-t cyclotomic cs-two cs-many pauli-v v-count t-depth internal-h qudit-t alternating qif clausal parity-network t-count qudit-gadgets']
   };
   // Keep old bookmarks and search terms without treating a representation or layout as a construction.
   const formerFilters={polynomial:'Parities & polynomials',mesh:'Meshes'};
@@ -88,7 +88,7 @@ const normalForms=(()=>{
     [formerFilters.polynomial,'clausal poly dihedral dyadic phase-affine qudit-gadgets parity-network t-count parity-layers shallow'],
     [formerFilters.mesh,'triangle rectangular matchgate'],
     ['phase polynomials','dihedral dyadic phase-affine qudit-gadgets parity-network t-count parity-layers shallow'],
-    ['NOT CNOT Toffoli','stairs'],
+    ['NOT CNOT Toffoli','swap-stairs stairs'],
     ['gate sequences',constructions.sequences[2]]
   ];
   const methods=new Map(forms.map(f=>[f,[]]));
@@ -112,7 +112,7 @@ const normalForms=(()=>{
   };
   const allFinite=['qubit','qutrit','qudit'];
   const settings={
-    qubit:'qubit real real-one affine stairs mixed clausal poly dihedral dyadic pauli-standard cs-three euler '+
+    qubit:'qubit real real-one affine swap-stairs stairs mixed clausal poly dihedral dyadic pauli-standard cs-three euler '+
       'ma cyclotomic cs-two cs-many pauli-v v-count bruhat gs-lc shallow global-four cx-classes parity-network t-count '+
       'parity-layers t-depth internal-h linear three-cx matchgate tableau sample genpzx pzx graph channel '+
       'instrument alternating fermion kak shannon',
@@ -147,6 +147,7 @@ const normalForms=(()=>{
   const widthById=new Map(Object.entries(widths).flatMap(([w,ids])=>ids.split(' ').map(id=>[id,w])));
   function fitsSize(f,size){
     if(!size)return true;
+    if(f.bySize)return Object.hasOwn(f.bySize,size);
     const w=widthById.get(f.id);
     return w===size||(w==='n'&&Number(size)>=(minimum[f.id]||1));
   }
@@ -178,6 +179,7 @@ const normalForms=(()=>{
     'sym-n':claim('All permutations of N wires.','uniqueness'),
     'alt-n':claim('Even permutations of N wires.','uniqueness'),
     affine:claim('One circuit per invertible affine map.','uniqueness'),
+    'swap-stairs':claim('One circuit per permutation of the basis strings.','uniqueness'),
     stairs:claim('One circuit per even permutation.','uniqueness'),
     mixed:claim('For a fixed Hamiltonian path.','uniqueness'),
     poly:claim('Reduced polynomial up to term order.','uniqueness'),
@@ -294,25 +296,31 @@ const normalForms=(()=>{
     return index.get(f);
   }
   const matches=(text,terms)=>terms.every(t=>t.length===1?(' '+text+' ').includes(' '+t+' '):text.includes(t));
-  function row(f,single,expanded){
-    if(!single&&!expanded&&rowCache.has(f))return rowCache.get(f);
+  function example(f,size){
+    const variant=f.bySize?.[size];
+    return variant?{...f,...variant}:f;
+  }
+  function row(f,single,expanded,size){
+    const key=f.bySize?.[size]||f;
+    if(!single&&!expanded&&rowCache.has(key))return rowCache.get(key);
+    const view=example(f,size);
     const markup=`<article class="nf-row nf-grid" aria-labelledby="nf-${f.id}">
       <figure>
         <h3 id="nf-${f.id}"><button type="button" class="nf-zoom" data-form="${f.id}" aria-haspopup="dialog" aria-label="Enlarge ${esc(f.name)} for ${esc(f.family)}">
           ${esc(f.name)}<svg class="nf-enlarge" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5.5 5.5 M7 10h6 M10 7v6"/>
           </svg>
-          <span class="nf-scope">${esc(f.scope)}${!single&&f.variants?' · 3 CX shown':''}</span>
-          ${single?diagram(f,false):normalCircuit(f)}
+          <span class="nf-scope">${esc(view.scope)}${!single&&f.variants?' · 3 CX shown':''}</span>
+          ${single?diagram(view,false):normalCircuit(view)}
         </button></h3>
-        <figcaption>${esc(f.legend)}${single&&methods.get(f).length?`<span class="nf-method">Construction · ${esc(constructionLabel(f))}</span>`:''}</figcaption></figure>
+        <figcaption>${esc(view.legend)}${single&&methods.get(f).length?`<span class="nf-method">Construction · ${esc(constructionLabel(f))}</span>`:''}</figcaption></figure>
       <p class="nf-purpose"><b>Purpose</b>${purposes.get(f).map(k=>esc(labels[k])).join(' · ')}<span>${esc(f.purpose)}</span>${single&&!guarantees[f.id]?`<span>${esc(f.guarantee)}</span>`:''}${single?usedIn(f):''}</p>
       <p class="nf-guarantee">${guarantees[f.id]?`<b>Guarantees</b>${guarantee(f,single)}`:''}</p>
       ${verification(f)}
       ${sources(f)}
       ${more(f,expanded)}${correction(f)}
     </article>`;
-    if(!single&&!expanded)rowCache.set(f,markup);
+    if(!single&&!expanded)rowCache.set(key,markup);
     return markup;
   }
   function draw(hits,expanded,single=false,size=''){
@@ -321,12 +329,12 @@ const normalForms=(()=>{
     // Put exact-width matches first, keeping each circuit family together.
     const groups=Array.from(families,([name,group])=>[name,group.filter(f=>hits.has(f))]);
     if(size&&size!=='n'){
-      const fixed=f=>widthById.get(f.id)===size;
+      const fixed=f=>widthById.get(f.id)!=='n';
       for(const [,rows] of groups)rows.sort((a,b)=>fixed(b)-fixed(a));
       groups.sort((a,b)=>b[1].some(fixed)-a[1].some(fixed));
     }
     for(const [name,rows] of groups){
-      if(rows.length)markup+=`<section class="nf-group"><h2>${esc(name)}</h2>${rows.map(f=>row(f,single,expanded.has(f))).join('')}</section>`;
+      if(rows.length)markup+=`<section class="nf-group"><h2>${esc(name)}</h2>${rows.map(f=>row(f,single,expanded.has(f),size)).join('')}</section>`;
     }
     return markup;
   }
@@ -527,9 +535,10 @@ const normalForms=(()=>{
       const button=e.target.closest('button[data-form]')||e.target.closest('button[data-claim]');
       if(!button)return;
       const f=forms.find(r=>r.id===(button.dataset.form||button.dataset.claim));
-      zoom.innerHTML=`<div class="nf-modal-head"><span>${esc(f.family)} · ${esc(f.scope)}</span><button aria-label="Close diagram" autofocus>×</button></div>
+      const view=example(f,focus?'':targetSize.value);
+      zoom.innerHTML=`<div class="nf-modal-head"><span>${esc(f.family)} · ${esc(view.scope)}</span><button aria-label="Close diagram" autofocus>×</button></div>
         <h2 id="nf-detail-name">${esc(f.name)}</h2>
-        <figure>${diagram(f,true)}<figcaption>${esc(f.legend)}</figcaption></figure>
+        <figure>${diagram(view,true)}<figcaption>${esc(view.legend)}</figcaption></figure>
         ${methods.get(f).length?`<p><b>Construction</b>${esc(constructionLabel(f))}</p>`:''}
         <p><b>Purpose</b>${esc(f.purpose)}</p><p><b>${guarantees[f.id]?'Guarantees':'Result'}</b>${guarantee(f,true)}</p>
         ${verification(f,false)}${usedIn(f)}
