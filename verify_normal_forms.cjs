@@ -218,6 +218,41 @@ selectAll();assert.equal(location.hash,familySearch);assert.deepEqual(ids(),['qu
 purpose('sampling');purpose('sampling',false);
 assert(allPurposes.checked);assert.equal(location.hash,familySearch);
 assert.deepEqual(ids(),['qubit']);
+// Construction is independent of family, dimension, purpose and guarantee.
+show();
+assert.match(el.innerHTML,/<aside id="nf-filters".*id="nf-construction".*<[/]aside>/s);
+const methodBar=$('#nf-construction');
+const methods=Array.from(el.innerHTML.split('id="nf-construction"')[1].split('</div>')[0].matchAll(/value="([^"]*)" aria-pressed/g),
+  m=>({value:m[1],setAttribute(name,state){this[name]=state}}));
+methodBar.querySelectorAll=()=>methods;
+const construct=value=>{
+  methodBar.onclick({target:{closest:()=>methods.find(b=>b.value===value)}});
+  assert.deepEqual(methods.filter(b=>b['aria-pressed']==='true').map(b=>b.value),[value]);
+};
+assert.deepEqual(methods.map(b=>b.value),['','recursive','stages','sequences','polynomial','mesh']);
+const classified=new Set();
+for(const {value} of methods.slice(1)){
+  construct(value);
+  const hits=ids();
+  assert(hits.length&&hits.length===new Set(hits).size);
+  hits.forEach(id=>classified.add(id));
+  assert.equal(location.hash,'#normal-forms?construction='+value);
+  show(location.hash);assert.deepEqual(ids(),hits);
+}
+assert.equal(classified.size,forms.length);
+construct('recursive');
+for(const id of ['qubit','qutrit','qudit','shannon','matchgate','triangle'])assert(ids().includes(id));
+for(const id of ['ma','real-one','rectangular'])assert(!ids().includes(id));
+dimension('optical');assert.deepEqual(ids(),['triangle']);
+construct('mesh');assert.deepEqual(ids().sort(),['rectangular','triangle']);
+show('#normal-forms?family=qubit-clifford&dim=qubit&construction=recursive&purpose=completeness&guarantee=uniqueness&q=Selinger');
+assert.deepEqual(ids(),['qubit']);
+$('#nf-clear').onclick();
+assert.equal(list.innerHTML,all);assert.equal(location.hash,'#normal-forms');
+show('#normal-forms?construction=constructor');assert.equal(location.hash,'#normal-forms');
+construct('sequences');choose('clifford-plus-t');query('Matsumoto');
+assert(ids().includes('ma'));
+show();
 const readingOpen='<details class="nf-reading" open>';
 function checkRelated(f,markup){
   const refs=f.related||[];

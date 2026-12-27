@@ -73,6 +73,34 @@ const normalForms=(()=>{
   const purposes=new Map(forms.map(f=>[f,Object.keys(labels).filter(k=>
     k===f.category||uses[k]?.includes(f.id))]));
 
+  // Filter by how the displayed form is built. A layout can also be recursive.
+  // Recursive means a smaller register, not just another syllable of a word.
+  const constructions={
+    recursive:['Recursive','Repeat the construction on fewer wires or modes.',
+      'qubit real qutrit qudit affine shannon triangle matchgate'],
+    stages:['Fixed stages','The number of main stages is fixed. Each stage can contain many gates.',
+      'euler pbs photon bruhat gs-lc shallow global-four cx-classes linear three-cx tableau sample genpzx pzx graph channel instrument hierarchy fermion kak bloch phase-affine'],
+    sequences:['Gate sequences','Build a word from successive gates or short blocks.',
+      'real-one stairs mixed pauli-standard cs-three ma qutrit-t cyclotomic cs-two v-count t-depth internal-h qudit-t alternating qif'],
+    polynomial:['Parities & polynomials','Use parities or polynomials to specify tests or phases.',
+      'clausal poly dihedral dyadic phase-affine parity-network t-count parity-layers shallow'],
+    mesh:['Meshes','Arrange two-mode gates in a triangular or rectangular pattern.',
+      'triangle rectangular matchgate']
+  };
+  const methods=new Map(forms.map(f=>[f,[]]));
+  for(const [key,[,,ids]] of Object.entries(constructions)){
+    const members=new Set(ids.split(' '));
+    for(const f of forms)if(members.has(f.id))methods.get(f).push(key);
+  }
+  const constructionLabel=f=>methods.get(f).map(k=>constructions[k][0]).join(' · ');
+  function filterGroup(id,title,options,value,hint){
+    const choices=Object.entries(options).map(([key,label])=>
+      `<button type="button" value="${key}" aria-pressed="${key===value}">${esc(label)}</button>`).join('');
+    return `<fieldset class="nf-options"><legend>${title}</legend>
+      <div id="${id}" role="group" aria-label="Filter by ${title.toLowerCase()}">${choices}</div>
+      <p class="nf-hint" id="${hint}"></p></fieldset>`;
+  }
+
   // Match local dimension, independently of width. A general theorem may
   // apply to several settings. Optical paths and modes have a separate view.
   const dimensions={
@@ -225,7 +253,7 @@ const normalForms=(()=>{
         return [p.title,p.authors,citationYear(p),p.id,r.where,r.note||''];
       };
       const g=guarantees[f.id];
-      const main=fold([f.family,f.scope,topics[f.topic],f.name,f.legend,f.purpose,
+      const main=fold([f.family,f.scope,topics[f.topic],f.name,f.legend,f.purpose,constructionLabel(f),
         ...purposes.get(f).map(k=>labels[k]),g?.kinds.map(k=>guaranteeLabels[k]).join(' '),g?.summary,
         f.guarantee,f.word,...f.refs.flatMap(source)].join(' '));
       const extra=fold((f.related||[]).flatMap(source).join(' '));
@@ -245,7 +273,7 @@ const normalForms=(()=>{
           <span class="nf-scope">${esc(f.scope)}${!single&&f.variants?' · 3 CX shown':''}</span>
           ${single?diagram(f,false):normalCircuit(f)}
         </button></h3>
-        <figcaption>${esc(f.legend)}</figcaption></figure>
+        <figcaption>${esc(f.legend)}${single?`<span class="nf-method">Construction · ${esc(constructionLabel(f))}</span>`:''}</figcaption></figure>
       <p class="nf-purpose"><b>Purpose</b>${purposes.get(f).map(k=>esc(labels[k])).join(' · ')}<span>${esc(f.purpose)}</span>${single&&!guarantees[f.id]?`<span>${esc(f.guarantee)}</span>`:''}${single?usedIn(f):''}</p>
       <p class="nf-guarantee">${guarantees[f.id]?`<b>Guarantees</b>${guarantee(f,single)}`:''}</p>
       ${verification(f)}
@@ -275,6 +303,9 @@ const normalForms=(()=>{
     if(selected.has('others'))choices.others=classes.others;
     const requested=params.get('guarantee');
     let kind=Object.hasOwn(guaranteeLabels,requested)?requested:'';
+    const requestedMethod=params.get('construction');
+    let method=Object.hasOwn(constructions,requestedMethod)?requestedMethod:'';
+    const methodLabels=Object.fromEntries(Object.entries(constructions).map(([k,[name]])=>[k,name]));
     const topic=params.get('family');
     const oldTopic=Object.hasOwn(topics,topic);
     const familyOptions=options.map(name=>`<option value="${familyKey(name)}">${esc(name)}</option>`).join('');
@@ -283,10 +314,17 @@ const normalForms=(()=>{
     el.innerHTML=`<div class="nf${focus?' nf-single':''}">
       <div class="nf-banner"><div class="wrap"><h1>Normal forms</h1>
       <p>The same circuit family can admit several normal forms, each suited to a different purpose.</p></div></div>
-      <div class="wrap nf-body">
-        <div class="nf-tools">
-          ${focus?'<a class="nf-all" href="#normal-forms">← All normal forms</a>':
-            `<select aria-label="Circuit family" id="nf-family">
+      <div class="wrap nf-body${focus?'':' catalogue'}">
+        ${focus?'<a class="nf-all" href="#normal-forms">← All normal forms</a>':`
+        <div class="nf-sidebar">
+          <div class="filtertop">
+            <b>${icon('filters')} Filters</b>
+            <button type="button" class="btn" id="nf-toggle" aria-expanded="false" aria-controls="nf-filters">${icon('filters')} <span>Filters</span></button>
+            <button type="button" id="nf-clear" class="textbtn" hidden>Clear filters</button>
+          </div>
+          <aside id="nf-filters" class="nf-tools" aria-label="Normal form filters">
+            <label class="search">${icon('search')}<input id="nf-search" type="search" aria-label="Search normal forms by gate, family or author" placeholder="Gate or author"></label>
+            <select aria-label="Circuit family" id="nf-family">
               <option value="">All circuit families</option>
               ${oldTopic?`<option value="${topic}">${esc(topics[topic])}</option>`:''}${familyOptions}
             </select>
@@ -301,20 +339,17 @@ const normalForms=(()=>{
                 ${boxes}
               </fieldset>
             </details>
-            <label class="search">${icon('search')}<input id="nf-search" type="search" aria-label="Search normal forms by gate, family or author" placeholder="Gate or author"></label>
-            <button type="button" id="nf-clear" hidden>Clear filters</button>`}
-        </div>
-        ${focus?'':`<div id="nf-guarantees" role="group" aria-label="Filter by guarantee">
-          ${Object.entries({'':'All guarantees',...guaranteeLabels}).map(([key,label])=>
-            `<button type="button" value="${key}" aria-pressed="${key===kind}">${label}</button>`).join('')}
-          <span id="nf-prompt"></span>
+            ${filterGroup('nf-construction','Construction',{'':'All constructions',...methodLabels},method,'nf-method-hint')}
+            ${filterGroup('nf-guarantees','Guarantee',{'':'All guarantees',...guaranteeLabels},kind,'nf-prompt')}
+          </aside>
         </div>`}
-        <div id="nf-live" role="status"></div><div id="nf-list"></div>
+        <div class="nf-results"><div id="nf-live" role="status"></div><div id="nf-list"></div></div>
         <dialog class="nf-detail" aria-labelledby="nf-detail-name"></dialog>
       </div></div>`;
     const list=$('#nf-list'),filter=$('#nf-family'),search=$('#nf-search'),zoom=$('.nf-detail');
     const picker=$('#nf-purposes'),clear=$('#nf-clear'),dimension=$('#nf-dim');
     const allPurposes=$('#nf-all-purposes'),bar=$('#nf-guarantees');
+    const methodBar=$('#nf-construction'),toggle=$('#nf-toggle'),filters=$('#nf-filters');
     function refresh(){
       // Open supporting evidence when it is the reason for the visit.
       const expanded=new Set();
@@ -331,6 +366,7 @@ const normalForms=(()=>{
       if(kind)required.push(kind);
       const hits=new Set(forms.filter(f=>{
         if(!required.every(k=>guarantees[f.id]?.kinds.includes(k)))return false;
+        if(method&&!methods.get(f).includes(method))return false;
         if(dim&&!dimensionsById.get(f.id)?.includes(dim))return false;
         if(group&&group!==familyKey(f.family)&&group!==f.topic)return false;
         if(selected.size&&!purposes.get(f).some(k=>selected.has(k))&&
@@ -350,12 +386,17 @@ const normalForms=(()=>{
       picker.querySelector('summary').title=active.join(', ')||'All purposes';
       for(const button of bar.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.value===kind));
       $('#nf-prompt').textContent=guaranteePrompts[kind]||'';
-      clear.hidden=!(dim||group||q||selected.size||kind);
+      for(const button of methodBar.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.value===method));
+      $('#nf-method-hint').textContent=method?constructions[method][1]:'';
+      const count=[dim,group,q,kind,method].filter(Boolean).length+selected.size;
+      toggle.querySelector('span').textContent=count?'Filters ('+count+')':'Filters';
+      clear.hidden=!count;
       $('#nf-live').textContent=hits.size+' matching normal form'+(hits.size===1?'':'s');
       const next=new URLSearchParams();
       if(group)next.set('family',group);
       if(dim)next.set('dim',dim);
       for(const key of selected)next.append('purpose',key);
+      if(method)next.set('construction',method);
       if(kind)next.set('guarantee',kind);
       if(q)next.set('q',q);
       saveHash('normal-forms',next);
@@ -367,6 +408,23 @@ const normalForms=(()=>{
       dimension.value=Object.hasOwn(dimensions,dim)?dim:'';
       dimension.onchange=filter.onchange=refresh;
       search.oninput=refresh;
+      toggle.onclick=()=>{
+        picker.open=false;
+        const open=filters.classList.toggle('open');
+        toggle.setAttribute('aria-expanded',String(open));
+      };
+      filters.onkeydown=e=>{
+        if(e.key==='Escape'&&!e.defaultPrevented&&filters.classList.contains('open')&&toggle.offsetWidth){
+          toggle.onclick();
+          toggle.focus();
+        }
+      };
+      methodBar.onclick=e=>{
+        const button=e.target.closest('button');
+        if(!button)return;
+        method=button.value;
+        refresh();
+      };
       bar.onclick=e=>{
         const button=e.target.closest('button');
         if(!button)return;
@@ -382,6 +440,7 @@ const normalForms=(()=>{
       };
       picker.onkeydown=e=>{
         if(e.key==='Escape'&&picker.open){
+          e.preventDefault();
           picker.open=false;
           picker.querySelector('summary').focus();
         }
@@ -395,8 +454,9 @@ const normalForms=(()=>{
       clear.onclick=()=>{
         selected.clear();
         picker.open=false;
-        kind=search.value=dimension.value=filter.value='';
-        refresh();filter.focus();
+        method=kind=search.value=dimension.value=filter.value='';
+        refresh();
+        (toggle.offsetWidth&&!filters.classList.contains('open')?toggle:filter).focus();
       };
     }
     list.onclick=e=>{
@@ -407,6 +467,7 @@ const normalForms=(()=>{
       zoom.innerHTML=`<div class="nf-modal-head"><span>${esc(f.family)} · ${esc(f.scope)}</span><button aria-label="Close diagram" autofocus>×</button></div>
         <h2 id="nf-detail-name">${esc(f.name)}</h2>
         <figure>${diagram(f,true)}<figcaption>${esc(f.legend)}</figcaption></figure>
+        <p><b>Construction</b>${esc(constructionLabel(f))}</p>
         <p><b>Purpose</b>${esc(f.purpose)}</p><p><b>${guarantees[f.id]?'Guarantees':'Result'}</b>${guarantee(f,true)}</p>
         ${verification(f)}${usedIn(f)}
         ${more(f,button.closest?.('article')?.querySelector('.nf-reading')?.open)}${correction(f)}
