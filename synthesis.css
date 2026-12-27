@@ -106,7 +106,7 @@
 .sy-family h3:first-of-type{margin-top:2px}
 .sy-family h4{font-size:1rem}
 .sy-symbols{padding:0 10px 10px;text-wrap:pretty}
-.sy-family math.sy-formula{
+.sy-family math.sy-formula,.reading math.sy-formula{
   font-family:var(--math);font-size:1.15em;font-style:normal;font-weight:400;
   font-synthesis:none;letter-spacing:normal;color:var(--deep);line-height:1.22;
   vertical-align:baseline
