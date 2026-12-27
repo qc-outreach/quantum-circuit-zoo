@@ -33,8 +33,7 @@
 .sy-results{min-width:0;overflow-wrap:anywhere}
 .sy-family h2{
   display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap;
-  margin:32px 0 0;padding-bottom:10px;font-size:1.28rem;line-height:1.3;
-  border-bottom:1px solid var(--edge)
+  margin:32px 0 0;font-size:1.28rem;line-height:1.3
 }
 .sy-family:first-child h2:first-child{margin-top:0}
 .sy-family h2 span{color:var(--muted);font-size:.9rem;font-weight:450;letter-spacing:0}
@@ -88,4 +87,25 @@
   .sy-body{padding-inline:0;font-size:.93rem}
   #sy-filters.open{padding:12px 7px}
   #sy-options{gap:10px}
+}
+
+/* Keep the family definition visible even when all cases are closed. */
+.sy-defs{display:grid;gap:6px;padding:12px 0 15px;border-bottom:1px solid var(--edge)}
+.sy-defs div{display:grid;grid-template-columns:7.3rem minmax(0,1fr);align-items:baseline;gap:8px}
+.sy-defs dt{font-size:.91rem;color:var(--accent);font-weight:600;line-height:1.55}
+.sy-defs dd{margin:0;font-size:.985rem;line-height:1.56;color:var(--body)}
+.sy-family h3{font-size:1.02rem;letter-spacing:-.01em;line-height:1.4;margin:20px 0 3px;color:var(--deep)}
+.sy-family h3:first-of-type{margin-top:14px}
+.sy-family math.sy-formula{
+  font-family:var(--math);font-size:1.15em;font-style:normal;font-weight:400;
+  font-synthesis:none;letter-spacing:normal;color:var(--deep);line-height:1.2
+}
+.sy-body .sy-note:empty{display:none}
+@media(max-width:640px){
+  .sy-defs{gap:9px;padding-block:10px 14px}
+  .sy-defs div{display:block}
+  .sy-defs dt{font-size:.88rem}
+  .sy-defs dd{font-size:.94rem}
+  .sy-family h3{font-size:.98rem}
+  .sy-family math.sy-formula{font-size:1.12em}
 }

@@ -205,6 +205,21 @@ assert(el.innerHTML.includes('href="#families/all"'));
   // Every offered gate set, target and precision must lead to a nonempty result.
   const input=(html,key)=>html.split('value="'+key+'"')[1]?.split('>')[0];
   const home=navigate('#synthesis');
+  for(const section of home.split('<section class="sy-family"').slice(1)){
+    assert.equal(section.split('<dl class="sy-defs">').length,2);
+    assert(section.indexOf('<dl class="sy-defs">')<section.indexOf('<summary>'));
+    assert.equal(section.split('<dt>').length,3);
+  }
+  assert(home.includes('<dt>Gate set</dt>')&&home.includes('<dt>Unitary group</dt>'));
+  assert(home.includes('<dt>Operations</dt>')&&home.includes('<dt>Access model</dt>'));
+  assert(home.includes('<msqrt>')&&home.includes('<msubsup>'));
+  assert(!/&lt;\\/?su[bp]&gt;/.test(home));
+  assert(!synthesisGuide.prose('<script>alert(1)</script>').includes('<script>'));
+  const odd=navigate('#synthesis/exact?family=cyclotomic&dim=qudit').split('</dl>')[0];
+  assert(odd.includes('odd prime')&&!odd.includes('Qubits use'));
+  const binary=navigate('#synthesis/exact?family=cyclotomic&dim=qubit').split('</dl>')[0];
+  assert(binary.includes('Qubits use')&&!binary.includes('odd prime'));
+
   assert(!home.includes('<select')&&!home.includes('id="sy-target"'));
   const families=[...home.matchAll(/name="sy-family" value="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(families.length,13);
@@ -263,9 +278,9 @@ assert(el.innerHTML.includes('href="#families/all"'));
   assert(paper.includes(linear)&&paper.includes('Deaconu')&&paper.includes('/2612.11384#page=3'));
   assert(navigate(mark.replace('dim=qudit','dim=qutrit')).includes(linear));
   assert(navigate(mark.replace('dim=qudit','dim=qubit')).includes(linear));
-  assert(paper.includes('Qubits (p = 2')&&paper.includes('Odd-prime qudits'));
-  assert(paper.includes('2<sup>max(k + 1 − n, 0)</sup>')&&paper.includes('p<sup>max(k − n, 0)</sup>'));
-  assert(paper.includes('m = 8 or 16')&&!paper.includes('On qubits P<sub>m</sub>'));
+  assert(paper.includes(synthesisGuide.prose('Qubits (p = 2'))&&paper.includes('Odd-prime qudits'));
+  assert(paper.includes(synthesisGuide.prose('2<sup>max(k + 1 − n, 0)</sup>'))&&paper.includes(synthesisGuide.prose('p<sup>max(k − n, 0)</sup>')));
+  assert(paper.includes(synthesisGuide.prose('m = 8 or 16'))&&!paper.includes(synthesisGuide.prose('On qubits P<sub>m</sub>')));
   const primeGroups=['cyclotomic','qudit-t','qutrit-t'];
   const groupUrl=groups=>'#synthesis/exact?family='+groups.join('&family=');
   const individual=primeGroups.map(g=>navigate(groupUrl([g])));
@@ -285,7 +300,7 @@ assert(el.innerHTML.includes('href="#families/all"'));
   assert(!navigate(groupUrl(['qutrit-t'])+'&dim=qubit').includes(linear));
   assert(navigate(groupUrl(['qudit-t'])+'&dim=qutrit').includes(linear));
   assert(!navigate('#synthesis/approximate').includes(linear));
-  assert(!navigate('#synthesis?dim=qutrit').includes('prime p ≥ 5'));
+  assert(!navigate('#synthesis?dim=qutrit').includes('Cubic T · one qudit'));
   const shared=navigate(mark.replace('family=cyclotomic','family=cyclotomic&family=qudit-t'));
   assert.equal(shared.split(linear).length,2);
   assert.equal(size(shared),size(navigate(mark.replace('family=cyclotomic','family=qudit-t'))));

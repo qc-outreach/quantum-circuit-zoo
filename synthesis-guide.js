@@ -1,0 +1,163 @@
+'use strict';
+const synthesisGuide=(()=>{
+  // Use native MathML with the Zoo's local math font. Catalogue text and search
+  // terms stay plain. Only formula runs, never whole sentences, use math glyphs.
+  const powers='⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿᵏᵐᵃʷ',indices='₀₁₂₃₄₅₆₇₈₉ᵢⱼ';
+  const unpack=(run,from,to)=>[...run].map(c=>to[from.indexOf(c)]).join('');
+  function normalize(s){
+    return s.replace(/<sup>(.*?)<\/sup>/g,'^{$1}').replace(/<sub>(.*?)<\/sub>/g,'_{$1}')
+      .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿᵏᵐᵃʷ]+/g,r=>`^{${unpack(r,powers,'0123456789+−nkmaw')}}`)
+      .replace(/[₀₁₂₃₄₅₆₇₈₉ᵢⱼ]+/g,r=>`_{${unpack(r,indices,'0123456789ij')}}`);
+  }
+  // These are the only constructs used in the formula strings below and in
+  // the results: identifiers, numbers, operators, indices, powers and roots.
+  function formula(raw){
+    const tokens=normalize(raw).match(/diag|Cliff|SUM|CCX|CX|CZ|SO|SU|GL|log|det|exp|nnz|max|min|sin|cos|\d+(?:\.\d+)?|[^\s]/gu)||[];
+    let i=0;
+    function atom(){
+      const t=tokens[i++];
+      if(t==='{')return group('}');
+      if(t==='|')return '<mo lspace="0" rspace="0">|</mo>';
+      if(t==='′')return '<mo lspace="0" rspace="0">′</mo>';
+      if(['log','det'].includes(t)&&tokens[i]!=='('&&!['_','^'].includes(tokens[i]))
+        return '<mrow><mi>'+t+'</mi><mspace width=".16em"/></mrow>';
+      if(t==='√'){
+        const compound=tokens[i]==='(';
+        if(compound)i++;
+        return '<msqrt>'+(compound?group(')'):atom())+'</msqrt>';
+      }
+      if(t==='(')return '<mrow><mo>(</mo>'+group(')')+'<mo>)</mo></mrow>';
+      if(/^\d/.test(t))return `<mn>${t}</mn>`;
+      if(/^\p{L}/u.test(t))return `<mi>${esc(t)}</mi>`;
+      return `<mo>${esc(t)}</mo>`;
+    }
+    function group(end){
+      let out='';
+      while(i<tokens.length&&tokens[i]!==end){
+        const base=atom();
+        let lower='',upper='';
+        while(tokens[i]==='†'||(i+1<tokens.length&&['^','_'].includes(tokens[i]))){
+          const mark=tokens[i++];
+          if(mark==='_')lower=atom();
+          else upper=mark==='†'?'<mo>†</mo>':atom();
+        }
+        const tag=lower&&upper?'msubsup':lower?'msub':upper?'msup':'';
+        out+=tag?`<${tag}>${base}${lower}${upper}</${tag}>`:base;
+      }
+      if(end&&tokens[i]===end)i++;
+      return '<mrow>'+out+'</mrow>';
+    }
+    return `<math class="sy-formula">${group()}</math>`;
+  }
+  const cache=new Map();
+  // Include balanced parentheses in a complexity bound, up to four levels.
+  let parens='\\([^()]*\\)';
+  for(let n=0;n<3;n++)parens='\\((?:[^()]|'+parens+')*\\)';
+  const runs=new RegExp([
+    '(?:[OΘÕo]|log[₀-₉]*|SU|SO|GL|U|exp|diag|max|min|√)(?:<su[bp]>[^<]+</su[bp]>)*'+parens,
+    '‖[^‖]+‖(?:<sub>[^<]+</sub>)?','[ℤℚ]\\[[^\\]]+\\]','[⌈⌊][^⌉⌋]+[⌉⌋]','[|][^|⟩]{1,14}⟩(?:<sup>[^<]+</sup>)?',
+    '(?:[A-Za-z0-9ζμωΘ]|\\(√[25]\\))(?:<su[bp]>[^<]+</su[bp]>)+['+powers+']*',
+    '(?:log|[A-Za-z0-9ζμωΘ𝔽])['+powers+indices+']+','√[25NT]','det U',
+    '(?<![\\p{L}\\d])[ndkmprNLKMtℓw] *(?:≥|≤|=|>|<) *[0-9]+(?![\\d.]*\\d|<su|['+powers+indices+'])',
+    '(?<![\\p{L}\\d])[εζμωθκℓ](?!\\p{L})'
+  ].join('|'),'gu');
+  const plain=s=>esc(s).replace(/&lt;(\/?su[bp])&gt;/g,'<$1>');
+  function prose(text){
+    if(cache.has(text))return cache.get(text);
+    let at=0,html='';
+    for(const m of text.matchAll(runs)){
+      html+=plain(text.slice(at,m.index))+formula(m[0]);
+      at=m.index+m[0].length;
+    }
+    html+=plain(text.slice(at));
+    cache.set(text,html);
+    return html;
+  }
+  function line(s){
+    return s.split('$').map((part,i)=>i%2?formula(part):esc(part)).join('');
+  }
+  // Sources are the primary papers linked in the corresponding results.
+  // Distinguish the generated group, the clean-workspace extension and the
+  // objects a circuit constructs. None of these denotes a topological closure.
+  function definitions(slug,rows,dim){
+    const covers=d=>(!dim||dim==='all'||dim===d)&&rows.some(r=>(r.gates instanceof Map?r.gates.get(slug):r.dims)?.includes(d));
+    const binary=covers('qubit'),higher=covers('qudit'),ternary=covers('qutrit');
+    const parts=(...items)=>items.filter(Boolean).join(' ');
+    const pair=(a,b,first='Gate set',second='Unitary group')=>
+      `<dl class="sy-defs"><div><dt>${first}</dt><dd>${line(a)}</dd></div><div><dt>${second}</dt><dd>${line(b)}</dd></div></dl>`;
+    const root='Write $ζ_{m}=e^{2πi/m}$.';
+    const normalizer='Clifford gates send Pauli products to Pauli products up to phase by conjugation.';
+    switch(slug){
+      // Hostens, Dehaene & De Moor, quant-ph/0408190, §§II–IV.
+      case 'clifford':
+        return pair(parts(
+          binary&&'Qubits use $H=(X+Z)/√2$, $S=diag(1,i)$ and controlled $X$.',
+          (ternary||higher)&&'On qudits, use the Pauli shift $X|j⟩=|j+1⟩$ and clock $Z|j⟩=e^{2πij/d}|j⟩$, the Fourier and quadratic phase gates, and $SUM|a,b⟩=|a,a+b⟩$ modulo $d$.'),
+          'A unitary $U$ is Clifford exactly when $UPU†$ is a Pauli product up to phase for every Pauli product $P$.');
+      // Giles & Selinger, 1212.0506, Theorem 1 and Corollary 2.
+      case 'clifford-t':
+        return pair('Hadamard $H=(X+Z)/√2$, controlled $X$ and $T=diag(1,e^{iπ/4})$. The phase gate is $S=T²$.',
+          'With one clean ancilla the group consists of all $U∈U(2ⁿ)$ with entries in $R=ℤ[1/√2,i]$. Without ancillas, $det U$ must also be an eighth, fourth or second root of unity for $n=1,2,3$, respectively, and equal $1$ for $n≥4$.');
+      // Ross, 1409.4355, Proposition 7.
+      case 'clifford-v':
+        return pair('Use $H=(X+Z)/√2$, $S=diag(1,i)$ and $V_{P}=(I+2iP)/√5$ with their inverses, for $P=X,Y,Z$. Only the $V$ gates contribute to the V-count.',
+          'A single-qubit unitary $U$ belongs to the group exactly when $det U$ is a fourth root of unity and $(√5)ᵏ(√2)^{ℓ}U$ has Gaussian integer entries for some integer $k≥0$ and $ℓ=0,1,2$.');
+      // 2311.07741 §1, 2405.08136 §2 and 2612.11384 Theorems 1.1–1.2.
+      case 'cyclotomic':{
+        const odd=higher||ternary;
+        const p=ternary&&!higher?'$p=3$':'an odd prime $p$';
+        return pair(parts(
+          binary&&'Qubits use $H′=ζ₈H$, $CX$ and $P_{m}=diag(1,ζ_{m})$ for $4∣m$ and $m≥8$.',
+          odd&&`For ${p}, add $T_{p,k}|x⟩=ζ_{pᵏ}^{x}|x⟩$ to the Clifford gates, with $k≥2$.`,root),
+          parts(binary&&'On qubits, $⟨H′,CX,P_{m}⟩$ is a subgroup of $U(2ⁿ)$ with entries in $R_{m}=ℤ[1/2,ζ_{m}]$. The converse depends on $m$ and the workspace.',
+            odd&&'For odd $p$, take Clifford scalars $λ$ satisfying $λ^{2p}=1$. With one clean ancilla we get exactly the matrices in $U(pⁿ)$ over $ℤ[1/p,ζ_{pᵏ}]$.'));
+      }
+      // 1908.06076, Corollary 5.11. The exponent is common to all entries.
+      case 'toffoli-hadamard':
+        return pair('Bit flip $X$, controlled $X$, Toffoli $CCX$ and Hadamard $H=(X+Z)/√2$.',
+          'One clean ancilla gives precisely the real orthogonal matrices $U∈O(2ⁿ)$ for which $(√2)ᵏU$ has integer entries for some integer $k≥0$.');
+      // Cross et al., 1510.02720, Theorem 1.
+      case 'cnot-dihedral':
+        return pair('Bit flip $X$, controlled $X$ and $P_{m}=diag(1,ζ_{m})$. '+root,
+          'Up to global phase, $|x⟩↦ζ_{m}^{f(x)}|Ax⊕b⟩$. The map $x↦Ax⊕b$ is invertible and affine over $𝔽₂$. The phase polynomial $f$ is a sum of bit parities with coefficients modulo $m$.');
+      // Kalra et al., 2405.08147, Definition 2.2 and Theorem 2.
+      case 'qutrit-t':
+        return pair('Qutrit Cliffords and $T=diag(1,ζ₉,ζ₉⁻¹)$, where $ζ₉=e^{2πi/9}$. '+normalizer,
+          'With clean workspace these gates give exactly the matrices in $U(3ⁿ)$ with entries in $ℤ[1/3,ζ₉]$. On one qutrit without ancillas, the group is smaller.');
+      case 'qutrit-r':
+        return pair('Qutrit Cliffords and the reflection $R=diag(1,1,−1)$. '+normalizer,
+          'On one qutrit the group consists of all matrices in $U(3)$ over $ℤ[ζ₃,1/(1−ζ₃)]$, where $ζ₃=e^{2πi/3}$.');
+      // 2011.07970 §3 and 2612.11384 §7. The two phase gates are alternatives.
+      case 'qudit-t':{
+        return pair(parts('Add a diagonal gate $D$ to the qudit Cliffords.',
+          higher&&'For primes $p≥5$, the cubic choice is $D|x⟩=ζ_{p}^{x³}|x⟩$.',
+          'The linear choice is $D|x⟩=ζ_{s}^{x}|x⟩$ with phase order $s$.',root),
+          'Each choice generates $⟨Cliff_{n}(d),D⟩$ on $n$ wires. For an odd prime $d=p$ and a linear phase of order $s=pᵏ$ with $k≥2$, one clean ancilla gives exactly the unitaries over $ℤ[1/p,ζ_{s}]$ in the stated Clifford convention.');
+      }
+      // Shende et al., quant-ph/0207001, Lemma 7, Theorem 12 and Corollary 13.
+      case 'reversible':
+        return pair(parts(binary&&'$X$, $CX$ and $CCX$ flip a target bit unconditionally, on one control, or on two controls.',
+          (higher||ternary)&&'On dits, the permitted swaps or controlled shifts are specified in each construction.'),
+          parts(binary&&'$CX$ alone generates $GL(n,𝔽₂)$. For $n≥4$ the three gates together generate exactly the even permutations of the $2ⁿ$ basis states without extra bits.',
+            (higher||ternary)&&'Reversible gates act as permutation matrices on the $dⁿ$ basis states. Ancilla requirements depend on the local dimension.'));
+      case 'local':
+        return pair('Any single-qubit gate in $U(2)$ and $CX|a,b⟩=|a,a⊕b⟩$.',
+          'All of $U(2ⁿ)$, the unitary matrices on $n$ qubits.');
+      // Bullock et al., quant-ph/0509161, §§3–6.
+      case 'qudit-local':
+        return pair('Any single-qudit gate in $U(d)$ and an entangling two-qudit gate. A controlled reflection applies $I−2|v⟩⟨v|$ for a unit vector $v$ when its control has a specified value.',
+          'All of $U(dⁿ)$ on $n$ qudits. State preparation specifies only the image of $|0⟩^{⊗n}$.');
+      case 'qudit-shift':
+        return pair('The controlled shift $C₀X$ adds one modulo $d$ to the target when the control is zero. The quantum library also uses the Fourier gate $F_{ab}=e^{2πiab/d}/√d$.',
+          'Shifts alone generate permutations. With Fourier gates, the group is $⟨C₀X,F⟩$ on the available wires. Approximation allows limits of circuits.');
+      case 'adaptive':
+        return pair('Unitary gates and measurements. Later operations may depend on earlier outcomes. Each construction specifies its ancillas and resets.',
+          'A channel outputs a quantum state. A POVM specifies outcome probabilities. An instrument gives both the outcome and the conditional state.','Operations','Targets');
+      case 'access':
+        return pair('State-preparation unitaries or oracles for the positions and values of nonzero matrix entries.',
+          'A block encoding is a unitary $U$ with $‖A−αU₀₀‖≤ε$. The block $U₀₀$ fixes the auxiliary inputs and outputs to zero. The scale is $α$.','Access model','Target');
+      default:return '';
+    }
+  }
+  return {definitions,prose};
+})();

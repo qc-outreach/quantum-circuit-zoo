@@ -206,7 +206,7 @@ const synthesisData=(()=>{
   ];
   const modes={exact,approximate};
   const titles={exact:'Exact synthesis',approximate:'Approximate synthesis'};
-  const math=text=>esc(text).replace(/&lt;(\/?su[bp])&gt;/g,'<$1>');
+  const math=synthesisGuide.prose;
   const route=(mode,slug,kind,dim)=>{
     const params=new URLSearchParams();
     for(const s of Array.isArray(slug)?slug:[slug])if(s)params.append('family',s);
@@ -284,13 +284,13 @@ const synthesisData=(()=>{
     const key=keys.get(source),p=PAPERS[key];
     return `<a href="${esc(pageURL(key,page))}" title="${esc(p.title)}" target="_blank" rel="noopener noreferrer">${esc(p.short)} (${citationYear(p)}) ↗<span>${esc(where)}</span></a>`;
   }
-  function itemHTML({kind,row,description}){
+  function itemHTML({kind,row}){
     const [[name,cost,{note}={}],scope,conditions,result,...sources]=row;
     const paragraphs=Array.isArray(result)?result:[['',result]];
     const body=paragraphs.map(([label,line])=>'<p>'+(label?'<strong>'+math(label)+'</strong> ':'')+math(line)+'</p>').join('');
     const text=conditions+' '+resultText(result);
-    const notes=[description];
-    if((description+text).includes('ζ'))notes.push('ζ<sub>m</sub> = exp(2πi/m).');
+    const notes=[];
+    if(text.includes('ζ'))notes.push('ζ<sub>m</sub> = exp(2πi/m).');
     if(text.includes('μ'))notes.push('μ<sub>m</sub> denotes the mth roots of unity.');
     if(text.includes('clean'))notes.push('Clean ancillas start and end in |0⟩.');
     if(/diamond distance/i.test(text))notes.push('Diamond distance is half the diamond norm of the channel difference.');
@@ -305,16 +305,20 @@ const synthesisData=(()=>{
       </div>
     </details>`;
   }
-  function section([slug,name],items,mode){
+  function section([slug,name],items,mode,dim){
     const group=items.filter(item=>item.slug===slug);
     if(!group.length)return '';
-    const blocks=Object.keys(modes).map(m=>{
-      const rows=group.filter(item=>item.mode===m);
-      if(!rows.length)return '';
-      const tag=mode==='all'?`<span>${titles[m]}</span>`:'';
-      return `<h2>${esc(name)}${tag}</h2>`+rows.map(itemHTML).join('');
+    const parts=Object.keys(modes).filter(m=>group.some(item=>item.mode===m));
+    const label=mode==='all'&&parts.length===1?'<span>'+titles[parts[0]]+'</span>':'';
+    const blocks=parts.map(m=>{
+      const tag=parts.length>1?'<h3>'+titles[m]+'</h3>':'';
+      return tag+group.filter(item=>item.mode===m).map(itemHTML).join('');
     });
-    return `<section class="sy-family" id="sy-${slug}">${blocks.join('')}</section>`;
+    return `<section class="sy-family" id="sy-${slug}">
+      <h2>${esc(name)}${label}</h2>
+      ${synthesisGuide.definitions(slug,group,dim)}
+      ${blocks.join('')}
+    </section>`;
   }
   const targetNames={all:'All targets',...targets,beyond:'Beyond unitaries'};
   function matches(kind,target){
@@ -384,7 +388,7 @@ const synthesisData=(()=>{
         ${groups('Other models',families.slice(8))}`;
       const count=chosen.size+Number(target!=='all')+Number(dim!=='all');
       const summary=count?`<span>${esc(labels().join(' · '))} · ${rows.length} ${rows.length===1?'result':'results'}</span><a href="#synthesis">Reset</a>`:'';
-      let list=families.map(f=>section(f,rows,mode)).join('');
+      let list=families.map(f=>section(f,rows,mode,dim)).join('');
       if(!rows.length){
         // Older shared links may contain combinations the current controls prevent.
         const fixes=[];
