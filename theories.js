@@ -111,7 +111,7 @@ function theoriesPage(topic){
 function sourceForLaw(t,rule){
   return (typeof ruleSources!=='undefined'&&ruleSources.get(rule))||t.paper;
 }
-function theoryTable(t,index=-1,prefix='',selection){
+function theoryTable(t,index=-1,prefix='',selection,columns){
   const record=byPresentation.get(t.id);
   // Use the source indices even when only circuit equations are shown.
   const indices=selection?selection.rows.map(row=>Number(row[0])-1):t.rules.map((_,i)=>i);
@@ -139,7 +139,7 @@ function theoryTable(t,index=-1,prefix='',selection){
   if(selection)return resultRules('Selected circuit equations',rows);
   const illustration=record?.explanation?'<p class="law-note">'+esc(record.explanation)+'</p>':'';
   const heading=t.id==='cvfinitephoton'?'Illustrated rule families':record?.full?'Equations':record?'Selected equations':'Examples';
-  return rows.length?resultRules(heading,rows,illustration,prefix):'';
+  return rows.length?resultRules(heading,rows,illustration,prefix,undefined,columns):'';
 }
 function theoryPage(id,number,selection){
   const t=theoryById(id);
