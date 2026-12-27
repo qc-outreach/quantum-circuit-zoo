@@ -470,7 +470,7 @@ function aboutPage(){
       <p class="muted">We adapted ${ext(paperUrl(PAPERS.blake),'Colin Blake’s Figures 2–7')} under ${ext('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')} with new labels, colours and gate groupings.</p>
     </section>
     <p>We collect open questions, conjectures and research directions from the literature. If you know of progress on any of them, <a href="#contribute/update">we’d love to hear from you</a>!</p>
-    <p><a href="#contribute">Suggest a paper, proof, problem or correction</a></p></article>`;
+  </article>`;
 }
 function showRule(s,r){
   const svg=equation(s.id,r), all=RULES[s.id], i=all.indexOf(r);
