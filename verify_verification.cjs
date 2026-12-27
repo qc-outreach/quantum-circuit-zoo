@@ -139,6 +139,20 @@ function checkRelease({proofRecords:records,esc}){
     const urls=links(test.details(id,kind,0));
     assert(!urls.includes(archiveURL)&&!urls.includes(reviewURL(id)),id);
   }
+  // A completeness proof or its review cannot certify a normal form with
+  // the same ID. Changing the reviewed revision drops just that approval.
+  assert.equal(pv.state('qubit','complete'),'human');
+  assert.equal(pv.state('qubit','normal'),'machine');
+  assert.equal(pv.state('affine','normal'),'none');
+  assert.equal(pv.state('dyadic','normal'),'none');
+  assert.equal(pv.state('stairs','normal'),'human');
+  assert.equal(pv.state('stairs','complete'),'none');
+  assert.equal(pv.state('clausal','normal'),'machine');
+  assert.equal(pv.state('phase-affine','normal'),'none');
+  assert.equal(trial(c=>delete c.normal.qubit).state('qubit','normal'),'none');
+  assert.equal(trial(c=>delete c.releaseReview.normal).state('stairs','normal'),'machine');
+  assert.equal(trial(c=>{c.releaseReview.revision='0'.repeat(40)}).state('stairs','normal'),'machine');
+  assert.equal(trial(c=>{c.releaseReview.normal.clausal='§6'}).state('clausal','normal'),'machine');
   const wrongSource=trial(c=>{c.releaseReview.complete.makqubit=16});
   unreviewed(wrongSource,'makqubit','complete');
   const noIndependence=trial(c=>delete c.results.qubit.independence);
