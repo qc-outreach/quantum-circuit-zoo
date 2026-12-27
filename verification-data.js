@@ -339,7 +339,7 @@ const proofRecords = {
     },
     prime: {
       "source": "archive",
-      "title": "Bian et al. · Qudit Clifford",
+      "title": "Bian, Li et al. · Qudit Clifford",
       "scope": "All widths for each odd prime p and primitive root g. C0–C15, including phases. Agda presents the algebraic Clifford model. Lean proves exact matrix completeness.",
       "agda": "Agda/Examples/Groups/Clifford+MinusOne/Qupit/MainTheorem.agda#L63",
       "lean": "Lean/QCert/QuditClifford/Theorem.lean#L70"
