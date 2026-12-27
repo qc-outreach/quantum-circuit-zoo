@@ -33,7 +33,7 @@ a.btn{text-decoration:none;display:inline-flex}
 .collection{margin:28px 0 15px}
 .index-count{font-size:.95rem;color:var(--muted);font-weight:550;margin-bottom:15px}
 .records{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.records .record,.suggest{padding:24px;border:1px solid var(--line);border-radius:12px}
+.records .record{padding:24px;border:1px solid var(--line);border-radius:12px}
 .record{display:flex;flex-direction:column;align-items:flex-start;overflow-wrap:anywhere}
 .record h2{font-size:1.25rem;line-height:1.35;margin-bottom:2px}.record h2 a{text-decoration:none;color:var(--ink)}
 .record h2 a:hover{color:var(--accent);text-decoration:underline}
@@ -45,41 +45,7 @@ a.btn{text-decoration:none;display:inline-flex}
 .single-record .record{margin-top:22px}.single-record .overline{margin-bottom:12px}
 .formal-note,.rule-evidence{border-left:3px solid var(--highlight);padding:17px 20px;background:var(--paper);border-radius:0 10px 10px 0;margin-top:20px}
 .rule-evidence{font-size:.95rem}.rule-evidence b{display:block;margin-bottom:6px}.refs:empty{display:none}
-.suggest{margin-top:27px;background:var(--paper)}.suggest label{margin-bottom:15px;font-size:.92rem}
-.suggest-fields{display:grid;grid-template-columns:1fr 2fr;column-gap:16px}
-.suggest-attachments{border-block:1px solid var(--line);padding:7px 0 14px}
-.suggest-heading,.suggest-heading strong{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:.92rem}
-.suggest-heading{justify-content:space-between}
-.suggest .textbtn{min-height:40px}
-.suggest .textbtn:hover{text-decoration:underline}
-.suggest-link{grid-template-columns:minmax(0,1fr) auto;gap:12px;margin:4px 0 10px}
-.suggest p.muted{font-size:.89rem;line-height:1.5;margin:9px 0 0}
-.suggest-attachments p.muted{margin-top:0}
-.suggest #manual-draft{margin-top:15px}
-.suggest .btn{min-height:44px}
-.suggest .file-drop{display:grid;place-items:center;gap:4px;width:100%;margin:1px 0 11px;padding:17px 12px;
-  background:white;color:var(--accent);border:1px dashed var(--accent);border-radius:8px;font-weight:600;line-height:1.45}
-.suggest .file-drop:hover,.suggest .file-drop.over{background:var(--wash);border-style:solid}
-.suggest .btn:disabled{opacity:.65;cursor:wait}
-.suggest .file-drop small{font-weight:400;font-size:.88rem;color:var(--muted)}
-.suggest .file-drop u{text-underline-offset:3px}
-.suggest .file-drop>*{pointer-events:none}
-.suggest .attached-file,.suggest-more{display:flex;align-items:center;gap:16px;font-size:.9rem}
-.suggest .attached-file{border-top:1px solid var(--line);flex-wrap:wrap;row-gap:0}
-.suggest .attached-file span{flex:1;min-width:100px;overflow-wrap:anywhere}
-.suggest .attached-file:last-child{margin-bottom:8px}
-.suggest #file-notice{margin:8px 0 0;color:var(--ink);font-size:.92rem;overflow-wrap:anywhere}
-.suggest #file-notice:empty{display:none}
-.suggest .suggest-more{margin-top:14px;flex-wrap:wrap;gap:6px 18px}
-.suggest .suggest-more a{text-decoration:none}
-.suggest .suggest-more a:hover{text-decoration:underline}
-.suggest #issue-help{overflow-wrap:anywhere}
-@media(max-width:650px){
-  .suggest-fields{grid-template-columns:1fr}
-  .suggest .refs{justify-content:center}
-  .suggest .btn{width:100%}
-  .suggest .suggest-more{justify-content:center}
-}
+main:has(.zoo-contact) + footer a[href="#contribute"]{display:none}
 .evidence{margin:24px 0 32px}.factgrid{margin-top:18px;display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 .factgrid>div{border:1px solid var(--line);border-radius:10px;padding:18px 20px}.factgrid h3{font-size:1rem}
 .factgrid p,.formal-note p{font-size:.94rem;margin-top:6px}.factgrid p{color:var(--body)}
@@ -126,7 +92,7 @@ a.btn{text-decoration:none;display:inline-flex}
  .hero-actions{gap:8px;margin-top:18px}.hero-actions .btn{font-size:.86rem;padding:9px 11px}
  .factgrid{grid-template-columns:1fr}.evidence .refs{gap:7px}.refs a{font-size:.85rem}
  nav{grid-template-columns:repeat(2,1fr)}.bar nav a{font-size:.98rem}.github{margin-left:8px;padding-left:12px}
- .records .record,.suggest,#mapInfo{padding:17px}
+ .records .record,#mapInfo{padding:17px}
  .choice select,.choice input,.choice textarea{font-size:1rem}
  .map-toolbar,.key{gap:10px}.map-toolbar{gap:16px}
  .key span{font-size:.8rem}.research-filters{gap:10px;padding:12px}
