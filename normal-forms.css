@@ -21,8 +21,9 @@
   color:var(--ink);border:1px solid var(--edge);border-radius:7px;min-width:0
 }
 .nf-tools .search{width:clamp(210px,25vw,300px);gap:9px}
+#nf-dim{width:202px;flex-shrink:0}
 .nf-tools select{cursor:pointer;width:clamp(210px,24vw,280px);text-overflow:ellipsis}
-.nf-tools .search input{width:100%;font-size:inherit}
+.nf-tools .search input{min-width:0;width:100%;font-size:inherit}
 .nf-tools svg{flex:none;color:var(--soft)}
 .nf-picker{position:relative;width:186px;flex-shrink:0;min-width:0}
 .nf-picker summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:6px;list-style:none}
@@ -123,8 +124,8 @@
 .nf-perma{margin-left:auto;font-size:.92rem}
 @media(max-width:950px){
   .nf-tools{gap:9px}
-  .nf-tools .search{width:auto;flex:1}
-  .nf-tools select{width:30%}
+  .nf-tools .search{max-width:none}
+  #nf-dim{width:100%}
   .nf-head{display:none}
   .nf-group h2{top:0}
   .nf-row{
@@ -142,13 +143,9 @@
   .nf-banner{background-position:center,right 86%;background-size:auto,100% auto}
   .nf-banner .wrap{padding:22px 0 30px}
   .nf-banner p{max-width:min(310px,74%);font-size:.94rem;margin-top:6px;text-wrap:pretty}
-  .nf-tools{flex-wrap:wrap;gap:8px;padding:12px 0}
+  .nf-tools{gap:8px;padding:12px 0}
   .nf-tools select,.nf-picker summary,.nf-tools .search{font-size:.91rem;padding-inline:8px}
-  .nf-tools select{width:calc(53% - 4px)}
-  .nf-picker{width:calc(47% - 4px)}
-  .nf-picker fieldset{left:auto;right:0}
   .nf-picker label{padding:11px 12px}
-  .nf-tools .search{flex:1 0 60%}
   .nf-tools .search input{font-size:1rem}
   .nf-tools .search input::placeholder{font-size:.88rem}
   .nf-row{grid-template-columns:1fr;grid-template-areas:"diagram" "purpose" "guarantee" "refs";gap:9px;padding:21px 0}
@@ -159,6 +156,40 @@
   .nf-detail p{display:block}
   .nf-detail p b{margin-right:8px}
   .nf-perma{margin-left:0}
+}
+/* Show the extra column only when a normal form is used for completeness. */
+.nf-verify .pv-mark{margin:0;min-height:36px;padding:5px 8px;line-height:1.26}
+.nf-detail .nf-verify .pv-mark{justify-self:start}
+.nf-verify .pv-mark span{text-wrap:balance}
+@media(min-width:951px){
+  #nf-list:has(.nf-verify) .nf-grid{
+    grid-template-columns:minmax(0,35fr) minmax(114px,13fr) minmax(0,23fr) minmax(125px,12fr) minmax(0,17fr);
+    column-gap:clamp(12px,1.55vw,21px)
+  }
+  #nf-list:has(.nf-verify) .nf-row>.nf-refs{grid-column:5}
+  .nf-row>.nf-verify{justify-self:start}
+  .nf-verify .pv-mark{max-width:122px}
+}
+@media(max-width:950px){
+  .nf-row:has(.nf-verify){grid-template-areas:"diagram purpose" "diagram guarantee" "diagram verification" "diagram refs"}
+  .nf-row>.nf-verify{grid-area:verification}
+  .nf:not(.nf-single) .nf-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .nf-tools select,.nf-tools .nf-picker,.nf-tools .search{width:100%}
+  .nf-tools .search{grid-column:1/3}
+  .nf-tools .search:has(+ [hidden]){grid-column:1/-1}
+  #nf-clear{justify-self:end}
+}
+@media(max-width:740px){
+  .nf-row:has(.nf-verify){grid-template-areas:"diagram" "purpose" "guarantee" "verification" "refs"}
+  .nf:not(.nf-single) .nf-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nf-tools .search,.nf-tools .search:has(+ [hidden]){grid-column:auto}
+  .nf-picker fieldset{left:0;right:auto}
+  .nf-tools .search{gap:5px}
+  #nf-clear{grid-column:1/-1;min-height:33px;padding:3px 0}
+}
+@media(max-width:375px){
+  .nf:not(.nf-single) .nf-tools{grid-template-columns:1fr}
+  .nf-tools .search:has(+ [hidden]){grid-column:auto}
 }
 @media(max-height:500px){
   .nf-picker fieldset{max-height:40svh}
