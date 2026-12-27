@@ -28,6 +28,22 @@ for(const base of ['','preview/']){
   const {matrixLibrary,proofStatus,sourceNotes,PAPERS,citationYear,problems,LANDSCAPE,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,
     catalogueLink,discreteSource,sourceForLaw,pageURL,esc,$,location,navigate}=load(base);
 
+  // Explicit levels survive Unicode normalisation. Plain C2 remains a rule ID.
+  for(const term of ['C₂','C_2','control on 2','C₂(f)']){
+    navigate('#rules/all?'+new URLSearchParams({q:term,dim:'Qutrits',family:'Controlled circuits'}));
+    assert.deepEqual([...links($('#results').innerHTML)].filter(h=>h.startsWith('#theory/polycontrol/')),
+      ['#theory/polycontrol/3','#theory/polycontrol/5'],term);
+  }
+  navigate('#rules/all?q=C2');
+  assert(!$('#results').innerHTML.includes('polycontrol'));
+  if(!base){
+    for(const topic of ['qudits','control']){
+      navigate('#rules/families?topic='+topic+'&search=C₂');
+      assert.equal($('#rf-index-list').innerHTML.split('href="#rules/polycontrol"').length,2);
+    }
+    const found=links(navigate('#explore?q=C₂'));
+    assert(found.has('#theory/polycontrol/5')&&found.has('#theory/polycontrol/3'));
+  }
   assert.equal(PAPERS.equa.short,'Bian, Li et al.');
   // Theory entries also present in the rule catalogue are a single result.
   const entries=[...catalogueEntries.filter(s=>s.kind!=='topic'),...theories];
@@ -60,7 +76,8 @@ for(const base of ['','preview/']){
     navigate('#map/'+m.id+'/2');
     const info=$('#mapInfo').innerHTML;
     assert(links(visible(info)).has('#papers/'+m.paper),'Missing direct paper link for '+m.id);
-    assert.doesNotMatch(info,/href="#(?:theory|presentation)\//,m.id);
+    const examples=[...links(info)].filter(href=>/^#(?:theory|presentation)\//.test(href));
+    assert.deepEqual(examples,m.id==='poly'?['#theory/polycontrol/5']:[],m.id);
     if(['tofhad','bscs'].includes(m.id))assert(info.includes('Bian, Li et al. · Figure 6'),m.id);
   }
 
