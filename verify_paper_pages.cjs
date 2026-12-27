@@ -278,6 +278,10 @@ for(const base of ['','preview/']){
   assert.doesNotMatch(rulesPage,/By circuit family|By rule set|href="#map[^"]*" aria-current/);
   const ruleTables=()=>$('#ml-list').innerHTML;
   const tables=ruleTables();
+  const ruleHeaders=html=>Array.from(html.matchAll(/<div class="ml-rule-head"[^>]*>(.*?)<[/]div>/g),
+    m=>Array.from(m[1].matchAll(/<span>([^<]+)<[/]span>/g),cell=>cell[1]));
+  const labels=['Matrix group','Rule set','Dimension n','Reference'];
+  assert.deepEqual(ruleHeaders(tables),[labels,labels,labels]);
   assert.doesNotMatch(tables,/\bundefined\b|\(null\)/);
   const sections=Array.from(tables.matchAll(/<details\b(?=[^>]*\bclass="[^"]*\bml-set\b)[^>]*\sid="result-([^"]+)"[^>]*>/g));
   const ids=Array.from(tables.matchAll(/\sid="([^"]+)"/g),m=>m[1]);
@@ -292,6 +296,8 @@ for(const base of ['','preview/']){
     assert(summary&&panel.includes('</details>'),id);
     assert.doesNotMatch(summary[1],/<(?:a|button|input|select)\b/,id);
     const body=panel.slice(summary[0].length).split('</details>')[0];
+    assert.deepEqual(Array.from(summary[1].matchAll(/<small class="ml-key">([^<]+)<[/]small>/g),m=>m[1]),labels,id);
+    assert.deepEqual(Array.from(body.matchAll(/<th scope="col">([^<]+)<[/]th>/g),m=>m[1]),['Rule Index','Relation'],id);
     const paper=PAPERS[s.paper],year=citationYear(paper);
     const buttons=terms(body);
     assert.deepEqual(buttons.map(([label])=>label),s.gates.split(', ').map(g=>g.split(' if ')[0]),id);
@@ -319,6 +325,7 @@ for(const base of ['','preview/']){
     assert.deepEqual(rows,Array.from(s.rules,([tag,law,condition=''])=>[esc(tag),esc(law+condition)]),id);
   }
   navigate('#rules/matrix?n=4&q=scaled+integral');
+  assert.deepEqual(ruleHeaders(ruleTables()),[labels]);
   assert(ruleTables().includes('id="result-mlscaled"')&&!ruleTables().includes('id="result-mlorth"'));
   assert(links(ruleTables()).has('#papers/dyadicorthogonal/mlorth'),'Missing inherited relations');
   $('#ml-q').value='Greylyn';
