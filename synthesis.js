@@ -432,7 +432,7 @@ const synthesisData=(()=>{
       else chosen.delete(input.value);
       history.replaceState(null,'',href(mode));
       lastPage=location.hash;
-      document.title=lastTitle=title()+' | Quantum Circuit Rewrite Zoo';
+      document.title=lastTitle=title()+' | Quantum Circuit Zoo';
       const next=view();
       $('#sy-tabs').innerHTML=next.tabs;
       $('#sy-summary').innerHTML=next.summary;

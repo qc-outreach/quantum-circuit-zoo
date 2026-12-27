@@ -7,6 +7,7 @@ const siteSearch=(()=>{
   const labels={family:'Family',synthesis:'Synthesis',result:'Result',rule:'Rule',set:'Rule set',
     form:'Normal form',problem:'Open problem',paper:'Paper',page:'Page'};
   const pages=[
+    ['#zoo-map','Zoo map','Explore the Zoo','Visitor guide · Gate set · Unitary group · Orientation'],
     ['#families/forest','Circuit families','Forest'],
     ['#families/tree','Gate sets','Circuit family tree'],
     ['#families/all','Circuit family graph','Full graph'],

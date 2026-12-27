@@ -399,7 +399,7 @@ function setPage(s){
 function aboutPage(){
   el.innerHTML=`<article class="sub reading"><h1>About the Zoo</h1>
     <p>Is there a complete set of rewrite rules for a particular gate set? Can we get away with fewer rules? What if we go from qubits to qutrits to qudits? These are questions we keep asking ourselves. Inspired by ${ext('https://zx-outreach.github.io/rewrite-zoo/index.html','ZX Rewrite Zoo')}, we decided to put together one for quantum circuits!</p>
-    <p>Here we collect <a href="${hasGuide?'#rules/all':'#rules'}">rewrite rules</a>, <a href="${hasGuide?'#normal-forms':'../#normal-forms'}">normal forms</a>, and <a href="#map">completeness and minimality results</a> across different <a href="${hasGuide?'#families/forest':'#families'}">circuit families</a>, along with references and machine-checked proofs where available. We hope you’ll find it useful, and perhaps stumble upon an interesting <a href="#open">open problem</a> along the way!</p>
+    <p>Here we collect <a href="${hasGuide?'#synthesis':'../#synthesis'}">synthesis results</a>, <a href="${hasGuide?'#rules/all':'#rules'}">rewrite rules</a>, <a href="${hasGuide?'#normal-forms':'../#normal-forms'}">normal forms</a>, and <a href="#map">completeness and minimality results</a> across different <a href="${hasGuide?'#families/forest':'#families'}">circuit families</a>, along with references and machine-checked proofs where available. We hope you’ll find it useful, and perhaps stumble upon an interesting <a href="#open">open problem</a> along the way!</p>
     <p>The zookeepers are <a href="https://www.mathstat.dal.ca/~xbian/" target="_blank" rel="noopener noreferrer" title="Xiaoning Bian" aria-label="Xiaoning Bian (personal website, opens in a new tab)">Xiaoning Bian</a>, <a href="https://sarahmengli.com/" target="_blank" rel="noopener noreferrer" title="Sarah Meng Li" aria-label="Sarah Meng Li (personal website, opens in a new tab)">Sarah Meng Li</a>, and <a href="https://vdwetering.name/" target="_blank" rel="noopener noreferrer" title="John van de Wetering" aria-label="John van de Wetering (personal website, opens in a new tab)">John van de Wetering</a>.</p>
     <section><h2>Reading a result</h2>
       <p><strong>Soundness</strong> means each rule preserves the operation. <strong>Completeness</strong> means the rules derive every valid equality in the specified circuit family.</p>
@@ -507,9 +507,10 @@ function route(){
   const s=getSet(id),presentation=byPresentation.get(id);
   if(page==='rule'&&s&&getRule(s,label)){
     if(!current){$('#hero').hidden=true;setPage(s)}
-    showRule(s,getRule(s,label)); document.title=getRule(s,label)[1]+' | Quantum Circuit Rewrite Zoo';
+    showRule(s,getRule(s,label)); document.title=getRule(s,label)[1]+' | Quantum Circuit Zoo';
     return;
   }
+  if(current==='zoo-map')zooMap.leave();
   stopGallery?.();
   previousFocus=null;
   if(modal.open)modal.close();
@@ -521,7 +522,7 @@ function route(){
   if(typeof synthesisData!=='undefined')titles.synthesis='Synthesis';
   if(typeof normalForms!=='undefined')titles['normal-forms']='Normal forms';
   titles.equacert='Use EquaCert';
-  if(hasGuide)Object.assign(titles,{home:'',explore:'Circuit families',try:'Try a rewrite',sets:'Rule sets'});
+  if(hasGuide)Object.assign(titles,{home:'','zoo-map':'Zoo map',explore:'Circuit families',try:'Try a rewrite',sets:'Rule sets'});
   if(!Object.hasOwn(titles,page)||page==='set'&&!s)page='sets';
   if(!hasGuide)$('.menu').setAttribute('aria-expanded','false');
   const detailPages=['set','presentation','theory','papers'];
@@ -546,7 +547,7 @@ function route(){
     : ['set','presentation'].includes(page) ? 'sets'
     : page==='fragment' ? 'families'
     : ['contrast','theory'].includes(page) ? 'theories' : page;
-  document.querySelectorAll(hasGuide?'#sections a, .zg-links a':'nav a').forEach(a=>{
+  document.querySelectorAll(hasGuide?'#sections a, .zg-links a, .zg-map-link':'nav a').forEach(a=>{
     const active=hasGuide&&page==='sets'&&a.closest('.zg-links') ? a.hash==='#rules/all'
       : hasGuide&&page==='rules'
       ? a.hash===(a.closest('.zg-links')||rulesGallery||matrixRules?'#rules/all':'#rules/families')
@@ -583,6 +584,7 @@ function route(){
     el.innerHTML='';
     if(location.hash)$('#content').focus({preventScroll:true});
   }
+  else if(hasGuide&&page==='zoo-map')zooMap.render();
   else if(hasGuide&&['explore','try'].includes(page))titles[page]=zooGuide.render(page,id,label);
   else if(page==='synthesis')titles[page]=synthesisData.render(id);
   else if(page==='normal-forms')titles[page]=normalForms.render(id,label);
@@ -622,7 +624,7 @@ function route(){
   else if(page==='presentation')atTarget=presentationPage(presentation,label);
   else if(page==='equacert')equaCert.page(id,label,bits[3]);
   else aboutPage();
-  document.title=lastTitle=(titles[page]?titles[page]+' | ':'')+'Quantum Circuit Rewrite Zoo';
+  document.title=lastTitle=(titles[page]?titles[page]+' | ':'')+'Quantum Circuit Zoo';
   if(!atTarget&&!familyReturn(previousHash,page))window.scrollTo(0,returnY);
 }
 let lastList='sets',listHash='';

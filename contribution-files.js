@@ -18,7 +18,7 @@ const zooContributions=(()=>{
     return '';
   }
   function mailURL(title,body){
-    const subject=('[Rewrite Zoo] '+title).replace(/[\r\n]/g,' ');
+    const subject=('[Quantum Circuit Zoo] '+title).replace(/[\r\n]/g,' ');
     return 'mailto:'+email+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body.replace(/\r?\n/g,'\r\n'));
   }
   function download(blob,name){
@@ -142,7 +142,7 @@ const zooContributions=(()=>{
       busy=true;
       refresh();
       try{
-        download(await makeDraftEmail('[Rewrite Zoo] '+title,body,items.map(i=>i.file)),'Rewrite-Zoo-contribution.eml');
+        download(await makeDraftEmail('[Quantum Circuit Zoo] '+title,body,items.map(i=>i.file)),'Quantum-Circuit-Zoo-contribution.eml');
         notice.textContent='Open the .eml in a compatible mail app and review it before sending. If it opens read-only, use “Edit as new” or forward it to '+email+'.';
       }catch{
         notice.textContent='Could not create the draft. Email '+email+' and attach the files directly.';
@@ -163,7 +163,7 @@ const zooContributions=(()=>{
     const clean=s=>s.replace(/[\u0000-\u001f\u007f-\u009f\u2028-\u202e\u2066-\u2069\ud800-\udfff]/gu,' ').trim();
     const base64=bytes=>btoa(String.fromCharCode(...bytes));
     // Each encoded word stays below 75 characters, even for four-byte code points.
-    const title=(clean(subject)||'Rewrite Zoo').match(/.{1,10}/gu)
+    const title=(clean(subject)||'Quantum Circuit Zoo').match(/.{1,10}/gu)
       .map(s=>'=?UTF-8?B?'+base64(utf8.encode(s))+'?=').join('\r\n ');
     const lines=['X-Unsent: 1','To: '+email,'Subject: '+title,'MIME-Version: 1.0',
       'Content-Type: multipart/mixed;\r\n boundary="'+boundary+'"',''];
