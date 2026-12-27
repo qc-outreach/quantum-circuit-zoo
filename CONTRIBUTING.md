@@ -1,0 +1,44 @@
+# Contributing to the Quantum Circuit Zoo
+
+To suggest a paper, report a correction or share a proof, [send us a note](https://qc-outreach.github.io/quantum-circuit-zoo/#contribute). A link to the relevant theorem or figure helps us check the entry.
+
+## Adding a result
+
+State the result first. Explain what it means for a circuit, and give the assumptions that affect the claim. For example, a construction using two ancillas shows that two suffice. To claim that two are necessary, cite a matching lower bound.
+
+Cite the theorem, figure or page. Reuse existing paper keys and keep published links and equation numbers stable.
+
+| To edit | Start with |
+| --- | --- |
+| Papers and open problems | [references.js](references.js), [open-problems.js](open-problems.js) |
+| Circuit families and completeness results | [family-results.js](family-results.js), [landscape.js](landscape.js) |
+| Circuit diagrams and rules | [catalogue.js](catalogue.js), [rules.js](rules.js) |
+| Synthesis | [synthesis.js](synthesis.js) |
+| Normal forms | [normal-data.js](normal-data.js) |
+
+In `rules.js`, write gates in circuit order, from left to right. Wire 0 is the top wire. For example, `CX01` uses wire 0 as the control and wire 1 as the target. An empty string represents the identity. See the [matrix notation guide](MATRIX-NOTATION.md) and [rule set audit](RULES-AUDIT.md) for conventions and sources.
+
+## Checking a change
+
+Open `index.html` in a browser. Check the affected page and its links, then run the relevant checks from the repository root with Python 3.10+ and Node.js 20+.
+
+```sh
+node verify_guide.cjs
+node verify_site_search.cjs
+node verify_paper_pages.cjs
+node verify_normal_forms.cjs
+node verify_presentations.cjs --finite
+python3 verify_rules.py
+```
+
+The numerical checks compare both sides of each tested equation on basis states, including global phase. For the qudit Clifford rules, we test dimensions 3, 5 and 7. These tests can catch transcription errors. They cannot establish completeness or minimality.
+
+## Machine-checked proofs
+
+Link the precise claim to the proof at the checked revision. Record human review separately in [verification-data.js](verification-data.js). The [EquaCert workflow](.github/workflows/sync-equacert.yml) generates `verification-sync.js` from the proof index. To check a change to the integration, run `node --test scripts/sync-equacert.test.cjs` and `node verify_verification.cjs`.
+
+## Credits
+
+The Zoo adapts [Colin Blake’s Figures 2–7](https://arxiv.org/abs/2602.09874) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with changes to labels, colours and gate groupings. The qutrit Euler scalar follows [EquaCert, Table 2](https://arxiv.org/abs/2612.27300).
+
+Retain the MIT notice on the Agda excerpts in [ec-source.js](ec-source.js) and the font licences in [fonts](fonts/).
