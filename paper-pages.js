@@ -14,8 +14,11 @@ const paperPages=(()=>{
   // The paper index spans both kinds of presentation.
   function views(view){
     const active=key=>view===key?' aria-current="page"':'';
-    return `<div class="completeness-head">
+    return `<div class="zoo-banner zoo-arches"><div class="wrap">
       <h1 id="mapHeading">Completeness</h1>
+      <p id="mapDefinition">A complete set of rewrite rules can prove every valid equality.</p>
+    </div></div>
+    <div class="completeness-head">
       <div class="paper-views" role="navigation" aria-label="Presentation type">
         <a href="#map"${active('circuit')}>Circuit presentations</a>
         <a href="#map/matrix"${active('matrix')}>Matrix presentations</a>

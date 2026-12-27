@@ -188,8 +188,12 @@ function libraryPage(page,id) {
     selectField('type','Type',['Open question','Conjecture','Research direction'],params.get('type'));
   const sourceFilter=paper?`<p class="authors">From <a href="#papers/${paper}">${esc(PAPERS[paper].title)}</a></p>`:'';
   el.innerHTML=`<article class="sub research bibliography">
-    <div class="research-title"><h1>${heading}</h1><a href="#contribute/${papers?'paper':'problem'}">Suggest ${papers?'a paper':'a question'}</a></div>${sourceFilter}
+    <div class="zoo-banner ${papers?'zoo-mill':'zoo-lookout'}"><div class="wrap">
+      <h1>${heading}</h1>
+      <p>${papers?'Find the original papers behind the Zoo’s results.':'Explore unsolved questions and conjectures about quantum circuits.'}</p>
+    </div></div>${sourceFilter}
     <div class="collection">
+      <a class="zoo-suggest" href="#contribute/${papers?'paper':'problem'}">Suggest ${papers?'a paper':'a question'}</a>
       <div class="search">${icon('search')}<input type="search" aria-label="Search ${heading.toLowerCase()}" placeholder="${papers?'Title, author, gate or theorem…':'Gate, author, width or keyword…'}" value="${esc(params.get('q')||'')}"></div>
       ${showFilters?`<details class="filter-options"${active?' open':''}><summary>${papers?'Topic':'Filters'}</summary>
         ${papers?'<div class="muted" id="paper-topic-hint">Match all selected topics</div>':''}
