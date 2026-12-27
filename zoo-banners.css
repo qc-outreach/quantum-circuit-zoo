@@ -1,0 +1,99 @@
+/* Each chapter opens at the landmark on its Zoo map sign.
+   Keep the reading column and the artwork independent of the table width. */
+#content:has(#page > .sub > .zoo-banner){container-type:inline-size}
+.sub:has(> .zoo-banner){padding-top:0}
+.sub > .zoo-banner{width:100cqw;margin-inline:calc(50% - 50cqw)}
+.zoo-arches{--view:url("zoo-arches.svg");--sky:#f9f8ee;--horizon:64%}
+.zoo-dome{--view:url("zoo-observatory.svg");--sky:#fff5ee;--horizon:62%}
+.zoo-lookout{--view:url("zoo-lookout.svg");--sky:#fff5f1;--horizon:60%}
+.zoo-mill{--view:url("zoo-watermill.svg");--sky:#fff6e8;--horizon:65%}
+.zoo-banner{
+  position:relative;isolation:isolate;background:var(--sky);
+  border-bottom:1px solid #e6e2d6;color:#143b37
+}
+.zoo-banner::before{
+  content:"";position:absolute;inset:0 0 0 auto;z-index:-1;
+  width:min(80%,1250px);background:var(--view) center var(--horizon)/cover no-repeat;
+  mask-image:linear-gradient(95deg,transparent 4%,#0001 16%,#000 46%)
+}
+.zoo-banner .wrap,.nf-banner .wrap{
+  min-height:clamp(166px,13.4vw,210px);display:flex;flex-direction:column;justify-content:center;
+  padding-block:clamp(26px,2.4vw,42px)
+}
+.zoo-banner h1,.nf .nf-banner h1{
+  color:#143b37;font:570 clamp(2rem,3.8vw,3rem)/1.15 var(--sans);letter-spacing:-.034em
+}
+.zoo-banner .wrap p,.nf .nf-banner p{
+  margin:8px 0 0;max-width:min(48ch,49%);font:400 1.035rem/1.48 var(--sans);
+  color:#395953;text-wrap:balance
+}
+/* Bring the original sun and armillary into view on large displays. */
+@media(min-width:701px){
+  .nf .nf-banner{background-position:center,right 92%}
+  .zoo-banner .wrap p,.nf .nf-banner p{min-height:2.96em}
+}
+@media(min-width:1700px){
+  .nf .nf-banner{position:relative;isolation:isolate;background:#fcf8ee}
+  .nf .nf-banner::before{
+    content:"";position:absolute;inset:0 0 0 auto;z-index:-1;width:min(77%,1710px);
+    background:url("family-valley.webp") right 92%/cover no-repeat;
+    mask-image:linear-gradient(95deg,transparent 4%,#000 55%)
+  }
+}
+@media(max-width:1100px){
+  .sy-page #sy-query::placeholder{font-size:.87rem}
+}
+@media(max-width:355px){
+  .sy-page #sy-query::placeholder{font-size:.8rem}
+}
+/* The search box shares a row with precision tabs when space permits. */
+.sy-page .sy-heading{padding:0;margin:0;gap:10px;display:flex}
+.sy-page .sy-top{min-height:60px}
+.sy-page #sy-summary{margin-left:auto}
+.sy-page .sy-top .sy-search{width:clamp(222px,21vw,290px)}
+@media(max-width:980px){
+  .sy-page .sy-top{display:flex;gap:0 10px;flex-wrap:wrap;border:0}
+  .sy-page .sy-top .paper-views{flex:1 0 100%;border-bottom:1px solid var(--edge)}
+  .sy-page #sy-summary{margin-left:0;justify-content:flex-start;max-width:45%;padding:8px 0}
+  .sy-page .sy-heading{margin:12px 0 4px auto;min-width:0}
+}
+@media(max-width:620px){
+  .sy-page .sy-heading{order:1;width:100%;margin:12px 0 0}
+  .sy-page .sy-top .sy-search{width:auto;flex:1;min-width:0}
+  .sy-page #sy-summary{order:2;max-width:100%;padding:7px 0 2px}
+}
+.bibliography .collection .zoo-suggest{
+  grid-column:2;grid-row:1;align-self:center;justify-self:end;
+  font-size:.94rem;margin-inline-start:14px;color:var(--accent);white-space:nowrap
+}
+.bibliography .collection .search{grid-column:1;grid-row:1;min-width:0}
+@media(max-width:540px){
+  .bibliography .collection .zoo-suggest{grid-row:2;grid-column:1 / -1;margin:0}
+  .bibliography .collection .search{grid-column:1 / -1}
+}
+@media(max-width:640px){
+  .zoo-banner + .completeness-head .paper-browse{grid-row:2;grid-column:1/-1;min-height:36px}
+  .zoo-banner + .completeness-head .paper-views{grid-row:1}
+}
+@media(max-width:700px){
+  /* Reserve the bottom of the banner for the view, even with larger text. */
+  .zoo-banner .wrap,.nf .nf-banner .wrap{padding:19px 0 89px;min-height:198px;justify-content:flex-start}
+  .zoo-banner .wrap p,.nf .nf-banner p{font-size:.955rem;max-width:44ch;margin-top:5px;text-wrap:pretty}
+  .zoo-banner::before{
+    inset:auto 0 0;width:100%;height:123px;
+    background-size:max(100%,485px) auto;background-position:66% var(--horizon);
+    mask-image:linear-gradient(transparent,#000 46%)
+  }
+  .nf .nf-banner{position:relative;isolation:isolate;background:#fcf8ee}
+  .nf .nf-banner::before{
+    content:"";position:absolute;inset:auto 0 0;height:145px;z-index:-1;
+    background:url("family-valley.webp") right bottom/max(100%,680px) auto no-repeat;
+    mask-image:linear-gradient(transparent,#000 44%)
+  }
+}
+@media print{
+  .zoo-banner::before,.nf .nf-banner::before{display:none}
+  .zoo-banner,.nf .nf-banner{background:white}
+  .zoo-banner .wrap,.nf .nf-banner .wrap{min-height:0;padding:10px 0}
+  .zoo-banner .wrap p,.nf .nf-banner p{max-width:100%}
+}

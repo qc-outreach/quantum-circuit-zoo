@@ -76,27 +76,27 @@ const zooMap=(()=>{
     }
     // Bend the trails around the landmarks. Dotted walks have no implication arrow.
     if(tall){
-      path('families','group',`M${f.right} ${f.y} Q${g.x+12} ${f.y} ${g.x+12} ${g.top-3}`);
-      path('group','rules',`M${g.left} ${g.y} Q${r.x+16} ${g.y} ${r.x+16} ${r.top-3}`);
-      path('group','synthesis',`M${s.x+16} ${g.bottom} V${s.top-3}`);
-      path('rules','complete',`M${r.left+16} ${r.bottom} C${x(1)} ${y(34)} ${x(1)} ${y(39)} ${c.left+16} ${c.top-3}`);
-      path('normal','synthesis',`M${n.right-14} ${n.top} C${x(99)} ${y(42)} ${x(98)} ${y(36)} ${s.right-12} ${s.bottom+3}`,'tool');
-      path('normal','complete',`M${n.left+18} ${n.top} Q${x(55)} ${c.y} ${c.right+3} ${c.y}`,'tool');
-      // Cross the ravine beside the bridge and split above the library.
-      const fork=`M${c.right-12} ${c.bottom} C${x(54)} ${y(50)} ${x(39)} ${y(54)} ${x(46)} ${y(61)}`;
-      path('complete','papers',fork+` C${x(54)} ${y(69)} ${x(48)} ${y(77)} ${p.right-12} ${p.top}`,'reading');
-      path('complete','open',`M${x(46)} ${y(61)} C${x(64)} ${y(68)} ${x(51)} ${y(75)} ${o.left+14} ${o.top}`,'reading');
-      path('papers','open',`M${p.x+12} ${p.bottom} C${p.x+25} ${y(91)} ${o.x-25} ${y(91)} ${o.x-12} ${o.bottom}`,'reading');
+      path('families','group',`M${f.left+15} ${f.bottom} Q${x(54)} ${y(53)} ${g.right-15} ${g.top-3}`);
+      path('group','rules',`M${g.left+12} ${g.top} Q${x(1)} ${y(51)} ${r.left+12} ${r.bottom+3}`);
+      path('group','synthesis',`M${g.right-16} ${g.bottom} C${x(52)} ${y(69)} ${x(51)} ${y(76)} ${s.right-12} ${s.top-3}`);
+      path('rules','complete',`M${r.left+16} ${r.top} C${x(1)} ${r.top-8} ${x(1)} ${c.bottom+10} ${c.left+16} ${c.bottom+3}`);
+      path('normal','synthesis',`M${n.x-14} ${n.bottom} C${n.x-20} ${y(92)} ${s.x+20} ${y(92)} ${s.x+14} ${s.bottom+3}`,'tool');
+      // Follow the ridge to the right of the fountain, then turn towards the arches.
+      path('normal','complete',`M${n.right-12} ${n.top} C${x(100)} ${y(72)} ${x(99)} ${y(53)} ${x(99)} ${y(46)} Q${x(99)} ${y(42.8)} ${x(92)} ${y(42.8)} C${x(64)} ${y(42.8)} ${x(53)} ${y(40)} ${c.right-10} ${c.bottom+3}`,'tool');
+      path('complete','open',`M${c.right-12} ${c.top} Q${x(43)} ${y(20)} ${o.right-12} ${o.bottom}`,'reading');
+      path('complete','papers',`M${c.right} ${c.y} L${p.left} ${p.y}`,'reading');
+      path('papers','open',`M${p.x+12} ${p.top} Q${p.x+12} ${o.y} ${o.right} ${o.y}`,'reading');
     }else{
-      path('families','group',`M${f.x+16} ${f.bottom} C${f.x+16} ${y(36)} ${g.x-12} ${y(31)} ${g.x-12} ${g.top-4}`);
-      path('group','rules',`M${g.right} ${g.y} Q${x(34)} ${y(47)} ${r.left-4} ${r.y}`);
-      path('group','synthesis',`M${g.x+14} ${g.bottom} C${x(27)} ${y(59)} ${x(30)} ${y(78)} ${s.right+4} ${s.y}`);
-      path('rules','complete',`M${r.right-12} ${r.top} C${x(57)} ${y(39)} ${x(55)} ${y(34)} ${c.right-13} ${c.bottom+4}`);
-      path('normal','synthesis',`M${n.left} ${n.y} C${x(49)} ${y(84)} ${x(40)} ${y(92)} ${s.right-8} ${s.bottom+4}`,'tool');
-      path('normal','complete',`M${n.left+13} ${n.top} C${x(53)} ${y(77)} ${x(65)} ${y(38)} ${c.right+4} ${c.y+9}`,'tool');
-      path('complete','open',`M${c.right} ${c.y-11} C${x(61)} ${y(19)} ${x(63)} ${y(26)} ${o.left} ${o.y}`,'reading');
-      path('complete','papers',`M${c.right} ${c.y} C${x(65)} ${y(25)} ${x(63)} ${p.y} ${p.left} ${p.y}`,'reading');
-      path('papers','open',`M${p.right-8} ${p.top+8} C${x(98)} ${y(47)} ${x(95)} ${y(32)} ${o.right} ${o.y}`,'reading');
+      path('families','group',`M${f.left} ${f.y} C${x(60)} ${f.y} ${x(60)} ${g.y} ${g.right+4} ${g.y}`);
+      path('group','rules',`M${g.x+12} ${g.top} C${x(60)} ${y(63)} ${x(62)} ${y(37)} ${r.right-12} ${r.bottom+4}`);
+      path('group','synthesis',`M${g.right-12} ${g.top} Q${x(62)} ${s.y} ${s.left-4} ${s.y}`);
+      path('rules','complete',`M${r.left+14} ${r.bottom} C${x(32)} ${y(33)} ${x(32)} ${y(38)} ${c.left+14} ${c.top-4}`);
+      path('normal','synthesis',`M${n.right-12} ${n.bottom} C${x(97)} ${y(36)} ${x(97)} ${y(46)} ${s.right-12} ${s.top-4}`,'tool');
+      // Take the high pass over the bridge to keep the solid trails separate.
+      path('normal','complete',`M${n.left} ${n.y} C${x(64)} ${y(28)} ${x(62)} ${y(11.5)} ${x(43)} ${y(11.5)} S${x(25)} ${y(36)} ${c.left-4} ${c.y-8}`,'tool');
+      path('complete','open',`M${c.left} ${c.y+6} Q${x(20)} ${c.y} ${o.right-12} ${o.bottom}`,'reading');
+      path('complete','papers',`M${c.left+14} ${c.bottom} C${x(24)} ${y(57)} ${x(32)} ${p.y} ${p.right} ${p.y}`,'reading');
+      path('papers','open',`M${p.left+12} ${p.top} C${x(1)} ${y(68)} ${x(1)} ${y(34)} ${o.left+12} ${o.bottom}`,'reading');
     }
     scene.querySelector('.zm-trails > g').innerHTML=sections.join('');
   }

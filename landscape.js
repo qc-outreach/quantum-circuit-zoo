@@ -93,7 +93,6 @@ function mapPage(id,width) {
   const filtered=Object.keys(mapFields).some(k=>params.has(k));
   el.innerHTML=`<article class="sub research width-overview">
     ${paperPages.views('circuit')}
-    <p class="lede" id="mapDefinition"></p>
     <div class="map-toolbar"><div class="switch" aria-label="Result to compare" role="group"><button data-claim="complete">Completeness</button><button data-claim="minimal">Minimality</button></div>
     <div class="key">${Object.entries(mapLabels).map(([v,n])=>'<span><b class="'+v+'">'+mapSigns[v]+'</b>'+n+'</span>').join('')}</div></div>
     <details class="filter-options"${filtered?' open':''}><summary>Filters</summary>
@@ -106,8 +105,8 @@ function mapPage(id,width) {
   function draw(move=false){
     $('#mapHeading').textContent=mode==='complete'?'Completeness':'Minimality';
     $('#mapDefinition').textContent=mode==='complete'?
-      'A complete rule set derives every valid equality. Width counts the wires in the whole circuit.':
-      'A minimal rule set loses completeness if any rule is removed. Columns count circuit wires.';
+      'A complete set of rewrite rules can prove every valid circuit equality.':
+      'A minimal set of rules loses completeness if you remove any one of them.';
     const activeFilters=fields.filter(f=>f.value).length;
     $('.filter-options summary').textContent=activeFilters?'Filters ('+activeFilters+')':'Filters';
     const rows=LANDSCAPE.filter(m=>fields.every(field=>!field.value||field.value===m[field.name]));
@@ -129,7 +128,7 @@ function mapPage(id,width) {
     }).join('');
     $('#matrix').innerHTML=!active?'<div class="empty"><h3>No matching languages</h3><p>Try changing a filter.</p><button class="btn" data-clear>Reset filters</button></div>':
       proofStatus.legend('Formal checks')+
-      `<table class="width-map"><thead><tr><th scope="col">Wires</th>${mapChoices.map(i=>'<th scope="col"><button data-col="'+i+'" aria-pressed="'+(w===i)+'" aria-label="Select width '+(i===5?'5 or more':i)+'">'+(i===5?'5+':i)+'</button></th>').join('')}</tr></thead>${tables}</table>`;
+      `<table class="width-map"><thead><tr><th scope="col" title="Number of wires in the whole circuit">Wires</th>${mapChoices.map(i=>'<th scope="col"><button data-col="'+i+'" aria-pressed="'+(w===i)+'" aria-label="Select width '+(i===5?'5 or more':i)+'">'+(i===5?'5+':i)+'</button></th>').join('')}</tr></thead>${tables}</table>`;
     $('#mapInfo').hidden=!active;
     $('#mapInfo').innerHTML=active?mapInfo(active,w,mode):'';
     if(active){

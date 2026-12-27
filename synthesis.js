@@ -920,15 +920,18 @@ const synthesisData=(()=>{
     }
     const initial=view();
     el.innerHTML=`<article class="sy-page">
+      <div class="zoo-banner zoo-dome"><div class="wrap">
+        <h1>Synthesis</h1>
+        <p>How can you implement a target operation with a given gate set?</p>
+      </div></div>
       <div class="wrap">
-        <div class="sy-heading">
-          <h1>Synthesis</h1>
-          <label class="sy-search">${icon('search')}<input type="search" id="sy-query" aria-label="Search synthesis results" placeholder="Problem, gate set or author" value="${esc(query)}"></label>
-          <button type="button" id="sy-toggle" aria-expanded="false" aria-controls="sy-filters">${icon('filters')} <span>${initial.mobile}</span></button>
-        </div>
         <div class="sy-top">
           <div class="paper-views" id="sy-tabs" role="navigation" aria-label="Precision">${initial.tabs}</div>
           <div id="sy-summary" role="status">${initial.summary}</div>
+          <div class="sy-heading">
+            <label class="sy-search">${icon('search')}<input type="search" id="sy-query" aria-label="Search synthesis results" placeholder="Problem, gate or author" value="${esc(query)}"></label>
+            <button type="button" id="sy-toggle" aria-expanded="false" aria-controls="sy-filters">${icon('filters')} <span>${initial.mobile}</span></button>
+          </div>
         </div>
         <div class="sy-layout">
           <div id="sy-filters" role="group" aria-label="Filter results">
