@@ -128,7 +128,7 @@ function mapPage(id,width) {
       return !list.length?'':`<tbody><tr class="group-band"><th colspan="6" scope="rowgroup">${group}</th></tr>${list.map(m=>'<tr class="'+(m===active?'active-row':'')+'"><th scope="row"><div class="pv-row">'+esc(m.name)+proofStatus.byWidth(m,w,mode,true)+'</div></th>'+mapChoices.map(i=>cell(m,i)).join('')+'</tr>').join('')}</tbody>`;
     }).join('');
     $('#matrix').innerHTML=!active?'<div class="empty"><h3>No matching languages</h3><p>Try changing a filter.</p><button class="btn" data-clear>Reset filters</button></div>':
-      proofStatus.legend('Formal checks · '+(w===5?'5+':w)+' '+(w===1?'wire':'wires'))+
+      proofStatus.legend('Formal checks')+
       `<table class="width-map"><thead><tr><th scope="col">Wires</th>${mapChoices.map(i=>'<th scope="col"><button data-col="'+i+'" aria-pressed="'+(w===i)+'" aria-label="Select width '+(i===5?'5 or more':i)+'">'+(i===5?'5+':i)+'</button></th>').join('')}</tr></thead>${tables}</table>`;
     $('#mapInfo').hidden=!active;
     $('#mapInfo').innerHTML=active?mapInfo(active,w,mode):'';
