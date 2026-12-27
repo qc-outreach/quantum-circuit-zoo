@@ -197,7 +197,7 @@ assert(noCarousel('#families/tree').includes('<circuit-tree'));
 assert(el.innerHTML.includes('href="#families/all"'));
 {
   const ids=new Set(),size=markup=>markup.split('<tbody class="sy-row">').length-1;
-  for(const [mode,count] of [['',167],['/exact',115],['/approximate',52]]){
+  for(const [mode,count] of [['',185],['/exact',125],['/approximate',60]]){
     const base='#synthesis'+mode,all=navigate(base);
     assert.equal(size(all),count);
     assert.equal(all.split('role="tablist" aria-labelledby="sy-check-title"').length,2);
@@ -278,7 +278,7 @@ assert(el.innerHTML.includes('href="#families/all"'));
       }
     }
   }
-  assert.equal(ids.size,124);
+  assert.equal(ids.size,133);
   const cs=navigate('#synthesis/exact?family=clifford-cs');
   assert.equal(size(cs),4);
   assert(cs.includes('data-proof-id="cs-two"')&&cs.includes('2001.05997#page=11'));
@@ -295,8 +295,22 @@ assert(el.innerHTML.includes('href="#families/all"'));
   assert.equal(size(navigate('#synthesis?family=optics&size=2')),0);
   assert.equal(size(navigate('#synthesis?family=optics&size=m')),1);
   for(const key of ['csOptimal','niemannGlobal','liTwoQubit'])assert(synthesisData.forPaper(key));
+  const block=navigate('#synthesis?target=block');
+  assert.equal(size(block),24);
+  assert.equal(size(navigate('#synthesis/exact?target=block')),12);
+  assert.equal(size(navigate('#synthesis/approximate?target=block')),12);
+  assert.equal(new Set([...block.matchAll(/arxiv[.]org[/]pdf[/]([0-9.]+)#page=/g)].map(m=>m[1])).size,14);
+  assert(block.includes('general block encoding constructions'));
+  assert(block.includes('Thm 5.6')&&block.includes('sufficiently small'));
+  assert(block.includes('scale may change')&&block.includes('multiple coherent measurement model'));
+  assert(block.includes('Table IV')&&block.includes('Table II'));
+  assert.equal(size(navigate('#synthesis?target=block&q=2603.16492')),2);
+  assert.equal(size(navigate('#synthesis?target=block&q=2607.28260')),2);
+  assert.equal(size(navigate('#synthesis?target=block&q=2603.16492&size=1')),0);
+  assert.equal(size(navigate('#synthesis?target=block&check=none')),24);
   const glossary=navigate('#synthesis');
-  assert.equal(glossary.split('class="sy-lead"').length-1,167);
+  assert(!glossary.includes('general block encoding constructions'));
+  assert.equal(glossary.split('class="sy-lead"').length-1,185);
   assert(!glossary.includes('Also indexed under')&&!glossary.includes('class="sy-scope"'));
   assert(glossary.includes('class="sy-stages"')&&glossary.includes('one kind of gate'));
   for(const kind of ['tcount','bloch','matrix','rect']){
@@ -381,7 +395,7 @@ assert(el.innerHTML.includes('href="#families/all"'));
   $('#sy-filters').onchange({target:{value:'clifford',checked:false}});
   assert.equal(location.hash,'#synthesis/exact?family=clifford-t&target=isometry');
   assert.equal(size($('#sy-list').innerHTML),size(iso));
-  assert.equal(size(navigate('#synthesis')),167);
+  assert.equal(size(navigate('#synthesis')),185);
 
   // Every offered gate set, target and precision must lead to a nonempty result.
   const input=(html,key)=>html.split('value="'+key+'"')[1]?.split('>')[0];
@@ -470,7 +484,7 @@ assert(el.innerHTML.includes('href="#families/all"'));
 
   // Local dimension is independent of the target, precision and family.
   assert(home.includes('<legend>Dimension</legend>'));
-  const dimensions={qubit:[137,97,40,98,39],qutrit:[36,26,10,25,11],qudit:[28,21,7,19,9],optical:[1,1,0,1,0]};
+  const dimensions={qubit:[155,107,48,98,57],qutrit:[36,26,10,25,11],qudit:[28,21,7,19,9],optical:[1,1,0,1,0]};
   const dimensionKey=(url,d)=>url+(url.includes('?')?'&':'?')+'dim='+d;
   for(const [d,counts] of Object.entries(dimensions)){
     const views=['#synthesis','#synthesis/exact','#synthesis/approximate','#synthesis?target=unitary','#synthesis?target=beyond'];
