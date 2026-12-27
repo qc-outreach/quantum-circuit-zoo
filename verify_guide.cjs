@@ -1105,7 +1105,7 @@ for(const [shell,base] of [[html,''],[preview,'preview/']]){
     $('#change').value='Check Figure 1';
     const files=['https://example.org/a.png?x=1&y=2','https://example.org/b.pdf#page=2'];
     $('#file-links').querySelectorAll=()=>[...files,files[0],''].map(value=>({value}));
-    form.onsubmit({preventDefault:()=>assert.fail('Expected a GitHub draft')});
+    form.onsubmit({submitter:$('#github-draft'),preventDefault:()=>assert.fail('Expected a GitHub draft')});
     assert.equal(draft.title.value,'[Correction] Example');
     assert(draft.body.value.includes(PAPERS.equa.title));
     assert(!draft.body.value.includes('Reference'));
