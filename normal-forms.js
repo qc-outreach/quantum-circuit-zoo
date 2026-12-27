@@ -88,6 +88,7 @@ const normalForms=(()=>{
     [formerFilters.polynomial,'clausal poly dihedral dyadic phase-affine qudit-gadgets parity-network t-count parity-layers shallow'],
     [formerFilters.mesh,'triangle rectangular matchgate'],
     ['phase polynomials','dihedral dyadic phase-affine qudit-gadgets parity-network t-count parity-layers shallow'],
+    ['NOT CNOT Toffoli','stairs'],
     ['gate sequences',constructions.sequences[2]]
   ];
   const methods=new Map(forms.map(f=>[f,[]]));
@@ -128,6 +129,28 @@ const normalForms=(()=>{
   for(const [key,ids] of Object.entries(settings)){
     for(const id of ids.split(' '))dimensionsById.set(id,[key]);
   }
+  // The target width belongs to the result. Diagram rails may include
+  // ancillas or illustrate only one instance of a general construction.
+  const sizeLabels={1:'1 wire',2:'2 wires',3:'3 wires',4:'4 wires',n:'Arbitrary n'};
+  const widths={
+    1:'real-one euler ma qutrit-t cyclotomic v-count qudit-t alternating hierarchy pauli-v',
+    2:'pauli-standard cs-two cx-classes three-cx kak',
+    3:'cs-three',
+    4:'stairs',
+    n:'qubit real qutrit qudit symplectic sym-n alt-n affine mixed clausal '+
+      'poly dihedral dyadic phase-affine pbs triangle photon bruhat gs-lc shallow '+
+      'global-four parity-network t-count parity-layers t-depth internal-h linear matchgate tableau sample '+
+      'genpzx pzx graph channel instrument fermion qif bloch shannon rectangular '+
+      'cs-many qudit-gadgets'
+  };
+  const minimum={shannon:2,rectangular:3,'cs-many':2};
+  const widthById=new Map(Object.entries(widths).flatMap(([w,ids])=>ids.split(' ').map(id=>[id,w])));
+  function fitsSize(f,size){
+    if(!size)return true;
+    const w=widthById.get(f.id);
+    return w===size||(w==='n'&&Number(size)>=(minimum[f.id]||1));
+  }
+
   function verification(f,compact=true){
     return '<p class="nf-verify"><b>Verification</b>'+proofStatus.mark(f.id,'normal',0,compact)+'</p>';
   }
@@ -292,11 +315,17 @@ const normalForms=(()=>{
     if(!single&&!expanded)rowCache.set(f,markup);
     return markup;
   }
-  function draw(hits,expanded,single=false){
+  function draw(hits,expanded,single=false,size=''){
     if(!hits.size)return '<p class="nf-empty">No matches. <button data-nf-reset>Clear filters</button></p>';
     let markup=proofStatus.legend('Formal checks')+heading;
-    for(const [name,group] of families){
-      const rows=group.filter(f=>hits.has(f));
+    // Put exact-width matches first, keeping each circuit family together.
+    const groups=Array.from(families,([name,group])=>[name,group.filter(f=>hits.has(f))]);
+    if(size&&size!=='n'){
+      const fixed=f=>widthById.get(f.id)===size;
+      for(const [,rows] of groups)rows.sort((a,b)=>fixed(b)-fixed(a));
+      groups.sort((a,b)=>b[1].some(fixed)-a[1].some(fixed));
+    }
+    for(const [name,rows] of groups){
       if(rows.length)markup+=`<section class="nf-group"><h2>${esc(name)}</h2>${rows.map(f=>row(f,single,expanded.has(f))).join('')}</section>`;
     }
     return markup;
@@ -341,6 +370,13 @@ const normalForms=(()=>{
               <option value="">All dimensions</option>
               ${Object.entries(dimensions).map(([key,label])=>`<option value="${key}">${esc(label)}</option>`).join('')}
             </select>
+            <div class="nf-size">
+              <select aria-label="Target size" id="nf-size" aria-describedby="nf-size-hint" title="Count data wires or modes, excluding ancillas">
+                <option value="">All target sizes</option>
+                ${Object.entries(sizeLabels).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}
+              </select>
+              <p class="nf-hint" id="nf-size-hint"></p>
+            </div>
             <details class="nf-picker" id="nf-purposes">
               <summary><span id="nf-choice">All purposes</span></summary>
               <fieldset aria-label="Purpose">
@@ -356,7 +392,7 @@ const normalForms=(()=>{
         <dialog class="nf-detail" aria-labelledby="nf-detail-name"></dialog>
       </div></div>`;
     const list=$('#nf-list'),filter=$('#nf-family'),search=$('#nf-search'),zoom=$('.nf-detail');
-    const picker=$('#nf-purposes'),clear=$('#nf-clear'),dimension=$('#nf-dim');
+    const picker=$('#nf-purposes'),clear=$('#nf-clear'),dimension=$('#nf-dim'),targetSize=$('#nf-size');
     const allPurposes=$('#nf-all-purposes'),bar=$('#nf-guarantees');
     const methodBar=$('#nf-construction'),toggle=$('#nf-toggle'),filters=$('#nf-filters');
     function refresh(){
@@ -367,13 +403,13 @@ const normalForms=(()=>{
         list.innerHTML=draw(new Set([focus]),expanded,true);
         return;
       }
-      const q=search.value, group=filter.value, dim=dimension.value;
+      const q=search.value, group=filter.value, dim=dimension.value, size=targetSize.value;
       const terms=fold(q).split(' ').filter(Boolean);
       // Exact guarantee terms should not pick up a conjecture or a cross-reference.
       const required=terms.filter(t=>t==='uniqueness'||t==='optimality');
       if(terms.includes('resource')&&terms.includes('bounds'))required.push('bounds');
       if(kind)required.push(kind);
-      const hits=new Set(forms.filter(f=>{
+      const candidates=forms.filter(f=>{
         if(!required.every(k=>guarantees[f.id]?.kinds.includes(k)))return false;
         if(method&&!methods.get(f).includes(method))return false;
         if(dim&&!dimensionsById.get(f.id)?.includes(dim))return false;
@@ -386,8 +422,22 @@ const normalForms=(()=>{
         if(!matches(full,terms))return false;
         expanded.add(f);
         return true;
-      }));
-      list.innerHTML=draw(hits,expanded);
+      });
+      const hits=new Set(candidates.filter(f=>fitsSize(f,size)));
+      for(const option of targetSize.querySelectorAll('option')){
+        const key=option.value;
+        if(!key)continue;
+        option.disabled=key!==size&&!candidates.some(f=>fitsSize(f,key));
+        option.textContent=dim==='optical'&&key!=='n'?(key==='1'?'1 mode or path':key+' modes or paths'):sizeLabels[key];
+      }
+      const hint=$('#nf-size-hint');
+      hint.textContent='';
+      if(size==='n'){
+        if([...hits].some(f=>minimum[f.id]))hint.textContent='Some forms require a minimum width.';
+      }else if(size&&[...hits].some(f=>widthById.get(f.id)==='n')){
+        hint.textContent='Includes general forms valid at this size.';
+      }
+      list.innerHTML=draw(hits,expanded,false,size);
       const active=[...selected].map(k=>choices[k]);
       allPurposes.checked=!selected.size;
       for(const box of picker.querySelectorAll('input[name="purpose"]'))box.checked=selected.has(box.value);
@@ -397,13 +447,14 @@ const normalForms=(()=>{
       $('#nf-prompt').textContent=guaranteePrompts[kind]||'';
       for(const button of methodBar.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.value===method));
       $('#nf-method-hint').textContent=method?constructions[method][1]:'';
-      const count=[dim,group,q,kind,method].filter(Boolean).length+selected.size;
+      const count=[dim,size,group,q,kind,method].filter(Boolean).length+selected.size;
       toggle.querySelector('span').textContent=count?'Filters ('+count+')':'Filters';
       clear.hidden=!count;
       $('#nf-live').textContent=hits.size+' matching normal form'+(hits.size===1?'':'s');
       const next=new URLSearchParams();
       if(group)next.set('family',group);
       if(dim)next.set('dim',dim);
+      if(size)next.set('size',size);
       for(const key of selected)next.append('purpose',key);
       if(method)next.set('construction',method);
       if(kind)next.set('guarantee',kind);
@@ -416,7 +467,9 @@ const normalForms=(()=>{
       search.value=[legacyTerm,params.get('q')].filter(Boolean).join(' ');
       const dim=params.get('dim');
       dimension.value=Object.hasOwn(dimensions,dim)?dim:'';
-      dimension.onchange=filter.onchange=refresh;
+      const size=params.get('size');
+      targetSize.value=Object.hasOwn(sizeLabels,size)?size:'';
+      targetSize.onchange=dimension.onchange=filter.onchange=refresh;
       search.oninput=refresh;
       toggle.onclick=()=>{
         picker.open=false;
@@ -464,7 +517,7 @@ const normalForms=(()=>{
       clear.onclick=()=>{
         selected.clear();
         picker.open=false;
-        method=kind=search.value=dimension.value=filter.value='';
+        method=kind=search.value=targetSize.value=dimension.value=filter.value='';
         refresh();
         (toggle.offsetWidth&&!filters.classList.contains('open')?toggle:filter).focus();
       };
