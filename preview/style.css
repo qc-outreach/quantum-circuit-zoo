@@ -336,13 +336,15 @@ dialog::backdrop{background:#101b30a8}
 .reading > h1 + p{font-size:1.125rem;text-wrap:balance}
 .reading > h1 + p > a{display:inline-block;max-width:100%}
 .reading .zoo-ai-note{
+  --ai-blue:#2f5b87;
   margin:21px 0 22px;padding:14px 19px 15px;
-  background:#f0f6f3;border-left:3px solid #498678;border-radius:0 7px 7px 0
+  background:var(--mist);border-left:3px solid var(--ai-blue);border-radius:0 7px 7px 0
 }
 .reading .zoo-ai-note h2{
-  display:flex;gap:9px;align-items:center;color:#195a51;
+  display:flex;gap:9px;align-items:center;color:var(--ai-blue);
   font-size:1.07rem;font-weight:655;letter-spacing:-.008em;line-height:1.4
 }
+.zoo-ai-note svg circle{fill:currentColor}
 .zoo-ai-note svg{width:1.4rem;height:1.4rem;flex-shrink:0}
 .reading .zoo-ai-note p{margin-top:5px;text-wrap:pretty}
 @media(max-width:640px){
