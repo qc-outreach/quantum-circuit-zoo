@@ -190,17 +190,36 @@ td:last-child{font-size:.875rem}
 .refs a:hover{background:var(--selected)}
 .sub .notation{border-left:3px solid var(--highlight);padding-left:15px;color:var(--body);margin:26px 0 35px}
 .reading{max-width:840px;margin:auto;padding-top:56px}
+.reading .zoo-dialogue{
+  display:grid;grid-template-columns: minmax(0, 40fr) minmax(0, 56fr);
+  gap:clamp(1.5rem,3.8vw,2.4rem);align-items:center;margin:2.1rem 0 2.4rem;
+}
 .reading .zoo-questions{
-  display:grid;grid-template-columns:4.75rem 1fr;gap:1rem;align-items:center;
-  font-style:italic;color:var(--body);margin-bottom:1.375rem;text-wrap:pretty
+  --paper-cream:#fffaef;--rim:#e9d8b8;--visitor:6rem;
+  position:relative;margin:0 0 calc(var(--visitor) - .55rem);padding:1.22rem 1.4rem 1.35rem;
+  border:1px solid var(--rim);border-radius:1.65rem;background:var(--paper-cream);
+  color:#43534f;font-style:italic;line-height:1.56;text-wrap:pretty;
 }
 .zoo-questions::before{
-  content:"";width:4.75rem;aspect-ratio:1;
-  background:url("../zoo-explorer.svg") center/contain no-repeat
+  content:"";width:var(--visitor);aspect-ratio:1;position:absolute;
+  top:calc(100% - .55rem);left:.55rem;border-radius:50%;
+  border:3px solid white;box-shadow:0 0 0 1px var(--rim);
+  background:#faeed4 url("../zoo-explorer.svg") 53% 100%/92% auto no-repeat;
 }
-@media(max-width:640px){
-  .reading .zoo-questions{display:flow-root}
-  .zoo-questions::before{float:left;width:4rem;margin:.25rem .875rem .25rem 0}
+.zoo-questions::after{
+  content:"";position:absolute;top:calc(100% - .3rem);left:calc(var(--visitor) + 1.1rem);
+  width:1rem;height:1rem;border-radius:50%;border:1px solid var(--rim);
+  background:var(--paper-cream);box-shadow:-.76rem .94rem 0 -.3rem var(--paper-cream),-.76rem .94rem 0 -.23rem var(--rim);
+}
+.zoo-answer{font-size:1.125rem;text-wrap:pretty}
+.zoo-answer p:first-child{margin:0}
+.zoo-answer p+p{margin-top:1.1em}
+.zoo-answer a{text-decoration-color:#8eafaa;text-decoration-thickness:1px}
+.zoo-answer a:is(:hover,:focus-visible){text-decoration-color:currentColor}
+@media(max-width:47rem){
+  .reading .zoo-dialogue{display:block;margin:1.65rem 0 2rem}
+  .reading .zoo-questions{--visitor:4.7rem;padding:1rem 1.2rem 1.25rem;margin-bottom:calc(var(--visitor) + .55rem)}
+  .zoo-answer{font-size:1.075rem}
 }
 .reading section{margin-top:28px;padding-top:28px;border-top:1px solid var(--line)}
 .reading h2{font-size:1.38rem;line-height:1.35}
