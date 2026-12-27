@@ -411,7 +411,10 @@ function aboutPage(){
   ).join('');
   el.innerHTML=`<article class="sub reading"><h1>About the Zoo</h1>
     <p>This website is curated by ${li}, with input from ${vanDeWetering} and ${bian}.</p>
-    <p><strong>AI acknowledgement.</strong> Sarah worked extensively with ChatGPT Astra 6.3, refining the site’s design, code and catalogue entries over many rounds of discussion and revision.</p>
+    <div class="zoo-ai-note">
+      <h2><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7V4M3.3 12H1.5v4h1.8m17.4-4h1.8v4h-1.8"/><rect x="3.5" y="7" width="17" height="13" rx="4" fill="white"/><path d="M8.5 12v2.2m7-2.2v2.2M10.2 17c1.2.65 2.4.65 3.6 0"/><circle cx="12" cy="3" r="2" fill="#b47233" stroke="none"/></svg>AI acknowledgement</h2>
+      <p>Sarah worked extensively with ChatGPT Astra 6.3, refining the site’s design, code and catalogue entries over many rounds of discussion and revision.</p>
+    </div>
     <p>Is there a complete set of rewrite rules for a particular gate set? Can we get away with fewer rules? Which unitaries can we synthesise, and at what cost? Can normal forms help us prove completeness or optimise circuits? What if we go from qubits to qutrits to qudits?</p>
     <p>Here we collect <a href="${hasGuide?'#synthesis':'../#synthesis'}">synthesis results</a>, <a href="${hasGuide?'#rules/all':'#rules'}">rewrite rules</a>, <a href="${hasGuide?'#normal-forms':'../#normal-forms'}">normal forms</a>, and <a href="#map">completeness and minimality results</a> across different <a href="${hasGuide?'#families/forest':'#families'}">circuit families</a>, along with references and machine-checked proofs where available. We hope you’ll find it useful, and perhaps stumble upon an interesting <a href="#open">open problem</a> along the way!</p>
     <section class="zoo-team" aria-labelledby="team-heading">

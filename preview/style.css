@@ -287,6 +287,23 @@ dialog::backdrop{background:#101b30a8}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* About the Zoo */
+.reading .zoo-ai-note{
+  margin:21px 0 22px;padding:14px 19px 15px;
+  background:#f0f6f3;border-left:3px solid #498678;border-radius:0 7px 7px 0
+}
+.reading .zoo-ai-note h2{
+  display:flex;gap:9px;align-items:center;color:#195a51;
+  font-size:1.07rem;font-weight:655;letter-spacing:-.008em;line-height:1.4
+}
+.zoo-ai-note svg{width:1.4rem;height:1.4rem;flex-shrink:0}
+.reading .zoo-ai-note p{margin-top:5px;text-wrap:pretty}
+@media(max-width:640px){
+  .reading .zoo-ai-note{margin:18px 0;padding:13px 14px}
+  .reading .zoo-ai-note h2{font-size:1rem}
+}
+@media(max-width:355px){
+  .reading .zoo-ai-note{padding-inline:11px}
+}
 .reading .zoo-team{border:0;padding:0}
 .zoo-team h2{
   color:#15373b;text-align:center;padding:1.55rem 1rem 6.25rem;
