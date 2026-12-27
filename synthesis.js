@@ -697,17 +697,21 @@ const synthesisData=(()=>{
         return `<td class="sy-cost" data-label="${title}"><div>${explainTerms(cell)}${parameterKey(label)}</div></td>`;
       }).join('');
       return `<tbody class="sy-row"><tr>${cells}</tr>
-        <tr id="sy-more-${id}" hidden><td colspan="${columns.length}" data-target="${item.kind}">${explainTerms(detailHTML(item))}</td></tr></tbody>`;
+        <tr id="sy-more-${id}" hidden><td colspan="${columns.length}" data-target="${item.kind}"></td></tr></tbody>`;
     }).join('');
-    return `<table class="sy-table sy-${type}" data-precision="${mode}" aria-label="${esc(family+' · '+titles[mode]+' · '+caption)}">
-      <thead><tr>${header}</tr></thead>${rows}</table>`;
+    return `<div class="sy-table-wrap" style="--sy-rows:${items.length}"><table class="sy-table sy-${type}" data-precision="${mode}" aria-label="${esc(family+' · '+titles[mode]+' · '+caption)}">
+      <thead><tr>${header}</tr></thead>${rows}</table></div>`;
   }
-  function section([slug,name],items,mode,dim,guides){
+  function section([slug,name],items,mode,dim,guides,pending){
     const group=items.filter(item=>item.slug===slug);
     if(!group.length)return '';
     const parts=Object.keys(modes).filter(m=>group.some(item=>item.mode===m));
     const label=mode==='all'&&parts.length===1?'<span>'+titles[parts[0]]+'</span>':'';
     const guideId='sy-guide-'+slug,open=guides.has(guideId);
+    // Only format the math in a panel when someone opens it.
+    const definitions=()=>explainTerms(synthesisGuide.definitions(slug,group,dim));
+    if(!open)pending.set(guideId,definitions);
+    for(const item of group)pending.set('sy-more-'+item.id,()=>explainTerms(detailHTML(item)));
     const blocks=parts.map(m=>{
       const relevant=group.filter(item=>item.mode===m);
       const tag=parts.length>1?'<h3>'+titles[m]+'</h3>':'';
@@ -741,7 +745,7 @@ const synthesisData=(()=>{
         <button type="button" class="sy-definition-toggle" aria-label="Definitions and notation for ${esc(name)}" aria-expanded="${open}" aria-controls="${guideId}">Definitions</button>
       </div>
       <div id="${guideId}" class="sy-guide" ${open?'':'hidden'}>
-        ${explainTerms(synthesisGuide.definitions(slug,group,dim))}
+        ${open?definitions():''}
       </div>
       ${blocks.join('')}
     </section>`;
@@ -788,7 +792,7 @@ const synthesisData=(()=>{
     const dimension=params.get('dim');
     let dim=Object.hasOwn(dimensions,dimension)?dimension:'all';
     let query=(params.get('q')||'').trim();
-    const guides=new Set();
+    const guides=new Set(),pending=new Map();
     const checkLabels={all:'All',none:'Unverified',machine:'Machine verified',human:'Human reviewed'};
     const buckets=Object.keys(checkLabels);
     const requestedCheck=params.get('check');
@@ -811,8 +815,7 @@ const synthesisData=(()=>{
     const labels=(includeCheck=true)=>[includeCheck&&check!=='all'&&(check==='machine'?'Pending approval':checkLabels[check]),target!=='all'&&targetNames[target],dim!=='all'&&dimensions[dim],size!=='all'&&sizeLabels[size],noExtra&&'No ancillas',timed&&'Classical time bound',...selected().map(f=>f[1])].filter(Boolean);
     const title=()=>[titles[mode]||'Synthesis',...labels()].join(' · ');
     // Each axis narrows the union of selected gate sets. A shared result appears once.
-    function results(m,t,slugs,d=dim,requireTime=timed,requireZero=noExtra,width=size){
-      const rows=[];
+    function* results(m,t,slugs,d=dim,requireTime=timed,requireZero=noExtra,width=size){
       for(const item of entries){
         if((requireTime&&!item.label.time)||(requireZero&&!zeroWorkspace(item))||(m!=='all'&&m!==item.mode)||!matches(item.kind,t))continue;
         const gates=[...item.families.keys()].filter(g=>item.families.get(g).some(local=>
@@ -822,13 +825,14 @@ const synthesisData=(()=>{
         // A single result can have different costs at each supported width.
         const variant=typeof item.wires==='object'&&item.wires?.[width];
         const label=variant?{...item.label,...variant}:item.label;
-        rows.push({...item,slug,gates,label});
+        yield {...item,slug,gates,label};
       }
-      return rows;
     }
+    // A disabled option only needs to know whether a single row qualifies.
+    const hasResult=(...args)=>!results(...args).next().done;
     function view(){
       const words=query.trim().split(/\s+/).map(fold);
-      const candidates=results(mode,target,chosen);
+      const candidates=[...results(mode,target,chosen)];
       // Count all states within the other filters, before selecting a tab.
       const matching=query?candidates.filter(r=>words.every(w=>r.words.includes(w))):candidates;
       const totals={all:matching.length,none:0,machine:0,human:0};
@@ -842,13 +846,13 @@ const synthesisData=(()=>{
         const glyph=key==='all'?'<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 5h1m4 0h9M3 10h1m4 0h9M3 15h1m4 0h9"/></svg>':proofStatus.icon(key);
         return `<button type="button" class="sy-status pv-${key}" role="tab" id="sy-check-${key}" data-status="${key}" aria-controls="sy-list" aria-selected="${active}" tabindex="${active?0:-1}">${glyph}<span>${checkLabels[key]}${key==='machine'?'<small>Pending approval</small>':''}</span><span class="sy-total">${totals[key]}</span></button>`;
       }).join('');
-      const available=new Set(results(mode,target,new Set()).flatMap(item=>item.gates));
+      const available=new Set((chosen.size?[...results(mode,target,new Set())]:candidates).flatMap(item=>item.gates));
       const missing=selected().filter(([s])=>!available.has(s)).map(f=>f[1]);
-      const canChoose=t=>results(mode,t,chosen).length>0;
-      const canChooseDimension=d=>results(mode,target,chosen,d).length>0;
+      const canChoose=t=>hasResult(mode,t,chosen);
+      const canChooseDimension=d=>hasResult(mode,target,chosen,d);
       const limited=check!=='all'||size!=='all'||mode!=='all'||chosen.size||target!=='all'||dim!=='all'||query||timed||noExtra;
       const tabs=Object.entries({all:'All',...titles}).map(([m,label])=>{
-        const link=m===mode||results(m,target,chosen).length?
+        const link=m===mode||hasResult(m,target,chosen)?
           `href="${esc(href(m))}"`:'aria-disabled="true" title="No matching results recorded"';
         return `<a ${link}${mode===m?' aria-current="page"':''}>${label}</a>`;
       }).join('');
@@ -865,8 +869,12 @@ const synthesisData=(()=>{
         const scope={qubit:'d = 2',qutrit:'d = 3',qudit:'d ≥ 4'}[d];
         return `<label><input type="radio" name="sy-dim" value="${d}"${attr}><span>${label}${scope?' ('+scope+')':''}</span></label>`;
       }).join('');
-      const canSize=s=>results(mode,target,chosen,dim,timed,noExtra,s).some(r=>
-        !query||words.every(w=>r.words.includes(w)));
+      const canSize=s=>{
+        for(const row of results(mode,target,chosen,dim,timed,noExtra,s)){
+          if(!query||words.every(w=>row.words.includes(w)))return true;
+        }
+        return false;
+      };
       const sizes=['all','1','2','3','n','m'].filter(s=>s==='all'||s===size||canSize(s));
       const sizeHint=size==='n'?'Some results require a minimum width.':target==='all'&&dim!=='all'?'Matrix sizes refer to unitaries.':
         ['isometry','channel','beyond'].includes(target)?'Count the larger input or output register.':
@@ -904,14 +912,16 @@ const synthesisData=(()=>{
         sizeGroup&&picker('size','Target size',size!=='all'&&sizeLabels[size],sizeGroup),
         picker('constraints','Constraints',limits.length>1?'2 constraints':limits[0],
           `<fieldset class="sy-constraints"><legend>Constraints</legend>
-            ${constraint('zero','No ancillas<small>Output wires don’t count.</small>',noExtra,results(mode,target,chosen,dim,timed,true).length)}
-            ${constraint('timed','Classical time bound<small>— means no bound listed.</small>',timed,results(mode,target,chosen,dim,true,noExtra).length)}
+            ${constraint('zero','No ancillas<small>Output wires don’t count.</small>',noExtra,hasResult(mode,target,chosen,dim,timed,true))}
+            ${constraint('timed','Classical time bound<small>— means no bound listed.</small>',timed,hasResult(mode,target,chosen,dim,true,noExtra))}
           </fieldset>`)
       ].join('');
       const count=chosen.size+Number(size!=='all')+Number(target!=='all')+Number(dim!=='all')+Number(timed)+Number(noExtra);
       const overlap=chosen.size>1&&rows.some(r=>r.gates.filter(s=>chosen.has(s)).length>1);
       const summary=`<span>${rows.length} ${rows.length===1?'result':'results'}${overlap?' · Shared results counted once':''}</span>${limited?'<a href="#synthesis">Reset</a>':''}`;
-      let list=families.map(f=>section(f,rows,mode,dim,guides)).join('');
+      // Filters can change the label or the applicable definitions for the same ID.
+      pending.clear();
+      let list=families.map(f=>section(f,rows,mode,dim,guides,pending)).join('');
       if(check!=='all'&&!rows.length&&matching.length){
         const note={
           none:'No matching results are unverified.',
@@ -935,7 +945,7 @@ const synthesisData=(()=>{
         if(chosen.size&&available.size)fixes.push([withQuery(route(mode,null,target,dim)),'Show all gate sets']);
         if(target!=='all'&&canChoose('all'))fixes.push([href(mode,'all'),'Show all targets']);
         if(dim!=='all'&&canChooseDimension('all'))fixes.push([href(mode,target,'all'),'Show all dimensions']);
-        if(mode!=='all'&&results('all',target,chosen).length)fixes.push([href('all'),'Show both precisions']);
+        if(mode!=='all'&&hasResult('all',target,chosen))fixes.push([href('all'),'Show both precisions']);
         list=`<p class="sy-empty">No results recorded for this combination.</p>`+
           fixes.map(([url,label])=>`<a href="${esc(url)}">${label}</a>`).join(' · ');
       }else if(missing.length){
@@ -985,9 +995,15 @@ const synthesisData=(()=>{
       if(!button)return;
       const open=button.getAttribute('aria-expanded')!=='true';
       const id=button.getAttribute('aria-controls');
-      $('#'+id).hidden=!open;
+      const panel=$('#'+id),guide=id.startsWith('sy-guide-');
+      if(open&&pending.has(id)){
+        const content=guide?panel:panel.firstElementChild;
+        content.innerHTML=pending.get(id)();
+        pending.delete(id);
+      }
+      panel.hidden=!open;
       button.setAttribute('aria-expanded',String(open));
-      if(id.startsWith('sy-guide-')){
+      if(guide){
         if(open)guides.add(id);
         else guides.delete(id);
       }
