@@ -287,10 +287,11 @@
 .sy-page .sy-work-mobile{display:none}
 .sy-page .sy-table th:is(.sy-ancillas,.sy-time){padding-block:5px}
 .sy-page .sy-work-info[data-kind="time"] p+p{margin-top:7px}
-.sy-page .sy-bound{min-height:26px;max-width:100%;color:inherit;line-height:1.45}
+.sy-page .sy-time-hint{margin:0 0 12px;color:var(--muted);font-size:.875rem;line-height:1.45}
+.sy-page .sy-bound{min-height:26px;max-width:100%;color:inherit;line-height:1.45;border-bottom:1px dotted #79938e}
 .sy-page .sy-bound>span{font-size:.92em;color:var(--accent);font-weight:550}
 .sy-page .sy-bound sup{font-size:.94em;line-height:0;font-weight:650;margin-left:1px}
-.sy-page .sy-bound:is(:hover,[aria-expanded=true]){color:var(--accent);box-shadow:0 1px var(--accent)}
+.sy-page .sy-bound:is(:hover,[aria-expanded=true]){color:var(--accent);border-bottom:1px solid currentColor}
 .sy-page .sy-bound:focus-visible{outline-offset:-1px}
 .sy-page .sy-table td.sy-time>div{padding-block:3px}
 .sy-page .sy-table td.sy-ancillas>div{padding-block:3px}
@@ -336,6 +337,8 @@
 @media print{
   .sy-page .sy-work-info,.sy-page .sy-help svg,.sy-page .sy-work-mobile{display:none!important}
   .sy-page .sy-work-term{color:inherit;text-decoration:none}
+  .sy-page .sy-time-hint{display:none}
+  .sy-page .sy-bound{border-bottom:0}
 }
 
 /* Keep the cost and its parameters together, even in a filtered table. */
