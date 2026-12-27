@@ -119,7 +119,7 @@ const matrixPages=(()=>{
       count.textContent=bad?'Enter a positive integer for n.':(reset.hidden?'':hits.length+' of ')+all.length+(asRules?' rule sets':' presentations');
       $('#ml-list').innerHTML=bad?'':!hits.length?
         (asRules?'<p>No matching rule sets. Try a different dimension or author.</p>':'<p>No matching presentation. Try a different dimension or author.</p>'):
-        asRules?grouped(hits,sets=>sets.map(s=>ruleSet(s,opened.has(s.id))).join('')):
+        asRules?grouped(hits,sets=>ruleHead+sets.map(s=>ruleSet(s,opened.has(s.id))).join('')):
           presentations(hits,suffix(filters(n,q)));
       if(asRules)for(const s of hits){
         const panel=$('#result-'+s.id);
@@ -155,14 +155,19 @@ const matrixPages=(()=>{
     return '<span class="ml-block" role="img" aria-label="'+esc(label+' matrix, rows '+lines.join(', '))+'"><span>'+math(label)+'</span>'+
       '<span class="ml-bracket" aria-hidden="true">'+lines.map(line=>'<span>'+line.split(' ').map(x=>'<span>'+esc(x)+'</span>').join('')+'</span>').join('')+'</span></span>';
   }
+  // The same labels accompany each disclosure on narrow screens and for screen readers.
+  const ruleLabels=['Matrix group','Rule set','Dimension n','Reference'];
+  const ruleHead='<div class="ml-rule-head" aria-hidden="true">'+ruleLabels.map(label=>'<span>'+label+'</span>').join('')+'</div>';
+  const field=i=>'<small class="ml-key">'+ruleLabels[i]+'</small> ';
+  const relationColumns=['Rule Index','Relation'];
   function ruleSet(s,open){
     return `<details class="ml-set" id="result-${s.id}"${open?' open':''}>
       <summary>
-        <span class="ml-identity"><strong>${esc(s.group)}</strong> <span>${esc(s.name)}</span></span>
-        <span class="ml-reference"><span>${esc(s.range)}</span> <span>${esc(citation(PAPERS[s.paper]))}</span></span>
+        <span class="ml-identity">${field(0)}<strong>${esc(s.group)}</strong> ${field(1)}<span>${esc(s.name)}</span></span>
+        <span class="ml-reference">${field(2)}<span class="ml-range">${esc(s.range)}</span> ${field(3)}<span>${esc(citation(PAPERS[s.paper]))}</span></span>
       </summary>
       <div class="ml-result ml-content">
-        ${s.existing?opticalRules(s.id):relations(s)}
+        ${s.existing?opticalRules(s.id):relations(s,relationColumns)}
         <div class="paper-return"><a href="${href(s)}">View result in paper →</a></div>
       </div>
     </details>`;
@@ -173,7 +178,7 @@ const matrixPages=(()=>{
     const [, ...definitions]=resultNotes[id];
     return `${mode(id)}
       <div class="ml-defs">${definitions.map(x=>'<p>'+esc(x)+'</p>').join('')}</div>
-      ${sourceDisclosure(id)}${theoryTable(t,-1,id+'-')}`;
+      ${sourceDisclosure(id)}${theoryTable(t,-1,id+'-',undefined,relationColumns)}`;
   }
   // Keep the marker on matrix completeness, before remarks about normal
   // forms, notation or separately checked reductions.
@@ -182,7 +187,7 @@ const matrixPages=(()=>{
     mlpairs:'N ≥ 8.',mlfour:'the two-qubit proof.',mleight:'to 48 relations.',
     mlwreath:'r-th roots of unity.',mlmono:'their nonzero entries.'
   };
-  function relations(s){
+  function relations(s,columns){
     const {id,paper,name,claim,table,rules,defs}=s;
     const source=s.url||pageURL(paper,s.at);
     const [summary,label,issue,basis,refs]=s.note||[];
@@ -196,7 +201,8 @@ const matrixPages=(()=>{
       <div class="law-list"><h3>Relations <span>${ext(source,esc(table)+' ↗')}</span></h3>
       ${base?'<p>Include every relation in <a href="'+href(base)+'">Table 1</a>, together with the following.</p>':''}
       <p class="ml-order">Matrix products act rightmost first. I is the identity.</p>
-      <table class="ml-table" aria-label="${esc(name)} relations"><tbody>
+      <table class="ml-table" aria-label="${esc(name)} relations">
+        ${columns?ruleTableHead(columns):''}<tbody>
         ${rules.map(([tag,formula,condition])=>'<tr><th scope="row">'+esc(tag)+'</th><td><span class="ml-equation">'+math(formula)+'</span>'+
           (condition?'<small>'+esc(condition)+'</small>':'')+'</td></tr>').join('')}
       </tbody></table>

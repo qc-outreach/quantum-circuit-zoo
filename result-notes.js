@@ -406,7 +406,10 @@ function renderRuleRow({id,label,name,href,body,source,selected},shared){
     '<th scope="row"><a class="law-anchor" href="'+esc(href)+'"><span class="law-label">'+esc(label)+'</span> '+esc(name)+'</a>'+
     '<div class="refs">'+(shared?'':source)+'</div></th><td class="law-content">'+body+'</td></tr>';
 }
-function resultRules(heading,rows,extra='',prefix='',groups){
+function ruleTableHead(columns=['Rule','Equation']){
+  return '<thead><tr>'+columns.map(label=>'<th scope="col">'+esc(label)+'</th>').join('')+'</tr></thead>';
+}
+function resultRules(heading,rows,extra='',prefix='',groups,columns){
   const title=prefix+'laws-title',tag=prefix?'h3':'h2';
   // Different equations can share a PDF page. Match the entire link, including its label.
   const shared=rows.length>1 && rows.every(r=>r.source===rows[0].source) ? rows[0].source : '';
@@ -425,8 +428,7 @@ function resultRules(heading,rows,extra='',prefix='',groups){
       '</'+subtag+'></th></tr>'+render(items)+'</tbody>';
   }).join(''):'<tbody>'+render(rows)+'</tbody>';
   return '<section class="law-list"><'+tag+' id="'+title+'">'+esc(heading)+' <span>'+count+'</span></'+tag+'>'+extra+
-    '<table class="law-table" aria-labelledby="'+title+'"><thead><tr><th scope="col">Rule</th>'+
-    '<th scope="col">Equation</th></tr></thead>'+body+'</table></section>';
+    '<table class="law-table" aria-labelledby="'+title+'">'+ruleTableHead(columns)+body+'</table></section>';
 }
 function bindResultRules(id){
   if(!id)return;

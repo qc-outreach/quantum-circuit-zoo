@@ -11,9 +11,16 @@
 .matrix-rules .ml-result .law-list{margin-top:14px}
 .ml-set{border-top:1px solid var(--line)}
 .ml-set:last-child{border-bottom:1px solid var(--line)}
-.ml-set>summary{
-  display:grid;grid-template-columns:12px 15% 1fr 12% 25%;align-items:center;gap:14px;
-  min-height:50px;padding:11px 8px;list-style:none;cursor:pointer;color:var(--deep);line-height:1.4
+.ml-rule-head,.ml-set>summary{
+  display:grid;grid-template-columns:12px 15% minmax(0,1fr) max(12%,6rem) 25%;align-items:center;gap:14px;
+  padding:11px 8px;line-height:1.4
+}
+.ml-rule-head,.ml-set .ml-key{color:var(--muted);font-size:.88rem;font-weight:550}
+.ml-rule-head{padding-block:7px}
+.ml-rule-head::before{content:""}
+.ml-set>summary{min-height:50px;list-style:none;cursor:pointer;color:var(--deep)}
+@media(width>850px){
+  .ml-set .ml-key{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
 .ml-set>summary::-webkit-details-marker{display:none}
 .ml-set>summary::before{
@@ -29,11 +36,10 @@
 .ml-reference{color:var(--muted);font-size:.92rem;font-variant-numeric:tabular-nums}
 .ml-content{padding:10px 8px 8px 34px}
 @media(max-width:850px){
-  .ml-set>summary{grid-template-columns:10px minmax(0,1fr);gap:3px 12px;padding:11px 4px}
-  .ml-set>summary::before{grid-row:1/3}
-  .ml-identity,.ml-reference{display:block}
-  .ml-identity strong{margin-right:.4em;white-space:nowrap}
-  .ml-reference span+span::before{content:"· ";padding-inline:3px}
+  .ml-rule-head{display:none}
+  .ml-set>summary{grid-template-columns:10px max-content minmax(0,1fr);gap:3px 10px;padding:11px 4px;align-items:baseline}
+  .ml-set>summary::before{grid-row:1/5;align-self:start;margin-top:.55em}
+  .ml-set .ml-key{font-size:.82rem}
   .ml-content{padding-inline:0}
 }
 .ml-index .ml-group h2{color:var(--deep);font-size:1.29rem;line-height:1.3;margin:10px 0 12px;font-weight:600}
@@ -69,7 +75,10 @@
 .ml-table tr{border-top:1px solid var(--line)}
 .ml-table tr:last-child{border-bottom:1px solid var(--line)}
 .ml-table th,.ml-table td{background:transparent;padding:11px 6px;border:0;text-align:left;vertical-align:baseline;white-space:normal;overflow-wrap:anywhere}
-.ml-table th{color:var(--muted);font-size:.9rem;width:64px;font-weight:520}
+.ml-table th{color:var(--muted);font-size:.9rem;font-weight:520}
+.ml-table th:first-child{width:64px}
+.matrix-rules .ml-table th:first-child{width:6.5rem}
+.ml-table thead th{padding-block:8px;font-weight:600;color:var(--deep);background:var(--wash);vertical-align:middle}
 .ml-equation,.ml-generators{color:var(--deep);font-variant-numeric:tabular-nums;font-size:1.08rem;word-spacing:.04em;line-height:1.8}
 .ml-op{white-space:nowrap}
 .ml-op sub{font-size:.78em;line-height:0;vertical-align:-.27em;letter-spacing:0}
@@ -83,8 +92,15 @@
   .ml-verification .pv-mark.pv-small{min-width:36px;min-height:36px}
   .ml-grid .ml-range{grid-column:2;grid-row:1;align-self:start;padding:0;text-align:right;font-size:.93rem;max-width:8rem}
   .ml-grid .ml-range small{max-width:7rem}
-  .ml-table th{width:44px}
+  .ml-table th:first-child{width:44px}
+  .matrix-rules .ml-table th:first-child{width:4rem}
   .ml-equation{font-size:1rem}
+}
+@media(max-width:650px){
+  /* The illustrated optical equations stack at this breakpoint. */
+  .matrix-rules .law-table :is(th,td)::before{flex-basis:100%;display:block;font:550 .82rem/1.5 var(--sans);color:var(--muted)}
+  .matrix-rules .law-table tbody th::before{content:"Rule Index"}
+  .matrix-rules .law-table tbody td::before{content:"Relation"}
 }
 @media(max-width:560px){
   .ml-input{font-size:.89rem;gap:5px}
