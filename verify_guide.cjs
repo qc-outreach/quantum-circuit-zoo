@@ -712,7 +712,8 @@ assert(about.includes('<h1>About the Zoo</h1>'));
 const overview=about.split('<section>')[0];
 assert(overview.includes('What if we go from qubits to qutrits to qudits?'));
 assert(about.includes('href="#map">Circuit width</a>'));
-assert(about.includes('href="#map/matrix">Matrix dimension</a>')&&about.includes('4 × 4 matrix'));
+assert(about.includes('href="#map/matrix">Matrix presentations</a>')&&about.includes('dimension <var>n</var> refers to <var>n</var> × <var>n</var> matrices.'));
+assert(!about.includes('A two-qubit unitary acts on two wires'));
 const key=about.split('<dl class="pv-guide">')[1].split('</dl>')[0];
 for(const label of ['Unverified','Machine verified','Human reviewed']){
   assert(key.includes('</svg>'+label+'</dt><dd>'),label);
