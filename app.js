@@ -399,9 +399,9 @@ function setPage(s){
 function aboutPage(){
   // Alphabetical by surname.
   const team=[
-    ['Xiaoning Bian','Tsinghua University','https://www.mathstat.dal.ca/~xbian/','xiaoning-bian.webp'],
-    ['Sarah Meng Li','University of Amsterdam & QuSoft','https://sarahmengli.com/','sarah-meng-li.webp'],
-    ['John van de Wetering','University of Amsterdam & QuSoft','https://vdwetering.name/','john-van-de-wetering.webp']
+    ['Xiaoning Bian','Tsinghua University','https://www.mathstat.dal.ca/~xbian/','xiaoning-bian.svg'],
+    ['Sarah Meng Li','University of Amsterdam & QuSoft','https://sarahmengli.com/','sarah-meng-li.svg'],
+    ['John van de Wetering','University of Amsterdam & QuSoft','https://vdwetering.name/','john-van-de-wetering.svg']
   ];
   const names=team.map(([name])=>name);
   const profiles=team.map(([name,affiliation,url,photo])=>
