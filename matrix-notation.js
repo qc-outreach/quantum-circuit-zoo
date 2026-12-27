@@ -90,7 +90,7 @@ const matrixNotation=(()=>{
       '</div></div>'+
       '<p class="mn-hint">Hover over, focus or tap a dotted generator in a presentation for its local definition.</p>'+
       furtherBlocks()+
-      '<p class="mn-hint">'+source('2612.27300',4,'Bian, Li et al. · Fig. 2 and §2.1')+' · '+ext(review,'Full definitions and sources ↗')+'</p>'+
+      '<p class="mn-hint">'+source('2612.27300',4,PAPERS.equa.short+' · Fig. 2 and §2.1')+' · '+ext(review,'Full definitions and sources ↗')+'</p>'+
       '</div></details>';
   }
 
