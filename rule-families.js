@@ -100,7 +100,7 @@ const ruleFamilies=(()=>{
   const label=s=>labels[s.id]||(s.topic||s.paper==='lafont'?s.name:s.gates);
   const cite=s=>PAPERS[s.paper].short+' ('+citationYear(PAPERS[s.paper])+')';
   const link=g=>'#rules/'+g.id;
-  const searchText=g=>norm([g.name,g.section,g.id==='prime'?'odd prime qudits':'',...g.sets.flatMap(s=>{
+  const searchText=g=>norm([g.name,g.section,controlTerms(g.id),g.id==='prime'?'odd prime qudits':'',...g.sets.flatMap(s=>{
     const p=PAPERS[s.paper];
     return [s.name,s.gates,s.dim,s.family,companionSearch(s),p.authors,p.title,citationYear(p),label(s),ruleScopes[s.id]];
   })].join(' '));
@@ -110,7 +110,7 @@ const ruleFamilies=(()=>{
     // Pick a compact actual equation with readable gates, without using a
     // scalar identity or a derived diagram count as the size of the axiom set.
     const preferred={
-      qubit:'CPh',real:'ZC',qutrit:'KC',prime:'C11',ct:'TX',cs:'CSr',rev:'R3',cnot:'XC',tofhad:'105',realch:'2',
+      qubit:'CPh',real:'ZC',polycontrol:'5',qutrit:'KC',prime:'C11',ct:'TX',cs:'CSr',rev:'R3',cnot:'XC',tofhad:'105',realch:'2',
       tofcat:'TOF.1a',projectiveqc:'6',ancillak:'1',rigdiscrete:'3',rigmodal:'2',cvdiscard:'3',cvpassiveminimal:'3'
     };
     const s=g.sets.find(x=>x.rows.length&&x.id===g.id)||g.sets.find(x=>x.rows.length);
@@ -132,8 +132,9 @@ const ruleFamilies=(()=>{
   let directoryHash='#rules/families',directoryY=0;
   function directory(){
     const params=hashParams();
-    const topic=sections.some(([key])=>key===params.get('topic'))?params.get('topic'):'';
-    const choices=sections.map(([key,title])=>'<option value="'+key+'"'+(key===topic?' selected':'')+'>'+title+'</option>').join('');
+    const topics=[...sections,['qudits','Qutrits and qudits']];
+    const topic=topics.some(([key])=>key===params.get('topic'))?params.get('topic'):'';
+    const choices=topics.map(([key,title])=>'<option value="'+key+'"'+(key===topic?' selected':'')+'>'+title+'</option>').join('');
     el.innerHTML=`<article class="rules-gallery rf-index">
       <div class="rules-banner"><div class="wrap rf-title">
         <div>${galleryBackLink()}<h1>Rewrite rules</h1>
@@ -154,13 +155,15 @@ const ruleFamilies=(()=>{
     box.value=params.get('search')||'';
     select.value=topic;
     function refresh(){
-      const q=box.value.trim(),terms=norm(q).split(/\s+/),p=new URLSearchParams();
+      const q=box.value.trim(),terms=norm(controlQuery(q)).split(/\s+/),p=new URLSearchParams();
       if(select.value)p.set('topic',select.value);
       if(q)p.set('search',q);
       saveHash('rules/families',p);
       directoryHash=lastPage;
       const hits=[...byId.values()].filter(g=>{
-        if(select.value&&select.value!==g.key)return false;
+        if(select.value==='qudits'){
+          if(!g.sets.some(s=>s.dim==='Qutrits'||/qudits$/i.test(s.dim)||s.dim==='Primes above three'))return false;
+        }else if(select.value&&select.value!==g.key)return false;
         const hay=searchText(g);
         return terms.every(t=>hay.includes(t));
       });
@@ -223,7 +226,7 @@ const ruleFamilies=(()=>{
   const examples={
     selinger:['C2','C5','C6'],qubit:['E','CPh','B'],makqubit:['C4','B0','BC'],
     stabilizer:['R1','R5','R6'],real:['CX²','B','ZC'],makreal:['R4','B0','BR'],
-    li:['C4','C6','C9'],qutrit:['SS′','KC','B'],
+    polycontrol:['3','5','2'],li:['C4','C6','C9'],qutrit:['SS′','KC','B'],
     bst:['C2','C5','C7'],ct:['T⁸','TX','CPh'],cs:['E','CPh','CSr'],bscs:['C2','C4','C5'],
     cnot:['TX','CPh','C²T'],rigperm:['2','3','7'],
     qcoriginal:['1','5','6'],qcsimplified:['4','5','6'],exactqc:['5','7','9'],alternativeqc:['2','8','9'],
