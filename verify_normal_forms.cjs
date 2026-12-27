@@ -24,6 +24,9 @@ assert.match(paperById('1903.12456').scope,/clean ancillas/);
 assert.match(formById('dyadic').guarantee,/min[(]n, k[)]/);
 assert.equal(formById('dyadic').word,'D₁ D₂ [k≥3 D₃ ] A Xᵃ@1|Xᵇ@2|Xᶜ@3 #ζᵐ');
 assert(formById('genpzx').word.endsWith(' #ω₈ᵏ'));
+assert.equal(formById('pauli-v').word,'B V₁ V₂ … Vₜ');
+assert.equal(PAPERS[formById('pauli-v').refs[0].key].id,'1412.1033');
+assert.equal(formById('cs-many').refs[0].key,'csOptimal');
 assert.equal(formById('cs-two').word,'C R₁ R₂ … Rₖ');
 function checkCorrection(f,html){
   const count=({photon:3,matchgate:1})[f.id]||0;
@@ -85,8 +88,8 @@ const dimension=value=>{$('#nf-dim').value=value;$('#nf-dim').onchange()};
 const nonBinary='qutrit qutrit-t qudit symplectic qudit-t pbs triangle photon rectangular bloch'.split(' ');
 const settings={
   qubit:forms.filter(f=>!nonBinary.includes(f.id)).map(f=>f.id),
-  qutrit:['qutrit','qutrit-t','qudit','phase-affine','hierarchy','qif','alt-n','sym-n','symplectic'],
-  qudit:['qudit','qudit-t','phase-affine','hierarchy','qif','alt-n','sym-n','symplectic'],
+  qutrit:['qutrit','qutrit-t','qudit','qudit-gadgets','phase-affine','hierarchy','qif','alt-n','sym-n','symplectic'],
+  qudit:['qudit','qudit-t','qudit-gadgets','phase-affine','hierarchy','qif','alt-n','sym-n','symplectic'],
   optical:['pbs','triangle','photon','rectangular','bloch']
 };
 assert.match(el.innerHTML,/aria-label="Dimension" id="nf-dim"/);
@@ -136,10 +139,10 @@ for(const entry of all.split('<article ').slice(1)){
 }
 show();
 // Browse by the guarantees of this form, independently of its purposes.
-const uniqueIds='qubit real real-one qutrit qudit symplectic alt-n sym-n affine stairs mixed poly dihedral dyadic phase-affine euler pbs triangle photon ma qutrit-t cyclotomic cs-two sample pzx graph alternating hierarchy'.split(' ');
-const optimalIds='ma qutrit-t cyclotomic cs-two v-count global-four cx-classes parity-network t-count parity-layers t-depth internal-h three-cx matchgate'.split(' ');
-const boundIds='bruhat gs-lc shallow linear rectangular tableau genpzx qudit-t bloch sample global-four cx-classes three-cx matchgate'.split(' ').sort();
-const blankIds='clausal pauli-standard cs-three channel instrument fermion kak shannon qif'.split(' ');
+const uniqueIds='qubit real real-one qutrit qudit symplectic alt-n sym-n affine stairs mixed poly dihedral dyadic phase-affine euler pbs triangle photon ma qutrit-t cyclotomic cs-two pauli-v sample pzx graph alternating hierarchy'.split(' ');
+const optimalIds='ma qutrit-t cyclotomic cs-two pauli-v v-count global-four cx-classes parity-network t-count parity-layers t-depth internal-h three-cx matchgate'.split(' ');
+const boundIds='qudit-gadgets bruhat gs-lc shallow linear rectangular tableau genpzx qudit-t bloch sample global-four cx-classes three-cx matchgate'.split(' ').sort();
+const blankIds='cs-many clausal pauli-standard cs-three channel instrument fermion kak shannon qif'.split(' ');
 const bar=$('#nf-guarantees');
 const filters=Array.from(el.innerHTML.split('id="nf-guarantees"')[1].split('</div>')[0].matchAll(/value="([^"]*)" aria-pressed/g),
   m=>({value:m[1],setAttribute(name,state){this[name]=state}}));
@@ -174,7 +177,7 @@ $('#nf-clear').onclick();
 query('Resource bounds');assert.deepEqual(ids().sort(),boundIds);
 query('Optimality');assert.deepEqual(ids().sort(),optimalIds);
 query('Uniqueness');assert.deepEqual(ids().sort(),uniqueIds);
-query('Uniqueness Optimality');assert.deepEqual(ids().sort(),['cs-two','cyclotomic','ma','qutrit-t']);
+query('Uniqueness Optimality');assert.deepEqual(ids().sort(),['cs-two','cyclotomic','ma','pauli-v','qutrit-t']);
 show('#normal-forms?guarantee=unknown');assert.equal(location.hash,'#normal-forms');
 guarantee('optimality');guarantee('');assert.equal(list.innerHTML,all);
 for(const row of all.split('<article ').slice(1)){
@@ -257,9 +260,9 @@ show('#normal-forms?dim=optical&construction=mesh');
 assert.equal(location.hash,'#normal-forms?dim=optical&q=Meshes');
 assert.deepEqual(ids().sort(),['rectangular','triangle']);
 show('#normal-forms?construction=polynomial');
-assert.equal(ids().length,9);
+assert.equal(ids().length,10);
 assert.equal($('#nf-search').value,'Parities & polynomials');
-show(location.hash);assert.equal(ids().length,9);
+show(location.hash);assert.equal(ids().length,10);
 query('mesh');assert.deepEqual(ids().sort(),['matchgate','rectangular','triangle']);
 query('phase polynomials');assert(ids().includes('t-count')&&ids().includes('shallow'));
 query('parities');assert(ids().includes('dihedral'));
