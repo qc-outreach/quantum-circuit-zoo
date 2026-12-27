@@ -413,7 +413,6 @@ function aboutPage(){
     <p>This website is curated by ${li}, with input from ${vanDeWetering} and ${bian}.</p>
     <p><strong>AI acknowledgement.</strong> Sarah worked extensively with ChatGPT Astra 6.3, refining the site’s design, code and catalogue entries over many rounds of discussion and revision.</p>
     <p>Is there a complete set of rewrite rules for a particular gate set? Can we get away with fewer rules? Which unitaries can we synthesise, and at what cost? Can normal forms help us prove completeness or optimise circuits? What if we go from qubits to qutrits to qudits?</p>
-    <p>These are questions we keep asking ourselves. Inspired by ${ext('https://zx-outreach.github.io/rewrite-zoo/index.html','ZX Rewrite Zoo')}, we decided to put together one for quantum circuits!</p>
     <p>Here we collect <a href="${hasGuide?'#synthesis':'../#synthesis'}">synthesis results</a>, <a href="${hasGuide?'#rules/all':'#rules'}">rewrite rules</a>, <a href="${hasGuide?'#normal-forms':'../#normal-forms'}">normal forms</a>, and <a href="#map">completeness and minimality results</a> across different <a href="${hasGuide?'#families/forest':'#families'}">circuit families</a>, along with references and machine-checked proofs where available. We hope you’ll find it useful, and perhaps stumble upon an interesting <a href="#open">open problem</a> along the way!</p>
     <section class="zoo-team" aria-labelledby="team-heading">
       <h2 id="team-heading">Meet the Zookeepers</h2>
