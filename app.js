@@ -228,16 +228,35 @@ function controls(resume){
 function norm(x){
   return x.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[‐‑‒–—−]/g,'-').replace(/cnot/g,'cx').replace(/([a-z])iz(?=[ae])/g,'$1is').replace(/\s*\+\s*/g,'+');
 }
+// Distinguish the control C₂ from the rule index C2 before Unicode folding.
+function controlQuery(text){
+  const level=k=>'leveltest'+(/^[012]$/.test(k)?k:'k');
+  return text.replace(/\bC(?:_\{?(\d+|k)\}?|([₀₁₂₃₄₅₆₇₈₉]+|ₖ))(?:\(f\))?/gi,
+      (_,ascii,sub)=>level(ascii||sub.normalize('NFKC')))
+    .replace(/\bcontrol(?:led)? (?:on (?:level )?|value )\|?(\d+|k)\b[⟩>]?/gi,(_,k)=>level(k));
+}
+const controlFamily='value-controlled qudits value controlled qudits qudit controls';
+function controlTerms(id,row){
+  if(id!=='polycontrol'&&!(id==='controlbases'&&row?.[0]==='3'))return '';
+  const example='qutrit controls qutrits leveltest0 leveltest1 leveltest2 leveltestk';
+  if(!row)return controlFamily+' '+example;
+  // Match a specific level only where the drawing shows it. Higher levels
+  // and a symbolic k lead to the general, parametrised laws.
+  const gates=row.slice(3,5).join(' ');
+  if(gates.includes('C[2]'))return example;
+  if(gates.includes('C[0]'))return 'leveltest0';
+  return gates.includes('C[')?'leveltestk':'';
+}
 // Search the whole catalogue even when only visible equations are drawn.
 const ruleSearchIndex=new WeakMap();
 function searchEntry(s){
   if(ruleSearchIndex.has(s))return ruleSearchIndex.get(s);
   const p=PAPERS[s.paper],t=s.topic;
-  const common=norm([s.name,...s.families,s.overrides?'':s.dim,s.gates,s.coverage,s.id,s.role,s.exampleKind,companionSearch(s),p.authors,p.title,p.id,citationYear(p),p.short,
+  const common=norm([s.name,s.id==='polycontrol'?controlFamily:'',...s.families,s.overrides?'':s.dim,s.gates,s.coverage,s.id,s.role,s.exampleKind,companionSearch(s),p.authors,p.title,p.id,citationYear(p),p.short,
     t?.theorem,t?.semantics,...(resultNotes[s.id]||[]),s.scope,s.id==='realch'?'Real Clifford+CH':''].join(' '));
   const rows=s.rows.map(r=>{
     const i=+r[0]-1;
-    const hay=norm([s.overrides?.[r[0]]||s.dim,r[0],r[1],r[3],r[4],r[5],...(t?.rules[i]||[])].join(' '));
+    const hay=norm([s.overrides?.[r[0]]||s.dim,r[0],r[1],r[3],r[4],r[5],controlTerms(s.id,r),...(t?.rules[i]||[])].join(' '));
     return hay+(t?' '+norm(ruleHeading(t,t.rules[i],i)[1]):'');
   });
   const entry={common,rows,notes:norm((s.note||t?.result||'')+' '+(t?.limits||''))};
@@ -316,7 +335,7 @@ function results(){
     saveHash(current==='rules'&&hasGuide?'rules/all':current,opts);
     listHash=lastPage;
   }
-  const hits=[],term=norm(query.trim()),words=term.split(/\s+/);
+  const hits=[],term=norm(controlQuery(query.trim())),words=term.split(/\s+/);
   const isRules=current==='rules';
   const matches=(hay,code)=>words.every(w=>/^[cr][0-9]+$/.test(w)?norm(code)===w:hay.includes(w));
   for(const s of filteredEntries()){
@@ -359,7 +378,7 @@ function results(){
     const p=PAPERS[key],label=matrixLibrary.forPaper(key).length?'Matrix relations':'Paper';
     return '<a class="theory-hit" href="#papers/'+key+'">'+label+' · '+esc(p.short+' ('+citationYear(p)+')')+' →</a>';
   }).join(''):'';
-  $('#theorySuggestion').innerHTML=searchBy?'':more+theorySuggestion(query);
+  $('#theorySuggestion').innerHTML=searchBy?'':more+(controlQuery(query)===query?theorySuggestion(query):'');
   stopGallery?.();
   const root=$('#results');
   if(isRules&&n)return drawGallery(root,hits);
@@ -435,7 +454,10 @@ function aboutPage(){
       ${proofStatus.aboutKey?.() ?? proofStatus.legend()}
     </section>
     <details class="study-more"><summary>Reading a circuit diagram</summary>
-      <p>Read circuits from left to right. Follow a rewrite arrow from left to right. A filled control tests for 1, an open control for 0. A circled plus flips a qubit or adds modulo the qudit dimension.</p>
+      <p>Read circuits from left to right. A rewrite arrow points from the original circuit to its replacement.</p>
+      <p><strong>Qubits.</strong> A filled circle (●) tests for 1 and an open circle (○) tests for 0. The target ⊕ flips the bit.</p>
+      <p><strong>Qudits.</strong> A circle labelled <i>k</i> applies the target gate only when the control is |<i>k</i>⟩, with <i>k</i> = 0, …, <i>d</i> − 1. For a qutrit, the <a href="#theory/polycontrol/5">three possible control values</a> give C₀, C₁ and C₂.</p>
+      <p><strong>SUM.</strong> The ⊕ in a <a href="#rules/qutrit">qutrit SUM gate</a> adds the control value to the target modulo 3. In dimension <i>d</i>, the addition is modulo <i>d</i>.</p>
       <p>In the <a href="#sets">catalogue</a>, “Open” identifies a question in the source. “Not listed” makes no claim.</p>
     </details>
     <details class="study-more"><summary>Sources, checks and credits</summary>
