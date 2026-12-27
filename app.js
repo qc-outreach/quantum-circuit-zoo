@@ -440,7 +440,10 @@ function aboutPage(){
       <p>Sarah worked extensively with ChatGPT Astra 6.3, refining the site’s design, code and catalogue entries over many rounds of discussion and revision.</p>
     </div>
     <div class="zoo-dialogue">
-      <p class="zoo-questions">Is there a complete set of rewrite rules for a particular gate set? Can we get away with fewer rules? Which unitaries can we synthesise, and at what cost? Can normal forms help us prove completeness or optimise circuits? What if we go from qubits to qutrits to qudits?</p>
+      <div class="zoo-visitors">
+        <p class="zoo-questions">Is there a complete set of rewrite rules for a particular gate set? Can we get away with fewer rules? What if we go from qubits to qutrits to qudits?</p>
+        <p class="zoo-questions">Which unitaries can we synthesise, and at what cost? Can normal forms help us prove completeness or optimise circuits?</p>
+      </div>
       <div class="zoo-answer">
         <p>Quantum Circuit Zoo is built to help you explore these questions! You can compare different <a href="${hasGuide?'#families/forest':'#families'}">circuit families</a>, their <a href="${hasGuide?'#rules/all':'#rules'}">rewrite rules</a>, and what’s known about their <a href="#map">completeness and minimality</a>. Discover which unitaries can be <a href="${hasGuide?'#synthesis':'../#synthesis'}">synthesised</a> and at what cost. Then see how <a href="${hasGuide?'#normal-forms':'../#normal-forms'}">normal forms</a> can help prove completeness or optimise circuits.</p>
         <p>We provide references for every result and link to machine-checked proofs where available. We hope you’ll find the Zoo useful, and perhaps stumble upon an interesting <a href="#open">open problem</a> along the way!</p>
