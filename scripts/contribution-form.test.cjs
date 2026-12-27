@@ -8,6 +8,7 @@ test('Local attachments stay private until explicit upload, then only failed fil
   const element=()=>({
     children:[],value:'',classList:{remove(){}},addEventListener(){},setAttribute(){},querySelectorAll:()=>[],
     append(...children){this.children.push(...children)},replaceChildren(){this.children=[]},
+    querySelector:k=>$(k),focus(){},select(){this.selected=true},
     click(){downloads.push(this)}
   });
   const $=selector=>{
@@ -16,7 +17,7 @@ test('Local attachments stay private until explicit upload, then only failed fil
   };
   const form=Object.assign($('.suggest'),{isConnected:true,action:'https://example.invalid/issues/new',
     reportValidity:()=>true,elements:{namedItem:k=>fields[k]}});
-  const el={}, context=vm.createContext({el,$,document:{createElement:element},esc:String,ext:String,
+  const el={}, context=vm.createContext({el,$,window:{location:{}},document:{createElement:element},esc:String,ext:String,
     REPO:'https://example.invalid',Blob,TextEncoder,crypto,btoa,URLSearchParams,AbortController,
     URL:class extends URL{static createObjectURL(blob){return blob}},
     setTimeout:()=>0,clearTimeout(){},
@@ -31,6 +32,15 @@ test('Local attachments stay private until explicit upload, then only failed fil
   assert.match(el.innerHTML,/<button[^>]*type="button"[^>]*id="upload-files"/);
   $('#kind').value='proof';$('#subject').value='Clifford';$('#change').value='See attached.';
   const picker=$('#local-files'),upload=$('#upload-files'),git=$('#github-draft'),email=$('#email-draft');
+  const save=$('#download-draft'),location=context.window.location;
+  assert.match(el.innerHTML,/<button id="email-draft" class="btn primary" type="button"[^>]*>Open email app</);
+  assert.match(el.innerHTML,/<button id="download-draft"[^>]*type="button"[^>]*>Download email draft/);
+  email.onclick();
+  const link=new URL(location.href);
+  assert.equal(link.protocol,'mailto:');assert.equal(link.pathname,'sarah.li@uva.nl');
+  assert.equal(link.searchParams.get('subject'),'[Quantum Circuit Zoo] [Proof or derivation] Clifford');
+  assert.equal(link.searchParams.get('body'),'See attached.');
+  location.href='';
   const pdf=new File(['%PDF-1.6\n%%EOF'],'figure.pdf'),note=new File(['Notes α'],'notes.md');
   picker.files=[pdf];picker.onchange();
   $('#file-drop').ondrop({preventDefault(){},dataTransfer:{files:[note]}});
@@ -49,6 +59,18 @@ test('Local attachments stay private until explicit upload, then only failed fil
   }
   assert.equal(submit(null),false);
   await click(email);
+  assert.equal(location.href,link.href);
+  assert.match($('#file-help').textContent,/Attach the files manually/);
+  assert.match($('#copy-instructions').textContent,/Attach the files/);
+  assert.equal(requests.length,0);assert.equal(downloads.length,0);
+  location.href='';
+  const long='π'.repeat(650);
+  $('#change').value=long;await click(email);
+  assert.equal(location.href,'');assert.equal($('textarea').value,long);
+  assert.equal($('textarea').selected,true);assert.equal(new URL($('a').href).pathname,link.pathname);
+  $('#change').value='See attached.';
+  await click(save);
+  assert.equal($('#manual-draft').hidden,true);assert.equal(location.href,'');
   assert.equal(requests.length,0);assert.equal(downloads.length,1);
   assert.match(downloads[0].download,/\.eml$/);
   const eml=await downloads[0].href.text();
@@ -67,4 +89,7 @@ test('Local attachments stay private until explicit upload, then only failed fil
   const expected=['See attached.','','Figures and notes',...[a,b].map(r=>'- <'+endpoint+'?file='+r.id+'>')].join('\n');
   assert.equal(fields.body.value,expected);
   assert.equal(submit(git),true);assert.equal(fields.body.value,expected);assert.equal(requests.length,3);
+  await click(email);
+  assert.equal(location.href,link.href,'GitHub upload URLs must stay out of email');
+  assert.equal(requests.length,3);assert.equal(downloads.length,1);
 });

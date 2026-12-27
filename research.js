@@ -295,11 +295,12 @@ function contributePage(kind,key){
         ${ext(REPO+'/issues/new','Open GitHub draft')}
       </div>
       <div class="refs suggest-actions">
-        <button class="btn primary" type="button" id="upload-files" aria-describedby="file-help" hidden>Upload files for GitHub</button>
-        <button id="github-draft" class="btn primary" type="submit" aria-describedby="file-help issue-help">Review on GitHub</button>
-        <button id="email-draft" class="btn" type="button" aria-describedby="file-help issue-help">Draft email</button>
+        <button id="email-draft" class="btn primary" type="button" aria-describedby="file-help issue-help">Open email app</button>
+        <button id="download-draft" class="btn" type="button" aria-describedby="file-help issue-help">Download email draft (.eml)</button>
+        <button class="btn" type="button" id="upload-files" aria-describedby="file-help" hidden>Upload files for GitHub</button>
+        <button id="github-draft" class="btn" type="submit" aria-describedby="file-help issue-help">Review on GitHub</button>
       </div>
-      <p class="muted" id="issue-help">GitHub issues are public and require an account. Prefer email? Contact <a href="mailto:${zooContributions.email}">${zooContributions.email}</a> directly.</p>
+      <p class="muted" id="issue-help">Edit your message to <a href="mailto:${zooContributions.email}">${zooContributions.email}</a> and click Send in your email app. GitHub issues are public and require an account.</p>
       <div class="suggest-more">${ext(REPO+'/issues','Existing discussions')}${ext(REPO+'#contributing','Code contributions')}</div>
     </form></article>`;
   const form=$('.suggest');
@@ -322,11 +323,13 @@ function contributePage(kind,key){
     links.append(row);
     input.focus();
   };
-  const emailButton=$('#email-draft');
-  emailButton.onclick=()=>{if(form.reportValidity())makeDraft(true)};
-  form.onsubmit=event=>{if(!makeDraft(false))event.preventDefault()};
-  function makeDraft(asEmail){
+  $('#email-draft').onclick=()=>{if(form.reportValidity())makeDraft('email')};
+  $('#download-draft').onclick=()=>{if(form.reportValidity())makeDraft('download')};
+  form.onsubmit=event=>{if(!makeDraft('github'))event.preventDefault()};
+  function makeDraft(mode){
     if(attachments.busy)return;
+    const asEmail=mode!=='github';
+    resetDraft();
     const files=new Set();
     for(const input of links.querySelectorAll('input')){
       if(!input.value.trim())continue;
@@ -342,7 +345,7 @@ function contributePage(kind,key){
     const title='['+kinds[type.value]+'] '+$('#subject').value.trim();
     const reference=$('#citation').value.trim();
     if(!asEmail&&attachments.needsUpload){
-      $('#file-notice').textContent='Upload your files first, or choose the email draft.';
+      $('#file-notice').textContent='To include files on GitHub, upload them first. You can also use email.';
       return;
     }
     if(!asEmail)for(const link of attachments.urls)files.add(link);
@@ -360,13 +363,13 @@ function contributePage(kind,key){
       if(select){copy.focus();copy.select()}
     }
     if(asEmail){
-      if(attachments.count){
-        attachments.saveMail(title,body);
-        return;
-      }
+      if(mode==='download')return attachments.saveMail(title,body);
+      $('#file-notice').textContent='';
       const email=zooContributions.mailURL(title,body);
       const long=email.length>1900;
-      showText(long?'Copy this text into your email draft.':'If your email app didn’t open, copy this text into your email.',
+      const hint=long?'Copy the full text below, then open the email link and paste it into your draft.':
+        'If your email app didn’t open, copy this text into a new message.';
+      showText(hint+(attachments.count?' Attach the files in your email app before sending.':''),
         long?zooContributions.mailURL(title,''):email,'Email '+zooContributions.email,long);
       if(!long)window.location.href=email;
       return;
