@@ -551,12 +551,13 @@ const synthesisData=(()=>{
     const definitions=Object.values(timeKinds).map(([name,meaning])=>
       '<p><strong>'+name+'</strong> · '+meaning+'</p>').join('');
     return '<strong>Classical time complexity</strong><p>How much work it takes to find a circuit. Select a bound for its units and assumptions.</p>'+
-      definitions+'<p class="sy-work-note">Derived bounds follow from the construction. A dash means no bound is listed.</p>';
+      definitions+'<p class="sy-work-note"><strong>Derived</strong> means that we inferred the time bound from the construction or analysis in the cited paper. The paper does not explicitly state the bound in this form.</p><p class="sy-work-note">A dash means no bound is listed.</p>';
   }
-  function boundHelp(time){
+  function boundHelp({label:{time},row}){
+    const attribution=time.derived?'We derived this bound from the cited '+(row.slice(4).length>1?'papers':'paper')+'. ':'';
     const title={worst:'Worst-case upper bound',expected:'Expected time',average:'Average-case time',high:'With high probability'}[time.kind];
     const qualification=time.kind==='expected'?'<p class="sy-work-note">A single run can take longer than the average.</p>':'';
-    return '<strong>'+title+(time.derived?' · derived':'')+'</strong><p>'+synthesisGuide.line(time.note)+'</p>'+qualification;
+    return '<strong>'+title+(time.derived?' · derived':'')+'</strong><p>'+attribution+synthesisGuide.line(time.note)+'</p>'+qualification;
   }
   // Only use this in static text, never inside another control or source link.
   const explainTerms=html=>html.replace(/<[^>]+>|\b(clean|borrowed|catalytic|catalyst)\b/gi,(word,term)=>{
@@ -566,7 +567,7 @@ const synthesisData=(()=>{
   });
   function workspaceContent(key,approx,measured){
     if(key==='time')return timeHelp();
-    if(key.startsWith('bound-'))return boundHelp(entries[Number(key.slice(6))].label.time);
+    if(key.startsWith('bound-'))return boundHelp(entries[Number(key.slice(6))]);
     if(symbolHelp[key]){
       const [name,text]=symbolHelp[key];
       return '<strong>'+esc(name)+'</strong><p>'+synthesisGuide.line(text)+'</p>';
