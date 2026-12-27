@@ -16,7 +16,7 @@ const proofStatus=(()=>{
     human:'<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 11-5.7M13 18l3 3 6-7"/>'
   };
   const icon=state=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+glyphs[state]+'</svg>';
-  const terms={complete:'Completeness',minimal:'Independence',minimum:'Minimum size'};
+  const terms={normal:'Normal form',complete:'Completeness',minimal:'Independence',minimum:'Minimum size'};
   const edition=id=>({dyadic:'cxr',dyadicx:'dyadic',affcore:'affine0',afflinear:'affine'})[id]||id;
   // Unlike the family index the matrix groups the three phase degrees.
   const matrix=id=>({ch:'realch',affine:'affine affquadratic affcubic'})[id]||id;
@@ -25,13 +25,16 @@ const proofStatus=(()=>{
   const scope=(id,kind)=>kind==='complete'?scopeLabels[id]||terms.complete:terms[kind];
   const matrixRecord=id=>Object.hasOwn(proofRecords.matrix||{},id)?proofRecords.matrix[id]:null;
   function record(id,kind){
+    if(kind==='normal')return Object.hasOwn(proofRecords.normal||{},id)?proofRecords.normal[id]:null;
     if(matrixRecord(id))return matrixRecord(id);
     return kind==='minimal'&&Object.hasOwn(proofRecords.indexedMinimal||{},id)?
       proofRecords.indexedMinimal[id]:results[id];
   }
   const eligible=(id,kind,w)=>{
-    if(!['complete','minimal'].includes(kind))return false;
     const entry=record(id,kind);
+    if(kind==='normal')return w===0&&!!(entry?.agda||entry?.lean||entry?.declarations?.length)&&
+      /^[a-f0-9]{40}$/.test(sources[entry.source]?.revision);
+    if(!['complete','minimal'].includes(kind))return false;
     if(matrixRecord(id))return kind==='complete'&&w===0;
     if(!Object.hasOwn(results,id)&&!(kind==='minimal'&&entry?.indexedOnly))return false;
     if(!Number.isInteger(w)||w<0)return false;
@@ -50,7 +53,7 @@ const proofStatus=(()=>{
   function releaseEntry(id,kind){
     if(!releaseReview||record(id,kind).source!=='archive'||
        releaseReview.revision!==sources.archive.revision)return;
-    if(matrixRecord(id))return releaseReview.matrix?.[id];
+    if(kind!=='normal'&&matrixRecord(id))return releaseReview.matrix?.[id];
     return releaseReview[kind]?.[id];
   }
   // No automatic promotion on merge or on a successful Actions run.
@@ -80,14 +83,16 @@ const proofStatus=(()=>{
       '<dt class="pv-status pv-'+k+'">'+icon(k)+labels[k]+'</dt><dd>'+descriptions[k]+'</dd>'
     ).join('')+'</dl>';
   }
+  const normalForm=id=>typeof normalData!=='undefined'&&normalData.forms.find(f=>f.id===id);
   function mark(id,kind='complete',w=0,compact=false){
     const status=state(id,kind,w);
     const label=w?terms[kind]:scope(id,kind);
-    const what=[record(id,kind)?.title||'',w?(w===5?'5+':w)+' '+(w===1?'wire':'wires'):''].filter(Boolean).join(' · ');
+    const form=kind==='normal'&&normalForm(id);
+    const what=[record(id,kind)?.title||form?.name||'',w?(w===5?'5+':w)+' '+(w===1?'wire':'wires'):''].filter(Boolean).join(' · ');
     const title=[what,label,labels[status],meanings[status]].filter(Boolean).join(' · ');
     return '<button type="button" class="pv-mark pv-'+status+(compact?' pv-small':'')+'" data-proof-id="'+esc(id)+'" data-proof-kind="'+kind+
       '" data-proof-width="'+w+'" aria-haspopup="dialog" aria-label="'+esc(title)+'" title="'+esc(title)+'">'+
-      icon(status)+(compact?'':'<span>'+esc(label)+' · '+labels[status]+'</span>')+'</button>';
+      icon(status)+(compact?'':'<span>'+(kind==='normal'?'':esc(label)+' · ')+labels[status]+'</span>')+'</button>';
   }
   // For a multi-claim paragraph, the caller supplies the exact last words
   // of the statement. Never guess a boundary from punctuation or an author.
@@ -146,6 +151,7 @@ const proofStatus=(()=>{
         links.push(source(repo+'/blob/'+pin.revision+'/'+path,name));
       });
     }
+    for(const [label,path] of p.declarations||[])links.push(source(repo+'/blob/'+pin.revision+'/'+path,label));
     if(pin.run)links.push(source(repo+'/actions/runs/'+pin.run,'GitHub Actions'));
     const entry=releaseEntry(id,kind);
     let account='';
@@ -159,7 +165,7 @@ const proofStatus=(()=>{
     }else if(state(id,kind,w)==='human'){
       links.push(source(review.review,'Human approval'),source(review.merge,'Merge'));
     }
-    const note=['cxr','dyadic','makqubit','makreal','orderedQ','orderedR','cnot'].includes(id)?
+    const note=kind!=='normal'&&['cxr','dyadic','makqubit','makreal','orderedQ','orderedR','cnot'].includes(id)?
       '<p>The minimum number of rules is a separate claim.</p>':'';
     const extra=kind==='complete'&&p.lemmas?.length?
       '<details><summary>Other machine-checked statements in this family ('+p.lemmas.length+')</summary>'+
@@ -179,8 +185,17 @@ const proofStatus=(()=>{
   }
   function details(id,kind,w){
     const k=state(id,kind,w);
-    const explanation=k==='none'?'<p>The publication may still contain a mathematical proof. Diagram checks and numerical tests do not establish this claim.</p>':
-      id.split(' ').map(key=>evidence(key,kind,w)).join('');
+    let explanation;
+    if(k!=='none')explanation=id.split(' ').map(key=>evidence(key,kind,w)).join('');
+    else if(kind==='normal'){
+      const form=normalForm(id),entry=record(id,kind),part=entry?.partial;
+      explanation=(form?'<section><h3>'+esc(form.name)+'</h3><p>'+esc(form.guarantee)+'</p></section>':'')+
+        '<p>A formal proof of completeness for the same circuit family may use a different normal form.</p>';
+      if(part&&sources[entry.source]){
+        explanation+='<p>'+esc(part.scope)+'</p><div class="pv-links">'+
+          source(repo+'/blob/'+sources[entry.source].revision+'/'+part.agda,'Agda · Decomposition')+'</div>';
+      }
+    }else explanation='<p>The publication may still contain a mathematical proof. Diagram checks and numerical tests do not establish this claim.</p>';
     return '<div class="pv-body"><form method="dialog"><button aria-label="Close verification details" autofocus>×</button></form>'+
       '<h2 id="pv-title">'+esc(terms[kind])+' verification</h2>'+
       '<div class="pv-status pv-'+k+'">'+icon(k)+labels[k]+'</div><p>'+meanings[k]+'</p>'+explanation+
