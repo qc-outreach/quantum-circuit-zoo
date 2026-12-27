@@ -105,9 +105,9 @@ for(const [key,expected] of Object.entries(settings)){
 }
 // Target width counts data wires. Diagram examples do not determine the scope.
 const width=value=>{$('#nf-size').value=value;$('#nf-size').onchange()};
-const fixedSizes={1:'real-one euler ma qutrit-t cyclotomic v-count qudit-t alternating hierarchy pauli-v'.split(' '),
-  2:'pauli-standard cs-two cx-classes three-cx kak'.split(' '),
-  3:'cs-three'.split(' '),
+const fixedSizes={1:'swap-stairs real-one euler ma qutrit-t cyclotomic v-count qudit-t alternating hierarchy pauli-v'.split(' '),
+  2:'swap-stairs pauli-standard cs-two cx-classes three-cx kak'.split(' '),
+  3:'swap-stairs cs-three'.split(' '),
   4:'stairs'.split(' ')};
 const general=forms.filter(f=>!Object.values(fixedSizes).flat().includes(f.id));
 assert.match(el.innerHTML,/aria-label="Target size" id="nf-size"/);
@@ -127,7 +127,18 @@ show('#normal-forms?size=4');assert.equal(ids()[0],'stairs');
 query('NOT CNOT Toffoli');assert.equal(ids()[0],'stairs');
 show('#normal-forms?family=x-cx-ccx&dim=qubit&size=4&purpose=completeness&construction=sequences&guarantee=uniqueness');
 assert.deepEqual(ids(),['stairs']);
-for(const w of ['1','2','3','n']){width(w);assert.deepEqual(ids(),[])}
+const small=formById('swap-stairs');
+for(const w of ['1','2','3','1']){
+  width(w);assert.deepEqual(ids(),['swap-stairs']);
+  const view={...small,...small.bySize[w]};
+  assert.equal(view.rails,Number(w));
+  assert(list.innerHTML.includes(normalCircuit(view)));
+  list.onclick({target:{closest:s=>s==='button[data-form]'?{dataset:{form:small.id}}:null}});
+  assert($('.nf-detail').innerHTML.includes(normalCircuit(view,true)));
+  $('button').onclick();
+}
+width('');assert.deepEqual(ids(),['swap-stairs','stairs']);
+width('n');assert.deepEqual(ids(),[]);
 list.onclick({target:{closest:s=>s==='[data-nf-reset]'}});
 assert.equal($('#nf-size').value,'');assert.equal(list.innerHTML,all);
 show('#normal-forms?dim=qutrit&size=1');assert(ids().includes('qutrit-t')&&!ids().includes('ma'));
@@ -173,7 +184,7 @@ for(const entry of all.split('<article ').slice(1)){
 }
 show();
 // Browse by the guarantees of this form, independently of its purposes.
-const uniqueIds='qubit real real-one qutrit qudit symplectic alt-n sym-n affine stairs mixed poly dihedral dyadic phase-affine euler pbs triangle photon ma qutrit-t cyclotomic cs-two pauli-v sample pzx graph alternating hierarchy'.split(' ');
+const uniqueIds='qubit real real-one qutrit qudit symplectic alt-n sym-n affine swap-stairs stairs mixed poly dihedral dyadic phase-affine euler pbs triangle photon ma qutrit-t cyclotomic cs-two pauli-v sample pzx graph alternating hierarchy'.split(' ');
 const optimalIds='ma qutrit-t cyclotomic cs-two pauli-v v-count global-four cx-classes parity-network t-count parity-layers t-depth internal-h three-cx matchgate'.split(' ');
 const boundIds='qudit-gadgets bruhat gs-lc shallow linear rectangular tableau genpzx qudit-t bloch sample global-four cx-classes three-cx matchgate'.split(' ').sort();
 const blankIds='cs-many clausal pauli-standard cs-three channel instrument fermion kak shannon qif'.split(' ');
