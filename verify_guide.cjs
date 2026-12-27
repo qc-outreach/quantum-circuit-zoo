@@ -734,7 +734,8 @@ for(const label of ['Unverified','Machine verified','Human reviewed']){
   assert(key.includes('</svg>'+label+'</dt><dd>'),label);
 }
 assert(key.includes('awaits human approval')&&key.includes('a human reviewed the formalisation'));
-assert(about.includes('href="#contribute/update"')&&about.includes('href="#contribute"'));
+assert.deepEqual(about.match(/href="#contribute[^"]*"/g), ['href="#contribute/update"']);
+assert(about.includes('<a href="#contribute/update">we’d love to hear from you</a>'));
 assert.doesNotMatch(about,/These are questions we keep asking ourselves|ZX Rewrite Zoo/);
 for(const link of ['#rules/all','#normal-forms','#map','#families/forest','#open']){
   assert(overview.includes('href="'+link+'"'), link);
