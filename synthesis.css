@@ -103,9 +103,9 @@
   font-size:.91rem;font-weight:610;padding-block:9px;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--edge)
 }
 .sy-table .sy-problem{width:24%;padding-left:29px}
-.sy-table .sy-time{width:20%}
-.sy-table .sy-ancillas{width:14%}
-.sy-table .sy-sources{width:17%}
+.sy-table .sy-time{width:18%}
+.sy-table .sy-ancillas{width:9.5rem}
+.sy-table .sy-sources{width:15%}
 .sy-table td .sy-sources{width:auto;display:flex;flex-direction:column;gap:4px}
 .sy-table .sy-sources a{font-size:.89rem;font-weight:500;line-height:1.4}
 .sy-table td>div{max-width:100%;overflow-x:auto;padding-block:1px}
@@ -133,7 +133,7 @@
   .sy-table thead th{font-size:.865rem;white-space:normal}
   .sy-table{font-size:.935rem}
 }
-@media(min-width:851px) and (max-width:1120px){
+@media(min-width:901px) and (max-width:1120px){
   .sy-layout{grid-template-columns:184px minmax(0,1fr);gap:16px}
   .sy-table td,.sy-table th{padding:10px 5px}
   .sy-table .sy-problem{padding-left:22px}
@@ -141,7 +141,7 @@
   .sy-table .sy-sources a,.sy-table small{font-size:.835rem}
   #sy-options label{font-size:.875rem}
 }
-@media(max-width:850px){
+@media(max-width:900px){
   .sy-page>.wrap{width:92%}
   .sy-layout{display:block;margin-top:18px}
   .sy-heading{padding-top:20px;gap:12px}
@@ -176,7 +176,7 @@
   .sy-family-head{gap:0 8px;margin-bottom:5px}
   .sy-family h2{font-size:1.18rem}
 }
-@media(min-width:851px) and (max-width:980px){
+@media(min-width:901px) and (max-width:980px){
   .sy-page>.wrap{width:96%}
   .sy-layout{grid-template-columns:174px minmax(0,1fr);gap:14px}
   .sy-table .sy-time{width:22%}
@@ -348,7 +348,7 @@
   .sy-page .sy-table th.sy-sources{width:14.5%}
   .sy-page .sy-table .sy-problem{width:21%}
 }
-@media(min-width:851px) and (max-width:980px){
+@media(min-width:901px) and (max-width:980px){
   .sy-page .sy-table .sy-time,.sy-page .sy-table .sy-ancillas{width:7.625rem}
 }
 @media(max-width:440px){
