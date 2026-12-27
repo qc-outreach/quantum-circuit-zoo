@@ -73,9 +73,9 @@ const EC_EVIDENCE = (() => {
     relations:'Match C0–C15 and the gate conventions for −ω, H, S and CZ. Check the choice of primitive root g, the exponent in C3 and the parameters in C4.',
     semantics:'EquaCert presents a group built from Pauli and symplectic groups with scalar extensions. Identifying that model with the intended matrix group needs a separate mathematical argument.',
     theorem:'The source proves exact Clifford completeness for every odd prime dimension at all widths. Table 1 records the presentation of the algebraic model.',
-    scope:'The linked Agda submission treats the projective case. The separate Lean theorem adjacentFigure1Complete retains phases on an adjacent-gate alphabet.',
+    scope:'The projective Agda proof identifies circuits up to global phase. The separate Lean theorem adjacentFigure1Complete retains phases on an adjacent-gate alphabet.',
     links:[['Original rules',pdf('2609.40106',4)],['EquaCert · Model scope',eq(10)],table,archive,
-      ['Agda · Projective result','https://github.com/onestruggler/acir/blob/v1.0-quantum-submission/MainTheorems.agda#L116-L170'],
+      ['Agda · Projective result',AGDA],
       ['Lean · Adjacent gates','https://github.com/SarahMMMLi/QuditCliffordLean/blob/main/QuditClifford/AdjacentCompleteness.lean#L66']]
   };
   for (const id of ['makqubit','makreal']) {
