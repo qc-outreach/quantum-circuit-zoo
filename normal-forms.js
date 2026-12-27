@@ -73,20 +73,23 @@ const normalForms=(()=>{
   const purposes=new Map(forms.map(f=>[f,Object.keys(labels).filter(k=>
     k===f.category||uses[k]?.includes(f.id))]));
 
-  // Filter by how the displayed form is built. A layout can also be recursive.
-  // Recursive means a smaller register, not just another syllable of a word.
+  // Structure tags can overlap. An untagged form still appears under All constructions.
   const constructions={
     recursive:['Recursive','Repeat the construction on fewer wires or modes.',
       'qubit real qutrit qudit symplectic sym-n alt-n affine shannon triangle matchgate'],
-    stages:['Fixed stages','The number of main stages is fixed. Each stage can contain many gates.',
-      'euler pbs photon bruhat gs-lc shallow global-four cx-classes linear three-cx tableau sample genpzx pzx graph channel instrument hierarchy fermion kak bloch phase-affine'],
-    sequences:['Gate sequences','Build a word from successive gates or short blocks.',
-      'real-one stairs mixed pauli-standard cs-three ma qutrit-t cyclotomic cs-two v-count t-depth internal-h qudit-t alternating qif'],
-    polynomial:['Parities & polynomials','Use parities or polynomials to specify tests or phases.',
-      'clausal poly dihedral dyadic phase-affine parity-network t-count parity-layers shallow'],
-    mesh:['Meshes','Arrange two-mode gates in a triangular or rectangular pattern.',
-      'triangle rectangular matchgate']
+    stages:['Fixed stages','The number of stages stays fixed. Each stage can contain many gates.',
+      'euler pbs photon bruhat gs-lc shallow global-four cx-classes linear three-cx tableau sample genpzx pzx graph channel instrument hierarchy fermion kak bloch phase-affine dihedral'],
+    sequences:['Variable-length words','The form is a sequence of gates or short blocks. Its length can vary.',
+      'real-one stairs mixed pauli-standard cs-three ma qutrit-t cyclotomic cs-two v-count t-depth internal-h qudit-t alternating qif clausal parity-network t-count']
   };
+  // Keep old bookmarks and search terms without treating a representation or layout as a construction.
+  const formerFilters={polynomial:'Parities & polynomials',mesh:'Meshes'};
+  const keywords=[
+    [formerFilters.polynomial,'clausal poly dihedral dyadic phase-affine parity-network t-count parity-layers shallow'],
+    [formerFilters.mesh,'triangle rectangular matchgate'],
+    ['phase polynomials','dihedral dyadic phase-affine parity-network t-count parity-layers shallow'],
+    ['gate sequences',constructions.sequences[2]]
+  ];
   const methods=new Map(forms.map(f=>[f,[]]));
   for(const [key,[,,ids]] of Object.entries(constructions)){
     const members=new Set(ids.split(' '));
@@ -256,7 +259,8 @@ const normalForms=(()=>{
         return [p.title,p.authors,citationYear(p),p.id,r.where,r.note||''];
       };
       const g=guarantees[f.id];
-      const main=fold([f.family,f.scope,topics[f.topic],f.name,f.legend,f.purpose,constructionLabel(f),
+      const aliases=keywords.filter(([,ids])=>ids.split(' ').includes(f.id)).map(([term])=>term);
+      const main=fold([f.family,f.scope,topics[f.topic],f.name,f.legend,f.purpose,constructionLabel(f),...aliases,
         ...purposes.get(f).map(k=>labels[k]),g?.kinds.map(k=>guaranteeLabels[k]).join(' '),g?.summary,
         f.guarantee,f.word,...f.refs.flatMap(source)].join(' '));
       const extra=fold((f.related||[]).flatMap(source).join(' '));
@@ -276,7 +280,7 @@ const normalForms=(()=>{
           <span class="nf-scope">${esc(f.scope)}${!single&&f.variants?' · 3 CX shown':''}</span>
           ${single?diagram(f,false):normalCircuit(f)}
         </button></h3>
-        <figcaption>${esc(f.legend)}${single?`<span class="nf-method">Construction · ${esc(constructionLabel(f))}</span>`:''}</figcaption></figure>
+        <figcaption>${esc(f.legend)}${single&&methods.get(f).length?`<span class="nf-method">Construction · ${esc(constructionLabel(f))}</span>`:''}</figcaption></figure>
       <p class="nf-purpose"><b>Purpose</b>${purposes.get(f).map(k=>esc(labels[k])).join(' · ')}<span>${esc(f.purpose)}</span>${single&&!guarantees[f.id]?`<span>${esc(f.guarantee)}</span>`:''}${single?usedIn(f):''}</p>
       <p class="nf-guarantee">${guarantees[f.id]?`<b>Guarantees</b>${guarantee(f,single)}`:''}</p>
       ${verification(f)}
@@ -326,7 +330,7 @@ const normalForms=(()=>{
             <button type="button" id="nf-clear" class="textbtn" hidden>Clear filters</button>
           </div>
           <aside id="nf-filters" class="nf-tools" aria-label="Normal form filters">
-            <label class="search">${icon('search')}<input id="nf-search" type="search" aria-label="Search normal forms by gate, family or author" placeholder="Gate or author"></label>
+            <label class="search">${icon('search')}<input id="nf-search" type="search" aria-label="Search normal forms by gate, family, author or keyword" placeholder="Gate or keyword"></label>
             <select aria-label="Circuit family" id="nf-family">
               <option value="">All circuit families</option>
               ${oldTopic?`<option value="${topic}">${esc(topics[topic])}</option>`:''}${familyOptions}
@@ -406,7 +410,8 @@ const normalForms=(()=>{
     }
     if(!focus){
       filter.value=oldTopic||keys.has(topic)?topic:'';
-      search.value=params.get('q')||'';
+      const legacyTerm=Object.hasOwn(formerFilters,requestedMethod)?formerFilters[requestedMethod]:'';
+      search.value=[legacyTerm,params.get('q')].filter(Boolean).join(' ');
       const dim=params.get('dim');
       dimension.value=Object.hasOwn(dimensions,dim)?dim:'';
       dimension.onchange=filter.onchange=refresh;
@@ -470,7 +475,7 @@ const normalForms=(()=>{
       zoom.innerHTML=`<div class="nf-modal-head"><span>${esc(f.family)} · ${esc(f.scope)}</span><button aria-label="Close diagram" autofocus>×</button></div>
         <h2 id="nf-detail-name">${esc(f.name)}</h2>
         <figure>${diagram(f,true)}<figcaption>${esc(f.legend)}</figcaption></figure>
-        <p><b>Construction</b>${esc(constructionLabel(f))}</p>
+        ${methods.get(f).length?`<p><b>Construction</b>${esc(constructionLabel(f))}</p>`:''}
         <p><b>Purpose</b>${esc(f.purpose)}</p><p><b>${guarantees[f.id]?'Guarantees':'Result'}</b>${guarantee(f,true)}</p>
         ${verification(f,false)}${usedIn(f)}
         ${more(f,button.closest?.('article')?.querySelector('.nf-reading')?.open)}${correction(f)}
