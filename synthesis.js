@@ -780,7 +780,7 @@ const synthesisData=(()=>{
     }
     const selected=()=>families.filter(([slug])=>chosen.has(slug));
     const href=(m,t=target,d=dim)=>withQuery(route(m,selected().map(f=>f[0]),t,d));
-    const labels=()=>[check!=='all'&&(check==='machine'?'Pending approval':checkLabels[check]),target!=='all'&&targetNames[target],dim!=='all'&&dimensions[dim],size!=='all'&&sizeLabels[size],noExtra&&'No ancillas',timed&&'Classical time bound',...selected().map(f=>f[1])].filter(Boolean);
+    const labels=(includeCheck=true)=>[includeCheck&&check!=='all'&&(check==='machine'?'Pending approval':checkLabels[check]),target!=='all'&&targetNames[target],dim!=='all'&&dimensions[dim],size!=='all'&&sizeLabels[size],noExtra&&'No ancillas',timed&&'Classical time bound',...selected().map(f=>f[1])].filter(Boolean);
     const title=()=>[titles[mode]||'Synthesis',...labels()].join(' · ');
     // Each axis narrows the union of selected gate sets. A shared result appears once.
     function results(m,t,slugs,d=dim,requireTime=timed,requireZero=noExtra,width=size){
@@ -855,17 +855,32 @@ const synthesisData=(()=>{
       }).join('')}</fieldset>`;
       const constraint=(name,label,checked,possible)=>
         `<label><input type="checkbox" id="sy-${name}" name="sy-${name}"${checked?' checked':!possible?' disabled':''}><span>${label}</span></label>`;
-      const options=`
-        <fieldset class="sy-targets"><legend>Target</legend>${radio('all')}${targetGroup}</fieldset>
-        <fieldset class="sy-dimensions"><legend>Dimension</legend>${dimensionGroup}</fieldset>
-        ${sizeGroup}
-        <fieldset class="sy-constraints"><legend>Constraints</legend>
-          ${constraint('zero','No ancillas<small>Output wires don’t count.</small>',noExtra,results(mode,target,chosen,dim,timed,true).length)}
-          ${constraint('timed','Classical time bound<small>— means no bound listed.</small>',timed,results(mode,target,chosen,dim,true,noExtra).length)}
-        </fieldset>
-        ${groups('Gate sets',families.slice(0,9))}
-        ${groups('Other models',families.slice(9))}`;
-      const count=chosen.size+Number(check!=='all')+Number(size!=='all')+Number(target!=='all')+Number(dim!=='all')+Number(timed)+Number(noExtra);
+      // The summary reflects the selection. Keep the individual inputs and
+      // their existing URL values so saved comparisons still work.
+      const picker=(id,label,value,content)=>{
+        const title=value?label+' · '+value:label;
+        return `<details class="sy-picker" id="sy-pick-${id}" name="sy-picker">
+          <summary aria-label="${esc(title)}" title="${esc(title)}"${value?' class="sy-selected"':''}><span>${esc(value||label)}</span></summary>
+          <div class="sy-panel">${content}</div>
+        </details>`;
+      };
+      const gateLabel=chosen.size>1?chosen.size+' gate sets':selected()[0]?.[1];
+      const limits=[noExtra&&'No ancillas',timed&&'Classical time bound'].filter(Boolean);
+      const options=[
+        picker('family','Gate set',gateLabel,
+          groups('Gate sets',families.slice(0,9))+groups('Other models',families.slice(9))),
+        picker('target','Target',target!=='all'&&targetNames[target],
+          `<fieldset class="sy-targets"><legend>Target</legend>${radio('all')}${targetGroup}</fieldset>`),
+        picker('dim','Dimension',dim!=='all'&&dimensions[dim],
+          `<fieldset class="sy-dimensions"><legend>Dimension</legend>${dimensionGroup}</fieldset>`),
+        sizeGroup&&picker('size','Target size',size!=='all'&&sizeLabels[size],sizeGroup),
+        picker('constraints','Constraints',limits.length>1?'2 constraints':limits[0],
+          `<fieldset class="sy-constraints"><legend>Constraints</legend>
+            ${constraint('zero','No ancillas<small>Output wires don’t count.</small>',noExtra,results(mode,target,chosen,dim,timed,true).length)}
+            ${constraint('timed','Classical time bound<small>— means no bound listed.</small>',timed,results(mode,target,chosen,dim,true,noExtra).length)}
+          </fieldset>`)
+      ].join('');
+      const count=chosen.size+Number(size!=='all')+Number(target!=='all')+Number(dim!=='all')+Number(timed)+Number(noExtra);
       const overlap=chosen.size>1&&rows.some(r=>r.gates.filter(s=>chosen.has(s)).length>1);
       const summary=`<span>${rows.length} ${rows.length===1?'result':'results'}${overlap?' · Shared results counted once':''}</span>${limited?'<a href="#synthesis">Reset</a>':''}`;
       let list=families.map(f=>section(f,rows,mode,dim,guides)).join('');
@@ -898,7 +913,7 @@ const synthesisData=(()=>{
       }else if(missing.length){
         list=`<p class="sy-empty">No matching results for ${esc(missing.join(', '))}. <a href="${esc(withQuery(route(mode,selected().map(f=>f[0]).filter(s=>available.has(s)),target,dim)))}">Remove unmatched filters</a></p>`+list;
       }
-      const active=labels();
+      const active=labels(false);
       const selection=active.length?`<span class="sy-active">${esc(active.join(' · '))}</span>`:'';
       return {tabs,checks,options,summary:selection+summary,list,mobile:count?'Filters ('+count+')':'Filters'};
     }
@@ -915,14 +930,13 @@ const synthesisData=(()=>{
           <div id="sy-summary" role="status">${initial.summary}</div>
         </div>
         <div class="sy-layout">
-          <aside id="sy-filters" aria-label="Filter results">
-            <div class="sy-filter-heading">${icon('filters')} Filters</div>
-            <div class="sy-review">
-              <div id="sy-check-title">Formal checks</div>
-              <div id="sy-checks" role="tablist" aria-labelledby="sy-check-title" aria-orientation="vertical">${initial.checks}</div>
-            </div>
+          <div id="sy-filters" role="group" aria-label="Filter results">
             <div id="sy-options">${initial.options}</div>
-          </aside>
+          </div>
+          <div class="sy-review">
+            <div id="sy-check-title">Formal checks</div>
+            <div id="sy-checks" role="tablist" aria-labelledby="sy-check-title" aria-orientation="horizontal">${initial.checks}</div>
+          </div>
           <div class="sy-results">
             <div id="sy-list" role="tabpanel" aria-labelledby="sy-check-${check}" tabindex="0">${initial.list}</div>
             <div class="sy-links">
@@ -956,13 +970,44 @@ const synthesisData=(()=>{
     $('#sy-checks').onclick=e=>selectCheck(e.target.closest('[data-status]')?.dataset.status);
     $('#sy-checks').onkeydown=e=>{
       const i=buckets.indexOf(check),n=buckets.length;
-      const key={ArrowDown:(i+1)%n,ArrowUp:(i+n-1)%n,Home:0,End:n-1}[e.key];
+      const key={ArrowRight:(i+1)%n,ArrowLeft:(i+n-1)%n,Home:0,End:n-1}[e.key];
       if(!Number.isInteger(key))return;
       e.preventDefault();
       selectCheck(buckets[key]);
     };
-    $('#sy-filters').onchange=({target:input})=>{
+    const filters=$('#sy-filters'),toggle=$('#sy-toggle');
+    const opened=()=>filters.querySelector('details[open]');
+    // On phones, closing an inline group on pointerdown can move the next
+    // control before the tap completes. Dismiss after the click instead.
+    const dismiss=e=>{
+      const menu=opened();
+      if(menu&&!menu.contains(e.target))menu.open=false;
+    };
+    $('.sy-page').onclick=dismiss;
+    filters.onfocusout=e=>{
+      const menu=opened();
+      if(menu&&e.relatedTarget&&!menu.contains(e.relatedTarget)&&
+        (!toggle.offsetWidth||e.relatedTarget.matches?.(':focus-visible')!==false))menu.open=false;
+    };
+    filters.onkeydown=e=>{
+      if(e.key!=='Escape')return;
+      const menu=opened();
+      if(menu){
+        menu.open=false;
+        menu.querySelector('summary').focus();
+      }else if(toggle.offsetWidth&&filters.classList.contains('open')){
+        toggle.click();
+        toggle.focus();
+      }else return;
+      e.preventDefault();
+    };
+    filters.onchange=({target:input})=>{
       if(input.disabled)return;
+      const menu=input.closest?.('details'),offset=menu?.querySelector('.sy-panel').scrollTop;
+      // Multi-select, keyboard navigation and nested target choices need to
+      // stay open while results and the other available options update.
+      const keep=input.type==='checkbox'||input.matches?.(':focus-visible')||
+        (input.name==='sy-target'&&['unitary','beyond'].includes(input.value));
       if(input.name==='sy-target')target=input.value;
       else if(input.name==='sy-dim')dim=input.value;
       else if(input.name==='sy-size')size=input.value;
@@ -971,8 +1016,17 @@ const synthesisData=(()=>{
       else if(input.checked)chosen.add(input.value);
       else chosen.delete(input.value);
       update();
+      if(!menu)return;
+      const next=$('#'+menu.id);
+      if(!next)return;
       const same=input.id?'#'+input.id:'#sy-options input[name="'+input.name+'"][value="'+input.value+'"]';
-      $(same)?.focus({preventScroll:true});
+      if(keep){
+        next.open=true;
+        const panel=next.querySelector('.sy-panel');
+        panel.scrollTop=offset;
+        const field=$(same);
+        (field&&!field.disabled?field:next.querySelector('summary')).focus({preventScroll:true});
+      }else next.querySelector('summary').focus({preventScroll:true});
     };
     $('#sy-query').oninput=e=>{
       query=e.target.value.trim();
@@ -986,20 +1040,15 @@ const synthesisData=(()=>{
       const next=view();
       $('#sy-tabs').innerHTML=next.tabs;
       $('#sy-summary').innerHTML=next.summary;
-      const sidebar=$('#sy-filters'),offset=sidebar.scrollTop;
       $('#sy-checks').innerHTML=next.checks;
       $('#sy-list').setAttribute('aria-labelledby','sy-check-'+check);
       $('#sy-options').innerHTML=next.options;
-      sidebar.scrollTop=offset;
       $('#sy-list').innerHTML=next.list;
       $('#sy-toggle span').textContent=next.mobile;
-      // The sidebar stays in view while the new results start at their first row.
-      const layout=$('.sy-layout');
-      if(layout?.getBoundingClientRect?.().top<0)layout.scrollIntoView({block:'start'});
     }
-    $('#sy-toggle').onclick=()=>{
-      const open=$('#sy-filters').classList.toggle('open');
-      $('#sy-toggle').setAttribute('aria-expanded',String(open));
+    toggle.onclick=()=>{
+      if(opened())opened().open=false;
+      toggle.setAttribute('aria-expanded',String(filters.classList.toggle('open')));
     };
     return title();
   }
