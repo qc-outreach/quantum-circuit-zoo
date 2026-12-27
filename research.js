@@ -281,7 +281,7 @@ function contributePage(kind,key){
         </div>
         <input hidden type="file" id="local-files" multiple accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.txt,.md,.tex">
         <button type="button" class="file-drop" id="file-drop" aria-describedby="file-help">
-          <span>Drop files here or <u>choose files</u></span>
+          <span>Drop files here or <u>choose files</u> for GitHub</span>
           <small>PDF, PNG, JPEG, GIF, WebP, TXT, MD or TeX · 5 files · 5 MB each · 10 MB total</small>
         </button>
         <div id="attached-files" aria-live="polite"></div>
@@ -295,8 +295,7 @@ function contributePage(kind,key){
         ${ext(REPO+'/issues/new','Open GitHub draft')}
       </div>
       <div class="refs suggest-actions">
-        <button id="email-draft" class="btn primary" type="button" aria-describedby="file-help issue-help">Open email app</button>
-        <button id="download-draft" class="btn" type="button" aria-describedby="file-help issue-help">Download email draft (.eml)</button>
+        <button id="email-draft" class="btn primary" type="submit" aria-describedby="file-help issue-help">Open email app</button>
         <button class="btn" type="button" id="upload-files" aria-describedby="file-help" hidden>Upload files for GitHub</button>
         <button id="github-draft" class="btn" type="submit" aria-describedby="file-help issue-help">Review on GitHub</button>
       </div>
@@ -323,12 +322,17 @@ function contributePage(kind,key){
     links.append(row);
     input.focus();
   };
-  $('#email-draft').onclick=()=>{if(form.reportValidity())makeDraft('email')};
-  $('#download-draft').onclick=()=>{if(form.reportValidity())makeDraft('download')};
-  form.onsubmit=event=>{if(!makeDraft('github'))event.preventDefault()};
-  function makeDraft(mode){
+  // The first submit button handles Enter. Only an explicit GitHub submission may leave this form.
+  form.onsubmit=event=>{
+    if(event.submitter===$('#github-draft')){
+      if(!makeDraft(false))event.preventDefault();
+    }else{
+      event.preventDefault();
+      makeDraft(true);
+    }
+  };
+  function makeDraft(asEmail){
     if(attachments.busy)return;
-    const asEmail=mode!=='github';
     resetDraft();
     const files=new Set();
     for(const input of links.querySelectorAll('input')){
@@ -360,10 +364,10 @@ function contributePage(kind,key){
       action.textContent=label;
       const copy=manual.querySelector('textarea');
       copy.value=body;
+      copy.onclick=()=>copy.select();
       if(select){copy.focus();copy.select()}
     }
     if(asEmail){
-      if(mode==='download')return attachments.saveMail(title,body);
       $('#file-notice').textContent='';
       const email=zooContributions.mailURL(title,body);
       const long=email.length>1900;
