@@ -419,7 +419,7 @@ function setPage(s){
   </article>`;
   enableArtwork(byPresentation.get(s.id));
 }
-function aboutPage(){
+function aboutPage(id){
   const line=synthesisGuide.line;
   // Alphabetical by surname.
   const team=[
@@ -449,6 +449,12 @@ function aboutPage(){
         <p>We provide references for every result and link to machine-checked proofs where available. We hope you’ll find the Zoo useful, and perhaps stumble upon an interesting <a href="#open">open problem</a> along the way!</p>
       </div>
     </div>
+    <section id="about/scope" aria-labelledby="scope-heading">
+      <h2 id="scope-heading" tabindex="-1">What does the Zoo cover?</h2>
+      <p>The Zoo currently focuses on quantum circuit synthesis and rewriting across different gate sets.</p>
+      <p>We do not systematically cover fault-tolerant circuit constructions or circuit implementations of quantum algorithms, although we include results from these areas where they relate to synthesis and rewriting.</p>
+      <p>Our scope may expand as the Zoo grows!</p>
+    </section>
     <section class="zoo-team" aria-labelledby="team-heading">
       <h2 id="team-heading">Meet the Zookeepers</h2>
       <ul role="list">${profiles}</ul>
@@ -471,6 +477,10 @@ function aboutPage(){
     </section>
     <p class="zoo-invitation">We collect open questions, conjectures and research directions from the literature.<br>If you know of progress on any of them, <a href="#contribute/update">we’d love to hear from you</a>!</p>
   </article>`;
+  if(id!=='scope')return false;
+  $('#scope-heading').focus({preventScroll:true});
+  document.getElementById('about/scope').scrollIntoView();
+  return true;
 }
 function showRule(s,r){
   const svg=equation(s.id,r), all=RULES[s.id], i=all.indexOf(r);
@@ -631,7 +641,8 @@ function route(){
       : hasGuide&&page==='rules'
       ? a.hash===(a.closest('.zg-links')||rulesGallery||matrixRules?'#rules/all':'#rules/families')
       : a.hash==='#'+section||(section==='families'&&a.hash==='#families/all');
-    if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    if(page==='about'&&id==='scope'&&a.hash==='#about/scope')a.setAttribute('aria-current','location');
+    else if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   });
   $('#hero').hidden=hasGuide?page!=='home':matrixRules||page!=='sets'&&page!=='rules';
   window.onresize=null;
@@ -703,7 +714,7 @@ function route(){
   else if(page==='set')setPage(s);
   else if(page==='presentation')atTarget=presentationPage(presentation,label);
   else if(page==='equacert')equaCert.page(id,label,bits[3]);
-  else aboutPage();
+  else atTarget=aboutPage(id);
   document.title=lastTitle=(titles[page]?titles[page]+' | ':'')+'Quantum Circuit Zoo';
   if(!atTarget&&(landing||!familyReturn(previousHash,page)))window.scrollTo(0,returnY);
 }
