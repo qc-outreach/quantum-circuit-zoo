@@ -1,0 +1,19 @@
+{% comment %}
+  The live site and the plain static preview share index.html's versioned
+  script list. Only include the catalogue template, in its original order.
+{% endcomment %}
+{% capture document_html %}{% include_relative index.html %}{% endcapture %}
+{% assign scripts = document_html | split: '</template>' | first | split: '<script defer src="' %}
+{% for script in scripts offset:1 %}
+  {% assign tag = script | split: '>' | first %}
+  {% assign group = 'core' %}
+  {% if tag contains 'data-group="' %}
+    {% assign group = tag | split: 'data-group="' | last | split: '"' | first %}
+  {% endif %}
+  {% if group == page.zoo_group %}
+    {% assign filename = tag | split: '"' | first | split: '?' | first %}
+/* {{ filename }} */
+{% include_relative {{ filename }} %}
+;
+  {% endif %}
+{% endfor %}
