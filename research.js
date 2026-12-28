@@ -257,7 +257,8 @@ function contributePage(){
     <p>Bian, John, and Sarah are extending ${ext('https://github.com/qc-outreach/EquaCert','EquaCert')} to support machine-checked proofs for a wider range of circuit families.</p>
     <ul>
       <li>For new references, corrections or website issues, email <a href="mailto:sarah.li@uva.nl">Sarah Meng Li</a>.</li>
-      <li>For machine-checked proofs, verification or questions about EquaCert, email <a href="mailto:bian@dal.ca">Xiaoning Bian</a>.</li>
+      <li>For questions about EquaCert, please <a href="mailto:bian@dal.ca,sarah.li@uva.nl,john@vdwetering.name,yuan_feng@tsinghua.edu.cn">email all four authors</a>.</li>
+      <li>To submit a machine-checked proof or verification result, email <a href="mailto:bian@dal.ca">Xiaoning Bian</a>.</li>
     </ul>
     <p>You can also ${ext(REPO+'/issues/new/choose','open an issue on GitHub')}.</p>
   </article>`;
