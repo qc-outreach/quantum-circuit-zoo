@@ -209,7 +209,8 @@ function familyEntry(group,key){
   const scoped=['thesisextensions','controlledprop','cvheurtel'].includes(key);
   if(scoped||Object.hasOwn(familyScope,key)){
     const [label,claim,theorem]=scoped?scopedFamilySource[id]:familyScope[key];
-    return {...base,paper:t?.paper||key,label,claim,minimum:key==='dyadic'?'The minimum is k + 8 equations.':'',theorem:theorem||t?.theorem,action:t?'Theorem':'Source record'};
+    return {...base,paper:t?.paper||key,label,claim,note:key==='rigmodal'?modalBits.group:'',
+      minimum:key==='dyadic'?'The minimum is k + 8 equations.':'',theorem:theorem||t?.theorem,action:t?'Theorem':'Source record'};
   }
   if(key==='affine0')return {...base,paper:'affine',theorem:'Theorem 1 · Figure 1',label:'Affine · 8 schemata',claim:'X, CX and M(a) for a ≠ 0 in 𝔽ₚ. Eight schemata are complete for reversible affine maps at every width and every prime p.'};
   if(key==='tofhad'||key==='bscs'){
@@ -321,6 +322,7 @@ function familyLanding(id,directory=''){
   else if(source==='tree')back='#families/tree/'+id;
   else if(layout==='full'&&viewId==='all')back+='?view=full';
   else if(layout==='groups'&&viewId==='fragments')back+='?view=groups';
+  const intro=id==='rigmodal'?modalBits.gates:g.intro;
   const introSource=id==='exactqc'?refLink('minimal',8,'Theorem 4.5 ↗'):
     id==='ct'||id==='cs'?refLink('equa',12,'Figure 6 ↗'):'';
   // Put the clicked result first without changing the order for other visitors.
@@ -337,7 +339,7 @@ function familyLanding(id,directory=''){
   const rules=diagrams?`<div id="fr-rules" tabindex="-1">${diagrams}</div>`:'';
   const statements=`<div id="fr-results" tabindex="-1">
     ${group?'<h2>Completeness</h2>':''}
-    ${g.intro?'<p class="fr-lede">'+esc(g.intro)+(introSource?' '+introSource:'')+'</p>':''}
+    ${intro?'<p class="fr-lede">'+esc(intro)+(introSource?' '+introSource:'')+'</p>':''}
     ${g.items.length>1?proofStatus.legend('Formal verification'):''}
     ${id==='affine'?'<div class="phase-layout">'+phaseHierarchy()+table+'</div>':table}
     ${['integral','qutrit','rigv','iwama'].includes(id)?sourceDisclosure(id):''}

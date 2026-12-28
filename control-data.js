@@ -63,6 +63,14 @@ const CONTROL_BASE_RULES = [
   ['Euler conversion','H → P(a) → H → P(b) → H','s(β₀) · [P(β₁) → H → P(β₂) → H → P(β₃)]','Use the β values determined from real a,b by the Euler functions of §4, p. 11. The scalar β₀ is essential.','Fig. 5 (32)',13]
 ];
 
+// One Rig to Control Them All, §5.3, p. 13. Keep the two generators and
+// the meaning of GL together across the family, result and paper pages.
+const modalBits = {
+  gates: 'The one-wire gates are X = [[0,1],[1,0]] and J = [[1,1],[1,0]]. A control can test for 0 or 1.',
+  group: 'For n wires, the general linear group GL(2ⁿ, 𝔽₂) consists of all invertible 2ⁿ × 2ⁿ matrices over 𝔽₂. This field has two elements, 0 and 1, with arithmetic modulo 2.',
+  equality: 'Two circuits are equal exactly when their matrices agree.'
+};
+
 const CONTROL_THEORIES = [
   {
     id: 'cqc', name: 'Control as a constructor', paper: 'control',
@@ -276,10 +284,10 @@ const CONTROL_THEORIES = [
   {
     id: 'rigmodal', name: 'Modal quantum circuits over the binary field', paper: 'rig',
     theorem: 'Proposition 24 · Theorem 25', page: 13, status: 'complete',
-    model: 'Modal bits use X and J = [[1,1],[1,0]] over the two-element field, with binary controls. Each n-wire matrix has size 2ⁿ.',
-    semantics: 'Equality in GL(2ⁿ, 𝔽₂). This is a finite-field model of modal quantum theory.',
+    model: modalBits.gates,
+    semantics: modalBits.group+' '+modalBits.equality,
     result: 'Gray ordering transfers a matrix presentation. Three single-wire relations and one two-wire relation supplement the eight control laws. Sending J to the identity witnesses independence of the two-wire relation.',
-    limits: 'Arithmetic uses addition modulo two. The interpretation differs from complex unitary semantics and from Boolean permutations.',
+    limits: 'This finite-field model of modal quantum theory differs from complex unitary semantics and from Boolean permutations.',
     related: ['lafont','control'],
     rules: [
       ['Order of X','X²','I₁','The distinguished gate X exchanges the two basis vectors.','Eq. (12)',13],

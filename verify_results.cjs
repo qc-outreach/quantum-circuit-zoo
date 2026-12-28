@@ -64,11 +64,18 @@ for(const t of theories){
   assert.equal(html.includes('EquaCert · proof archive'),t.id==='realch',t.id);
   for(const s of conditions)assert(html.includes(inlineNotation(s)),t.id);
   if(t.id==='rigmodal'||t.id==='cvonemode'){
-    const values=t.id==='rigmodal'?['1','1','1','0']:['u','v','w','t'];
+    const values=t.id==='rigmodal'?[['0','1','1','0'],['1','1','1','0']]:[['u','v','w','t']];
     assert(!html.includes('[['),t.id);
-    const table=html.split('<mtable>')[1].split('</mtable>')[0];
-    assert.equal(table.split('<mtr>').length-1,2);
-    assert.deepEqual([...table.matchAll(/<mtd><mrow><m[in]>(.)<[/]m[in]><[/]mrow><[/]mtd>/g)].map(m=>m[1]),values);
+    const intro=html.split('<details')[0].split('<table class="law-table"')[0];
+    const matrices=[...intro.matchAll(/<mtable>(.*?)<[/]mtable>/g)].map(([,table])=>{
+      assert.equal(table.split('<mtr>').length-1,2);
+      return [...table.matchAll(/<mtd><mrow><m[in]>(.)<[/]m[in]><[/]mrow><[/]mtd>/g)].map(m=>m[1]);
+    });
+    assert.deepEqual(matrices,values,t.id);
+    if(t.id==='rigmodal'){
+      assert.match(intro,/<mi>X<[/]mi><mo>=<[/]mo>.*<mi>J<[/]mi><mo>=<[/]mo>/s);
+      assert.match(intro,/general linear group GL\(2ⁿ, 𝔽₂\).*invertible 2ⁿ × 2ⁿ matrices.*modulo 2/);
+    }
   }
   for(const [i,r] of t.rules.entries()){
     const href=theoryURL(t)+'/'+(i+1);

@@ -168,7 +168,8 @@ const resultNotes = {
   ],
   rigmodal: [
     'Three one-wire equations and one independent two-wire equation extend the eight control laws to a complete presentation of GL(2ⁿ, 𝔽₂).',
-    'The gates are X, J = [[1,1],[1,0]] and binary controls. Two circuits are equal if their invertible matrices agree over the field of two elements.'
+    modalBits.gates,
+    modalBits.group+' '+modalBits.equality
   ],
   mixedtoffoli: [
     'Five transformations give a unique canonical form for each bit permutation once a Hamiltonian path on the Boolean cube is fixed.',
