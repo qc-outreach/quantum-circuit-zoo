@@ -11,8 +11,8 @@ const synthesisGuide=(()=>{
   }
   // These are the only constructs used in the formula strings below and in
   // the results: identifiers, numbers, operators, indices, powers and roots.
-  function formula(raw){
-    const tokens=normalize(raw).match(/frac(?=\{)|polylog|poly|arcsin|diag|Cliff|SUM|CCX|CX|CZ|SO|SU|GL|log|det|exp|nnz|max|min|sin|cos|\d+(?:\.\d+)?|[^\s]/gu)||[];
+  function row(raw){
+    const tokens=normalize(raw).match(/frac(?=\{)|polylog|poly|arcsin|arccos|arctan|diag|Cliff|CNOT|SWAP|SUM|CCX|CCZ|CX|CZ|LO|SO|SU|GL|SL|Sp|Sq|Tr|log|det|exp|nnz|max|min|sin|cosh?|tanh?|haf|per|\d+(?:\.\d+)?|[^\s]/gu)||[];
     let i=0;
     // A ket is one atom, including when the whole state is raised to a power.
     // Its fences must not stretch to match adjacent indices or fractions.
@@ -64,7 +64,10 @@ const synthesisGuide=(()=>{
       if(end&&tokens[i]===end)i++;
       return '<mrow>'+out+'</mrow>';
     }
-    return `<math class="sy-formula">${group()}</math>`;
+    return group();
+  }
+  function formula(raw){
+    return `<math class="sy-formula">${row(raw)}</math>`;
   }
   const cache=new Map();
   // Include balanced parentheses in a complexity bound, up to four levels.
@@ -216,5 +219,5 @@ const synthesisGuide=(()=>{
       default:return '';
     }
   }
-  return {definitions,prose,line};
+  return {definitions,prose,line,row};
 })();

@@ -17,6 +17,17 @@ for(const [,file] of fs.readFileSync('index.html','utf8').matchAll(/<script defe
 // Exercise the archived comparisons separately from the site's public routes.
 vm.runInContext(fs.readFileSync('compare.js','utf8'),site,{filename:'compare.js'});
 vm.runInContext(String.raw`
+// Plain catalogue data should yield structured math only in its visible prose.
+const notation=zooMath.html;
+const binaryGroup=notation('GL(2ⁿ, 𝔽₂)');
+assert.match(binaryGroup,/<mi>GL<[/]mi>.*<msup><mn>2<[/]mn>.*<msub><mi>𝔽<[/]mi>/);
+assert.match(notation('ω₁₂⁷'),/<msubsup>/);
+assert.match(notation('M / 2^(q/2)'),/<msup>/);
+assert.match(notation('J = Iₙ⁄₂ ⊗ H'),/<msub>.*<mi>n<[/]mi>.*<mn>2<[/]mn>.*⊗/);
+assert.match(notation('|k⟩'),/class="sy-ket"/);
+assert.doesNotMatch(notation('X[1,3] and [[1],[1,0]]'),/<mtable>/);
+assert.equal(notation('A gate is in a circuit. See Fig. 3.'),'A gate is in a circuit. See Fig. 3.');
+assert.doesNotMatch(notation('<b>J = [[1,1],[1,0]]</b>'),/<b>/);
 const checkResult=(hash,n,claim)=>{
   location.hash=hash;route();
   const html=el.innerHTML;
@@ -51,7 +62,14 @@ for(const t of theories){
   const html=checkResult(theoryURL(t),t.rules.length,claim);
   assert(!html.includes('#equacert/scope/'),t.id);
   assert.equal(html.includes('EquaCert · proof archive'),t.id==='realch',t.id);
-  for(const s of conditions)assert(html.includes(esc(s)),t.id);
+  for(const s of conditions)assert(html.includes(inlineNotation(s)),t.id);
+  if(t.id==='rigmodal'||t.id==='cvonemode'){
+    const values=t.id==='rigmodal'?['1','1','1','0']:['u','v','w','t'];
+    assert(!html.includes('[['),t.id);
+    const table=html.split('<mtable>')[1].split('</mtable>')[0];
+    assert.equal(table.split('<mtr>').length-1,2);
+    assert.deepEqual([...table.matchAll(/<mtd><mrow><m[in]>(.)<[/]m[in]><[/]mrow><[/]mtd>/g)].map(m=>m[1]),values);
+  }
   for(const [i,r] of t.rules.entries()){
     const href=theoryURL(t)+'/'+(i+1);
     assert(html.includes('href="'+href+'"'),href);

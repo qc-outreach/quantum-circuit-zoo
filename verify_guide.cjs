@@ -1246,7 +1246,7 @@ async function checkNavigation(){
   assert.match(get('#page').innerHTML,/class="ff-forest"/);
   assert.equal(ctx.document.title,'Circuit family forest | Quantum Circuit Zoo');
   go('#about');
-  assert.equal(queue.length,6); // circuits.js is shared with the forest
+  assert.equal(queue.length,7); // circuits.js is shared with the forest
   await finish();
   assert.match(get('#page').innerHTML,/About the Zoo/);
   const about=get('#page').innerHTML;

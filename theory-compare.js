@@ -27,7 +27,7 @@ function compareTheories(left,right){
       quantumcase:'The guard remains coherent.',
       cvclassical:'The maps are the quasi-real complex affine Lagrangian relations in GaussRel.'
     }[t.id];
-    const scope=[definition,condition,extra].filter(Boolean).map(line=>'<p>'+esc(line)+'</p>').join('');
+    const scope=[definition,condition,extra].filter(Boolean).map(line=>'<p>'+inlineNotation(line)+'</p>').join('');
     return `<section class="pair-column">
       <div><h2><a href="${theoryURL(t)}">${esc(t.name)}</a></h2>
         <p class="muted">${esc(theoryLabel(t))} · ${refLink(t.paper,t.page,t.theorem+' ↗')}</p></div>

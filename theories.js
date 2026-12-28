@@ -153,7 +153,7 @@ function theoryPage(id,number,selection){
     ${resultIntro(selection?.name||t.name,t.paper,refLink(t.paper,t.page,t.theorem+' ↗'),claim,conditions,t.id,!selection)}
     ${theoryTable(t,index,'',selection)}
     <details class="study-more"><summary>Notation and proof details</summary>
-      <p>${esc(t.model)}</p><p>${esc(t.semantics)}</p><p>${esc(t.result)}</p><p>${esc(t.limits)}</p>
+      <p>${inlineNotation(t.model)}</p><p>${esc(t.semantics)}</p><p>${esc(t.result)}</p><p>${esc(t.limits)}</p>
       <div class="refs study-links">
         ${figurePages[t.id]?refLink(t.paper,...figurePages[t.id]):''}
         <a href="#papers/${t.paper}">Source record</a>

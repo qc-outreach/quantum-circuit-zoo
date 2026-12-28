@@ -88,3 +88,15 @@ main :is(sup,sub):not(.ml-op sub){font-size:.8em;line-height:0}
   .mn-levels dl{display:block}
   .mn-levels dd+dt{margin-top:7px}
 }
+
+/* Shared with the native Synthesis formulas. Keep inline math on the text
+   baseline. A matrix has its own vertical alignment axis and scales its fences. */
+math.zoo-formula{
+  font:400 1.12em/1.16 var(--math);font-synthesis:none;letter-spacing:normal;
+  color:inherit;vertical-align:baseline;white-space:nowrap;math-style:compact
+}
+.math math.zoo-formula,.ml-equation math.zoo-formula,.ml-group-name math.zoo-formula,
+.ml-identity math.zoo-formula,.ml-reference math.zoo-formula{font-size:1em}
+math.zoo-formula mtable{math-style:compact}
+math.zoo-formula mtd{padding:.09em .32em;text-align:center}
+.zoo-math-tail{white-space:nowrap}

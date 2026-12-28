@@ -169,7 +169,7 @@ function catalogueRules(s,rows,gallery=false,caption='',samples=null,initial=Inf
     const toggle=cards.length>(samples?samples.length:3)?`<button class="textbtn rules-toggle" aria-expanded="${!caption}" aria-controls="rules-${s.id}">
       <span>Show fewer</span><span>Show ${cards.length-(samples?samples.length:3)} more</span></button>`:'';
     const title=s.id==='polycontrol'?'<div>'+heading+
-      '<p class="muted">A circle labelled <i>k</i> selects the branch |<i>k</i>⟩. For a qutrit, C₀, C₁ and C₂ select |0⟩, |1⟩ and |2⟩. <a href="#rules/qutrit">SUM</a> adds the control value to the target modulo 3.</p></div>':heading;
+      '<p class="muted">A circle labelled k selects the branch |k⟩. For a qutrit, C₀, C₁ and C₂ select |0⟩, |1⟩ and |2⟩. <a href="#rules/qutrit">SUM</a> adds the control value to the target modulo 3.</p></div>':heading;
     return `<section class="group"><div class="rules-group-title">${title}${toggle}</div>
       <div class="grid" id="rules-${s.id}">${cards.join('')}</div></section>`;
   }

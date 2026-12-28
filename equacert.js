@@ -107,7 +107,7 @@ const equaCert = (() => {
     const [result,...terms]=(typeof resultNotes!=='undefined'&&resultNotes[t.id])||[t.result,t.model,t.semantics,t.limits];
     return `<section class="ec-scope">
       ${badge(esc(t.theorem))}${heading(esc(t.name),esc(result))}
-      ${terms.map(term=>'<p>'+esc(term)+'</p>').join('')}
+      ${terms.map(term=>'<p>'+inlineNotation(term)+'</p>').join('')}
       <p>The Zoo has no EquaCert certificate for this result. A formal proof must match the source’s language, equality and bounds.</p>
       <div class="actions">${btn('start/'+t.id,'Start a project',true)}<a href="${theoryURL(t)}">Back to the result</a>${refLink(t.paper,t.page,'Original statement ↗')}${link('verify','Checked example')}</div>
     </section>`;

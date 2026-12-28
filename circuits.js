@@ -21,6 +21,7 @@ function scalar(token,id){
 const circuitPower=/\^\(((?:[^()]|\([^()]*\))+)\)/g;
 // Apply only to text nodes containing mathematical notation.
 function inlineNotation(value){
+  if(typeof zooMath!=='undefined'&&String(value).includes('[['))return zooMath.html(String(value));
   return esc(value).replace(circuitPower,'<sup>$1</sup>')
     .replace(/𝔽_d\b/gu,'𝔽<sub>d</sub>')
     .replace(/\ba_([yz])(?=[YZ]|\b)/g,'a<sub>$1</sub>');

@@ -140,7 +140,7 @@ const matrixNotation=(()=>{
       popup=document.createElement('div');
       popup.className='mn-tip';
       popup.setAttribute('role','tooltip');
-      popup.textContent=button.getAttribute('aria-description');
+      popup.innerHTML=zooMath.html(button.getAttribute('aria-description'));
       document.body.append(popup);
       button.setAttribute('data-showing','');
       const box=button.getBoundingClientRect(),width=popup.offsetWidth,height=popup.offsetHeight;
