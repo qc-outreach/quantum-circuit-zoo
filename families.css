@@ -177,6 +177,9 @@
   .fg-viewport:not(.zoomed) .fg-gates{align-self:center;font-size:min(2cqw,.94rem);padding:0;text-wrap:balance;line-height:1.12}
   .fg-viewport:not(.zoomed) .fg-gates.fg-formula{font-size:min(2.22cqw,1.04rem)}
   .fg-viewport:not(.zoomed) .fg-name{align-self:center;font-size:clamp(.9375rem,2.4cqw,1.08rem);text-wrap:balance;padding:0 .4cqw;line-height:1.13}
+  /* Allow three lines for longer model names without pushing the scope
+     outside the card. Preserve the same dimensions as the SVG ports. */
+  .fg-viewport:not(.zoomed) .fg-node[data-key="polycontrol"] .fg-name{font-size:min(2.22cqw,1.06rem);line-height:1.04}
   .fg-viewport:not(.zoomed) .fg-foot{font-size:min(2.13cqw,.9rem);padding-inline:.4cqw;line-height:1.05;text-wrap:balance;border-radius:0 0 1cqw 1cqw}
   .fg-viewport:not(.zoomed) .fg-key{font-size:min(2.6cqw,.94rem);top:3%;left:3%;line-height:1.14;gap:1cqw;width:20cqw}
   .fg-viewport:not(.zoomed) .fg-key span:before{width:2.1cqw;height:2.1cqw;flex-shrink:0}
@@ -218,7 +221,7 @@
 .fm-small{display:none}
 .fm-port{overflow:auto;overscroll-behavior-x:contain;scrollbar-color:#97abcb transparent;scrollbar-width:thin;border-radius:0 0 11px 11px}
 .fm-port:focus-visible{outline-offset:-3px}
-#page:has(>.fm-page){width:min(1360px,93%)}
+#page:has(>.fg-page){width:min(1360px,93%)}
 .fm-board{aspect-ratio:1260 / var(--fg-height);width:max(100%,73.5rem);margin:auto}
 .fm-board .fm-node{height:6.190476cqw;width:12.698413%;grid-template-rows:2.49cqw 1fr 1.84cqw;
   --fg-color:var(--fm-hue);--fg-fill:var(--fm-wash);--fg-border:var(--fm-hue);
