@@ -263,7 +263,7 @@ const resultNotes = {
   ],
   cvqpath: [
     'Closed QPath experiments with the same complex amplitude reduce to a common scalar form. The amplitude is a permanent with occupation normalisation.',
-    'For input occupations n and output occupations m, unequal totals give zero. Otherwise repeat input column i of the mode matrix nᵢ times and output row j mⱼ times to obtain A. The amplitude is per(A) / √((∏ᵢ nᵢ!)(∏ⱼ mⱼ!)).',
+    'For input occupations n and output occupations m, unequal totals give zero. To form A from the mode matrix, take nᵢ copies of each input column i and mⱼ copies of each output row j. The amplitude is per(A) / √((∏ᵢ nᵢ!)(∏ⱼ mⱼ!)).',
     'Photon-number preparations and detections close every port. Equal probabilities alone need not give equal amplitudes. The paper leaves open-circuit completeness unresolved.'
   ],
   cvpaths: [

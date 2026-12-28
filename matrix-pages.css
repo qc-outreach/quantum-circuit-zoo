@@ -66,11 +66,6 @@
 .ml-blocks,.ml-block{display:flex;align-items:center}
 .ml-blocks{flex-wrap:wrap;gap:16px 42px;margin:17px 0}
 .ml-block{gap:9px;color:var(--deep);font-size:1rem}
-.ml-bracket{display:table;padding:1px 5px;border-inline:1.3px solid currentColor;position:relative;line-height:1.25;font-variant-numeric:tabular-nums}
-.ml-bracket:before,.ml-bracket:after{content:'';position:absolute;top:0;bottom:0;width:5px;border-block:1.3px solid currentColor}
-.ml-bracket:before{left:0}.ml-bracket:after{right:0}
-.ml-bracket>span{display:table-row}
-.ml-bracket>span>span{display:table-cell;text-align:center;padding:1px 5px}
 .ml-result table.ml-table{border-collapse:collapse;table-layout:fixed;width:100%;min-width:0;margin:0}
 .ml-table tr{border-top:1px solid var(--line)}
 .ml-table tr:last-child{border-bottom:1px solid var(--line)}

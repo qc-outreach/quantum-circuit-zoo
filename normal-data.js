@@ -262,7 +262,7 @@ const normalData=(()=>{
     'C Rₓ(aπ/n) Rᵧ(bπ/n) …',
     'Example with X then Y. Adjacent axes in {X, Y, Z} differ and 1 ≤ a, b < n/2.',
     'Minimise π/n rotations with free Cliffords.',
-    'Unique up to phase. Minimum cost is the sum of min(a, n/2 − a) over the rotations.',
+    'Unique up to phase. Each rotation has exponent 1 ≤ a < n/2. The minimum cost is the sum of min(a, n/2 − a) over these rotations.',
     ['1501.04944','Lemma 3.1 & Cor. 4.2',10]);
   add('cs-many','extensions','Clifford+CS','n qubits · n ≥ 2','Controlled phases on Pauli axes',3,
     'C G₁ G₂ … Gₘ',
@@ -342,7 +342,7 @@ const normalData=(()=>{
     '>∣0⟩@3 !●@1|⊕@3 !●@2|⊕@3 T@1|T@2|T@3 !●@2|⊕@3 !●@1|⊕@3 <⟨0∣@3',
     'The parities x, y and x ⊕ y need two T layers on two wires. One clean ancilla lets all three run together. Uncompute it after applying the phases.',
     'Minimise T-depth for a given phase polynomial.',
-    'A set B of parities fits in one layer exactly when |B| − rank₂(B) ≤ a. Matroid partition gives the fewest layers for these terms. Changing the polynomial can lower the depth.',
+    'Let a count the clean ancillas. A set B of parities fits in one T layer exactly when |B| − rank₂(B) ≤ a. Matroid partition gives the fewest layers for these terms. Changing the polynomial can lower the depth.',
     ['1303.2042','Lemma 2, §§3, 4.1',5]);
   add('t-depth','rotation','Clifford+T','n qubits · unlimited clean ancillas','Pauli rotation sequence',3,
     'C R(Pₘ) … R(P₁)',

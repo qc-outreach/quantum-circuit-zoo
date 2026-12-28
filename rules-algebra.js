@@ -22,7 +22,7 @@ const algebraRules=(()=>{
       ['8','Commute T and S',1,'T0 S0','S0 T0'],['9','Shift past T',1,'T0 X0','#ζ³ S0 S0 X0 T0'],central('ζ')]};
   const pauli={...bf,id:'bfpauli',name:'Pauli operators modulo phase',dim:'Prime qudits',family:'Clifford',
     page:15,reference:'§5.3',owner:'pauli',gates:'X, Z',scope:'Prime p, up to phase',role:'Quotient presentation',
-    note:'The presentation is a product of two cyclic groups of order p per wire. Scalar phases are quotiented out.',
+    note:'For prime p the presentation gives two cyclic factors of order p per wire. Scalar phases are quotiented out.',
     notation:'X shifts the basis and Z adds a phase. The commutation on one wire holds only in the quotient. A and B independently denote X or Z.',
     rules:[['1','Shift period',1,'Xᵖ@0',''],['2','Phase period',1,'Zᵖ@0',''],
       ['3','Commute up to phase',1,'X0 Z0','Z0 X0','Equality modulo phase only.'],

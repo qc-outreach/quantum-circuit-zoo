@@ -111,11 +111,13 @@ const zooMath=(()=>{
 
   // The Zoo inserts proofs, drawers and filtered results after navigation.
   // Decorate just the new text nodes, after claim links and badges are positioned.
-  const skip='math,svg,style,script,code,pre,textarea,select,option,kbd,samp,sup,sub,[contenteditable],.mn-term,.ml-op,.ml-bracket,.authors,.result-source,.fr-source,.fr-cite,.zg-result-row,.sy-formula';
+  const skip='math,svg,style,script,code,pre,textarea,select,option,kbd,samp,sup,sub,[contenteditable],.mn-term,.ml-op,.ml-bracket,.authors,.result-source,.fr-source,.fr-cite,.zg-result-row,.sy-formula,[data-paper-math]';
   const possible=/(?:\[\[|[α-ωΑ-Ωℓℤℝℚℂℕ𝔽𝔻⟨⟩√⁰¹²³⁴-⁹₀-₉⁻⁺ⁿᵏᵐᵢⁱ†⊕⊗×∑∏⋊∉∈≤≥↦≈≠^_=]|\d+[a-z]\b|\b[A-Za-z]\b|\b(?:GL|SU|SO|exp|diag|log|det|CX|CZ|CCX|CCZ|SUM)\b)/u;
   function typeset(node){
     if(node.nodeType!==3||!possible.test(node.data)||!node.parentElement||node.parentElement.closest(skip))return;
-    const markup=html(node.data);
+    replace(node,html(node.data));
+  }
+  function replace(node,markup){
     if(!markup.includes('<math '))return;
     // Chromium can omit MathML from a link's computed name. Preserve the
     // original label before converting e.g. "1 Order of X" or "2 Order of J".
@@ -151,5 +153,5 @@ const zooMath=(()=>{
     });
     observer.observe(document.body,{childList:true,subtree:true});
   }
-  return {html};
+  return {html,replace};
 })();

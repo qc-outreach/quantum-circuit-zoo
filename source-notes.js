@@ -402,7 +402,7 @@ const sourceNotes = {
     {
       label: "Rule (n*) · Linked powers",
       issue: "Taking a fresh logarithm of a powered endpoint before linking can lose a phase.",
-      basis: "Use the scaled original generators on the link. For Z and S = diag(1,i), 2H_Z ⊗ H_S gives CZ. If Z² is first reduced to I and its generator set to zero, the link gives I instead.",
+      basis: "Use the scaled original generators on the link. For Z and S = diag(1,i), exp(iπ(2H_Z ⊗ H_S)) = CZ. If Z² is first reduced to I and its generator set to zero, the link gives I instead.",
       links: [["https://arxiv.org/pdf/2410.02946#page=4", "Section 2, Hamiltonian convention"], ["https://arxiv.org/pdf/2410.02946#page=8", "Section 3.3, rule (n*)"]],
     },
     {

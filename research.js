@@ -241,6 +241,7 @@ function libraryPage(page,id) {
     }).filter(Boolean).join(' · ');
     $('.index-count').textContent=papers?context+(searching?hits.length+' of '+total:total):counts;
     $('.records').innerHTML=hits.length?(papers?hits.map(paperCard).join(''):questionList(hits,query)):'<div class="empty"><h2>No matches</h2><p>Change your search or clear the filters.</p></div>';
+    if(papers)paperMath.typeset($('.records'));
   }
   search.oninput=draw;filters.forEach(f=>f.onchange=draw);
   $('[data-clear]').onclick=()=>{

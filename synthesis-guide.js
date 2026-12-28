@@ -12,7 +12,7 @@ const synthesisGuide=(()=>{
   // These are the only constructs used in the formula strings below and in
   // the results: identifiers, numbers, operators, indices, powers and roots.
   function row(raw){
-    const tokens=normalize(raw).match(/frac(?=\{)|polylog|poly|arcsin|arccos|arctan|diag|Cliff|CNOT|SWAP|SUM|CCX|CCZ|CX|CZ|LO|SO|SU|GL|SL|Sp|Sq|Tr|log|det|exp|nnz|max|min|sin|cosh?|tanh?|haf|per|\d+(?:\.\d+)?|[^\s]/gu)||[];
+    const tokens=normalize(raw).match(/“[^”]*”|[xpn]\u0302|frac(?=\{)|polylog|poly|arcsin|arccos|arctan|diag|Cliff|CNOT|SWAP|SUM|CCX|CCZ|CX|CZ|LO|SO|SU|GL|SL|Sp|Sq|Tr|log|det|exp|nnz|max|min|sin|cosh?|tanh?|haf|per|\d+(?:\.\d+)?|[^\s]/gu)||[];
     let i=0;
     // A ket is one atom, including when the whole state is raised to a power.
     // Its fences must not stretch to match adjacent indices or fractions.
@@ -23,6 +23,8 @@ const synthesisGuide=(()=>{
         i++;
         return '<mrow><mi>'+t+'</mi><mo>{</mo>'+group('}')+'<mo>}</mo></mrow>';
       }
+      if(t.startsWith('“'))return '<mtext>'+esc(t.slice(1,-1))+'</mtext>';
+      if(t.endsWith('\u0302'))return '<mover accent="true"><mi>'+esc(t[0])+'</mi><mo>^</mo></mover>';
       if(t==='{')return group('}');
       if(t==='frac')return '<mfrac>'+atom()+atom()+'</mfrac>';
       if(t==='/')return fence(t);
@@ -42,7 +44,7 @@ const synthesisGuide=(()=>{
         if(compound)i++;
         return '<msqrt>'+(compound?group(')'):atom())+'</msqrt>';
       }
-      if(t==='(')return '<mrow><mo>(</mo>'+group(')')+'<mo>)</mo></mrow>';
+      if(t==='('&&tokens.includes(')',i))return '<mrow><mo>(</mo>'+group(')')+'<mo>)</mo></mrow>';
       if(/^\d/.test(t))return `<mn>${t}</mn>`;
       if(/^\p{L}/u.test(t))return `<mi>${esc(t)}</mi>`;
       return `<mo>${esc(t)}</mo>`;
@@ -219,5 +221,5 @@ const synthesisGuide=(()=>{
       default:return '';
     }
   }
-  return {definitions,prose,line,row};
+  return {definitions,prose,line,row,formula};
 })();

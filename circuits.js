@@ -27,7 +27,13 @@ function inlineNotation(value){
     .replace(/\ba_([yz])(?=[YZ]|\b)/g,'a<sub>$1</sub>');
 }
 const labelLength=str=>str.replace(circuitPower,'$1').length;
-const labelSVG=str=>esc(str).replace(circuitPower,'<tspan font-size="75%" baseline-shift="6">$1</tspan>');
+// Multi-character indices in downloadable SVGs need a real baseline shift.
+const labelSVG=str=>esc(str)
+  .replace(/^U(₋?)ₚ/,(_,minus)=>'U<tspan font-size="75%" baseline-shift="-3">'+(minus?'−':'')+'P</tspan>')
+  .replace(/^U\(Q,/, 'U<tspan font-size="75%" baseline-shift="-3">Q</tspan>(')
+  .replace(/^(R)(XX|ZZ|[xyz])(?=\(|$)|^(K)([XYZ])(?=†|$)|^([PQ])(ℓ|ψ)(?=\()/,
+    '$1$3$5<tspan font-size="75%" baseline-shift="-3">$2$4$6</tspan>')
+  .replace(circuitPower,'<tspan font-size="75%" baseline-shift="6">$1</tspan>');
 function layout(word,id,n){
   if(word.startsWith('#graph/')){
     const graph=ruleGraphs.get(word);

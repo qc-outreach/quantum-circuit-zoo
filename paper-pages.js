@@ -77,6 +77,7 @@ const paperPages=(()=>{
       $('#paper-total').textContent=(clear.hidden?'':matches.length+' of ')+items.length+' papers';
       $('.paper-list').innerHTML=matches.length?matches.map(item=>item.row).join(''):
         '<p>No matching papers. Try a different author, gate or topic.</p>';
+      paperMath.typeset($('.paper-list'));
       const query=new URLSearchParams();
       if(topic.value)query.set('topic',topic.value);
       if(search.value)query.set('q',search.value);
@@ -181,6 +182,7 @@ const paperPages=(()=>{
         ${problems.some(p=>citesPaper(p,key))?'<a href="#open?paper='+key+'">Questions from this paper</a>':''}
         <a href="#contribute/correction/${key}">Suggest a correction</a></div>
     </article>`;
+    paperMath.typeset(el,key);
     for(const s of list)enableArtwork(s,$('#result-'+s.id));
     if(active){
       const current=$('#result-'+active.id);

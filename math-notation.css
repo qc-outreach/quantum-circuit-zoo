@@ -100,3 +100,14 @@ math.zoo-formula{
 math.zoo-formula mtable{math-style:compact}
 math.zoo-formula mtd{padding:.09em .32em;text-align:center}
 .zoo-math-tail{white-space:nowrap}
+
+/* A matrix stays intact. Only the space between factors can break a long word. */
+.paper-page :is(.ml-equation,.math) math.sy-formula{font-size:1em}
+:is(.paper-page,.paper-index) .mn-term math.sy-formula{font-size:1em;color:inherit}
+:is(.paper-page,.paper-index) .ml-block math.sy-formula{font-size:1em;math-style:normal}
+:is(.paper-page,.paper-index,.bibliography) :is(h1,h2,.mn-symbol,.ml-range) math.sy-formula{font-size:1.04em;color:inherit}
+.mn-tip math.sy-formula{color:inherit}
+
+/* Keep oversized, indivisible expressions scrollable inside the column. */
+.paper-page .ml-equation,.paper-page .law-content .math{display:block;max-width:100%;overflow-x:auto;padding-block:.12em}
+.paper-page .ml-block{max-width:100%;overflow-x:auto;padding-block:.2em}

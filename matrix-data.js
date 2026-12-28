@@ -99,7 +99,7 @@ const matrixLibrary=(()=>{
     ['4b','X[b,c] K[a,b,c,d] = D[a] K[a,b,c,d] D[a] K[a,b,c,d] D[a]'],
     ['4c','X[c,d] K[a,b,c,d] = K[a,b,c,d] X[b,d]'],
     ['5a','K[a,b,c,d] K[b,d,e,f] = K[c,d,e,f] K[a,b,c,e]','a < b < c < d < e < f'],
-    ['6a','D[a] D[e] X[a,e] R X[a,e] D[a] D[e] = R','R = K[e,f,g,h] K[a,b,c,d] X[a,e] K[a,b,c,d] K[e,f,g,h]. Both quadruples increase and a < e.']
+    ['6a','D[a] D[e] X[a,e] R X[a,e] D[a] D[e] = R','R = K[e,f,g,h] K[a,b,c,d] X[d,e] K[a,b,c,d] K[e,f,g,h]. Use a < b < c < d < e < f < g < h.']
   ];
   const liDefs=[dyad+' '+signs+' K = H ⊗ H on four coordinates.',one+sorted+' A primed index is a separate variable.'];
   rows.push({

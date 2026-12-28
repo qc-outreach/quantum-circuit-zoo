@@ -92,7 +92,14 @@ for(const {id,only,rules} of rows){
   for(const [tag,s,condition=''] of rules){
     if(id==='mlpairs'&&['36','37'].includes(tag))continue;
     const label=id+' '+tag;
-    let formula=s.replaceAll('R','K[e,f,g,h] K[a,b,c,d] X[a,e] K[a,b,c,d] K[e,f,g,h]');
+    let formula=s;
+    if(tag==='6a'){
+      // Li, Ross and Selinger, Table 1. The inner and outer swaps differ.
+      const [,word]=condition.match(/^R = ([^.]+)\. Use a < b < c < d < e < f < g < h\.$/);
+      assert.equal(word,'K[e,f,g,h] K[a,b,c,d] X[d,e] K[a,b,c,d] K[e,f,g,h]');
+      assert.equal(s,'D[a] D[e] X[a,e] R X[a,e] D[a] D[e] = R');
+      formula=s.replaceAll('R',word);
+    }
     let vars={a:0,b:1,c:2,d:3,e:4,f:5,g:6,h:7,j:0,k:1,'ℓ':2,t:3};
     if(/[abcd]′/u.test(formula)){
       const x=formula.match(/([abcd])′/u)[1];

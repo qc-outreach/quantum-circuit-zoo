@@ -121,6 +121,7 @@ const matrixPages=(()=>{
         (asRules?'<p>No matching rule sets. Try a different dimension or author.</p>':'<p>No matching presentation. Try a different dimension or author.</p>'):
         asRules?grouped(hits,sets=>ruleHead+sets.map(s=>ruleSet(s,opened.has(s.id))).join('')):
           presentations(hits,suffix(filters(n,q)));
+      paperMath.typeset($('#ml-list'));
       if(asRules)for(const s of hits){
         const panel=$('#result-'+s.id);
         panel.ontoggle=()=>{
@@ -140,20 +141,25 @@ const matrixPages=(()=>{
 
   // Local blocks act in the indicated basis order. The untouched coordinates
   // are omitted. Each block exposes its rows to assistive technology.
+  // The left side is always a name. The renderer supplies the equality.
   const blocks={
-    example:['X[1,3] =','0 0 1 0','0 1 0 0','1 0 0 0','0 0 0 1'],
-    X:['X','0 1','1 0'],
-    H:['H = 1/√2 ×','1 1','1 −1'],
-    G:['K = 1/(1+i) ×','1 1','1 −1'],
-    T:['K = ½ ×','1 1 1 1','1 −1 1 −1','1 1 −1 −1','1 −1 −1 1'],
-    P:['t[i]','0 ζ⁻ⁱ','ζⁱ 0'],
-    B:['B(θ) =','cos θ i sin θ','i sin θ cos θ'],
-    R:['R(θ)','cos θ −sin θ','sin θ cos θ']
+    example:['X[1,3]', '', '0 0 1 0','0 1 0 0','1 0 0 0','0 0 0 1'],
+    X:['X', '', '0 1','1 0'],
+    H:['H', '√2', '1 1','1 −1'],
+    G:['K', '1+i', '1 1','1 −1'],
+    T:['K', '2', '1 1 1 1','1 −1 1 −1','1 1 −1 −1','1 −1 −1 1'],
+    P:['t[i]', '', '0 ζ⁻ⁱ','ζⁱ 0'],
+    B:['B(θ)', '', 'cos θ i sin θ','i sin θ cos θ'],
+    R:['R(θ)', '', 'cos θ −sin θ','sin θ cos θ']
   };
   function block(k){
-    const [label,...lines]=blocks[k];
-    return '<span class="ml-block" role="img" aria-label="'+esc(label+' matrix, rows '+lines.join(', '))+'"><span>'+math(label)+'</span>'+
-      '<span class="ml-bracket" aria-hidden="true">'+lines.map(line=>'<span>'+line.split(' ').map(x=>'<span>'+esc(x)+'</span>').join('')+'</span>').join('')+'</span></span>';
+    const [name,denominator,...lines]=blocks[k];
+    const label=name+' = '+(denominator?'1/('+denominator+') × ':'')+'matrix, rows '+lines.join(', ')+
+      (k==='P'?' direct sum identity on the remaining n − 2 coordinates':'');
+    const lhs=paperMath.row(name)+'<mo>=</mo>';
+    const factor=denominator?synthesisGuide.row('frac{1}{'+denominator+'}'):'';
+    const rhs=paperMath.matrix(lines.map(line=>line.split(' ')))+(k==='P'?paperMath.row('⊕ I_{n−2}'):'');
+    return `<span class="ml-block"><math class="sy-formula" aria-label="${esc(label)}">${lhs}${factor}${rhs}</math></span>`;
   }
   // The same labels accompany each disclosure on narrow screens and for screen readers.
   const ruleLabels=['Matrix group','Rule set','Dimension n','Reference'];
@@ -196,7 +202,7 @@ const matrixPages=(()=>{
     return `<p class="result-claim">${proofStatus.after(inlineNotation(claim),proofStatus.mark(id,'complete',0,true),claimEnds[id])}</p>
       <p class="ml-generators"><strong>Generators</strong> ${generators(s)}</p>
       <div class="ml-blocks">${[...s.blocks].map(block).join('')}</div>
-      <div class="ml-defs">${defs.map(x=>'<p>'+math(x)+'</p>').join('')}</div>
+      <div class="ml-defs">${defs.map(x=>'<p>'+esc(x)+'</p>').join('')}</div>
       ${notes}
       <div class="law-list"><h3>Relations <span>${ext(source,esc(table)+' ↗')}</span></h3>
       ${base?'<p>Include every relation in <a href="'+href(base)+'">Table 1</a>, together with the following.</p>':''}

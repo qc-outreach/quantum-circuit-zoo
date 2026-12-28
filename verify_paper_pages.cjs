@@ -17,7 +17,7 @@ function load(base){
   for(const [,file] of shell.matchAll(/<script defer src="(.+?)\?/g)){
     vm.runInContext(fs.readFileSync(base+file,'utf8'),ctx,{filename:file});
   }
-  return vm.runInContext('({matrixLibrary,proofStatus,sourceNotes,PAPERS,citationYear,problems,LANDSCAPE,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,'+
+  return vm.runInContext('({paperMath,matrixLibrary,proofStatus,sourceNotes,PAPERS,citationYear,problems,LANDSCAPE,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,'+
     'catalogueLink,discreteSource,sourceForLaw,pageURL,esc,$,location,navigate(hash){location.hash=hash;route();return el.innerHTML}})',ctx);
 }
 
@@ -25,7 +25,7 @@ const visible=html=>html.replace(/<details\b[^>]*>[\s\S]*?<\/details>/g,'');
 const links=html=>new Set(Array.from(html.matchAll(/\shref="([^"]+)"/g),m=>m[1]));
 const citations=html=>Array.from(html.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g),m=>[m[1],m[2]]);
 for(const base of ['','preview/']){
-  const {matrixLibrary,proofStatus,sourceNotes,PAPERS,citationYear,problems,LANDSCAPE,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,
+  const {paperMath,matrixLibrary,proofStatus,sourceNotes,PAPERS,citationYear,problems,LANDSCAPE,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,
     catalogueLink,discreteSource,sourceForLaw,pageURL,esc,$,location,navigate}=load(base);
 
   // Explicit levels survive Unicode normalisation. Plain C2 remains a rule ID.
@@ -200,9 +200,41 @@ for(const base of ['','preview/']){
   assert.deepEqual(links($('.records').innerHTML),listed);
   console.log(base+'index.html:',problems.length,'questions and directions across',papersWithQuestions.size,'sources passed.');
 
-  let total=0,drawings=0;
+  // The headless route harness has no TreeWalker. Exercise the same parser
+  // separately, including symbols which can also be grouping syntax.
+  const text=html=>html.replace(/<[^>]+>/g,'').replace(/\s/g,'');
+  for(const sample of ['F = (H + iI)/√2','P(t) = diag(1, exp(it))','exp(−if)','j(j+1)/2',
+    'c ∉ {a,a+1}','G(P,N∪{p},t)','(−π,π]','[0,π)','|+⟩','K[abcd]','D[new m]']){
+    const result=paperMath.prose(sample);
+    assert.match(result,/^<math class="sy-formula">/,sample);
+    assert.equal(text(result),sample.replace(/[\s√]/g,''),sample);
+  }
+  assert.match(paperMath.prose('|a,b⟩'),/<mrow class="sy-ket">.*<mo>,<\/mo>.*⟩/);
+  assert.match(paperMath.prose('√(n!)'),/<msqrt>.*<mo>!<\/mo>.*<\/msqrt>/);
+  assert.match(paperMath.prose('x̂²'),/<msup><mover .*<\/mover>.*<mn>2<\/mn>/);
+  assert.match(paperMath.prose('LOᵥ'),/<msub><mtext>LO<\/mtext>/);
+  assert.match(paperMath.prose('[[u,v],[w,t]]'),/<mtable\b/);
+  assert.doesNotMatch(paperMath.prose('Amano’s paper on circuits, p. 12.'),/<math/);
+  assert.doesNotMatch(paperMath.prose('a < b < c'),/< b/);
+  for(const entry of matrixLibrary.rows)for(const [id,law] of entry.rules){
+    const rendered=paperMath.equation(law,entry.paper);
+    assert.equal((rendered.match(/<mo>=<\/mo>/g)||[]).length,1,entry.id+' '+id);
+    assert.doesNotMatch(rendered,/undefined|<mo>[_^]<\/mo>/,law);
+  }
+
+  let total=0,drawings=0,blocks=0;
   for(const [key,paper] of Object.entries(PAPERS)){
     const path='#papers/'+key,html=navigate(path),shown=visible(html);
+    for(const [,block] of html.matchAll(/<span class="ml-block">([\s\S]*?)<\/span>/g)){
+      blocks++;
+      // A label for screen readers cannot replace the visible equals sign.
+      assert.match(block,/^<math class="sy-formula" aria-label="[^"]+ = [^"]+">.*<mo>=<\/mo>.*<mtable /,path);
+      assert.equal((block.match(/<mo>=<\/mo>/g)||[]).length,1,path);
+      const size=(block.match(/<mtr>/g)||[]).length;
+      assert(size===2||size===4,path);
+      assert.equal((block.match(/<mtd>/g)||[]).length,size*size,path);
+      if(block.includes('aria-label="t[i]'))assert.match(block,/<mo>⊕<\/mo>.*<msub><mi>I<\/mi>/);
+    }
     assert.equal(links(html).has('#open?paper='+key),papersWithQuestions.has(key),path);
     assert.doesNotMatch(html,/paper-extras|Related presentation|<details\b[^>]*\bml-set\b/,path);
     assert.doesNotMatch(html,/undefined|NaN|\[object Object\]/,path);
@@ -278,6 +310,7 @@ for(const base of ['','preview/']){
   // Rewrite rules exposes the relations themselves, including the two optical
   // tables. Compare by position because some source numbers occur twice.
   const rulesPage=navigate('#rules/matrix');
+  assert.equal(blocks,matrixLibrary.all.reduce((n,s)=>n+(s.existing?1:s.blocks.length),0));
   const notation=html=>html.match(/<details class="mn-guide">[\s\S]*?<\/details>(?=\s*<div class="paper-filters">)/g)||[];
   const guide=notation(rulesPage);
   assert.equal(guide.length,1);
