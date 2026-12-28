@@ -117,7 +117,10 @@ const paperMath=(()=>{
       out+=esc(term);at=m.index+term.length;
     }
     phrase(text.slice(at));
-    return out;
+    // A math element is an atomic inline box. Keep the following comma or
+    // full stop on the same line, just as in the shared prose renderer.
+    return out.replace(/(<math class="sy-formula">(?:(?!<\/math>)[\s\S])*<\/math>)([.,;:!?…)\]]+)/gu,
+      '<span class="zoo-math-tail">$1$2</span>');
   }
 
   // Process only content nodes. Keep syntax out of attributes, labels, SVG

@@ -140,7 +140,10 @@ const matrixNotation=(()=>{
       popup=document.createElement('div');
       popup.className='mn-tip';
       popup.setAttribute('role','tooltip');
-      popup.innerHTML=zooMath.html(button.getAttribute('aria-description'));
+      // A tooltip's computed name can omit variables inside MathML in Chromium.
+      const description=button.getAttribute('aria-description');
+      popup.setAttribute('aria-label',description);
+      popup.innerHTML=zooMath.html(description);
       document.body.append(popup);
       button.setAttribute('data-showing','');
       const box=button.getBoundingClientRect(),width=popup.offsetWidth,height=popup.offsetHeight;

@@ -78,6 +78,7 @@ const zooMath=(()=>{
         start=at;
         display=!/^(?:[0-9.]+|[aAI])$/.test(term)&&!/^\d+\(/.test(term);
         if(/^[AI]$/.test(term)&&/^\s*=/.test(text.slice(at+1)))display=true;
+        if(term==='a'&&/\b(?:coordinates?|basis vectors?)\s+$/.test(text.slice(0,at)))display=true;
         if(/^[a-zA-Z]$/.test(term)&&(/^[.][a-z][.]/.test(text.slice(at+1))||/[a-z][.]$/.test(text.slice(0,at))))display=false;
       }
       end=at+term.length;

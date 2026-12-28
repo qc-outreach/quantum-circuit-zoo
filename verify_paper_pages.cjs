@@ -209,6 +209,7 @@ for(const base of ['','preview/']){
     assert.match(result,/^<math class="sy-formula">/,sample);
     assert.equal(text(result),sample.replace(/[\s√]/g,''),sample);
   }
+  assert.match(paperMath.prose('words u, v.'),/class="zoo-math-tail"><math [^]*?<\/math>,<\/span>/);
   assert.match(paperMath.prose('|a,b⟩'),/<mrow class="sy-ket">.*<mo>,<\/mo>.*⟩/);
   assert.match(paperMath.prose('√(n!)'),/<msqrt>.*<mo>!<\/mo>.*<\/msqrt>/);
   assert.match(paperMath.prose('x̂²'),/<msup><mover .*<\/mover>.*<mn>2<\/mn>/);
