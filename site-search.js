@@ -44,7 +44,7 @@ const siteSearch=(()=>{
         const d=data[id];
         return [d?.tokens,d?.short,d?.note];
       });
-      add('family',g.name,familySubtitle(key),familyResultsURL(key),[g.intro,...members],g.name,controlTerms(key));
+      add('family',g.name,familySubtitle(key),familyResultsURL(key),[g.intro,familyDefinitions.keywords(key),...members],g.name,controlTerms(key));
     }
     // Guide IDs account for editions whose presentation and family IDs differ.
     // Selected optimisation rewrites belong to the rules catalogue only.

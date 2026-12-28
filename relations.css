@@ -57,3 +57,42 @@
 .rule-occurrences summary::-webkit-details-marker {display:none}
 .rule-occurrences summary:hover {text-decoration:underline}
 .rule-occurrences details[open] div {margin-top:5px}
+
+/* A family definition precedes its claims. Only longer formulas and local
+   matrices are folded. Keep formula size consistent with Synthesis. */
+.fr-definition{margin:17px 0 18px;max-width:79ch;color:var(--body)}
+.fr-definition .fr-signature{display:flex;align-items:baseline;gap:4px 15px;flex-wrap:wrap;color:var(--deep);font-weight:550;line-height:1.55}
+.fr-signature strong{font:600 .94rem/1.5 var(--sans);color:var(--accent)}
+.fr-signature span{min-width:0}
+.fr-definition p{margin:7px 0 0;text-wrap:pretty;line-height:1.65}
+.fr-page math.sy-formula{font:400 1.15em/1.22 var(--math);font-synthesis:none;letter-spacing:normal;color:var(--deep);vertical-align:baseline}
+.fr-page .fr-signature math.sy-formula{font-size:1.23em}
+.fr-page :is(.fr-matrix,.fr-definition math:has(mfrac)){math-style:normal}
+.fr-math-details{margin-top:7px}
+.fr-math-details summary{cursor:pointer;width:fit-content;padding:5px 0;font-weight:550;color:var(--accent);line-height:1.5}
+.fr-math-details summary:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.2em}
+.fr-math-details[open]{padding-bottom:13px;border-bottom:1px solid var(--line)}
+.fr-gates,.fr-conventions{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 22px;margin-top:8px}
+.fr-gates{align-items:center}
+.fr-gates span{max-width:100%}
+.fr-conventions{gap:4px 16px;margin:0 0 6px}
+.fr-conventions math{white-space:nowrap}
+.fr-page .fr-survey{margin:19px 0 0}
+.fr-survey table{max-width:38rem;margin:10px 0 14px}
+.fr-survey :is(th,td){text-align:left;padding:9px 13px;font-size:.98rem;line-height:1.5}
+.fr-survey thead th{color:var(--deep);font-size:.91rem}
+.fr-survey th:first-child{width:26%}
+.fr-survey tbody th{background:none;font-weight:500;font-variant-numeric:tabular-nums}
+.fr-proof-link{display:inline-block;margin-left:.45em;font-size:.85rem;color:var(--muted)}
+.fr-page .fr-matrix-link{display:inline-block;margin-top:9px;font-weight:550}
+.fr-page .fr-table tbody th>a,.fr-page .fr-single :is(h2,h3)>a{display:inline-block;max-width:100%;vertical-align:baseline}
+.fr-page :is(.fr-matrix-link,.fr-table tbody th>a,.fr-single h2>a,.fr-single h3>a){text-decoration:underline;text-underline-offset:.2em;text-decoration-color:var(--edge)}
+.fr-page :is(.fr-matrix-link,.fr-table tbody th>a,.fr-single h2>a,.fr-single h3>a):is(:hover,:focus-visible){text-decoration-color:currentColor}
+@media(max-width:600px){
+  .fr-signature{flex-direction:column}
+  .fr-page .fr-signature math.sy-formula{font-size:1.15em}
+  .fr-definition{margin-top:12px}
+  .fr-math-details summary{padding:9px 0}
+  .fr-survey :is(th,td){padding:8px}
+  .fr-proof-link{display:block;margin-left:0}
+}

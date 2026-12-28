@@ -139,7 +139,7 @@ const matrixLibrary=(()=>{
     claim:'The eighteen equation families present all orthogonal matrices over ℤ[1/√2].',
     defs:[realDefs,one+sorted],rules:fang,
     note:['Correction notes','Theorem 4.14 · Proof repair','The argument using Lemmas A.16 and A.17 fails in dimension six. The cases in Lemma A.19 also miss a configuration in dimension nine.',
-      'EquaCert uses Clément’s Case 3.4 and proves equivalence of the two presentations. The equations of Figure 6 remain unchanged.',
+      'Clear denominators with the least power of √2 that puts all entries in ℤ[√2]. Call an entry a + b√2 odd if a ≡ 1 (mod 2). In Clément’s Case 3.4, exactly four entries are odd. The two-level Hadamard acts on two of them with different residues modulo 2. EquaCert uses this case and proves the presentations equivalent. The equations in Figure 6 are unchanged.',
       [[pdf('2506.06835',12),'Original theorem'],[eq(12),'EquaCert · §5.1'],[eq(23),'Counterexamples · B.1'],[eq(24),'Missing case']]]
   },{
     id:'mlclem',paper:'clement19',group:real,name:'Real matrices with ordered pairs',range:all,

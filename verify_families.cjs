@@ -53,6 +53,53 @@ for(const id of ['fullreal','superg','imaginary','gaussian']){
   familyLanding(id);
   assert(!el.innerHTML.includes('pv-none'),id);
 }
+// From the graph, define the family before its results and diagrams.
+for(const id of circuitFamilies.keys()){
+  familyLanding(id);
+  const definition=familyDefinitions.render(id),page=el.innerHTML;
+  assert.equal(page.split('class="fr-definition"').length,2,id);
+  assert(page.includes(definition)&&definition.startsWith('<div class="fr-definition"><div class="fr-signature">'),id);
+  assert(!definition.includes('$')&&!definition.includes('<details open'),id);
+  const firstResult=page.search(/class="fr-(?:single|survey|table|notes)"|id="fr-rules"/);
+  assert(firstResult>page.indexOf(definition),id);
+  for(const block of definition.split('class="sy-formula fr-matrix">').slice(1)){
+    const matrix=block.split('</math>')[0];
+    assert(matrix.includes('<mo>=</mo>')&&matrix.includes('<mtable'),id);
+  }
+}
+// Do not turn a dash in Figure 6 into an open problem or a proof badge.
+for(const [id,widths] of Object.entries({
+  gaussian:[['1–3','Not treated'],['≥ 4','Open']],
+  superg:[['1–2','Machine-checked'],['3','Not treated'],['≥ 4','Open']],
+  fullreal:[['1–2','Machine-checked'],['3','Open'],['≥ 4','Not treated']],
+  imaginary:[['All','Not treated']]
+})){
+  familyLanding(id);
+  const markup=el.innerHTML;
+  assert(markup.includes(synthesisGuide.row(FRAGMENTS[id].gates)),id);
+  assert(markup.includes('one clean ancilla')&&markup.includes('2612.27300#page=12'),id);
+  const rows=markup.split('<tbody>')[1].split('</tbody>')[0].split('<tr>').slice(1);
+  assert.equal(rows.length,widths.length,id);
+  widths.forEach(([width,status],i)=>{
+    assert(rows[i].startsWith('<th scope="row">'+width+'</th><td>'+status),id);
+    if(status!=='Machine-checked')assert(!rows[i].includes('data-proof-id'),id);
+  });
+}
+assert(familyDefinitions.render('superg').includes(synthesisGuide.formula('(HS)^3=ωI')));
+for(const [key,h,s] of [['li','iF','ω,ω,1'],['qutrit','F','1,1,ω'],['prime','−iF','1,1,ω']]){
+  const item=familyRow(circuitFamilies.get('qutrit'),key);
+  assert(item.includes(synthesisGuide.formula('H='+h)),key);
+  assert(item.includes(synthesisGuide.formula('S=diag('+s+')')),key);
+}
+for(const key of ['ancillak','channelk']){
+  const text=familyRow(circuitFamilies.get(key),key);
+  assert(text.includes(synthesisGuide.formula('K^{∗}')),key);
+}
+familyLanding('rigmodal');
+assert(el.innerHTML.includes(zooMath.html(modalBits.gates))&&el.innerHTML.includes(modalBits.group));
+assert.equal(el.innerHTML.split('id="fr-rules"')[0].split('<mtable').length-1,2);
+const repair=matrixLibrary.rows.find(r=>r.id==='mlpi').note[3];
+assert.match(repair,/Case 3[.]4.*four entries are odd.*different residues modulo 2/);
 const crown=gateTree.markup('qubit');
 const leaves=[...circuitFamilies.keys()];
 assert.equal(crown.split('data-key="').length-1,leaves.length);
