@@ -106,13 +106,22 @@ assert(graphSearchResults('Selinger','tree').includes('href="#families/tree/qubi
 assert(graphSearchResults('qutrit','tree').includes('href="'+familyResultsURL('qutrit','tree')+'"'));
 location.hash='';
 console.log(shown.length,'tree families,',relations.length,'visible gate extensions and',leaves.length,'family result and return links passed');
-// Every graph and list exposes the same direct links, including deep links.
+// A single drawing and collapsed text equivalent, even for old list bookmarks.
+assert(!crown.includes('view=list'));
 const diagrams=['all','fragments','finite','qudits','angles','control','cv'];
 assert.deepEqual([...diagrams,'across'].sort(),Object.keys(allFamilyViews).sort());
 function checkDiagramLinks(id){
   const markup=el.innerHTML;
   assert(!markup.includes('More diagrams')&&!markup.includes('fc-chapters'),location.hash);
   assert(!markup.includes('href="#theories"')&&markup.includes('href="#map"'),location.hash);
+  assert(!/view=list|layout=list|>List<|>Diagram<|fg-list/.test(markup),location.hash);
+  assert(markup.includes('class="fg-board'),location.hash);
+  const summary='<details class="fg-connections"><summary>Connections in text</summary>';
+  assert.equal(markup.split(summary).length,2,location.hash);
+  assert(markup.indexOf(summary)>markup.indexOf('class="fg-board'),location.hash);
+  assert.equal(markup.split('<li data-relation=').length-1,allFamilyViews[id].edges.length,location.hash);
+  assert(markup.includes(id==='all'?'id="fm-in"':'id="fg-zoom"'),location.hash);
+  assert.equal(markup.includes('class="fg-options"'),id==='fragments');
   const row=markup.split('aria-label="Family diagrams">')[1].split('</div>')[0];
   const links=[...row.matchAll(new RegExp('<a href="#families/([a-z]+)"([^>]*)>','g'))];
   assert.deepEqual(links.map(m=>m[1]),['forest',...diagrams],location.hash);
@@ -125,7 +134,11 @@ for(const id of Object.keys(allFamilyViews)){
     checkDiagramLinks(id);
     if(id==='across'){
       assert(el.innerHTML.includes('<h2>'+esc(allFamilyViews.across.headline)+'</h2>'),location.hash);
-      assert(el.innerHTML.includes(mode==='list'?'class="fg-list"':'class="fg-board'),location.hash);
+    }
+    if(id==='fragments'){
+      assert(el.innerHTML.includes('aria-current="true">'+(mode==='groups'?'Matrix groups':'Completeness')+'</a>'));
+      const layout=mode==='groups'?'groups':'';
+      assert(el.innerHTML.includes(graphConnections(allFamilyViews[id],id,layout)));
     }
     if(id==='all'&&!mode)assert(el.innerHTML.includes('>Highlight a topic</summary>'));
   }
@@ -133,7 +146,7 @@ for(const id of Object.keys(allFamilyViews)){
 // Opening Graph, including through an old pair bookmark, skips the single-edge view.
 assert(crown.includes('href="#families/all"'));
 for(const [hash,topic,focus] of [
-  ['#families'],['#families/all','all'],['#families/all?view=full','all'],
+  ['#families'],['#families?view=list'],['#families/all','all'],['#families/all?view=full','all'],
   ['#families/all?pair=qubit-ct','all'],['#families/all/qubit?pair=qubit-ct','all','qubit']
 ]){
   location.hash=hash;
@@ -145,11 +158,11 @@ for(const [hash,topic,focus] of [
   assert.equal(markup.split('class="fg-node fm-node"').length-1,circuitFamilies.size);
   assert.equal(markup.split('data-edge="').length-1,mapOfFamilies.edges.length);
   assert(markup.includes('data-rel="quotient"')&&markup.includes('>Quotient</button>'));
-  assert(markup.includes('href="#families?view=list"')&&markup.includes('href="#families/fragments"'));
+  assert(markup.includes('href="#families/fragments"'));
 }
-location.hash='#families?view=list';
-familyPage();
-assert(el.innerHTML.includes('fg-list')&&!el.innerHTML.includes('fm-board'));
+location.hash='#families/results/cvgaussian?from=cv&layout=list';
+familyLanding('cvgaussian');
+assert(el.innerHTML.includes('href="#families/cv/cvgaussian"'));
 location.hash='#families/finite';
 familyPage('finite');
 assert(el.innerHTML.includes('href="#families/all"')&&!el.innerHTML.includes('>Connections<'));
@@ -163,7 +176,7 @@ for(const id of circuitFamilies.keys()){
   assert(el.innerHTML.includes('href="#families/all/'+id+'">← Full graph</a>'),id);
 }
 location.hash='';
-console.log('Full graph entry, legacy bookmarks, list, topic diagrams and return links passed');
+console.log('Full graph entry, legacy bookmarks, text connections, topic diagrams and return links passed');
 const visited=new Set(),routes=new Set(),shared=new Map();
 const pairKey=(a,b)=>[a,b].sort().join(' ');
 const scopes={'cnot-ct':'k = 3','exactqc-polycontrol':'d = 2'};
@@ -204,8 +217,12 @@ for(const [chapter,view] of Object.entries(allFamilyViews)){
     if(linked.has(b))linked.add(a);
   }
   assert.equal(linked.size,keys.length,chapter+' disconnected '+keys.filter(k=>!linked.has(k)));
-  const drawing=chapter==="all"?mapDrawing(view):graphDrawing(view,''),list=graphList(view,chapter);
-  assert(!/NaN|undefined|<script/.test(drawing+list));
+  const layout=chapter==='all'?'full':'';
+  const drawing=chapter==='all'?mapDrawing(view,layout):graphDrawing(view,'');
+  const text=graphConnections(view,chapter,layout);
+  assert(!/NaN|undefined|<script/.test(drawing+text));
+  const rows=text.split('<li data-relation="').slice(1).map(s=>s.split('</li>')[0]);
+  assert.equal(rows.length,view.edges.length,chapter);
   for(const [i,e] of view.edges.entries()){
     const id=e.a+'-'+e.b;
     const segments=drawing.split('data-edge="'+i+'"').slice(1);
@@ -221,12 +238,15 @@ for(const [chapter,view] of Object.entries(allFamilyViews)){
       // A level or dimension shown only on hover gets lost in a screenshot.
       if(scopes[id])assert(line.includes('>'+scopes[id]+'</text>'),chapter+' drawing '+id);
     }
+    // Each distinct edge must appear once, with both results in the correct direction.
+    const row=rows[i];
+    const endpoints=[...row.matchAll(/href="([^"]+)"/g)].map(m=>m[1]);
+    assert.deepEqual(endpoints,[e.a,e.b].map(k=>familyResultsURL(k,chapter,layout)),chapter+' '+id);
+    assert(row.startsWith(e.type+'"')&&row.includes(graphRelation[e.type])&&row.includes(graphSymbol[e.type]));
+    assert(row.includes(esc(e.why)),chapter+' '+id);
     if(scopes[id]){
       assert.equal(e.scope,scopes[id],chapter+' '+id);
-      const items=list.split('<li>').slice(1).map(s=>s.split('</li>')[0]).filter(s=>
-        s.includes(esc(familyName(e.a)))&&s.includes(esc(familyName(e.b))));
-      assert.equal(items.length,2,chapter+' '+id);
-      for(const row of items)assert(row.includes(e.scope),chapter+' list '+id);
+      assert(row.includes(e.scope),chapter+' text '+id);
     }
   }
   if(links.has(pairKey('cvvacuum','cvgaussian'))){
@@ -243,8 +263,8 @@ for(const [chapter,view] of Object.entries(allFamilyViews)){
   }
   for(const key of keys){
     assert(circuitFamilies.has(key),key);
-    const href=familyResultsURL(key,chapter);
-    assert(drawing.includes('href="'+href+'"')&&list.includes('href="'+familyResultsURL(key,chapter,'list')+'"'),key);
+    const href=familyResultsURL(key,chapter,layout);
+    assert(text.includes('href="'+href+'"'),key);
     assert.equal(drawing.split('href="'+href+'"').length,2,key);
   }
 }

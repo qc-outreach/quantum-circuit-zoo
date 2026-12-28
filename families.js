@@ -1,5 +1,5 @@
 'use strict';
-// The diagram and the accessible list are generated from the same records.
+// The diagram and its text equivalent share one record per connection.
 // The same family URL is shared by all presentations and diagrams.
 const graphLink=(id,mode='')=>'#families/'+id+(mode?'?view='+mode:'');
 const graphName=id=>familyNodes.get(id).label||familyNodes.get(id).name;
@@ -123,16 +123,17 @@ function graphDrawing(view,mode){
     ${Object.keys(view.positions).map(id=>graphBox(id,view,mode)).join('')}
     </div></div>`;
 }
-function graphList(view,chapter){
-  return '<div class="fg-list">'+Object.keys(view.positions).map(id=>{
-    const links=view.edges.filter(e=>e.a===id||e.b===id).map(e=>{
-      const to=e.a===id?e.b:e.a;
-      return '<li><a href="'+familyResultsURL(to,chapter,'list')+'">'+esc(graphLabel(e,familyName))+'</a> <span>'+graphRelation[e.type]+'</span><p>'+esc(e.why)+'</p></li>';
-    });
-    return `<section class="fg-item" data-key="${id}"><div><h2><a href="${familyResultsURL(id,chapter,'list')}">${esc(familyName(id))} →</a></h2>
-      <p>${esc(familySubtitle(id))}${circuitFamilies.get(id).items.length?' · '+familyCount(id):''}</p></div>
-      ${links.length?`<details><summary>${links.length} ${links.length===1?'connection':'connections'}</summary><ul>${links.join('')}</ul></details>`:''}</section>`;
-  }).join('')+'</div>';
+function graphConnections(view,chapter,mode=''){
+  const link=id=>`<a href="${familyResultsURL(id,chapter,mode)}">${esc(familyName(id))}</a>`;
+  const rows=view.edges.map(e=>`<li data-relation="${e.type}">
+    <div>${link(e.a)} ${graphSymbol[e.type]} ${link(e.b)}
+      <span>${graphRelation[e.type]}${e.scope?' ('+esc(e.scope)+')':''}</span></div>
+    <p>${esc(e.why)}</p>
+  </li>`).join('');
+  return `<details class="fg-connections"><summary>Connections in text</summary>
+    <ul role="list">${rows}</ul>
+    ${chapter==='all'?'<p hidden>Choose a connection type above to show its connections.</p>':''}
+  </details>`;
 }
 function graphDefinitions(){
   return `<details class="fg-notes"><summary>Gate conventions, matrix groups and generators</summary>
@@ -282,10 +283,12 @@ function familyPage(topic,focus){
   const fallback=hashParams().get('view')==='groups'?'fragments':'all';
   const id=Object.hasOwn(allFamilyViews,topic)?topic:fallback,view=allFamilyViews[id];
   if(focus&&!Object.hasOwn(view.positions,focus))return familyPage('all',focus);
-  const main=id==='fragments',choice=hashParams().get('view');
-  const mode=choice==='list'||(main&&choice==='groups')?choice:'';
-  const display=[['','Completeness'],...(main?[['groups','Matrix groups']]:[]),['list','List']];
-  if(id==='all')return renderFamilyMap(view,mode,focus);
+  if(id==='all')return renderFamilyMap(view,focus);
+  const main=id==='fragments',mode=main&&hashParams().get('view')==='groups'?'groups':'';
+  const options=main?`<div class="fg-options">
+    <a href="${graphLink(id)}"${mode?'':' aria-current="true"'}>Completeness</a>
+    <a href="${graphLink(id,'groups')}"${mode?' aria-current="true"':''}>Matrix groups</a>
+  </div>`:'';
   const key=Object.entries(graphRelation).filter(([t])=>view.edges.some(e=>e.type===t)).map(([t,name])=>'<span class="fg-symbol fg-'+t+'">'+name+'</span>').join('');
   const sources=main?'<span>'+esc(PAPERS.equa.short)+' (2026) '+graphSource()+'</span>':'<span>'+Object.keys(view.positions).length+' nodes · '+view.edges.length+' connections</span>';
   el.innerHTML=`<article class="fg-page">
@@ -293,18 +296,18 @@ function familyPage(topic,focus){
     <div class="fg-description"><h2>${esc(view.headline)}</h2><p>${esc(view.intro)}</p></div>
     <div class="fg-frame">
       <div class="fg-toolbar"><div class="fg-legend">${key}${main?'<span>k = phase level</span>':''}</div>
-      <div class="fg-tools"><div class="fg-options">${display.map(([k,label])=>`<a href="${graphLink(id,k)}" ${mode===k?'aria-current="true"':''}>${!main&&!k?'Diagram':label}</a>`).join('')}</div>
-      ${mode==='list'?'':'<button id="fg-zoom" type="button" aria-pressed="false">Enlarge</button>'}</div></div>
-      ${mode==='list'?graphList(view,id):graphDrawing(view,mode)}
-      <div class="fg-caption"><div id="fg-hint">${mode==='list'?'Select a family to see its results.':'Select a family to see its results. <span class="fg-mouse-hint">Hover to trace connections.</span>'}</div>${sources}</div>
+      <div class="fg-tools">${options}<button id="fg-zoom" type="button" aria-pressed="false">Enlarge</button></div></div>
+      ${graphDrawing(view,mode)}
+      <div class="fg-caption"><div id="fg-hint">Select a family to see its results. <span class="fg-mouse-hint">Hover to trace connections.</span></div>${sources}</div>
     </div>
+    ${graphConnections(view,id,mode)}
     <p class="fg-note">${esc(view.note)}</p>
     ${graphNotes(view)}
     ${main?graphDefinitions():''}
     <div class="refs"><a href="#map">Completeness by width →</a></div>
     </article>`;
   bindGraphHeader(id);
-  if(mode!=='list')return bindDiagram(view,Object.hasOwn(view.positions,focus)?focus:null);
+  return bindDiagram(view,Object.hasOwn(view.positions,focus)?focus:null);
 }
 // Keep the chapter and the node in the return link, including after following
 // an internal link to a result, without changing its canonical URL.
@@ -328,7 +331,7 @@ function familyReturn(previousHash,page){
   const from=familyOrigin.split('?')[0].split('/')[1]||(familyOrigin.includes('?view=groups')?'fragments':'all');
   if(!Object.hasOwn(allFamilyViews,from))return;
   const view=allFamilyViews[from],key=Object.keys(view.positions).find(k=>familyNodes.get(k).href===location.hash.split('?')[0]);
-  const back=key&&!familyOrigin.includes('?view=list')?'#families/'+from+'/'+key+(familyOrigin.includes('?view=groups')?'?view=groups':''):graphLink(from,familyOrigin.includes('?view=list')?'list':'');
+  const back=key?'#families/'+from+'/'+key+(familyOrigin.includes('?view=groups')?'?view=groups':''):graphLink(from);
   const a=document.createElement('a');
   a.className='fg-return';a.href=back;a.textContent='← Circuit families · '+view.title;
   el.prepend(a);

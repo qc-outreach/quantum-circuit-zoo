@@ -38,7 +38,6 @@ function treeBough({title,keys},index,focus){
 }
 function treeMarkup(focus){
   const graph=treeMark('<path d="m6 15 5-9m2 0 5 9m-10 3h8"/><circle cx="12" cy="5" r="2.6"/><circle cx="5" cy="18" r="2.6"/><circle cx="19" cy="18" r="2.6"/>');
-  const list=treeMark('<path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1"/>');
   return `<circuit-tree data-focus="${focus||''}">
     <div class="ct-stage">
       <div class="ct-canopy" aria-hidden="true"></div>
@@ -48,7 +47,6 @@ function treeMarkup(focus){
         <div class="ct-views" role="group" aria-label="Circuit family views">
           <button type="button" data-level="0" aria-current="page" title="Return to the roots">${treeLeaf} Tree</button>
           <a href="#families/all">${graph} Graph</a>
-          <a href="#families?view=list">${list} List</a>
         </div>
         <div class="fg-find"><div class="search">${icon('search')}<input type="search" id="fg-find" placeholder="Find a family…" aria-label="Search all circuit families" aria-controls="fg-results" aria-expanded="false" autocomplete="off"></div><div id="fg-results" hidden></div></div>
       </div>

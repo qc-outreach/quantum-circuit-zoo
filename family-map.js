@@ -190,8 +190,8 @@ function mapDrawing(view,layout=''){
   return `<div class="fm-port" tabindex="0" role="region" aria-label="Scroll through the circuit graph">
     <div class="fg-board fm-board" style="--fg-height:${view.height}">${graphConnectors(view)}${nodes}</div></div>`;
 }
-function renderFamilyMap(view,mode,focus){
-  const list=mode==='list',nodes=Object.keys(view.positions);
+function renderFamilyMap(view,focus){
+  const nodes=Object.keys(view.positions);
   const links=Object.entries(graphRelation).map(([key,title])=>
     `<button class="fg-symbol fg-${key}" data-rel="${key}" aria-pressed="true" title="Show or hide ${title.toLowerCase()}s">${title}</button>`
   ).join('');
@@ -201,9 +201,8 @@ function renderFamilyMap(view,mode,focus){
   el.innerHTML=`<article class="fg-page fm-page">
     ${graphHeader('all')}
     <div class="fm-summary"><strong>${nodes.length} families</strong>
-    <p>${list?'Follow a link to read the result.':view.intro}</p>
-    <div class="fg-options"><a href="#families/all?view=full" ${list?'':'aria-current="true"'}>Map</a><a href="#families?view=list" ${list?'aria-current="true"':''}>List</a></div></div>
-    ${list?graphList(view,'all'):`<section class="fm-panel">
+    <p>${view.intro}</p></div>
+    <section class="fm-panel">
       <div class="fm-bar">
         <div class="fm-controls">
           <div class="fm-types" role="group" aria-label="Visible connections">${links}</div>
@@ -218,13 +217,14 @@ function renderFamilyMap(view,mode,focus){
         <div id="fg-hint" class="fm-hint"><span class="fm-wide">Select a family for results. Hover over a line to read the connection.</span><span class="fm-small">Swipe to explore. Tap a line to read the connection.</span></div>
       </div>
       ${mapDrawing(view,'full')}
-    </section>`}
+    </section>
+    ${graphConnections(view,'all','full')}
     <p class="fg-note">${esc(view.note)}</p>
     ${graphNotes(view)}
     <div class="refs"><a href="#families/fragments">Clifford+T fragments →</a><a href="#map">Completeness by width →</a></div>
   </article>`;
-  bindGraphHeader('all',list?'list':'full');
-  if(!list)return bindDiagram(view,Object.hasOwn(view.positions,focus)?focus:null);
+  bindGraphHeader('all','full');
+  return bindDiagram(view,Object.hasOwn(view.positions,focus)?focus:null);
 }
 function bindMapTools(port,board,resetTrace){
   const form=$('.fm-panel'),hint=$('#fg-hint'),intro=hint.innerHTML;
@@ -254,10 +254,17 @@ function bindMapTools(port,board,resetTrace){
     if(target+span/2>window.innerHeight-40||target-span/2<head+40)window.scrollBy(0,target-(window.innerHeight+head)/2);
   }
   for(const button of topics)button.onclick=()=>highlight(active===button.dataset.topic?'':button.dataset.topic);
+  const rows=$('.fg-connections').querySelectorAll('[data-relation]');
+  function syncConnections(){
+    const visible=new Set(types.filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.rel));
+    for(const g of edges)g.classList.toggle('fm-off',!visible.has(view.edges[g.dataset.edge].type));
+    for(const row of rows)row.hidden=!visible.has(row.dataset.relation);
+    $('.fg-connections > p').hidden=visible.size>0;
+  }
   for(const button of types)button.onclick=()=>{
     const visible=button.getAttribute('aria-pressed')!=='true';
     button.setAttribute('aria-pressed',visible);
-    for(const g of edges)if(g.classList.contains('fg-'+button.dataset.rel))g.classList.toggle('fm-off',!visible);
+    syncConnections();
     resetTrace();
   };
   function scale(width){
@@ -275,7 +282,7 @@ function bindMapTools(port,board,resetTrace){
   $('#fm-reset').onclick=()=>{
     scale(0);port.scrollLeft=0;
     for(const b of types)b.setAttribute('aria-pressed',true);
-    for(const g of edges)g.classList.remove('fm-off');
+    syncConnections();
     highlight('');form.scrollIntoView({block:'start'});
   };
   form.onkeydown=e=>{if(e.key==='Escape')highlight('')};

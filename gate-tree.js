@@ -251,7 +251,7 @@ ${key||`<label id="gt-toggle"${widths?' hidden':''}><input id="gt-show" type="ch
 </div>
 <div id="gt-wide">${diagram(false,widths)}</div><div id="gt-small">${diagram(true,widths)}</div>
 </figure>
-<div class="gt-foot"><span id="gt-hint">Select a family for its results or a branch for the gate identities.</span><div><a href="#families/all">Full graph →</a><a href="#families?view=list">List →</a></div></div>
+<div class="gt-foot"><span id="gt-hint">Select a family for its results or a branch for the gate identities.</span><div><a href="#families/all">Full graph →</a></div></div>
 ${footer}
 <dialog id="gt-detail" aria-labelledby="gt-dt">
 <form method="dialog"><button id="gt-back" type="button" hidden>← Back</button><span id="gt-tag"></span><button aria-label="Close" class="close" value="close" autofocus>×</button></form>
