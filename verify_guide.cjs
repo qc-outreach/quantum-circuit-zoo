@@ -21,6 +21,7 @@ assert(menu.includes('<h2 id="zg-heading">More</h2>'));
 assert.doesNotMatch(menu,/<details\b|<summary\b|All tools/);
 assert.deepEqual([...menu.matchAll(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs)].map(([,href,label])=>[href,label]),[
   ['#families/all','Circuit family graph'],
+  ['#about/scope','Scope'],
   ['#contribute','Contribute a result or correction']
 ]);
 for(const asset of ['observatory.svg','observatory-dawn.webp','observatory-dawn-4k.avif','observatory-portrait.webp','observatory-portrait-hd.avif']){
@@ -138,6 +139,8 @@ assert(!$('#hero').hidden);
   assert.equal(zoo['aria-current'],'page');
   assert(!tab['aria-current']&&!papers['aria-current']);
   assert.match(visitorMap,/<h1[^>]*>What would you like to find out[?]<[/]h1>/);
+  assert(visitorMap.includes('Explore next')&&visitorMap.includes('Helps with'));
+  assert.doesNotMatch(visitorMap,/Unitary group|zm-group|zm-example|Further reading/);
   assert.deepEqual([...visitorMap.matchAll(/<a [^>]*href="([^"]+)"/g)].map(m=>m[1]).sort(),
     ${JSON.stringify(sectionLinks.slice(0,7).sort())});
   for(const [hash,active] of [
@@ -309,6 +312,9 @@ assert(el.innerHTML.includes('href="#families/all"'));
   assert.equal(size(navigate('#synthesis?target=block&q=2603.16492&size=1')),0);
   assert.equal(size(navigate('#synthesis?target=block&check=none')),24);
   const glossary=navigate('#synthesis');
+  const groupExample=glossary.split('<details class="sy-group-example">')[1].split('</details>')[0];
+  assert(groupExample.includes('Unitary group')&&groupExample.includes('empty product'));
+  assert(groupExample.includes('bit flip')&&groupExample.includes('<mo>{</mo><mi>I</mi><mo>,</mo><mi>X</mi><mo>}</mo>'));
   assert(!glossary.includes('general block encoding constructions'));
   assert.equal(glossary.split('class="sy-lead"').length-1,185);
   assert(!glossary.includes('Also indexed under')&&!glossary.includes('class="sy-scope"'));
