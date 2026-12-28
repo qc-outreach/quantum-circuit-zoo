@@ -12,7 +12,7 @@ const synthesisGuide=(()=>{
   // These are the only constructs used in the formula strings below and in
   // the results: identifiers, numbers, operators, indices, powers and roots.
   function row(raw){
-    const tokens=normalize(raw).match(/“[^”]*”|[xpn]\u0302|frac(?=\{)|polylog|poly|arcsin|arccos|arctan|diag|Cliff|CNOT|SWAP|SUM|CCX|CCZ|CX|CZ|LO|SO|SU|GL|SL|Sp|Sq|Tr|log|det|exp|nnz|max|min|sin|cosh?|tanh?|haf|per|\d+(?:\.\d+)?|[^\s]/gu)||[];
+    const tokens=normalize(raw).match(/“[^”]*”|[xpn]\u0302|frac(?=\{)|polylog|poly|arcsin|arccos|arctan|diag|Cliff|CNOT|SWAP|SUM|CCX|CCZ|CX|CZ|CH|CS|NK|LO|SO|SU|GL|SL|Sp|Sq|Tr|log|det|exp|nnz|max|min|sin|cosh?|tanh?|haf|per|\d+(?:\.\d+)?|[^\s]/gu)||[];
     let i=0;
     // A ket is one atom, including when the whole state is raised to a power.
     // Its fences must not stretch to match adjacent indices or fractions.

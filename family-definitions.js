@@ -14,7 +14,7 @@ const familyDefinitions=(()=>{
     ct:fragment('ct','Here $T=diag(1,e^{iπ/4})$ and $S=T^2$. Conjugating the target by $H$ exchanges $CZ$ and $CX$.'),
     cnot:fragment('cnot','The graph uses $T=R_3$. The dyadic extension uses $R_k=diag(1,ζ)$ and the scalar $ζ=e^{2πi/2^k}$ for integers $k≥2$.'),
     cxr:gate('CX, R_k','For integers $k≥2$, let $R_k=diag(1,e^{2πi/2^k})$. At $k=3$ this gives $T$. The gate set has no independent bit flip $X$.'),
-    cs:gate('ω, '+FRAGMENTS.cs.gates,'The scalar $ω=ω_8=e^{iπ/4}$ is available separately. The gate $CS=diag(1,1,1,i)$ applies $S$ when the control is $1$.'),
+    cs:gate('ω, '+FRAGMENTS.cs.gates,'The scalar $ω=ω_8=e^{iπ/4}$ is available separately. The gate $CS$ applies $S$ when the control is $1$.'),
     bscs:fragment('bscs','The phase $ω=ω_8=e^{iπ/4}$ belongs to the gate $ωH$. The scalar $i$ is available separately, but $ω$ is not.'),
     realch:fragment('realch','Add $CH$ to Real Clifford. It applies the Hadamard to its target only when the control is $1$.'),
     tofhad:fragment('tofhad','Conjugating the target by $H$ changes $Z,CZ,CCZ$ into $X,CX,CCX$. The last is Toffoli.'),

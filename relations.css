@@ -85,7 +85,8 @@
 .fr-survey tbody th{background:none;font-weight:500;font-variant-numeric:tabular-nums}
 .fr-proof-link{display:inline-block;margin-left:.45em;font-size:.85rem;color:var(--muted)}
 .fr-page .fr-matrix-link{display:inline-block;margin-top:9px;font-weight:550}
-.fr-page .fr-table tbody th>a,.fr-page .fr-single :is(h2,h3)>a{display:inline-block;max-width:100%;vertical-align:baseline}
+.fr-page .fr-table tbody th>a{display:block;width:fit-content;max-width:100%}
+.fr-page .fr-single :is(h2,h3)>a{display:inline-block;max-width:100%;vertical-align:baseline}
 .fr-page :is(.fr-matrix-link,.fr-table tbody th>a,.fr-single h2>a,.fr-single h3>a){text-decoration:underline;text-underline-offset:.2em;text-decoration-color:var(--edge)}
 .fr-page :is(.fr-matrix-link,.fr-table tbody th>a,.fr-single h2>a,.fr-single h3>a):is(:hover,:focus-visible){text-decoration-color:currentColor}
 @media(max-width:600px){

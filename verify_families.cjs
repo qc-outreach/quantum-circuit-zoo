@@ -67,6 +67,12 @@ for(const id of circuitFamilies.keys()){
     assert(matrix.includes('<mo>=</mo>')&&matrix.includes('<mtable'),id);
   }
 }
+// Controlled gates are single identifiers, unlike a product such as HS.
+for(const [id,symbol] of [['realch','CH'],['cs','CS'],['integral','NK']]){
+  const gate='<mi>'+symbol+'</mi>';
+  assert(familyDefinitions.render(id).includes(gate)&&zooMath.html(symbol).includes(gate),id);
+}
+assert(synthesisGuide.row('HS').includes('<mi>H</mi><mi>S</mi>'));
 // Do not turn a dash in Figure 6 into an open problem or a proof badge.
 for(const [id,widths] of Object.entries({
   gaussian:[['1–3','Not treated'],['≥ 4','Open']],

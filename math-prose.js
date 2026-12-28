@@ -32,7 +32,7 @@ const zooMath=(()=>{
   // Match bounded mathematical runs, not arbitrary parenthesised English.
   // Never infer that a particular gate name has the same definition in two theories.
   const sym=String.raw`[a-zA-Zα-ωΑ-Ωℓℤℝℚℂℕ𝔽𝔻]`;
-  const names=String.raw`(?:arcsin|arccos|arctan|diag|polylog|poly|log|det|exp|cosh?|sin|tanh?|haf|per|nnz|min|max|GL|SL|SO|SU|Sp|Sq|Tr|CX|CZ|CCX|CCZ|SUM|Cliff)`;
+  const names=String.raw`(?:arcsin|arccos|arctan|diag|polylog|poly|log|det|exp|cosh?|sin|tanh?|haf|per|nnz|min|max|GL|SL|SO|SU|Sp|Sq|Tr|CX|CZ|CCX|CCZ|CH|CS|NK|SUM|Cliff)`;
   const sub=String.raw`(?:[∗′†${powers}${indices}]|[_^](?:\{[^{}\n]{1,28}\}|\((?:[^()]|\([^()]*\)){1,32}\)|\d+|${sym}))`;
   const number=String.raw`\d+(?:\.\d+)?`;
   let parens=String.raw`\([^()\n]{1,90}\)`;
@@ -54,7 +54,7 @@ const zooMath=(()=>{
     String.raw`(?:${atom}|\(√\d+\))${sub}+`,
     String.raw`(?:${number}/)?√(?:${number}|${sym})`,
     String.raw`(?:${number})?[α-ωΑ-Ωℓℤℝℚℂℕ𝔽𝔻]`,
-    /CX|CZ|CCX|CCZ|SUM|∑|∏/.source,sym,number
+    /CX|CZ|CCX|CCZ|CH|CS|NK|SUM|∑|∏/.source,sym,number
   ];
   const token=new RegExp(String.raw`(?<![\p{L}\p{N}_])(?:${terms.join('|')})(?![\p{L}\p{N}_])`,'gu');
   const link=/^\s*(?:[=<>≤≥≠≈∈∉↦⊂⊆⊗⊕×±∝+−/⋊]|→)\s*[−-]?$/u;
@@ -113,7 +113,7 @@ const zooMath=(()=>{
   // The Zoo inserts proofs, drawers and filtered results after navigation.
   // Decorate just the new text nodes, after claim links and badges are positioned.
   const skip='math,svg,style,script,code,pre,textarea,select,option,kbd,samp,sup,sub,[contenteditable],.mn-term,.ml-op,.ml-bracket,.authors,.result-source,.fr-source,.fr-cite,.zg-result-row,.sy-formula,[data-paper-math]';
-  const possible=/(?:\[\[|[α-ωΑ-Ωℓℤℝℚℂℕ𝔽𝔻⟨⟩√⁰¹²³⁴-⁹₀-₉⁻⁺ⁿᵏᵐᵢⁱ†⊕⊗×∑∏⋊∉∈≤≥↦≈≠^_=]|\d+[a-z]\b|\b[A-Za-z]\b|\b(?:GL|SU|SO|exp|diag|log|det|CX|CZ|CCX|CCZ|SUM)\b)/u;
+  const possible=/(?:\[\[|[α-ωΑ-Ωℓℤℝℚℂℕ𝔽𝔻⟨⟩√⁰¹²³⁴-⁹₀-₉⁻⁺ⁿᵏᵐᵢⁱ†⊕⊗×∑∏⋊∉∈≤≥↦≈≠^_=]|\d+[a-z]\b|\b[A-Za-z]\b|\b(?:GL|SU|SO|exp|diag|log|det|CX|CZ|CCX|CCZ|CH|CS|NK|SUM)\b)/u;
   function typeset(node){
     if(node.nodeType!==3||!possible.test(node.data)||!node.parentElement||node.parentElement.closest(skip))return;
     replace(node,html(node.data));
