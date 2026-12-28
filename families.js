@@ -3,7 +3,7 @@
 // The same family URL is shared by all presentations and diagrams.
 const graphLink=(id,mode='')=>'#families/'+id+(mode?'?view='+mode:'');
 const graphName=id=>familyNodes.get(id).label||familyNodes.get(id).name;
-const graphRelation={inclusion:'Inclusion',translation:'Translation',quotient:'Quotient',comparison:'Comparison'};
+const graphRelation={inclusion:'Inclusion',translation:'Translation',quotient:'Quotient',comparison:'Shared structure'};
 const graphSymbol={inclusion:'→',translation:'↦',quotient:'↠',comparison:'–'};
 const graphLabel=(edge,names=graphName)=>names(edge.a)+' '+graphSymbol[edge.type]+' '+names(edge.b)+(edge.scope?' ('+edge.scope+')':'');
 function graphOpticalNote(){
@@ -64,7 +64,7 @@ function graphPath(pts){
   return 'M'+pts[0]+pts.slice(1,-1).map((p,i)=>'L'+near(p,pts[i])+'Q'+p+' '+near(p,pts[i+2])).join('')+'L'+pts.at(-1);
 }
 // Stretch the compact connectors and the HTML boxes by the same amount.
-const compactGraphScale=2.1;
+const compactGraphScale=2.55;
 function graphConnectors(view,compact=false){
   const scale=compact?compactGraphScale:1, suffix=compact?'-small':'',m=compact?18:10;
 
@@ -93,24 +93,69 @@ const fragmentTypes={matrix:'Matrix group',finite:'Finite group',shared:'Shared 
 function fragmentRecord(id){
   return FRAGMENTS[id==='real'?'makreal':id==='qubit'?'makqubit':id];
 }
-function graphFoot(id,mode){
+// The diagram is about families. Presentations, conventions and references
+// stay on the linked results page. For the EquaCert fragment use its own
+// signature and width data everywhere, including the overview.
+const graphModels={
+  cxr:['CX, Rₖ (k ≥ 2)','All widths'],
+  comfort:['CX, H, √2, prep, test','All input/output sizes'],
+  iwama:['CX, SWAP, controls','Linear maps & oracles'],
+  mixedtoffoli:['X with 0/1 controls','All widths'],
+  cnotcat:['CX, prep, test','All bit registers'],
+  tofcat:['CCX, prep, test','All bit registers'],
+  affine0:['X, CX, M(a)','All widths · prime p'],
+  affine:['Affine + phases','All widths by degree'],
+  polycontrol:['Hᵣ, exp(iθ), Cₖ','All widths · d ≥ 2'],
+  exactqc:['H, CX, P(θ), exp(iθ)','All widths'],
+  projectiveqc:['H, CX, P(θ)','All widths up to phase'],
+  isometries:['QC + prepare |0⟩','All isometries'],
+  ancillak:['Prepare & return |0⟩','All isometries'],
+  channelk:['Prepare |0⟩, discard','All qubit channels'],
+  allzx:['Z and X spiders, H','All fixed angles'],
+  cqc:['H, exp(iθ), C(U)','All widths'],
+  aqcclean:['Control, clean wires','All isometries'],
+  rigcontrol:['C₀, C₁, involution','Structural laws only'],
+  hqc:['Real powers, ⊙','All widths'],
+  rigv:['V² = X, control','Known rules incomplete'],
+  rigmodal:['X, J, control over 𝔽₂','All widths'],
+  pureqml:['Pure QML, if°','Same type and context'],
+  pbscontrol:['PBS, matrix labels','All routes'],
+  colouredpbs:['PBS, monoid labels','All routes'],
+  cvpassiveminimal:['Beam splitters, phases','All mode counts'],
+  cvvacuum:['Polarisation, vacuum','All contractions'],
+  cvfinitephoton:['Finite sources, effects','Open and closed'],
+  cvgaussian:['GSA⁺, Gaussian ZX','Up to nonzero scalars'],
+  cvlagrangian:['Symplectic spiders','Lagrangian relations'],
+  cvdiscard:['Spiders, discard','Coisotropic relations'],
+  cvqpath:['Paths, number states','All Path · closed QPath'],
+  cvzwlifting:['Fock states, effects','Partial results']
+};
+function graphCard(id){
   const f=fragmentRecord(id);
-  if(mode==='groups')return f.group||fragmentTypes[f.kind];
-  return f.status;
+  if(f)return {gates:f.gates,status:f.status};
+  if(id==='prime'||id==='qutrit'||id==='rev'){
+    const s=SETS.find(s=>s.id===id);
+    return {gates:s.gates,status:s.complete===Infinity?'All widths':'1–'+s.complete+' bits'};
+  }
+  const [gates,status]=graphModels[id];
+  return {gates,status};
 }
 function graphBox(id,view,mode){
-  const chapter=Object.keys(allFamilyViews).find(k=>allFamilyViews[k]===view);
-  const original=chapter==='fragments',f=original?fragmentRecord(id):familyNodes.get(id);
-  const [x,y]=view.positions[id],sub=original?graphFoot(id,mode):familyCount(id);
-  const target=original?f.name:familyName(id);
-  const kind=original?f.kind:({angles:'angles',control:'control',cv:'cv',bits:'paper'})[mapOfFamilies.topic(id)]||'fixed';
-  const subtitle=original?f.gates:familySubtitle(id);
-  return `<a class="fg-node fg-${kind}" data-key="${id}" href="${familyResultsURL(id,chapter,mode)}"
-    style="left:${x/1120*100}%;top:${y/view.height*100}%"
-    title="${esc(target+' · '+sub)}" aria-label="${esc(target+' · '+subtitle+' · '+sub)}">
-    <span class="fg-name">${esc(target).replaceAll('+','<wbr>+').replaceAll('–','–<wbr>')}</span>
-    <span class="fg-gates">${esc(subtitle)}</span>
-    <span class="fg-foot">${esc(sub)}</span></a>`;
+  const full=view===mapOfFamilies,chapter=Object.keys(allFamilyViews).find(k=>allFamilyViews[k]===view);
+  const [x,y]=view.positions[id],name=familyName(id),card=graphCard(id);
+  const f=chapter==='fragments'?fragmentRecord(id):null;
+  const foot=f&&mode==='groups'?(f.group||fragmentTypes[f.kind]):card.status;
+  const topic=mapOfFamilies.topic(id);
+  const kind=f?f.kind:({angles:'angles',control:'control',cv:'cv',bits:'paper'})[topic]||'fixed';
+  const label=esc([name,card.gates,foot].join(' · '));
+  const tag=full?'fm-node':'fg-'+kind;
+  const formula=fragmentRecord(id)||['prime','qutrit','rev','cxr','affine0','polycontrol','exactqc','projectiveqc','cqc'].includes(id);
+  return `<a class="fg-node ${tag}" data-key="${id}" data-topic="${topic}" href="${familyResultsURL(id,chapter,mode)}"
+    style="left:${x/(view.width||1120)*100}%;top:${y/view.height*100}%"
+    title="${label}" aria-label="${label}">
+    <span class="fg-name">${esc(name).replaceAll('+','<wbr>+').replaceAll('–','–<wbr>')}</span>
+    <span class="fg-gates${formula?' fg-formula':''}">${esc(card.gates)}</span>
+    <span class="fg-foot">${esc(foot)}</span></a>`;
 }
 function graphLegend(view){
   if(view===allFamilyViews.fragments)return '<div class="fg-key"><span class="fg-matrix">Matrix group</span><span class="fg-shared">Shared group</span><span class="fg-finite">Finite group</span></div>';
@@ -146,16 +191,17 @@ function familySearchMatches(q,viewId){
   const words=norm(q.trim()).split(/\s+/);
   const results=[];
   for(const [key,g] of circuitFamilies){
+    const card=graphCard(key);
     const hits=(g.items.length?g.items:g.notes).some(k=>{
       const f=familyNodes.get(k),t=theoryById(k);
       const row=g.items.includes(k)?familyEntry(g,k):null;
       const p=PAPERS[row?.paper||t?.paper||k];
-      const tokens=norm([key,k,g.name,key==='tofhad'?'Toffoli-Hadamard':'',familyEdition(k)?.name,f?.name,f?.label,f?.status,f?.gates,f?.group,p?.title,p?.authors,row?.label,t?.model,t?.semantics].join(' '));
+      const tokens=norm([key,k,g.name,card.gates,card.status,key==='tofhad'?'Toffoli-Hadamard':'',familyEdition(k)?.name,f?.name,f?.label,f?.status,f?.gates,f?.group,p?.title,p?.authors,row?.label,t?.model,t?.semantics].join(' '));
       return words.every(w=>tokens.includes(w));
     });
     if(!hits)continue;
     const section=viewId==='tree'||graphViewFor(key).includes(viewId)?viewId:'all';
-    results.push({key,section,g,rank:norm(g.name).startsWith(words[0])?0:section===viewId?1:2});
+    results.push({key,section,g,card,rank:norm(g.name).startsWith(words[0])?0:section===viewId?1:2});
   }
   results.sort((a,b)=>a.rank-b.rank||a.g.name.localeCompare(b.g.name));
   return results;
@@ -163,7 +209,7 @@ function familySearchMatches(q,viewId){
 function graphSearchResults(q,viewId,mode=''){
   const results=familySearchMatches(q,viewId);
   const full=mode==='full';
-  return results.map(({key,section,g})=>`<div><a href="${familyResultsURL(key,section,mode)}">${esc(g.name)} <span>${familyCount(key)} · ${esc(familySubtitle(key))}</span></a><a href="#families/${section}/${key}${full?'?view=full':''}" aria-label="Locate ${esc(g.name)} in the ${section==='tree'?'tree':'graph'}">Locate ↗</a></div>`).join('')||'<p>No matching family. Try “Clifford”, “control” or “Gaussian”.</p>';
+  return results.map(({key,section,g,card})=>`<div><a href="${familyResultsURL(key,section,mode)}">${esc(g.name)} <span>${esc(card.gates)} · ${esc(card.status)}</span></a><a href="#families/${section}/${key}${full?'?view=full':''}" aria-label="Locate ${esc(g.name)} in the ${section==='tree'?'tree':'graph'}">Locate ↗</a></div>`).join('')||'<p>No matching family. Try “Clifford”, “control” or “Gaussian”.</p>';
 }
 function bindGraphSearch(viewId,mode=''){
   const input=$('#fg-find'),menu=$('#fg-results'),area=$('.fg-find');
@@ -206,8 +252,8 @@ function bindDiagram(view,focus){
       hint.innerHTML='<strong>'+esc(graphLabel(e,view.labels))+'</strong> '+esc(e.why);
     }else if(node){
 
-      const n=on.size-1;
-      hint.innerHTML='<strong>'+esc(familyName(node))+'</strong> '+familyCount(node)+' · '+n+(n===1?' direct connection':' direct connections')+' · View results →';
+      const n=on.size-1,card=graphCard(node);
+      hint.innerHTML='<strong>'+esc(familyName(node))+'</strong> '+esc(card.gates+' · '+card.status)+' · '+n+(n===1?' direct connection':' direct connections')+' · View results →';
     }else hint.innerHTML=hint.dataset.instruction||normal;
   }
   function inspect(e){
@@ -253,25 +299,29 @@ function bindDiagram(view,focus){
   }
   return false;
 }
+const familyModels=['all','classical','qubits','qudits','cv'];
+const familyTopics=['fragments','angles','control'];
 function graphHeader(id){
   const tree=typeof familyForest!=='undefined'
     ? '<a href="#families/forest">Family forest</a>'
     : '<a href="#families/tree">Family tree</a>';
-  // Keep the cross-family overview available via its existing URL.
-  const tabs=Object.entries(allFamilyViews).filter(([key])=>key!=='across').map(([key,view])=>
-    `<a href="${graphLink(key)}"${id===key?' aria-current="page"':''}>${esc(view.title)}</a>`
+  // Combined qubit/bit and cross-family diagrams remain available to old links.
+  const tabs=keys=>keys.map(key=>
+    `<a href="${graphLink(key)}"${id===key?' aria-current="page"':''}>${esc(allFamilyViews[key].title)}</a>`
   ).join('');
   return `<div class="fg-top"><h1>Circuit families</h1>
+    <div class="fg-view" role="navigation" aria-label="Family views">${tree}<a href="#families/all" aria-current="true">Family graph</a></div>
     <div class="fg-find"><div class="search">${icon('search')}<input type="search" id="fg-find" placeholder="Find a family or gate…" aria-label="Search all circuit families" aria-controls="fg-results" aria-expanded="false" autocomplete="off"></div><div id="fg-results" hidden></div></div></div>
-    <div class="fg-tabs" role="navigation" aria-label="Family diagrams">${tree}${tabs}</div>`;
+    <div class="fg-tabs" role="navigation" aria-label="Family diagrams">
+      <div class="fg-areas" role="group" aria-label="Circuit models">${tabs(familyModels)}</div>
+      <div class="fg-topics" role="group" aria-label="Explore by topic"><span>Topics</span>${tabs(familyTopics)}</div>
+    </div>`;
 }
 function bindGraphHeader(id,mode=''){
   bindGraphSearch(id,mode);
-  // Reveal the current diagram on a narrow screen without moving the graph.
-  const strip=$('.fg-tabs');
-  if(strip.scrollWidth>strip.clientWidth){
+  for(const strip of $('.fg-tabs').querySelectorAll('.fg-areas,.fg-topics')){
     const active=strip.querySelector('[aria-current="page"]');
-    if(active)strip.scrollLeft=active.offsetLeft-(strip.clientWidth-active.offsetWidth)/2;
+    if(active&&strip.scrollWidth>strip.clientWidth)strip.scrollLeft=active.offsetLeft-(strip.clientWidth-active.offsetWidth)/2;
   }
 }
 function familyPage(topic,focus){
@@ -298,7 +348,7 @@ function familyPage(topic,focus){
       <div class="fg-toolbar"><div class="fg-legend">${key}${main?'<span>k = phase level</span>':''}</div>
       <div class="fg-tools">${options}<button id="fg-zoom" type="button" aria-pressed="false">Enlarge</button></div></div>
       ${graphDrawing(view,mode)}
-      <div class="fg-caption"><div id="fg-hint">Select a family to see its results. <span class="fg-mouse-hint">Hover to trace connections.</span></div>${sources}</div>
+      <div class="fg-caption"><div id="fg-hint">${mode==='groups'?'Select a family for its presentations.':'Each card shows representative operations and the scope of completeness.'} <span class="fg-mouse-hint">Hover to trace connections.</span></div>${sources}</div>
     </div>
     ${graphConnections(view,id,mode)}
     <p class="fg-note">${esc(view.note)}</p>

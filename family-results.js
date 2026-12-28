@@ -29,7 +29,7 @@ groupFamily('gaussian','Gaussian qubits','qubit','gaussian','rigdiscrete','Gauss
 groupFamily('superg','Super-Gaussian','qubit');
 groupFamily('comfort','Real stabilizer maps','qubit');
 
-groupFamily('rev','X, CX, CCX','bits','rev','','Each gate has at most two controls.');
+groupFamily('rev','Reversible circuits','bits','rev','','Each gate has at most two controls.');
 groupFamily('mixedtoffoli','Controlled bit flips','bits','mixedtoffoli fengrefined rigperm','',
   'A positive control tests for 1 and a negative control tests for 0.');
 groupFamily('iwama','Boolean circuits','bits','lafont iwama','','The classical tree starts with the linear row. Boolean oracles may use nonlinear controls.');

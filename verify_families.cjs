@@ -108,8 +108,9 @@ location.hash='';
 console.log(shown.length,'tree families,',relations.length,'visible gate extensions and',leaves.length,'family result and return links passed');
 // A single drawing and collapsed text equivalent, even for old list bookmarks.
 assert(!crown.includes('view=list'));
-const diagrams=['all','fragments','finite','qudits','angles','control','cv'];
-assert.deepEqual([...diagrams,'across'].sort(),Object.keys(allFamilyViews).sort());
+const models=['all','classical','qubits','qudits','cv'],topics=['fragments','angles','control'];
+const diagrams=[...models,...topics];
+assert.deepEqual([...diagrams,'finite','across'].sort(),Object.keys(allFamilyViews).sort());
 function checkDiagramLinks(id){
   const markup=el.innerHTML;
   assert(!markup.includes('More diagrams')&&!markup.includes('fc-chapters'),location.hash);
@@ -122,10 +123,16 @@ function checkDiagramLinks(id){
   assert.equal(markup.split('<li data-relation=').length-1,allFamilyViews[id].edges.length,location.hash);
   assert(markup.includes(id==='all'?'id="fm-in"':'id="fg-zoom"'),location.hash);
   assert.equal(markup.includes('class="fg-options"'),id==='fragments');
-  const row=markup.split('aria-label="Family diagrams">')[1].split('</div>')[0];
+  const views=markup.split('aria-label="Family views">')[1].split('</div>')[0];
+  assert(views.includes('href="#families/forest"')&&views.includes('href="#families/all" aria-current="true"'));
+  const row=markup.split('aria-label="Family diagrams">')[1].split('</div>').slice(0,2).join('</div>');
+  for(const [name,keys] of [['Circuit models',models],['Explore by topic',topics]]){
+    const group=row.split('aria-label="'+name+'">')[1].split('</div>')[0];
+    assert.deepEqual([...group.matchAll(/href="#families[/]([a-z]+)"/g)].map(m=>m[1]),keys);
+  }
   const links=[...row.matchAll(new RegExp('<a href="#families/([a-z]+)"([^>]*)>','g'))];
-  assert.deepEqual(links.map(m=>m[1]),['forest',...diagrams],location.hash);
-  assert.deepEqual(links.filter(m=>m[2].includes('aria-current="page"')).map(m=>m[1]),id==='across'?[]:[id],location.hash);
+  assert.deepEqual(links.map(m=>m[1]),diagrams,location.hash);
+  assert.deepEqual(links.filter(m=>m[2].includes('aria-current="page"')).map(m=>m[1]),diagrams.includes(id)?[id]:[],location.hash);
 }
 for(const id of Object.keys(allFamilyViews)){
   for(const mode of id==='fragments'?['','list','groups']:['','list']){
@@ -140,7 +147,13 @@ for(const id of Object.keys(allFamilyViews)){
       const layout=mode==='groups'?'groups':'';
       assert(el.innerHTML.includes(graphConnections(allFamilyViews[id],id,layout)));
     }
-    if(id==='all'&&!mode)assert(el.innerHTML.includes('>Highlight a topic</summary>'));
+    if(id==='all'&&!mode){
+      assert(el.innerHTML.includes('>Highlight a topic</summary>'));
+      const options=[...el.innerHTML.matchAll(/<button data-topic="([a-z]+)"/g)].map(m=>m[1]);
+      assert.deepEqual(options,diagrams.slice(1));
+      const coverage=new Set(options.flatMap(k=>Object.keys(allFamilyViews[k].positions)));
+      assert.deepEqual([...coverage].sort(),[...circuitFamilies.keys()].sort());
+    }
   }
 }
 // Opening Graph, including through an old pair bookmark, skips the single-edge view.
@@ -179,7 +192,7 @@ location.hash='';
 console.log('Full graph entry, legacy bookmarks, text connections, topic diagrams and return links passed');
 const visited=new Set(),routes=new Set(),shared=new Map();
 const pairKey=(a,b)=>[a,b].sort().join(' ');
-const scopes={'cnot-ct':'k = 3','exactqc-polycontrol':'d = 2'};
+const scopes={'cxr-cnot':'k = 3','cnot-ct':'k = 3','exactqc-polycontrol':'d = 2','cqc-polycontrol':'d = 2','prime-qutrit':'p = 3'};
 let total=0;
 for(const [chapter,view] of Object.entries(allFamilyViews)){
   const keys=Object.keys(view.positions),[rx,ry]=view.box||[108,40];
@@ -221,6 +234,13 @@ for(const [chapter,view] of Object.entries(allFamilyViews)){
   const drawing=chapter==='all'?mapDrawing(view,layout):graphDrawing(view,'');
   const text=graphConnections(view,chapter,layout);
   assert(!/NaN|undefined|<script/.test(drawing+text));
+  for(const id of keys){
+    const label=esc([familyName(id),graphCard(id).gates,graphCard(id).status].join(' · '));
+    const box=drawing.split('data-key="'+id+'"')[1].split('</a>')[0];
+    assert(box.includes('aria-label="'+label+'"'),chapter+' '+id);
+    assert(box.includes(esc(graphCard(id).gates))&&box.includes(esc(graphCard(id).status)));
+    assert(!box.includes(familyCount(id))||graphCard(id).status==='Partial results');
+  }
   const rows=text.split('<li data-relation="').slice(1).map(s=>s.split('</li>')[0]);
   assert.equal(rows.length,view.edges.length,chapter);
   for(const [i,e] of view.edges.entries()){
@@ -271,10 +291,10 @@ for(const [chapter,view] of Object.entries(allFamilyViews)){
 const every=mapOfFamilies,allKeys=Object.keys(every.positions);
 assert.deepEqual(allKeys.sort(),[...circuitFamilies.keys()].sort());
 assert.equal(allKeys.length,48);
-assert.equal(every.edges.length,62);
-assert.equal(shared.size,68);
-assert.equal(total,147);
-for(const [type,count] of Object.entries({inclusion:31,translation:9,quotient:1,comparison:21}))
+assert.equal(every.edges.length,61);
+assert.equal(shared.size,67);
+assert.equal(total,166);
+for(const [type,count] of Object.entries({inclusion:34,translation:13,quotient:1,comparison:13}))
   assert.equal(every.edges.filter(e=>e.type===type).length,count,type);
 for(const [id,name] of Object.entries({ct:'Clifford+T',bscs:'Clifford+CS (ωH)',cs:'Clifford+CS+ω',
   cxr:'CNOT+Rₖ',tofhad:'Toffoli+H',cnotcat:'CNOT+ancillas',tofcat:'Toffoli+ancillas'}))
@@ -283,6 +303,16 @@ for(const [id,name] of Object.entries({ct:'Clifford+T',bscs:'Clifford+CS (ωH)',
 // Cross-check the 45 visible Forest branches. The overview keeps five edges
 // implicit and folds three phase or photon transitions into single nodes.
 const graphPairs=new Map(every.edges.map(e=>[pairKey(e.a,e.b),e]));
+assert(!shared.has(pairKey('cvgaussian','allzx'))&&!shared.has(pairKey('cvzwlifting','cvgaussian')));
+for(const view of Object.values(allFamilyViews))for(const e of view.edges)if(e.type==='comparison')
+  assert(!/^Compare /i.test(e.why),e.a+' / '+e.b);
+for(const [id,gates,status] of [
+  ['ct','H, T, CZ','1–2 qubits'],['prime','−ω, H, S, CZ','All widths'],
+  ['qutrit','ω₁₂, H, S, SUM','All widths'],['rev','X, CX, CCX','1–4 bits']
+])assert.deepEqual(graphCard(id),{gates,status});
+assert(graphCard('cvqpath').status.includes('closed QPath'));
+assert(graphCard('rigv').status.includes('incomplete'));
+assert(graphSearchResults('Selinger','all','full').includes('H, S, CZ · All widths'));
 // These encode the complete register in a single photon, not one photon per wire.
 for(const [id,modes] of [['exactqc','2ⁿ'],['polycontrol','dⁿ']]){
   const optical=graphPairs.get(pairKey(id,'cvpassiveminimal'));
