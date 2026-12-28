@@ -67,6 +67,8 @@ const zooMath=(()=>{
     const finish=()=>{if(display)emit(start,end,math(row(notation(text.slice(start,end)))))};
     for(const match of text.matchAll(token)){
       const term=match[0],at=match.index;
+      // Parenthesised enumeration labels, e.g. "(b) Identity", are prose.
+      if(/^[a-z]$/.test(term)&&/^\s*\($/.test(text.slice(0,at))&&/^\)\s+[A-Z]/.test(text.slice(at+1)))continue;
       if(term.includes('(')&&(term.match(words)||[]).some(w=>!keyword.test(w)))continue;
       const gap=text.slice(end,at);
       const inequality=/^[≤≥<>≈]/.test(term)&&/^\s*$/.test(gap);
@@ -115,6 +117,13 @@ const zooMath=(()=>{
     if(node.nodeType!==3||!possible.test(node.data)||!node.parentElement||node.parentElement.closest(skip))return;
     const markup=html(node.data);
     if(!markup.includes('<math '))return;
+    // Chromium can omit MathML from a link's computed name. Preserve the
+    // original label before converting e.g. "1 Order of X" or "2 Order of J".
+    const link=node.parentElement.closest('a[href]');
+    if(link&&(link.matches('.law-anchor')||!link.childElementCount)&&
+       !link.matches('[aria-label],[aria-labelledby]')){
+      link.setAttribute('aria-label',link.textContent.trim());
+    }
     const tpl=document.createElement('template');
     tpl.innerHTML=markup;
     node.replaceWith(tpl.content);
