@@ -93,14 +93,34 @@ for(const base of ['','preview/']){
       const row=group.split('</tr>').find(row=>row.includes('data-presenter="'+m.id+'"'));
       const author=PAPERS[m.paper].short+' ('+citationYear(PAPERS[m.paper])+')';
       const badge=proofStatus.byWidth(m,2,mode,true);
-      assert(row.includes('>'+esc(author)+'</button>'+badge+'</div>'),mode+' '+m.id);
-      assert(row.includes('class="width-gates"><span>'),m.id);
+      const source='source-'+id+'-'+m.paper;
+      const ids=expected[id]||[m.id];
+      const size=LANDSCAPE.filter(r=>ids.includes(r.id)&&r.paper===m.paper).length;
+      assert.equal(group.split('id="'+source+'"').length,2,source);
+      assert(group.includes('id="'+source+'" rowspan="'+size+'"'),source);
+      assert(row.includes('class="width-gates" headers="'+source+'"'),m.id);
+      assert(row.includes(badge+'</div></td>'),mode+' '+m.id);
+      if(size>1){
+        assert.equal(group.split('>'+esc(author)+'</a>').length,2,source);
+        assert(group.includes('href="#papers/'+m.paper+'"'));
+        assert(row.includes('class="width-variant"'),m.id);
+      }else assert(row.includes('>'+esc(author)+'</button>'),m.id);
       assert.equal(row.split('data-row="'+m.id+'"').length,6);
       if(m.id==='selinger'||m.id==='stabilizer'){
         assert(row.includes('CZ</span><small>Ordered wires'));
         assert.equal((row.match(/tile redundant/g)||[]).length,mode==='minimal'?4:0);
       }
       if(m.id==='bst'&&mode==='complete')assert.equal((row.match(/tile yes/g)||[]).length,1);
+    }
+    assert(matrix.includes('Build SWAP from gates.')&&matrix.includes('Cross wires directly.'));
+    for(const [id,variant,n] of [
+      ['orderedQ','Ordered wires',8],['makqubit','Structural swaps',7],
+      ['orderedR','Ordered wires',10],['makreal','Structural swaps',7],
+      ['minimal','QC'],['alternativeqc','QC′']
+    ]){
+      const row=matrix.split('</tr>').find(row=>row.includes('data-presenter="'+id+'"'));
+      assert(row.includes('<small>'+variant+'</small>'),id);
+      if(n)assert(row.includes('>'+n+' rules</small>'),id);
     }
     assert.match($('#mapInfo').innerHTML,/Clifford\+T/);
   }
@@ -114,6 +134,8 @@ for(const base of ['','preview/']){
     if(m.edition)assert.equal(target.paper,m.paper,m.id);
     assert.deepEqual(examples,target?[target.href]:m.id==='poly'?['#theory/polycontrol/5']:[],m.id);
     assert(info.includes('<h2>'+esc(m.name)+'</h2>')&&info.includes('<span>Gates</span>'),m.id);
+    if(['selinger','stabilizer','orderedQ','orderedR'].includes(m.id))assert(info.includes('build SWAP from the listed gates.'),m.id);
+    if(['qubit','real','makqubit','makreal'].includes(m.id))assert(info.includes('A crossing implements SWAP directly.'),m.id);
     if(m.id==='selinger')assert(info.includes('Proposition 7.1')&&info.includes('15 rules'));
     if(['tofhad','bscs'].includes(m.id))assert(info.includes('Bian, Li, van de Wetering et al. · Figure 6'),m.id);
   }

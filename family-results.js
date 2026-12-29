@@ -9,9 +9,9 @@ function groupFamily(id,name,topic,results=id,related='',intro='',compare=''){
   familyForRecord.set(id,id);
 }
 groupFamily('qubit','Qubit Clifford','qubit','selinger qubit makqubit orderedQ','rigdiscrete signaturewidth',
-  'Structural swaps are free. Ordered wires require a circuit for each swap.');
+  'Ordered wires require a circuit for each SWAP. Structural swaps let you cross wires directly. The crossing laws do not count towards the rule total.');
 groupFamily('real','Real Clifford','qubit','stabilizer real makreal orderedR','',
-  'Structural swaps are free. Ordered wires require a circuit for each swap.');
+  'Ordered wires require a circuit for each SWAP. Structural swaps let you cross wires directly. The crossing laws do not count towards the rule total.');
 groupFamily('ct','Clifford+T','qubit','bst ct','normal rigdiscrete signaturewidth',
   'Bian, Li, van de Wetering et al. list completeness for three or more qubits as open for this fixed gate set.');
 groupFamily('cnot','CNOT-dihedral','qubit','acr cnot dyadic','',

@@ -10,9 +10,25 @@ function widthGroups(rows){
   for(const [key,list] of families){
     const order=widthOrder[key];
     if(order)list.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
+    // Group after filtering. A paper may present more than one rule set
+    // in this family, or reappear under a different family.
+    const papers=new Map();
+    for(const m of list){
+      if(!papers.has(m.paper))papers.set(m.paper,[]);
+      papers.get(m.paper).push(m);
+    }
+    families.set(key,[...papers.values()]);
   }
   return families;
 }
+const widthWiring={
+  selinger:'Ordered wires',stabilizer:'Ordered wires',orderedQ:'Ordered wires',orderedR:'Ordered wires',
+  qubit:'Structural swaps',real:'Structural swaps',makqubit:'Structural swaps',makreal:'Structural swaps'
+};
+const wiringExplanation={
+  'Ordered wires':'CZ acts on neighbouring wires. To exchange two wires, build SWAP from the listed gates.',
+  'Structural swaps':'A crossing implements SWAP directly. The laws for permuting wires are built in and do not count towards the rule total.'
+};
 const widthGates={ch:'H, Z, CZ, CH',affine:'ω, X, CX, M(x), Z, S, T',feng:'G(P, N, t)',
   minimal:'S(t), H, P(t), CX',projective:'H, P(t), CX',ancilla:'QC, prepare, release',
   iso:'QC, prepare',discard:'H, P(t), CX, prepare, discard',control:'s(α), H, C',poly:'s(θ), Hᵣ,ᵣ₊₁, Cₖ',
@@ -21,9 +37,7 @@ function widthRecord(m){
   const entry=byPresentation.get(m.edition||m.id);
   const gates=m.set?.gates||widthGates[m.id]||widthGates[widthFamily[m.id]]||entry.gates.replace('adjacent CZ','CZ');
   const paper=PAPERS[m.paper],author=paper.short+' ('+citationYear(paper)+')';
-  const wiring=({
-    selinger:'Ordered wires',stabilizer:'Ordered wires',orderedQ:'Ordered wires',orderedR:'Ordered wires',
-    qubit:'Structural swaps',real:'Structural swaps',makqubit:'Structural swaps',makreal:'Structural swaps'})[m.id]||'';
+  const wiring=widthWiring[m.id]||'';
   const variant=wiring||({minimal:'QC',alternativeqc:'QC′',dyadic:'k = 3',affine:'By degree'})[m.id]||'';
   return {entry,gates,author,variant,wiring};
 }
@@ -87,6 +101,7 @@ function mapInfo(m,w,mode) {
     <div class="map-facts">${Object.keys(mapFields).map(k=>'<div><span>'+mapFields[k]+'</span><b>'+esc(m[k])+'</b></div>').join('')}
     <div><span>Gates</span><b>${esc(gates)}</b></div>
     ${variant?'<div><span>'+(wiring?'Wiring':'Variant')+'</span><b>'+esc(variant)+'</b></div>':''}</div>
+    ${wiring?'<p class="wiring-note">'+esc(wiringExplanation[wiring])+'</p>':''}
     ${!s&&m.detail?'<p>'+esc(m.detail)+'</p>':''}
     ${m.id==='poly'?'<p><a href="#theory/polycontrol/5">See all three qutrit controls →</a></p>':''}
     ${m.id==='feng'&&mode==='complete'?'<p><a href="#papers/fengrefined">Theorem 1 of Feng, Xiong and Li</a> proves that the original Rule 8 can replace Rule 5.</p>':''}
@@ -133,29 +148,49 @@ function mapPage(id,width) {
     fields.forEach(f=>{if(f.value)query.set(f.name,f.value)});
     saveHash('map/'+(active?selected:'ct')+'/'+w,query);
     const states=new Set();
-    function row(m,index,list){
-      const {gates,variant,author}=widthRecord(m);
-      const name=[m.name,author,variant].filter(Boolean).join(', ');
+    function familyRows([key,papers]){
+      const size=papers.reduce((sum,paper)=>sum+paper.length,0);
+      const html=papers.map((paper,p)=>{
+        const records=paper.map(widthRecord);
+        const commonGates=paper.length>1&&records.every(r=>r.gates===records[0].gates);
+        const showCounts=paper.length>1&&records.every(r=>r.entry?.full)&&
+          records.some(r=>r.entry.rows.length!==records[0].entry.rows.length);
+        return paper.map((m,i)=>row(m,records[i],{
+          familySpan:!p&&!i?size:0,sourceSpan:!i?paper.length:0,shared:paper.length>1,commonGates,showCounts
+        })).join('');
+      }).join('');
+      return '<tbody data-family="'+key+'">'+html+'</tbody>';
+    }
+    function row(m,{gates,variant,author,entry},{familySpan,sourceSpan,shared,commonGates,showCounts}){
+      const name=[m.name,author,variant,showCounts?entry.rows.length+' rules':''].filter(Boolean).join(', ');
+      const sourceId='source-'+(widthFamily[m.id]||m.id)+'-'+m.paper;
+      const select=(label,cls)=>`<button class="${cls}" data-presenter="${m.id}" aria-label="Show ${esc(name)}">${label}</button>`;
+      const citation=shared?`<a class="authors" href="#papers/${m.paper}">${esc(author)}</a>`:select(esc(author),'authors');
+      const count=showCounts?'<small class="width-count">'+entry.rows.length+' rules</small>':'';
+      const label='<span>'+esc(gates)+'</span>'+(variant?'<small>'+esc(variant)+'</small>':'')+count;
+      const presentation=shared?select(label,'width-variant'):'<div>'+label+'</div>';
       const cell=i=>{
         const state=mapStatus(m,i,mode);
         states.add(state);
         const text=name+', '+(i===5?'5+':i)+' '+(i===1?'wire':'wires')+', '+mapLabels[state];
         return `<td class="width-cell" style="--wire:${i}"><button class="tile ${state}" aria-label="${esc(text)}" title="${esc(text)}" data-row="${m.id}" data-width="${i}" aria-pressed="${m===active&&w===i}">${mapSigns[state]}</button></td>`;
       };
-      return `<tr class="${m===active?'active-row':''}">
-        ${index?'':'<th class="width-family" scope="rowgroup" rowspan="'+list.length+'"><span class="width-name">'+esc(m.name)+'</span></th>'}
-        <th class="width-author" scope="row"><div class="pv-row"><button class="authors" data-presenter="${m.id}" aria-label="Show ${esc(name)}">${esc(author)}</button>${proofStatus.byWidth(m,w,mode,true)}</div></th>
-        <td class="width-gates"><span>${esc(gates)}</span>${variant?'<small>'+esc(variant)+'</small>':''}</td>
+      const classes=[m===active?'active-row':'',shared?(sourceSpan?'shared-first':'shared-next'):'',commonGates?'same-gates':''];
+      return `<tr class="${classes.filter(Boolean).join(' ')}">
+        ${familySpan?'<th class="width-family" scope="rowgroup" rowspan="'+familySpan+'"><span class="width-name">'+esc(m.name)+'</span></th>':''}
+        ${sourceSpan?`<th class="width-author" id="${sourceId}" rowspan="${sourceSpan}" scope="row">${citation}${commonGates?'<span class="shared-gates">'+esc(gates)+'</span>':''}</th>`:''}
+        <td class="width-gates" headers="${sourceId}"><div class="pv-row">${presentation}${proofStatus.byWidth(m,w,mode,true)}</div></td>
         ${mapChoices.map(cell).join('')}</tr>`;
     }
     const tables=mapGroups.map(group=>{
       const families=widthGroups(rows.filter(m=>m.group===group));
       return !families.size?'':`<tbody><tr class="group-band"><th colspan="8">${group}</th></tr></tbody>`+
-        [...families].map(([key,list])=>'<tbody data-family="'+key+'">'+list.map(row).join('')+'</tbody>').join('');
+        [...families].map(familyRows).join('');
     }).join('');
     $('#widthKey').innerHTML=Object.entries(mapLabels).filter(([v])=>states.has(v))
       .map(([v,n])=>'<span><b class="'+v+'">'+mapSigns[v]+'</b>'+n+'</span>').join('');
     $('#matrix').innerHTML=!active?'<div class="empty"><h3>No matching languages</h3><p>Try changing a filter.</p><button class="btn" data-clear>Reset filters</button></div>':
+      (rows.some(m=>widthWiring[m.id])?'<div class="wiring-key"><span><strong>Ordered wires</strong> Build SWAP from gates.</span><span><strong>Structural swaps</strong> Cross wires directly.</span></div>':'')+
       '<div class="width-legend">'+proofStatus.legend('Formal checks')+'<span>Wires</span></div>'+
       `<table class="width-map" aria-label="Circuit presentations by number of wires">
       <thead><tr><th class="width-family" scope="col">Circuit family</th><th class="width-author" scope="col">Presentation</th><th class="width-gates" scope="col">Gates</th>${mapChoices.map(i=>'<th scope="col"><button data-col="'+i+'" aria-pressed="'+(w===i)+'" aria-label="Select width '+(i===5?'5 or more':i)+'" title="Number of wires">'+(i===5?'5+':i)+'</button></th>').join('')}</tr></thead>${tables}</table>`;
