@@ -33,13 +33,41 @@ const widthGates={ch:'H, Z, CZ, CH',affine:'ω, X, CX, M(x), Z, S, T',feng:'G(P,
   minimal:'S(t), H, P(t), CX',projective:'H, P(t), CX',ancilla:'QC, prepare, release',
   iso:'QC, prepare',discard:'H, P(t), CX, prepare, discard',control:'s(α), H, C',poly:'s(θ), Hᵣ,ᵣ₊₁, Cₖ',
   dyadic:'ω₈, X, T, CX'};
+// A paper's contribution stays fixed when the selected width or claim changes.
+// Later work can establish new facts about an earlier presentation.
+function widthContribution(m,entry){
+  if(!widthFamily[m.id])return null;
+  if(m.paper==='makary'||m.paper==='dyadic'){
+    // The dyadic catalogue counts schemata. At k = 3 these expand to 11 rules.
+    const count=m.id==='dyadic'?lowerBounds.cnot:entry.rows.length;
+    return {kind:'minimum',label:'Minimum size',
+      note:'With these gates and wiring conventions, '+count+' rules suffice and no smaller set is complete.'};
+  }
+  if(m.minimal===Infinity)return {kind:'minimal',label:'Minimality',
+    note:'The rules prove every valid equality. Remove any one and some equalities can no longer be proved.'};
+  if(m.minimal){
+    const limit=m.minimal===1?'1 wire':'≤ '+m.minimal+' wires';
+    const coverage=m.complete===Infinity?'at every width':'on up to '+m.complete+' wires';
+    const restriction=m.minimal===1?'one wire':'up to '+m.minimal+' wires';
+    return {kind:'minimal',label:'Minimality',limit,
+      note:'The rules are complete '+coverage+'. For circuits on '+restriction+', no rule in that restriction can be dropped.'};
+  }
+  // The three-wire paper and the source for its lower-width cells differ.
+  const exact=m.only||(m.id==='bscs'?m.complete:null);
+  return {kind:'complete',label:'Completeness',limit:exact?exact+' wires':'',
+    note:'These rules prove every valid circuit equality'+(exact?' on '+exact+' wires':' at every width')+'.'};
+}
+function contributionTag(result){
+  const limit=result.limit?'<span>'+esc(result.limit)+'</span>':'';
+  return '<span class="paper-result '+result.kind+'">'+result.label+limit+'</span>';
+}
 function widthRecord(m){
   const entry=byPresentation.get(m.edition||m.id);
   const gates=m.set?.gates||widthGates[m.id]||widthGates[widthFamily[m.id]]||entry.gates.replace('adjacent CZ','CZ');
   const paper=PAPERS[m.paper],author=paper.short+' ('+citationYear(paper)+')';
   const wiring=widthWiring[m.id]||'';
   const variant=wiring||({minimal:'QC',alternativeqc:'QC′',dyadic:'k = 3',affine:'By degree'})[m.id]||'';
-  return {entry,gates,author,variant,wiring};
+  return {entry,gates,author,variant,wiring,result:widthContribution(m,entry)};
 }
 const mapGroups=['Discrete qubits','Qutrits and qudits','Reversible','Universal languages'];
 const mapFields={dim:'Dimension',sem:'Equality',aux:'Ancillas & discard',syntax:'Allowed operations'};
@@ -71,7 +99,7 @@ function mapNote(m,w,mode) {
 }
 function mapInfo(m,w,mode) {
   const status=mapStatus(m,w,mode),s=m.set;
-  const {entry,gates,author,variant,wiring}=widthRecord(m);
+  const {entry,gates,author,variant,wiring,result}=widthRecord(m);
   const question=m.id;
   const listed=mode==='complete'&&status==='open'&&problems.some(p=>p.id===question&&p.width<=w);
   const label=mode==='complete'?'Completeness':'Minimality';
@@ -91,9 +119,14 @@ function mapInfo(m,w,mode) {
   const detailSource=useWidthSource?scope:splitWidths?widthSource:'';
   const evidence=formal[m.paper]&&!(m.id==='bscs'&&w<3)?
     '<div class="map-proof"><b>Formal evidence for the source</b><p>'+esc(formal[m.paper])+'</p><div class="refs">'+proofLinks(m.paper)+'</div></div>':'';
-  return `<div class="map-cap">${label} · ${w===5?'5+':w} ${w===1?'wire':'wires'}</div>
+  const selectedClaim=`<div class="map-cap">${label} · ${w===5?'5+':w} ${w===1?'wire':'wires'}</div>`;
+  return `${result?'':selectedClaim}
     <h2>${esc(m.name)}</h2>
     <a class="map-paper authors" href="#papers/${m.paper}">${esc(author)} · Results and rules →</a>
+    ${result?`<div class="paper-contribution">
+      <div>Paper result ${contributionTag(result)}</div>
+      <p>${esc(result.note)}</p>
+    </div>${selectedClaim}`:''}
     <p class="map-decision ${status}">${mapSigns[status]}  ${mapLabels[status]}</p>
     ${proofStatus.byWidth(m,w,mode)}
     <p>${mapNote(m,w,mode)}</p>
@@ -161,11 +194,14 @@ function mapPage(id,width) {
       }).join('');
       return '<tbody data-family="'+key+'">'+html+'</tbody>';
     }
-    function row(m,{gates,variant,author,entry},{familySpan,sourceSpan,shared,commonGates,showCounts}){
+    function row(m,{gates,variant,author,entry,result},{familySpan,sourceSpan,shared,commonGates,showCounts}){
+      const resultName=result?[result.label,result.limit].filter(Boolean).join(' '):'';
       const name=[m.name,author,variant,showCounts?entry.rows.length+' rules':''].filter(Boolean).join(', ');
       const sourceId='source-'+(widthFamily[m.id]||m.id)+'-'+m.paper;
-      const select=(label,cls)=>`<button class="${cls}" data-presenter="${m.id}" aria-label="Show ${esc(name)}">${label}</button>`;
-      const citation=shared?`<a class="authors" href="#papers/${m.paper}">${esc(author)}</a>`:select(esc(author),'authors');
+      const selectName=[name,resultName].filter(Boolean).join(', ');
+      const select=(label,cls)=>`<button class="${cls}" data-presenter="${m.id}" aria-label="Show ${esc(selectName)}">${label}</button>`;
+      const tag=result?contributionTag(result):'';
+      const citation=shared?`<a class="authors" href="#papers/${m.paper}">${esc(author)}</a>${tag}`:select(esc(author)+tag,'authors');
       const count=showCounts?'<small class="width-count">'+entry.rows.length+' rules</small>':'';
       const label='<span>'+esc(gates)+'</span>'+(variant?'<small>'+esc(variant)+'</small>':'')+count;
       const presentation=shared?select(label,'width-variant'):'<div>'+label+'</div>';

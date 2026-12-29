@@ -17,7 +17,7 @@ function load(base){
   for(const [,file] of shell.matchAll(/<script defer src="(.+?)\?/g)){
     vm.runInContext(fs.readFileSync(base+file,'utf8'),ctx,{filename:file});
   }
-  return vm.runInContext('({paperMath,matrixLibrary,proofStatus,sourceNotes,PAPERS,citationYear,problems,LANDSCAPE,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,'+
+  return vm.runInContext('({paperMath,matrixLibrary,proofStatus,sourceNotes,PAPERS,citationYear,problems,LANDSCAPE,widthFamily,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,'+
     'catalogueLink,discreteSource,sourceForLaw,pageURL,esc,$,location,navigate(hash){location.hash=hash;route();return el.innerHTML}})',ctx);
 }
 
@@ -25,7 +25,7 @@ const visible=html=>html.replace(/<details\b[^>]*>[\s\S]*?<\/details>/g,'');
 const links=html=>new Set(Array.from(html.matchAll(/\shref="([^"]+)"/g),m=>m[1]));
 const citations=html=>Array.from(html.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g),m=>[m[1],m[2]]);
 for(const base of ['','preview/']){
-  const {paperMath,matrixLibrary,proofStatus,sourceNotes,PAPERS,citationYear,problems,LANDSCAPE,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,
+  const {paperMath,matrixLibrary,proofStatus,sourceNotes,PAPERS,citationYear,problems,LANDSCAPE,widthFamily,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,
     catalogueLink,discreteSource,sourceForLaw,pageURL,esc,$,location,navigate}=load(base);
 
   // Explicit levels survive Unicode normalisation. Plain C2 remains a rule ID.
@@ -104,13 +104,19 @@ for(const base of ['','preview/']){
         assert.equal(group.split('>'+esc(author)+'</a>').length,2,source);
         assert(group.includes('href="#papers/'+m.paper+'"'));
         assert(row.includes('class="width-variant"'),m.id);
-      }else assert(row.includes('>'+esc(author)+'</button>'),m.id);
+      }else assert(row.includes('>'+esc(author)+(expected[id]?'<span class="paper-result ':'</button>')),m.id);
       assert.equal(row.split('data-row="'+m.id+'"').length,6);
       if(m.id==='selinger'||m.id==='stabilizer'){
         assert(row.includes('CZ</span><small>Ordered wires'));
         assert.equal((row.match(/tile redundant/g)||[]).length,mode==='minimal'?4:0);
       }
       if(m.id==='bst'&&mode==='complete')assert.equal((row.match(/tile yes/g)||[]).length,1);
+    }
+    // One paper badge per citation, independent of the width-specific evidence.
+    for(const [key,body] of groups){
+      const ids=expected[key];
+      const papers=new Set(LANDSCAPE.filter(m=>ids?.includes(m.id)).map(m=>m.paper));
+      assert.equal((body.match(/class="paper-result /g)||[]).length,papers.size,key);
     }
     assert(matrix.includes('Build SWAP from gates.')&&matrix.includes('Cross wires directly.'));
     for(const [id,variant,n] of [
@@ -140,6 +146,27 @@ for(const base of ['','preview/']){
     if(['tofhad','bscs'].includes(m.id))assert(info.includes('Bian, Li, van de Wetering et al. · Figure 6'),m.id);
   }
 
+  for(const [id,kind,label,limit] of [
+    ['acr','complete','Completeness'],['cnot','minimal','Minimality'],['dyadic','minimum','Minimum size'],
+    ['selinger','complete','Completeness'],['stabilizer','complete','Completeness'],
+    ['qubit','minimal','Minimality'],['real','minimal','Minimality'],
+    ['makqubit','minimum','Minimum size'],['orderedR','minimum','Minimum size'],
+    ['ct','minimal','Minimality','1 wire'],['cs','minimal','Minimality','≤ 2 wires'],
+    ['qutrit','minimal','Minimality','≤ 2 wires'],['bst','complete','Completeness','2 wires'],
+    ['bscs','complete','Completeness','3 wires'],['minimal','minimal','Minimality']
+  ]){
+    const tag='<span class="paper-result '+kind+'">'+label+(limit?'<span>'+limit+'</span>':'')+'</span>';
+    for(const query of ['1','2?claim=minimal','5?claim=minimal']){
+      navigate('#map/'+id+'/'+query);
+      const panel=$('#mapInfo').innerHTML;
+      const paper=LANDSCAPE.find(m=>m.id===id).paper;
+      const source='source-'+widthFamily[id]+'-'+paper;
+      const heading=$('#matrix').innerHTML.split('id="'+source+'"')[1].split('</th>')[0];
+      assert(heading.includes(tag),id+' row');
+      assert(panel.includes('Paper result '+tag)&&panel.indexOf(tag)<panel.indexOf('class="map-cap"'),id+' panel');
+      if(id==='dyadic')assert(panel.includes('11 rules suffice'));
+    }
+  }
   for(const [id,claim,theorem] of [
     ['selinger/2','redundant','Makary · §3.2'],['stabilizer/1','yes','Makary · Theorem 5.3'],
     ['orderedQ/3','yes','Theorem 5.3'],['makqubit/3','yes','Theorem 6.3'],
