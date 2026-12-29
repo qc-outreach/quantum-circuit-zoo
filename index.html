@@ -43,13 +43,13 @@
   <script defer src="family-results.js?v=family-ff63d49528"></script>
   <script defer src="family-definitions.js?v=sources-9dfa606d18"></script>
   <script defer src="family-map.js?v=family-d0ff5481ec"></script>
-  <script defer src="gate-tree.js?v=family-c0af1e71d8" data-group="families"></script>
+  <script defer src="gate-tree.js?v=explore-c361aecb87" data-group="families"></script>
   <script defer src="forest-classical.js?v=graph-4dba23e1b8" data-group="families"></script>
   <script defer src="forest-map.js?v=graph-a77e01aa22" data-group="panorama"></script>
   <script defer src="forest-qudits.js?v=cite-15d2429b0e" data-group="families"></script>
   <script defer src="forest-angles.js?v=graph-d162e59ec6" data-group="families"></script>
   <script defer src="forest-optics.js?v=forest-503788608c" data-group="families"></script>
-  <script defer src="family-forest.js?v=family-b945c36d18" data-group="families"></script>
+  <script defer src="family-forest.js?v=explore-addfd9d565" data-group="families"></script>
   <script defer src="family-glossary.js?v=family-4ad6175beb" data-group="families"></script>
   <script defer src="family-explorer.js?v=family-e5393debf5" data-group="families"></script>
   <script defer src="families.js?v=family-4651888792"></script>
@@ -99,7 +99,7 @@
   <link rel="stylesheet" href="presentations.css?v=rules-974358a5de">
   <link rel="stylesheet" href="guide.css?v=menu-02dbb4417c">
   <link rel="stylesheet" href="observatory.css?v=nav-c53465d64f">
-  <link rel="stylesheet" href="gate-tree.css?v=unified-1">
+  <link rel="stylesheet" href="gate-tree.css?v=explore-290e5a8601">
   <link rel="stylesheet" href="family-forest.css?v=morning-2-intro1-fit1">
   <link rel="stylesheet" href="typography.css?v=2-ink1">
   <link rel="stylesheet" href="family-connections.css?v=diagrams-27075e04d0">
@@ -204,7 +204,6 @@
           return;
         }
         if(page==='about')for(const src of visitors)preload(src);
-        if(path.startsWith('#families/tree')||path.startsWith('#families/forest/'))preload('family-valley.webp');
         if(banners.has(page)&&(!path.includes('/')||page==='map'||page==='synthesis'||page==='normal-forms')){
           preload(banners.get(page));
         }
@@ -383,7 +382,7 @@
   </script>
   <script defer src="guide.js?v=claims-9f6fe06fbc"></script>
   <script defer src="zoo-map.js?v=trails-99e99b8ad4"></script>
-  <script defer src="app.js?v=family-0f2657882b"></script>
+  <script defer src="app.js?v=explore-edeb94bb2c"></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>

@@ -53,11 +53,6 @@ assert.deepEqual(titles.map(m=>[m[1],m[2].trim()]),entrances.map(([,name,url])=>
 assert(landing.includes('href="#families/all"')&&landing.includes('href="'+anglesURL+'"'));
 assert.match(landing,/<svg [^>]*class="ff-pins"[^>]*aria-hidden="true"/);
 assert(landing.includes('href="#families/tree">Clifford+T</a>'));
-const discrete=gateTree.markup(null);
-assert(discrete.includes('<h1 id="gt-heading">Clifford+T</h1>'));
-for(const label of ['Clifford+T','Clifford+CS (ωH)','Clifford+CS+ω','Real Clifford+CH','Toffoli+H'])
-  assert(discrete.includes('>'+label+'</text>'),label);
-
 
 // Each bridge must open its own labelled popover with both endpoints and an example.
 const connections=[
@@ -100,6 +95,17 @@ function showFamily(url){
   return el.innerHTML;
 }
 const seenFamilies=new Set(),qubitIDs=[];
+const startingPoints={
+  classical:['rev','rev-mixedtoffoli','rev-tofhad'],
+  qubits:['qubit','real-qubit','qubit-ct','qubit-superg'],
+  qudits:['affine','affine0-affine','affine-polycontrol'],
+  optics:['cvpassiveminimal','cvpassiveminimal-cvvacuum'],
+  angles:['exactqc','ct-exactqc','exactqc-isometries','exactqc-ancillak']
+};
+const scopedNames={
+  'classical.linear':'linearBits','qudits.linear':'phase1','qudits.quadratic':'phase2',
+  'qudits.cubic':'phase3','optics.path':'pathModel','optics.qpath':'qpathModel'
+};
 function primaryModel(id){
   const topic=circuitFamilies.get(id).topic;
   if(topic==='bits')return 'classical';
@@ -110,6 +116,14 @@ function primaryModel(id){
 }
 for(const [k,name,url,count] of [...entrances,['angles','Qubit circuits',anglesURL,28]]){
   const page=showFamily(url);
+  const [focus,...arrows]=startingPoints[k];
+  assert(page.includes('data-focus="'+focus+'"')&&page.includes('data-node="'+focus+'"'),url);
+  assert(page.includes('id="fg-find"')&&page.includes('href="#families/forest"'),url);
+  assert.doesNotMatch(page,/class="plate"|Read upwards|family-valley[.]webp|gt-stem|NaN|undefined/,url);
+  for(const edge of arrows)assert(page.includes('data-arrow="'+edge+'"'),url+' missing '+edge);
+  const origin=new URLSearchParams({from:'forest',explore:k,focus});
+  assert.equal(familyForest.returnLink(focus,origin).url,url+'?family='+focus);
+  assert(!familyForest.returnLink('qutrit',origin));
   const qubits=k==='qubits'||k==='angles';
   assert.equal(page.includes('class="ff-tabs"'),qubits,k);
   if(qubits){
@@ -146,6 +160,8 @@ assert.equal(seenFamilies.size,48);
 assert.deepEqual([...seenFamilies].sort(),[...circuitFamilies.keys()].sort());
 assert(!familyForest.returnLink('qubit',new URLSearchParams('from=forest&index=optics')));
 assert(!familyForest.returnLink('prime',new URLSearchParams('from=forest&index=constructor')));
+assert(!familyForest.returnLink('qubit',new URLSearchParams('from=forest&explore=constructor&focus=qubit')));
+assert(!familyForest.returnLink('qubit',new URLSearchParams('from=forest&explore=qubits&focus=__proto__')));
 console.log('48 family directory links and all 28 alternate qubit tab links returned to the correct selection.');
 
 for(const [k,t,N,E] of [['classical',classicalTree,5,5],['qudits',quditTree,6,6],['angles',anglesTree,7,7],['optics',opticsTree,6,5]]){
@@ -176,27 +192,24 @@ for(const [k,t,N,E] of [['classical',classicalTree,5,5],['qudits',quditTree,6,6]
     const page=el.innerHTML;
     assert(page.includes('href="#families/forest"')&&page.includes('href="#families/all"'));
     assert(!/undefined|NaN|⟨undefined/.test(page));
-    const diagrams=page.split('class="plate"').slice(1).map(a=>a.split('</svg>')[0]);
-    assert.equal(diagrams.length,2);
-    for(const svg of diagrams){
-      const idsFor=attr=>[...svg.matchAll(new RegExp(attr+'="([^"]+)"','g'))].map(m=>m[1]).sort();
-      assert.deepEqual(idsFor('data-node'),ids.slice().sort());
-      assert.deepEqual(idsFor('data-arrow'),edgeIds.slice().sort());
-      assert.equal(svg.split('stroke-dasharray="8 6"').length-1,t.edges.filter(e=>e.type==='encoding').length);
-      assert.equal(svg.split('stroke-dasharray="1 6"').length-1,t.edges.filter(e=>e.type==='quotient').length);
-    }
     for(const id of ids){
       const n=t.nodes[id],panel=familyForest.details(k,'node',id,results)[1];
       assert(panel.includes(esc(n.result))&&panel.includes(esc(n.info)));
+      for(const edge of edgeIds.filter(pair=>pair.split('-').includes(id)))
+        assert(panel.includes('data-legacy-edge="'+edge+'"'),k+' '+id+' missing '+edge);
       const href=panel.match(/class="gt-results" href="([^"]+)"/)[1].replaceAll('&amp;','&');
       assert(href.startsWith('#families/results/'+n.family+'?from=forest&tree='+k+'&node='+id),href);
       location.hash=href;
       familyPage('results',n.family);
       const back=url+'?node='+id+(results?'&mode=results':'');
       assert(el.innerHTML.includes('href="'+back+'"'),back);
-      location.hash=back;
-      assert(familyPage('forest',k));
-      assert(el.innerHTML.includes('data-focus="'+id+'" data-widths="'+results+'"'));
+      // Old links must retain the exact fragment, including when several
+      // presentations share a single node in the full graph.
+      const restored=showFamily(back),key=scopedNames[k+'.'+id]||familyKey(n.family);
+      assert(restored.includes('data-focus="'+key+'"'),back);
+      assert(restored.includes('data-node="'+key+'"'),back);
+      // The cubic definition legitimately says “undefined at p = 3”.
+      assert(!/undefined|NaN/.test(restored.replace('undefined at p = 3','')),back);
     }
     for(const id of edgeIds){
       const page=familyForest.details(k,'edge',id,results)[1];
@@ -204,7 +217,7 @@ for(const [k,t,N,E] of [['classical',classicalTree,5,5],['qudits',quditTree,6,6]
       assert(page.includes('https://arxiv.org/abs/')&&!page.includes('undefined'));
     }
   }
-  console.log(t.title,N+' nodes, '+E+' upward branches. Both layouts, modes, sources and return links passed.');
+  console.log(t.title,N+' scoped nodes, '+E+' branches. Sources and legacy return links passed.');
 }
 // Follow each scoped entry through the real router. Older shared URLs still work.
 for(const [tree,node,record,first,also] of [

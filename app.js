@@ -689,7 +689,7 @@ function route(){
   if(!browsing&&!detailPages.includes(page))galleryOrigin=null;
   current=page;lastPage=location.hash||(hasGuide?'#home':'#sets');
   const inForest=!overview&&page==='families'&&(id==='forest'||id==='tree')&&typeof familyForest!=='undefined';
-  if(inForest)titles.families=id==='tree'?'Clifford+T':familyForest.title(label);
+  if(inForest)titles.families=familyForest.title(id==='tree'?'qubits':label);
   const section=inForest||overview ? 'families/forest'
     : ['set','presentation'].includes(page) ? 'sets'
     : page==='fragment' ? 'families'

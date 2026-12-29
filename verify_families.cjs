@@ -145,11 +145,44 @@ familyCompleteness('rigmodal');
 assert(el.innerHTML.includes(modalBits.group));
 const repair=matrixLibrary.rows.find(r=>r.id==='mlpi').note[3];
 assert.match(repair,/Case 3[.]4.*four entries are odd.*different residues modulo 2/);
-const crown=gateTree.markup('qubit');
+// The local explorer renders one connected neighbourhood. The same cards
+// and buttons are used on desktop and on mobile.
+const localView=params=>familyForest.markup('qubits',new URLSearchParams(params));
+const crown=localView({});
 const leaves=[...circuitFamilies.keys()];
-assert.equal(crown.split('data-key="').length-1,leaves.length);
-assert(crown.includes('id="fg-find"')&&crown.includes('class="ct-stage"'));
-// Both responsive drawings must contain the entire tree, even on old chapter links.
+assert.equal(leaves.length,48);
+assert(crown.includes('id="fg-find"')&&crown.includes('data-focus="qubit"'));
+function checkLocalView(page,focus,edge){
+  const nodes=[...page.matchAll(/data-node="([^"]+)"/g)].map(m=>m[1]);
+  const arrows=[...page.matchAll(/data-arrow="([^"]+)"/g)].map(m=>m[1]);
+  assert(page.includes('data-focus="'+focus+'"')&&nodes.includes(focus),focus);
+  assert(nodes.length>=2&&nodes.length<=5,focus+' too few or too many neighbours');
+  assert.equal(new Set(nodes).size,nodes.length,focus);
+  assert.equal(arrows.length,nodes.length-1,focus);
+  assert.equal(new Set(arrows).size,arrows.length,focus);
+  for(const arrow of arrows){
+    const pair=arrow.split('-');
+    assert(pair.length===2&&pair.includes(focus)&&pair.every(id=>nodes.includes(id)),arrow);
+  }
+  if(edge)assert(arrows.includes(edge),focus+' missing requested edge '+edge);
+  assert.doesNotMatch(page,/data-plate=|class="plate"|Read upwards|undefined|NaN|<script/,focus);
+}
+for(const id of leaves){
+  const page=localView({family:id});
+  checkLocalView(page,id);
+  const gates=familyGlossary.get(id).gates;
+  for(const [i,gate] of gates.entries()){
+    assert(page.includes('data-gate="'+i+'"')&&page.includes(gate.label),id+' / '+gate.key);
+  }
+}
+const localLinks=familyExplorer.catalogue();
+assert.equal(localLinks.length,67);
+for(const {a,b} of localLinks){
+  const edge=a+'-'+b;
+  for(const family of [a,b])checkLocalView(localView({family,edge}),family,edge);
+}
+// Keep the more specific qubit extensions and their proof sources even
+// when a shorter path also exists in the general catalogue.
 const shown='affine0 rev real cnot tofhad qubit realch cs ct integral fullreal imaginary gaussian superg bscs'.split(' ').sort();
 const relations=[
   'affine0-cnot','affine0-rev','affine0-real','rev-integral','real-tofhad','real-qubit','real-realch',
@@ -159,45 +192,37 @@ const relations=[
 ].sort();
 const proofs=['affine0-cnot','bscs-cs','integral-tofhad'];
 for(const id of shown)assert(circuitFamilies.has(id),id);
+const shortcuts=['rev-tofhad','tofhad-cs','qubit-cs','realch-ct'];
+assert.deepEqual(Object.keys(gateTree.arrows).sort(),[...relations,...shortcuts].sort());
+const sourced=[];
+for(const [id,[label,why,proof,...refs]] of Object.entries(gateTree.arrows)){
+  assert(label&&why&&id.split('-').every(key=>shown.includes(key)),id);
+  if(!proof)continue;
+  sourced.push(id);
+  assert(refs.length&&refs.every(([citation,paper,page])=>citation&&paper&&page>0),id);
+}
+assert.deepEqual(sourced.sort(),proofs);
 for(const mode of ['gates','widths']){
-  const tree=gateTree.markup(null,new URLSearchParams({mode}));
-  assert(!/data-page=|data-plate=|Choose a tree|Real gates|Complex phases|undefined|NaN/.test(tree));
-  assert(tree.includes('A selection of circuit families and their gate-set inclusions.'));
-  const graphLinks=tree.matchAll(new RegExp('<a [^>]*href="#families/all"[^>]*>(.*?)</a>','gs'));
-  assert([...graphLinks].some(m=>m[1].includes('Explore all families')));
-  const drawings=markup=>markup.split('class="plate"').slice(1).map(view=>view.split('</svg>')[0]);
-  const views=drawings(tree);
-  assert.equal(views.length,2);
-  for(const svg of views){
-    const nodes=svg.split('data-node="').slice(1).map(s=>s.split('"')[0]);
-    const edges=svg.split('data-arrow="').slice(1).map(s=>s.split('"')[0]);
-    assert.deepEqual(nodes.sort(),shown);
-    assert.deepEqual(edges.sort(),relations);
-    const gold=[...svg.matchAll(/<g [^>]*class="edge proof"[^>]*>/g)].map(m=>m[0].split('data-arrow="')[1].split('"')[0]);
-    assert.deepEqual(gold.sort(),mode==='widths'?proofs:[]);
-    assert(svg.includes(mode==='widths'?'>1–2 qubits</text>':'>⟨H, T, CZ⟩</text>'));
-  }
   for(const plate of ['overview','real','phase']){
-    const legacy=gateTree.markup(null,new URLSearchParams({plate,mode}));
-    assert.deepEqual(drawings(legacy),views,plate+' bookmark changed the tree');
+    checkLocalView(localView({plate,mode}),'qubit');
   }
 }
-assert(gateTree.markup('gaussian').includes('data-focus="gaussian"'));
-assert(gateTree.markup(null,new URLSearchParams('plate=real&branch=fullreal')).includes('data-focus="fullreal"'));
-assert(gateTree.markup('qutrit').includes('<details open>'));
-assert(!gateTree.markup(null,new URLSearchParams('plate=__proto__&branch=%3Cimg%3E')).includes('<img>'));
+checkLocalView(localView({plate:'real',branch:'fullreal'}),'fullreal');
+assert(!localView({plate:'__proto__',branch:'<img>'}).includes('<img>'));
 for(const id of leaves){
-  const url=familyResultsURL(id,'tree');
-  assert(crown.includes('href="'+url+'"'),id);
-  location.hash=url;
+  location.hash=familyResultsURL(id,'tree');
   familyLanding(id);
-  assert(el.innerHTML.includes('href="#families/tree/'+id+'"'),id);
+  const back='#families/tree/'+id;
+  assert(el.innerHTML.includes('href="'+back+'"'),id);
   assert(el.innerHTML.includes('← Family tree'));
+  location.hash=back;
+  familyPage('tree',id);
+  checkLocalView(el.innerHTML,id);
 }
 assert(graphSearchResults('Selinger','tree').includes('href="#families/tree/qubit"'));
 assert(graphSearchResults('qutrit','tree').includes('href="'+familyResultsURL('qutrit','tree')+'"'));
 location.hash='';
-console.log(shown.length,'tree families,',relations.length,'visible gate extensions and',leaves.length,'family result and return links passed');
+console.log(leaves.length,'local families and return links,',localLinks.length,'connections from both endpoints and',Object.keys(gateTree.arrows).length,'qubit extensions passed');
 // A single drawing and collapsed text equivalent, even for old list bookmarks.
 assert(!crown.includes('view=list'));
 const models=['all','classical','qubits','qudits','cv'],topics=['fragments','angles','control'];
@@ -390,7 +415,7 @@ for(const [id,name] of Object.entries({ct:'Clifford+T',bscs:'Clifford+CS (ωH)',
   cxr:'CNOT+Rₖ',tofhad:'Toffoli+H',cnotcat:'CNOT+ancillas',tofcat:'Toffoli+ancillas'}))
   assert.equal(familyName(id),name,id);
 
-// Cross-check the 45 visible Forest branches. The overview keeps five edges
+// Cross-check the 45 main Forest branches. The overview keeps five edges
 // implicit and folds three phase or photon transitions into single nodes.
 const graphPairs=new Map(every.edges.map(e=>[pairKey(e.a,e.b),e]));
 assert(!shared.has(pairKey('cvgaussian','allzx'))&&!shared.has(pairKey('cvzwlifting','cvgaussian')));
