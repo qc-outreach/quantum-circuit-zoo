@@ -287,11 +287,19 @@ dialog::backdrop{background:#101b30a8}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* About the Zoo */
-.reading .zoo-intro{font-size:1.125rem;text-wrap:pretty}
-.reading .zoo-byline{font-size:1.0625rem;text-wrap:pretty}
+.reading .zoo-intro{
+  font-size:clamp(1.25rem,2.4vw,1.42rem);font-weight:550;line-height:1.38;
+  letter-spacing:-.02em;color:var(--deep);text-wrap:balance
+}
+.reading .zoo-method,.reading .zoo-byline,.reading .zoo-scope p{
+  font-size:1.125rem;line-height:1.52;text-wrap:pretty
+}
+.reading .zoo-scope h2{font-size:clamp(1.5rem,2.8vw,1.62rem)}
+.reading .zoo-method{margin-top:.55em}
+.reading .zoo-byline{margin-top:1em}
 .zoo-byline a,.zoo-invitation > a{display:inline-block;max-width:100%}
 .zoo-byline strong a{font-weight:700}
-.zoo-intro a,.zoo-byline a,.reading #scope-heading + p a{text-decoration-color:#8eafaa}
+.zoo-byline a,.zoo-scope a{text-decoration-color:#8eafaa}
 .reading a:is(:hover,:focus-visible){text-decoration-color:currentColor}
 .reading > .zoo-invitation{
   font-size:1.125rem;text-wrap:balance;

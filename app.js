@@ -486,7 +486,8 @@ function aboutPage(id){
     '<span class="keeper-name">'+name+'</span></a><span class="keeper-affiliation">'+esc(affiliation)+'</span></li>'
   ).join('');
   el.innerHTML=`<article class="sub reading"><h1>About the Zoo</h1>
-    <p class="zoo-intro">Quantum Circuit Zoo brings together results and <a href="#open">open problems</a> in quantum circuit synthesis and rewriting. For a given gate set, explore which unitaries you can <a href="${hasGuide?'#synthesis':'../#synthesis'}">synthesise</a>, at what cost, and how to prove that two circuits are equivalent.</p>
+    <p class="zoo-intro">Quantum Circuit Zoo connects results on circuit synthesis and rewriting across gate sets.</p>
+    <p class="zoo-method">AI helps us find papers. We compare their assumptions and trace how one result builds on another.</p>
     <p class="zoo-byline">This website is curated by <strong>${li}</strong>, with input from ${vanDeWetering} and ${bian}.</p>
     <a class="zoo-map-preview" href="${hasGuide?'#zoo-map':'../#zoo-map'}">
       <span class="zoo-map-title">Explore the Zoo map <span aria-hidden="true">→</span></span>
@@ -505,11 +506,11 @@ function aboutPage(id){
         <span class="zoo-sign-open">Open problems</span>
       </span>
     </a>
-    <section id="about/scope" aria-labelledby="scope-heading">
+    <section id="about/scope" class="zoo-scope" aria-labelledby="scope-heading">
       <h2 id="scope-heading" tabindex="-1">What does the Zoo cover?</h2>
-      <p>Compare <a href="${hasGuide?'#families/forest':'#families'}">circuit families</a> and their <a href="${hasGuide?'#rules/all':'#rules'}">rewrite rules</a>, explore results on <a href="#map">completeness and minimality</a>, and see how <a href="${hasGuide?'#normal-forms':'../#normal-forms'}">normal forms</a> help prove completeness or optimise circuits. We cite the original papers and link to machine-checked proofs where available.</p>
-      <p>We do not systematically cover fault-tolerant circuit constructions or circuit implementations of quantum algorithms, although we include results from these areas where they relate to synthesis and rewriting.</p>
-      <p>Our scope may expand as the Zoo grows!</p>
+      <p>Compare <a href="${hasGuide?'#families/forest':'#families'}">circuit families</a> by which unitaries you can <a href="${hasGuide?'#synthesis':'../#synthesis'}">synthesise</a> and at what cost. Find <a href="${hasGuide?'#rules/all':'#rules'}">rewrite rules</a>, results on <a href="#map">completeness and minimality</a>, and <a href="#open">open problems</a>.</p>
+      <p>See how <a href="${hasGuide?'#normal-forms':'../#normal-forms'}">normal forms</a> help us <a href="${hasGuide?'':'../'}#normal-forms?purpose=synthesis">construct circuits</a> and <a href="${hasGuide?'':'../'}#normal-forms?purpose=completeness">prove completeness</a>.</p>
+      <p>Each result links to its source and, where available, a machine-checked proof. We include work on fault tolerance and quantum algorithms only when it addresses circuit synthesis or rewriting.</p>
     </section>
     <section class="zoo-team" aria-labelledby="team-heading">
       <h2 id="team-heading">Meet the Zookeepers</h2>

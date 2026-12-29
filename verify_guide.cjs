@@ -751,7 +751,7 @@ assert(about.includes('href="https://arxiv.org/abs/2602.09874"')&&about.includes
 assert(about.includes('href="https://creativecommons.org/licenses/by/4.0/"')&&about.includes('CC BY 4.0'));
 const overview=about.split('<section>')[0];
 assert.doesNotMatch(about,/zoo-dialogue|zoo-questions|zoo-visitors|zoo-ai-note/);
-const aboutOrder=['<h1>About the Zoo</h1>','<p class="zoo-intro">Quantum Circuit Zoo','<p class="zoo-byline">',
+const aboutOrder=['<h1>About the Zoo</h1>','<p class="zoo-intro">Quantum Circuit Zoo','<p class="zoo-method">','<p class="zoo-byline">',
   'href="#zoo-map"','id="about/scope"','id="team-heading"','<h2>Terminology and notation</h2>',
   '<h2>Circuit diagram conventions</h2>','class="zoo-invitation"','<h2>AI acknowledgement</h2>'];
 let prevAbout=-1;
@@ -790,6 +790,9 @@ assert(about.includes('<a href="#contribute/update">we’d love to hear from you
 assert.doesNotMatch(about,/These are questions we keep asking ourselves|ZX Rewrite Zoo/);
 for(const link of ['#rules/all','#normal-forms','#map','#families/forest','#open','#synthesis']){
   assert(overview.includes('href="'+link+'"'), link);
+}
+for(const purpose of ['synthesis','completeness']){
+  assert(overview.includes('href="#normal-forms?purpose='+purpose+'"'),purpose);
 }
 const byline=overview.split('<p class="zoo-byline">')[1].split('</p>')[0];
 assert(byline.includes('<strong><a href="https://sarahmengli.com/"'));

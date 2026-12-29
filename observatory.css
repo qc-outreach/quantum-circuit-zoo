@@ -14,6 +14,7 @@
 .dawn-view .zg .zg-text{text-decoration-color:var(--highlight)}
 .dawn-view .zg .zg-primary:hover{background:var(--accent-hover)}
 .dawn-view .zg .zg-page h1,.dawn-view .zg h2{font-weight:550}
+#hero .intro p{font-size:clamp(1.125rem,1.5vw,1.375rem);line-height:1.42}
 .dawn-view .home-actions{
   display:flex;align-items:center;
   margin-top:clamp(20px,2vw,32px)
