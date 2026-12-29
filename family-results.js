@@ -248,8 +248,8 @@ const familyClaimEnds={
   channelbounded:'complete for channels.',rigmodal:'GL(2ⁿ, 𝔽₂).',cvgaussian:'ideal quadrature states.',
   cvzxgaussian:'in the Gaussian fragment.','cvheurtel-cvvacuum':'with vacuum boundaries.'
 };
-function familyRow(g,key,group){
-  const row=familyEntry(g,key),p=PAPERS[row.paper],ed=familyEdition(key==='cvheurtel'?key+'-'+g.id:key);
+function familyRow(g,key,group,row=familyEntry(g,key)){
+  const p=PAPERS[row.paper],ed=familyEdition(key==='cvheurtel'?key+'-'+g.id:key);
   const survey=familyDefinitions.survey(key,row.href);
   if(survey)return survey;
   const matching=group?.sets.find(s=>s.id===(ed?.id||key)&&s.paper===row.paper);
@@ -322,6 +322,19 @@ function presentationObservation(id){
     </section>`;
 }
 
+// Cite each paper once, even when it supplies several presentations.
+function familyReferences(g,entries){
+  const papers=new Set(entries.map(row=>row.paper));
+  if(!entries.length)for(const key of g.notes)papers.add(theoryById(key)?.paper||key);
+  // Figure 6 supplies the additional width information for these families.
+  if(['ct','cs','tofhad','bscs'].includes(g.id))papers.add('equa');
+  const links=[...papers].map(key=>{
+    const paper=PAPERS[key];
+    return `<li><a href="#papers/${key}" title="${esc(paper.title)}">${esc(paper.short)} (${esc(citationYear(paper))})</a></li>`;
+  }).join('');
+  return `<section class="fr-cite"><h2>${papers.size===1?'Reference':'References'}</h2><ul role="list">${links}</ul></section>`;
+}
+
 function familyLanding(id,directory=''){
   const group=typeof ruleFamilies==='undefined'?null:ruleFamilies.sharedGroup(id);
   const g=circuitFamilies.get(id);
@@ -340,7 +353,8 @@ function familyLanding(id,directory=''){
   // Put the clicked result first without changing the order for other visitors.
   const selected=forestLink?.result;
   const items=g.items.includes(selected)?[selected,...g.items.filter(k=>k!==selected)]:g.items;
-  const rows=items.map(key=>familyRow(g,key,group)).join('');
+  const entries=items.map(key=>familyEntry(g,key));
+  const rows=items.map((key,i)=>familyRow(g,key,group,entries[i])).join('');
   const showCompare=g.compare&&g.items.length>1&&(showTheoryComparisonLinks||!g.compare.startsWith('#contrast/'));
   const notes=!rows&&g.notes.length?'<ul class="fr-notes">'+g.notes.map(familyNote).join('')+'</ul>':'';
   const table=g.items.length>1?`<table class="fr-table" aria-label="${esc(g.name)} completeness results">
@@ -349,8 +363,9 @@ function familyLanding(id,directory=''){
   const diagrams=group?ruleFamilies.illustrations(group,true):'';
   const jump=diagrams?`<button class="textbtn" id="fr-jump" type="button" aria-controls="${directory?'fr-results':'fr-rules'}">${directory?'Completeness':'Illustrated rules'} ↓</button>`:'';
   const rules=diagrams?`<div id="fr-rules" tabindex="-1">${diagrams}</div>`:'';
+  const definition=familyDefinitions.render(id);
   const statements=`<div id="fr-results" tabindex="-1">
-    ${familyDefinitions.render(id)}
+    ${directory?definition:''}
     ${group?'<h2>Completeness</h2>':''}
     ${g.intro?'<p class="fr-lede">'+esc(g.intro)+(introSource?' '+introSource:'')+'</p>':''}
     ${g.items.length>1?proofStatus.legend('Formal verification'):''}
@@ -361,12 +376,18 @@ function familyLanding(id,directory=''){
     ${presentationObservation(id)}
     ${group?ruleFamilies.independence(group,true):''}
   </div>`;
-  // Both entry points show the same sections. Put the reader's chosen one first.
+  // The graph opens on the definition and sources. Readers entering through
+  // Rewrite rules still see the illustrated catalogue immediately.
+  const gallery=group?'<a class="fr-gallery" href="#rules/all">Browse all diagrams</a>':'';
+  const overview=directory?'':`${definition}${familyReferences(g,entries)}
+    <details class="fr-more">
+      <summary>${diagrams?'Results and rules':'Results'}</summary>
+      ${jump}${statements}${rules}${gallery}
+    </details>`;
   el.innerHTML=`<article class="sub research fr-page" data-topic="${g.topic}">
-    <div class="fr-top"><a href="${directory?esc(directory):back}">← ${directory?'Circuit families':esc(backName)}</a>${jump}</div>
+    <div class="fr-top"><a href="${directory?esc(directory):back}">← ${directory?'Circuit families':esc(backName)}</a>${directory?jump:''}</div>
     <h1>${esc(g.name)}</h1>
-    ${directory?rules+statements:statements+rules}
-    ${group?'<a class="fr-gallery" href="#rules/all">Browse all diagrams</a>':''}
+    ${directory?rules+statements+gallery:overview}
   </article>`;
   if(diagrams){
     $('#rf-diagrams').onclick=toggleRules;

@@ -60,6 +60,23 @@ for(const id of circuitFamilies.keys()){
   assert.equal(page.split('class="fr-definition"').length,2,id);
   assert(page.includes(definition)&&definition.startsWith('<div class="fr-definition"><div class="fr-signature">'),id);
   assert(!definition.includes('$')&&!definition.includes('<details open'),id);
+  const [overview,details]=page.split('<details class="fr-more">');
+  assert(overview.includes(definition)&&details?.includes('id="fr-results"'),id);
+  assert(overview.indexOf('<section class="fr-cite">')>overview.indexOf(definition),id);
+  assert.doesNotMatch(overview,/data-proof-id|pv-mark|pv-key|Machine-checked|Formal verification|Proof link pending|id="fr-rules"|id="fr-jump"|class="fr-(?:single|survey|table|notes)"/i,id);
+  const links=[...overview.matchAll(/href="#papers[/]([a-z0-9]+)"/gi)].map(m=>m[1]);
+  assert(links.length&&new Set(links).size===links.length,id);
+  for(const key of links)assert(overview.includes(esc(PAPERS[key].short)+' ('+citationYear(PAPERS[key])+')'),key);
+  const g=circuitFamilies.get(id);
+  for(const key of g.items)assert(links.includes(familyEntry(g,key).paper),id+' missing '+key);
+  if(['ct','cs','tofhad','bscs'].includes(id))assert(links.includes('equa'),id);
+  if(id==='bscs'){
+    assert.deepEqual(links,['bscs','equa']);
+    assert(!overview.includes('17 relation families')&&details.includes('data-proof-id="bscs"'));
+  }
+  if(id==='cvzwlifting')assert.deepEqual(links,['cvzw','cvfock']);
+  if(id==='rigv')assert.deepEqual(links,['rig']);
+  if(id==='affine')assert.deepEqual(links,['affine']);
   const firstResult=page.search(/class="fr-(?:single|survey|table|notes)"|id="fr-rules"/);
   assert(firstResult>page.indexOf(definition),id);
   for(const block of definition.split('class="sy-formula fr-matrix">').slice(1)){

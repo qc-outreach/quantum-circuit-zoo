@@ -242,7 +242,12 @@ for(const g of ruleFamilies.byId.values()){
     const sections=html=>html.split(/<div id="fr-(?:rules|results)" tabindex="-1">|<a class="fr-gallery"/).slice(1,3).map(s=>s.trim());
     assert(page.includes('aria-controls="fr-results"')&&graph.includes('aria-controls="fr-rules"'),g.id);
     assert.equal(sections(page).length,2,g.id);
-    assert.deepEqual(sections(graph),sections(page).reverse(),g.id+' family sections differ');
+    // Graph visitors see the definition above a closed disclosure. The rules
+    // entry keeps it with the results, below the illustrated rules.
+    assert(!page.includes('class="fr-more"')&&!page.includes('class="fr-cite"'),g.id);
+    assert(graph.indexOf('class="fr-more"')<graph.indexOf('id="fr-rules"'),g.id);
+    const sharedSections=html=>sections(html.replace(familyDefinitions.render(g.id),''));
+    assert.deepEqual(sharedSections(graph),sharedSections(page).reverse(),g.id+' family sections differ');
     const observed=['qubit','real'].includes(g.id);
     assert.equal(graph.includes('class="fr-observation"'),observed,g.id);
     if(observed)for(const ref of ['2602.09874#page=15','2612.04550#page=12'])assert(graph.includes(ref),g.id+' '+ref);

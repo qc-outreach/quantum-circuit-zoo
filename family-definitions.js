@@ -38,7 +38,7 @@ const familyDefinitions=(()=>{
     prime:gate('−ω, H, S, CZ','For odd prime $p$, set $ω=e^{2πi/p}$ and $F_{ab}=ω^{ab}/√p$. Here $H=e^{−iπ(p−1)/4}F$.',
       'On $|j⟩$, the gate $S$ contributes $ω^{j(j−1)/2}$. On $|j,ℓ⟩$, the gate $CZ$ contributes $ω^{jℓ}$. The scalar $−ω$ is a generator.'),
     qutrit:{label:'Conventions',operations:'$ω=e^{2πi/3}$ and $F_{ab}=ω^{ab}/√3$ for $0≤a,b≤2$',
-      description:'$CZ$ multiplies $|a,b⟩$ by $ω^{ab}$. $SUM$ adds the first label to the second modulo three. Each row specifies its own $H$ and $S$.'},
+      description:'$CZ$ multiplies $|a,b⟩$ by $ω^{ab}$. $SUM$ adds the first label to the second modulo three. The conventions for $H$ and $S$ depend on the presentation.'},
     affine0:gate('X, CX, M(a)','Over the prime field $𝔽_p$, $X$ adds one, $CX$ adds the control to the target, and $M(a)$ multiplies a label by $a≠0$.'),
     affine:model('Affine permutations with polynomial phases','At prime dimension $p$, each input $|x⟩$ acquires a phase $ω^{f(x)}$ with $ω=e^{2πi/p}$. The degree is that of the polynomial $f$.',
       'The affine gates add one, add a control to a target, or multiply by a nonzero constant. On label $u$ the phase exponents for $Z,S,T$ are $u$, $u(u−1)/2$ and $u(u−1)(u−2)/6$, respectively.'),
