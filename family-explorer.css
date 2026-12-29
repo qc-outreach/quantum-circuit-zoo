@@ -1,4 +1,4 @@
-/* One background. Shape carries the relation, contrast carries the selection. */
+/* The graph shares the theme wash. Keep the nodes and reading pane on white. */
 .fm-page .fm-panel{margin-top:20px;background:#fff;border-radius:10px}
 .fg-page .fg-find input{font-size:1rem}
 .fg-page .fg-find{width:min(35%,380px)}
@@ -19,7 +19,7 @@
 .fx-frame.fx-active{grid-template-columns:minmax(0,1fr) clamp(350px,34%,445px)}
 .fx-frame.fx-wide{grid-template-columns:minmax(0,1fr)}
 .fx-wide .fx-reader{display:none}
-.fx-frame .fm-port{height:var(--fx-height);border-radius:0 0 10px 10px;scrollbar-color:#b9c9c7 transparent;overflow:auto;background:white}
+.fx-frame .fm-port{height:var(--fx-height);border-radius:0 0 10px 10px;scrollbar-color:#b9c9c7 transparent;overflow:auto;background:var(--wash)}
 .fx-frame .fm-board{width:max(100%,74rem)}
 .fx-active .fm-board{width:max(100%,82rem)}
 .fx-frame .fm-node{height:4.920635cqw;grid-template-rows:1fr 1fr;border-radius:.43cqw}
@@ -35,6 +35,8 @@
 .fg-page .fg-board .fg-quotient .fg-line{stroke-dasharray:1.4 4.1}
 .fg-page .fg-board .fg-translation .fg-line{stroke-dasharray:10 3}
 .fg-page .fg-board .fg-cut{stroke:white}
+/* Mask crossings and label the lines against the same surface at every zoom. */
+.fx-frame .fm-board .fg-cut,.fx-frame .fm-board .fg-scope{stroke:var(--wash)}
 .fg-page .fg-frame{background:white}
 .fg-page .fg-board .fg-scope{fill:var(--ink)}
 .fm-board .fg-edge,.fm-board .fg-hit{cursor:pointer}
