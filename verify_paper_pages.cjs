@@ -71,13 +71,36 @@ for(const base of ['','preview/']){
     const matrix=$('#matrix').innerHTML;
     assert.match(matrix,/class="width-map"/);
     const mode=path.includes('claim=minimal')?'minimal':'complete';
+    const groups=new Map([...matrix.matchAll(/<tbody data-family="([^"]+)">([\s\S]*?)<\/tbody>/g)].map(([,id,html])=>[id,html]));
+    assert.equal(groups.size,(matrix.match(/class="width-name"/g)||[]).length);
+    const expected={
+      qubit:['selinger','qubit','orderedQ','makqubit'],real:['stabilizer','real','orderedR','makreal'],
+      qutrit:['li','qutrit'],ct:['bst','ct'],cs:['bscs','cs'],cnot:['acr','cnot','dyadic'],
+      minimal:['qcoriginal','qcsimplified','minimal','alternativeqc']
+    };
+    for(const [id,order] of Object.entries(expected)){
+      const html=groups.get(id);
+      assert.deepEqual([...html.matchAll(/data-presenter="([^"]+)"/g)].map(m=>m[1]),order);
+      assert(html.includes('scope="rowgroup" rowspan="'+order.length+'"'));
+    }
+    assert.doesNotMatch(matrix,/(?:Qubit|Real|Qutrit) Clifford · (?:C[XZ]|Blake|Li)/);
+    assert.equal((matrix.match(/data-presenter=/g)||[]).length,LANDSCAPE.length);
     for(const m of LANDSCAPE){
-      assert(matrix.includes('data-row="'+m.id+'"'),m.id);
-      // The MathML pass can split a name into several inline nodes. Only
-      // the complete label and the optional proof badge can be layout items.
-      const label='<span class="width-name">'+esc(m.name)+'</span>';
+      const id=Object.keys(expected).find(key=>expected[key].includes(m.id))||m.id;
+      const group=groups.get(id);
+      // MathML must not distribute parts of a family name across grid cells.
+      assert(group.includes('<span class="width-name">'+esc(m.name)+'</span>'),m.id);
+      const row=group.split('</tr>').find(row=>row.includes('data-presenter="'+m.id+'"'));
+      const author=PAPERS[m.paper].short+' ('+citationYear(PAPERS[m.paper])+')';
       const badge=proofStatus.byWidth(m,2,mode,true);
-      assert(matrix.includes('<div class="pv-row">'+label+badge+'</div>'),mode+' '+m.id);
+      assert(row.includes('>'+esc(author)+'</button>'+badge+'</div>'),mode+' '+m.id);
+      assert(row.includes('class="width-gates"><span>'),m.id);
+      assert.equal(row.split('data-row="'+m.id+'"').length,6);
+      if(m.id==='selinger'||m.id==='stabilizer'){
+        assert(row.includes('CZ</span><small>Ordered wires'));
+        assert.equal((row.match(/tile redundant/g)||[]).length,mode==='minimal'?4:0);
+      }
+      if(m.id==='bst'&&mode==='complete')assert.equal((row.match(/tile yes/g)||[]).length,1);
     }
     assert.match($('#mapInfo').innerHTML,/Clifford\+T/);
   }
@@ -87,8 +110,22 @@ for(const base of ['','preview/']){
     const info=$('#mapInfo').innerHTML;
     assert(links(visible(info)).has('#papers/'+m.paper),'Missing direct paper link for '+m.id);
     const examples=[...links(info)].filter(href=>/^#(?:theory|presentation)\//.test(href));
-    assert.deepEqual(examples,m.id==='poly'?['#theory/polycontrol/5']:[],m.id);
+    const target=m.edition?catalogueEntries.find(s=>s.id===m.edition):null;
+    if(m.edition)assert.equal(target.paper,m.paper,m.id);
+    assert.deepEqual(examples,target?[target.href]:m.id==='poly'?['#theory/polycontrol/5']:[],m.id);
+    assert(info.includes('<h2>'+esc(m.name)+'</h2>')&&info.includes('<span>Gates</span>'),m.id);
+    if(m.id==='selinger')assert(info.includes('Proposition 7.1')&&info.includes('15 rules'));
     if(['tofhad','bscs'].includes(m.id))assert(info.includes('Bian, Li, van de Wetering et al. · Figure 6'),m.id);
+  }
+
+  for(const [id,claim,theorem] of [
+    ['selinger/2','redundant','Makary · §3.2'],['stabilizer/1','yes','Makary · Theorem 5.3'],
+    ['orderedQ/3','yes','Theorem 5.3'],['makqubit/3','yes','Theorem 6.3'],
+    ['qcoriginal/2','redundant','Proposition 20'],['qutrit/2','yes','Theorem 37'],['qutrit/3','unknown','Theorem 37']
+  ]){
+    navigate('#map/'+id+'?claim=minimal');
+    const info=$('#mapInfo').innerHTML;
+    assert(info.includes('map-decision '+claim+'"')&&info.includes(theorem),id);
   }
 
   // A resolved question should lead to its theorem from old bookmarks as well.

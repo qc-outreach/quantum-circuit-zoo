@@ -1,0 +1,193 @@
+'use strict';
+// The paper and rule catalogues are ready by the time the width view opens.
+function widthGroups(rows){
+  const families=new Map();
+  for(const m of rows){
+    const key=widthFamily[m.id]||m.id;
+    if(!families.has(key))families.set(key,[]);
+    families.get(key).push(m);
+  }
+  for(const [key,list] of families){
+    const order=widthOrder[key];
+    if(order)list.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
+  }
+  return families;
+}
+const widthGates={ch:'H, Z, CZ, CH',affine:'ω, X, CX, M(x), Z, S, T',feng:'G(P, N, t)',
+  minimal:'S(t), H, P(t), CX',projective:'H, P(t), CX',ancilla:'QC, prepare, release',
+  iso:'QC, prepare',discard:'H, P(t), CX, prepare, discard',control:'s(α), H, C',poly:'s(θ), Hᵣ,ᵣ₊₁, Cₖ',
+  dyadic:'ω₈, X, T, CX'};
+function widthRecord(m){
+  const entry=byPresentation.get(m.edition||m.id);
+  const gates=m.set?.gates||widthGates[m.id]||widthGates[widthFamily[m.id]]||entry.gates.replace('adjacent CZ','CZ');
+  const paper=PAPERS[m.paper],author=paper.short+' ('+citationYear(paper)+')';
+  const wiring=({
+    selinger:'Ordered wires',stabilizer:'Ordered wires',orderedQ:'Ordered wires',orderedR:'Ordered wires',
+    qubit:'Structural swaps',real:'Structural swaps',makqubit:'Structural swaps',makreal:'Structural swaps'})[m.id]||'';
+  const variant=wiring||({minimal:'QC',alternativeqc:'QC′',dyadic:'k = 3',affine:'By degree'})[m.id]||'';
+  return {entry,gates,author,variant,wiring};
+}
+const mapGroups=['Discrete qubits','Qutrits and qudits','Reversible','Universal languages'];
+const mapFields={dim:'Dimension',sem:'Equality',aux:'Ancillas & discard',syntax:'Allowed operations'};
+const mapLabels={yes:'Proved',open:'Open in source',unknown:'Not indexed',partial:'Partial evidence',redundant:'Redundant'};
+const mapSigns={yes:'✓',open:'?',unknown:'–',partial:'◐',redundant:'×'};
+function mapNote(m,w,mode) {
+  const status=mapStatus(m,w,mode);
+  if(m.only&&w!==m.only)return 'This result concerns exactly two qubits.';
+  if(mode==='complete'){
+    if(m.id==='bst')return 'The 20 relations present the two-qubit Clifford+T group.';
+    if(m.id==='dyadic')return 'At k = 3 the affine presentation has R₃ = T and scalar ω₈. It is complete at every width.';
+    if(status==='open')return 'The cited result covers up to '+m.complete+' wires.';
+    if(['ancilla','iso','discard'].includes(m.id))return 'The theorem covers every input and output width allowed by this model. This column does not bound the number of temporary wires in a derivation.';
+    if(m.id==='tofhad'&&w<3)return 'Figure 6 of '+PAPERS.equa.short+' records completeness for the lower widths. Theorem 6.3 concerns three qubits.';
+    if(m.id==='bscs'&&w<3)return 'Figure 6 records completeness up to two qubits separately from the three-qubit formalisation.';
+    return m.complete===Infinity?'The rules are complete at every circuit width.':'The rules are complete for circuits of up to '+m.complete+' wires.';
+  }
+  if(m.id==='qcoriginal')return 'Equations (k) and (l) follow from the other axioms on one wire.';
+  if(m.id==='selinger'||m.id==='stabilizer'){
+    const prefix=m.id==='selinger'?'C':'R';
+    return w===1?'The scalar and three one-wire equations coincide with the minimum one-wire list in Makary’s Theorem 5.3.':
+      'Makary derives '+prefix+'6–'+prefix+'9 on two wires from retained equations. These rules can be removed at this width.';
+  }
+  if(status==='yes' && ['minimal','projective','alternativeqc'].includes(m.id))return 'Independence applies to the full family of equation schemata over all widths. An individual width does not impose a cutoff on the instances allowed in a proof.';
+  if(status==='partial')return m.id==='ct'?'CPh, B and CZ are independent at two wires. The proof for the complete list covers one wire.':'Rule I is independent on three wires. The whole-list result covers up to two wires.';
+  if(status==='open')return PAPERS.equa.short+' leave independence of the seven rules open. The question concerns the full list, including its four-wire rule.';
+  if(status==='unknown')return 'The catalogue lists no independence result for the full rule set at this width.';
+  return m.minimal===Infinity?'The rules are independent at unrestricted width. Each rule requires at least its own number of wires.':'All equations in the restriction through '+m.minimal+' '+(m.minimal===1?'wire are':'wires are')+' independent within that restriction.';
+}
+function mapInfo(m,w,mode) {
+  const status=mapStatus(m,w,mode),s=m.set;
+  const {entry,gates,author,variant,wiring}=widthRecord(m);
+  const question=m.id;
+  const listed=mode==='complete'&&status==='open'&&problems.some(p=>p.id===question&&p.width<=w);
+  const label=mode==='complete'?'Completeness':'Minimality';
+  let scope=refLink(m.paper,m.page,m.theorem);
+  if(mode==='minimal'){
+    if(m.id==='qcoriginal')scope=refLink('universal',8,'Proposition 20');
+    if(m.paper==='blake')scope=refLink('blake',16,'Theorem 37 & Figure 8');
+    if(m.id==='orderedQ'||m.id==='orderedR')scope=refLink('makary',10,'Theorem 5.3');
+    if(m.id==='selinger'||m.id==='stabilizer')scope=w===1?refLink('makary',10,'Makary · Theorem 5.3'):refLink('makary',3,'Makary · §3.2');
+  }
+  const rules=s?'<a href="#set/'+s.id+'">'+RULES[s.id].length+' rules</a>':
+    m.edition?'<a href="'+entry.href+'">'+(entry.kind==='topic'||m.id==='dyadic'?'View rules':entry.rows.length+' rules')+'</a>':'';
+  const splitWidths=m.id==='tofhad'||m.id==='bscs';
+  const widthSource=m.id==='rev'?refLink('equa',13,PAPERS.equa.short+' · §6'):refLink('equa',12,PAPERS.equa.short+' · Figure 6');
+  const useWidthSource=status==='open'||(splitWidths&&w<3&&mode==='complete');
+  const source=useWidthSource?widthSource:scope;
+  const detailSource=useWidthSource?scope:splitWidths?widthSource:'';
+  const evidence=formal[m.paper]&&!(m.id==='bscs'&&w<3)?
+    '<div class="map-proof"><b>Formal evidence for the source</b><p>'+esc(formal[m.paper])+'</p><div class="refs">'+proofLinks(m.paper)+'</div></div>':'';
+  return `<div class="map-cap">${label} · ${w===5?'5+':w} ${w===1?'wire':'wires'}</div>
+    <h2>${esc(m.name)}</h2>
+    <a class="map-paper authors" href="#papers/${m.paper}">${esc(author)} · Results and rules →</a>
+    <p class="map-decision ${status}">${mapSigns[status]}  ${mapLabels[status]}</p>
+    ${proofStatus.byWidth(m,w,mode)}
+    <p>${mapNote(m,w,mode)}</p>
+    ${status==='partial'?proofStatus.partial(m.id):''}
+    <div class="map-facts">${Object.keys(mapFields).map(k=>'<div><span>'+mapFields[k]+'</span><b>'+esc(m[k])+'</b></div>').join('')}
+    <div><span>Gates</span><b>${esc(gates)}</b></div>
+    ${variant?'<div><span>'+(wiring?'Wiring':'Variant')+'</span><b>'+esc(variant)+'</b></div>':''}</div>
+    ${!s&&m.detail?'<p>'+esc(m.detail)+'</p>':''}
+    ${m.id==='poly'?'<p><a href="#theory/polycontrol/5">See all three qutrit controls →</a></p>':''}
+    ${m.id==='feng'&&mode==='complete'?'<p><a href="#papers/fengrefined">Theorem 1 of Feng, Xiong and Li</a> proves that the original Rule 8 can replace Rule 5.</p>':''}
+    <div class="refs">${source}${rules}${listed?'<a href="#open/'+question+'">Open problem</a>':''}</div>
+    ${s||detailSource||evidence?`<details class="record-more"><summary>Sources and proof details</summary>
+      ${s?'<p>'+esc(proofMethod(s))+'</p>':''}
+      ${detailSource?'<div class="refs">'+detailSource+'</div>':''}
+      ${evidence}</details>`:''}
+    <div class="refs"><button class="textbtn map-return" id="backToMap">Back to map ↑</button></div>`;
+}
+function mapPage(id,width) {
+  const params=hashParams();
+  if(params.get('syntax')==='Control constructor')params.set('syntax','Controlled circuits');
+  let selected=id||'ct', w=mapChoices.includes(+width)?+width:2, mode=params.get('claim')==='minimal'?'minimal':'complete';
+  const filters=Object.keys(mapFields).map(k=>selectField(k,mapFields[k],[...new Set(LANDSCAPE.map(m=>m[k]))],params.get(k))).join('');
+  const filtered=Object.keys(mapFields).some(k=>params.has(k));
+  el.innerHTML=`<article class="sub research width-overview">
+    ${paperPages.views('circuit')}
+    <div class="map-toolbar"><div class="switch" aria-label="Result to compare" role="group"><button data-claim="complete">Completeness</button><button data-claim="minimal">Minimality</button></div>
+    <div class="key" id="widthKey"></div></div>
+    <details class="filter-options"${filtered?' open':''}><summary>Filters</summary>
+      <div class="research-filters">${filters}<button class="textbtn" data-clear>Clear filters</button></div>
+    </details>
+    <div class="map-layout"><section id="matrix" aria-label="Circuit families by width"></section><section id="mapInfo" aria-live="polite" tabindex="-1"></section></div>
+    <p class="muted footnote">Catalogue updated ${ZOO_REVIEW}. “Open” follows the cited source. “Not indexed” makes no claim about the result.</p>
+  </article>`;
+  const fields=[...el.querySelectorAll('select')];
+  function draw(move=false){
+    $('#mapHeading').textContent=mode==='complete'?'Completeness':'Minimality';
+    $('#mapDefinition').textContent=mode==='complete'?
+      'A complete set of rewrite rules can prove every valid circuit equality.':
+      'A minimal set of rules loses completeness if you remove any one of them.';
+    const activeFilters=fields.filter(f=>f.value).length;
+    $('.filter-options summary').textContent=activeFilters?'Filters ('+activeFilters+')':'Filters';
+    const rows=LANDSCAPE.filter(m=>fields.every(({name,value})=>{
+      if(!value||m[name]===value)return true;
+      return name==='dim'&&coversDimension(m.dim==='All finite d ≥ 2'?'Finite qudits':m.dim,value);
+    }));
+    const active=rows.find(m=>m.id===selected)||rows[0];
+    if(active)selected=active.id;
+    el.querySelectorAll('[data-claim]').forEach(b=>b.setAttribute('aria-pressed',mode===b.dataset.claim));
+    const query=new URLSearchParams();
+    if(mode!=='complete')query.set('claim',mode);
+    fields.forEach(f=>{if(f.value)query.set(f.name,f.value)});
+    saveHash('map/'+(active?selected:'ct')+'/'+w,query);
+    const states=new Set();
+    function row(m,index,list){
+      const {gates,variant,author}=widthRecord(m);
+      const name=[m.name,author,variant].filter(Boolean).join(', ');
+      const cell=i=>{
+        const state=mapStatus(m,i,mode);
+        states.add(state);
+        const text=name+', '+(i===5?'5+':i)+' '+(i===1?'wire':'wires')+', '+mapLabels[state];
+        return `<td class="width-cell" style="--wire:${i}"><button class="tile ${state}" aria-label="${esc(text)}" title="${esc(text)}" data-row="${m.id}" data-width="${i}" aria-pressed="${m===active&&w===i}">${mapSigns[state]}</button></td>`;
+      };
+      return `<tr class="${m===active?'active-row':''}">
+        ${index?'':'<th class="width-family" scope="rowgroup" rowspan="'+list.length+'"><span class="width-name">'+esc(m.name)+'</span></th>'}
+        <th class="width-author" scope="row"><div class="pv-row"><button class="authors" data-presenter="${m.id}" aria-label="Show ${esc(name)}">${esc(author)}</button>${proofStatus.byWidth(m,w,mode,true)}</div></th>
+        <td class="width-gates"><span>${esc(gates)}</span>${variant?'<small>'+esc(variant)+'</small>':''}</td>
+        ${mapChoices.map(cell).join('')}</tr>`;
+    }
+    const tables=mapGroups.map(group=>{
+      const families=widthGroups(rows.filter(m=>m.group===group));
+      return !families.size?'':`<tbody><tr class="group-band"><th colspan="8">${group}</th></tr></tbody>`+
+        [...families].map(([key,list])=>'<tbody data-family="'+key+'">'+list.map(row).join('')+'</tbody>').join('');
+    }).join('');
+    $('#widthKey').innerHTML=Object.entries(mapLabels).filter(([v])=>states.has(v))
+      .map(([v,n])=>'<span><b class="'+v+'">'+mapSigns[v]+'</b>'+n+'</span>').join('');
+    $('#matrix').innerHTML=!active?'<div class="empty"><h3>No matching languages</h3><p>Try changing a filter.</p><button class="btn" data-clear>Reset filters</button></div>':
+      '<div class="width-legend">'+proofStatus.legend('Formal checks')+'<span>Wires</span></div>'+
+      `<table class="width-map" aria-label="Circuit presentations by number of wires">
+      <thead><tr><th class="width-family" scope="col">Circuit family</th><th class="width-author" scope="col">Presentation</th><th class="width-gates" scope="col">Gates</th>${mapChoices.map(i=>'<th scope="col"><button data-col="'+i+'" aria-pressed="'+(w===i)+'" aria-label="Select width '+(i===5?'5 or more':i)+'" title="Number of wires">'+(i===5?'5+':i)+'</button></th>').join('')}</tr></thead>${tables}</table>`;
+    $('#mapInfo').hidden=!active;
+    $('#mapInfo').innerHTML=active?mapInfo(active,w,mode):'';
+    if(active){
+      const button=$('#matrix button.tile[aria-pressed=true]');
+      $('#backToMap').onclick=()=>button.focus();
+      if(move){
+        if(matchMedia('(max-width: 880px)').matches) {
+          // The inline math pass changes row heights after a redraw.
+          const panel=$('#mapInfo');
+          panel.focus({preventScroll:true});
+          requestAnimationFrame(()=>{
+            if(panel.isConnected&&button.isConnected)panel.scrollIntoView({block:'start'});
+          });
+        } else {
+          button.focus({preventScroll:true});
+          const panel=$('#mapInfo').getBoundingClientRect();
+          if(panel.top>window.innerHeight-180)$('#mapInfo').scrollIntoView({block:'start'});
+        }
+      }
+    }
+  }
+  el.querySelector('.research').onchange=()=>draw();
+  el.querySelector('.research').onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-clear')){fields.forEach(f=>f.value='');draw()}
+    if(b.dataset.claim){mode=b.dataset.claim;draw()}
+    if(b.dataset.presenter){selected=b.dataset.presenter;draw(true)}
+    if(b.dataset.width){w=+b.dataset.width;selected=b.dataset.row;draw(true)}
+    if(b.dataset.col){w=+b.dataset.col;draw(true)}
+  };
+  draw();
+}
