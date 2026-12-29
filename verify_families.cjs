@@ -95,7 +95,12 @@ for(const id of circuitFamilies.keys()){
   const label=count===1?'Reference':'References ('+count+')';
   const refURL=familyResultsURL(id,'all','full')+'&amp;show=references';
   assert(reader.includes('href="'+refURL+'">'+label+' →</a>'),id);
-  assert(graphSearchResults(familyName(id),'all','full').includes('href="'+href+'" aria-label="Completeness for '),id);
+  const familyURL=esc(familyResultsURL(id,'all','full'));
+  const search=graphSearchResults(familyName(id),'all','full');
+  assert(search.includes('href="'+href+'" aria-label="Completeness for '),id);
+  assert(search.includes('class="fg-open-family" href="'+familyURL+'"'),id);
+  assert(reader.includes('class="fx-open-family" href="'+familyURL+'"'),id);
+  assert(reader.indexOf('fx-open-family')<reader.indexOf('fx-gates'),id);
   if(widthTargets[id]){
     const [row,w]=widthTargets[id].split('/');
     assert(LANDSCAPE.some(m=>m.id===row&&m.complete>=+w),id);

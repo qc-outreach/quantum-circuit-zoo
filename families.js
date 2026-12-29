@@ -228,8 +228,9 @@ function graphSearchResults(q,viewId,mode=''){
     const url=tree?familyResultsURL(key,section,mode):familyCompletenessURL(g);
     const desc=tree?card.gates+' · '+card.status:gate>=0?familyGlossary.get(key).gates[gate].name:card.gates;
     const label=esc(g.name)+' <span>'+esc(desc)+'</span>';
+    const page=viewId==='all'?'<a class="fg-open-family" href="'+esc(familyResultsURL(key,'all','full'))+'" aria-label="Open family page for '+esc(g.name)+'">Family page →</a>':'';
     return tree?'<div><a href="'+url+'">'+label+'</a><a href="'+location+'">Locate ↗</a></div>':
-      '<div><a href="'+location+'" aria-label="Show '+esc(g.name)+' on graph">'+label+'</a><a href="'+url+'" aria-label="Completeness for '+esc(g.name)+'">Completeness →</a></div>';
+      '<div><a href="'+location+'" aria-label="Show '+esc(g.name)+' on graph">'+label+'</a>'+page+'<a href="'+url+'" aria-label="Completeness for '+esc(g.name)+'">Completeness →</a></div>';
   }).join('')||'<p>No matching family. Try “Clifford”, “control” or “Gaussian”.</p>';
 }
 function bindGraphSearch(viewId,mode=''){

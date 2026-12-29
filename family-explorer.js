@@ -118,9 +118,10 @@ const familyExplorer=(()=>{
     return `<section class="fx-reader" aria-labelledby="fx-name">
       <div class="fx-heading">
         <div><h2 tabindex="-1" id="fx-name">${esc(familyName(id))}</h2>
-          <div class="fx-gates">${n.gates.map(item).join('')}</div>
+          <a class="fx-open-family" href="${esc(familyResultsURL(id,'all','full'))}" aria-label="Open family page for ${esc(familyName(id))}">Open family page →</a>
         </div>${mapKey(id,previous)}
       </div>
+      <div class="fx-gates">${n.gates.map(item).join('')}</div>
       ${n.group?'<div class="fx-group">'+esc(n.group.name)+' '+item(n.group,n.gates.length)+'</div>':''}
       <div id="fx-definition" aria-live="polite" hidden></div>
       <p class="fx-intro">${n.intro}</p>
