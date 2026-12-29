@@ -471,6 +471,14 @@ function setPage(s){
   </article>`;
   enableArtwork(byPresentation.get(s.id));
 }
+function acknowledgementsPage(){
+  el.innerHTML=`<article class="sub reading">
+    <h1>Acknowledgements</h1>
+    <p class="zoo-method">Thank you to everyone who’s taken the time to explore the Zoo and share feedback with us.</p>
+    <p class="zoo-byline"><a href="https://www.cs.ox.ac.uk/people/quanlong.wang/" target="_blank" rel="noopener noreferrer" aria-label="Quanlong Wang (opens in a new tab)">Quanlong Wang</a></p>
+  </article>`;
+  $('#content').focus({preventScroll:true});
+}
 function aboutPage(id){
   const line=synthesisGuide.line;
   // Alphabetical by surname.
@@ -660,7 +668,7 @@ function route(){
   // The forest overview is a static set of links. Only individual trees
   // and result pages need the complete family and catalogue data.
   const overview=hasGuide&&page==='families'&&id==='forest'&&!label;
-  const landing=hasGuide&&(overview||['home','zoo-map','about','synthesis','normal-forms','open','contribute'].includes(page));
+  const landing=hasGuide&&(overview||['home','zoo-map','acknowledgements','about','synthesis','normal-forms','open','contribute'].includes(page));
   const s=landing?null:getSet(id),presentation=landing?null:byPresentation.get(id);
   if(page==='rule'&&s&&getRule(s,label)){
     if(!current){$('#hero').hidden=true;setPage(s)}
@@ -679,6 +687,7 @@ function route(){
   if(!landing&&typeof synthesisData!=='undefined')titles.synthesis='Synthesis';
   if(!landing&&typeof normalForms!=='undefined')titles['normal-forms']='Normal forms';
   titles.equacert='Use EquaCert';
+  titles.acknowledgements='Acknowledgements';
   if(hasGuide)Object.assign(titles,{home:'','zoo-map':'Zoo map',explore:'Circuit families',try:'Try a rewrite',sets:'Rule sets'});
   if(!Object.hasOwn(titles,page)||page==='set'&&!s)page='sets';
   if(!hasGuide)$('.menu').setAttribute('aria-expanded','false');
@@ -744,6 +753,7 @@ function route(){
     if(location.hash)$('#content').focus({preventScroll:true});
   }
   else if(hasGuide&&page==='zoo-map')zooMap.render();
+  else if(page==='acknowledgements')acknowledgementsPage();
   else if(hasGuide&&['explore','try'].includes(page))titles[page]=zooGuide.render(page,id,label);
   else if(page==='synthesis')titles[page]=synthesisData.render(id);
   else if(page==='normal-forms')titles[page]=normalForms.render(id,label);

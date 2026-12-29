@@ -22,6 +22,7 @@ assert.doesNotMatch(menu,/<details\b|<summary\b|All tools/);
 assert.deepEqual([...menu.matchAll(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs)].map(([,href,label])=>[href,label]),[
   ['#families/all','Circuit family graph'],
   ['#about/scope','Scope'],
+  ['#acknowledgements','Acknowledgements'],
   ['#contribute','Contribute a result or correction']
 ]);
 for(const asset of ['observatory.svg','observatory-dawn.webp','observatory-dawn-4k.avif','observatory-portrait.webp','observatory-portrait-hd.avif']){
@@ -1247,6 +1248,13 @@ async function checkNavigation(){
   for(const [,file] of after.matchAll(/<script defer src="([^"]+)\?/g))execute(file);
   for(let i=0;i<20;i++)go(i%2?'#home':'#zoo-map');
   assert.equal(queue.length,0);
+  go('#acknowledgements');
+  assert.equal(queue.length,0);
+  assert.equal(ctx.document.title,'Acknowledgements | Quantum Circuit Zoo');
+  const thanks=get('#page').innerHTML;
+  assert(thanks.includes('<h1>Acknowledgements</h1>'));
+  assert(thanks.includes('href="https://www.cs.ox.ac.uk/people/quanlong.wang/"')&&thanks.includes('>Quanlong Wang</a>'));
+  go('#home');
   // A slow connection, data-saver setting or background tab should never
   // start speculative work. Warming only issues hints, never script execution.
   const initial=hints.length;

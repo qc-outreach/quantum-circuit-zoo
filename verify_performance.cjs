@@ -69,7 +69,7 @@ budget('stylesheet requests',base.sheets.length,3);
 budget('stylesheets',bytes(base.sheets),100000);
 console.log('HTML + startup JS:',first,'bytes. CSS:',bytes(base.sheets),'bytes.');
 const routes=[
-  ['home',0,0],['zoo-map',0,0],['families/forest',2,8500],['about',2,37000],
+  ['home',0,0],['zoo-map',0,0],['acknowledgements',0,0],['families/forest',2,8500],['about',2,37000],
   ['normal-forms',5,200000],['synthesis',5,200000],['open',5,200000],['contribute',4,130000],
   ['families/all',10,480000],['families/forest/qudits',10,480000],['families/results/tofhad',10,480000],
   ['rules/all',8,435000],['rules/families',8,435000],['map',8,435000],['map/papers',8,435000],

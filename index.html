@@ -259,7 +259,7 @@
         });
       }
       function dependencies(page,id,label){
-        if(!page||page==='home'||page==='zoo-map'||(page==='explore'&&id==='start'))return [];
+        if(!page||page==='home'||page==='zoo-map'||page==='acknowledgements'||(page==='explore'&&id==='start'))return [];
         // A group is shared between hash changes. A null value means ready.
         const group=page==='fragment'||page==='compare'||(page==='rules'&&id==='allzx')?'families':page;
         const keys=['common'];
@@ -397,7 +397,7 @@
   </script>
   <script defer src="guide.js?v=claims-9f6fe06fbc"></script>
   <script defer src="zoo-map.js?v=trails-99e99b8ad4"></script>
-  <script defer src="app.js?v=about-c803bc4f8e"></script>
+  <script defer src="app.js?v=about-ce62f0c0ab"></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -437,6 +437,7 @@
     <div role="navigation" aria-label="Additional tools" id="sections">
       <a class="zg-result-row" href="#families/all">Circuit family graph</a>
       <a class="zg-result-row" href="#about/scope">Scope</a>
+      <a class="zg-result-row" href="#acknowledgements">Acknowledgements</a>
       <a class="zg-result-row" href="#contribute">Contribute a result or correction</a>
     </div>
   </dialog>
