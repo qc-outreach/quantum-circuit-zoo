@@ -150,7 +150,7 @@ assert.deepEqual(hrefs(ruleOccurrences('affcubic','26')),['#presentation/affquad
 
 // Check the cumulative chart against the actual rule blocks, then follow
 // its links. The top block is plain text on its own presentation page.
-const family='#families/results/affine';
+const family='#map/family/affine';
 const chart=open(family).match(/<figure class="phase-chain">([^]*?)<\/figure>/)?.[1];
 assert(chart&&chart.includes(pageURL('affine',8)),family);
 assert.match(chart,/prime <i>d<\/i> &gt; 3/);

@@ -159,6 +159,9 @@ for(const [id,sources] of Object.entries(claimSources)){
 }
 for(const [id,original,n,minimum] of [['qubit','selinger',15,8],['real','stabilizer',16,10]]){
   location.hash='#families/results/'+id;route();
+  const destination=el.innerHTML.match(/class="fr-completeness" href="([^"]+)"/)[1];
+  assert.equal(destination,'#map/family/'+id);
+  location.hash=destination;route();
   assert(el.innerHTML.split('<tbody>')[1].split('</tr>')[0].includes('#presentation/'+original),id);
   location.hash='#compare/'+id+'?wires=ordered';comparePage(id);
   const rows=$('#cmp-detail').innerHTML.split('<tbody>')[1].split('</tr>');

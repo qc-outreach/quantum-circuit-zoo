@@ -29,7 +29,7 @@ assert.deepEqual(Object.keys(figPositions).sort(),Object.keys(FRAGMENTS).sort())
 
 // The repaired three-qubit proof uses CCZ and a negatively controlled K.
 assert.equal(familySubtitle('integral'),'Amy · Bian, Li, van de Wetering et al.');
-familyLanding('integral');
+familyCompleteness('integral');
 const integralRows=el.innerHTML.split('<tbody>')[1].split('</tbody>')[0].split('<tr>').slice(1);
 assert.equal(integralRows.length,2);
 assert(integralRows[0].includes('W(E₈)'));
@@ -46,22 +46,36 @@ for(const [id,expect] of Object.entries({
   cvvacuum:/19 equations/,cvzwlifting:/threshold may depend on n/,
   aqcclean:/\\(ca\\) of unbounded width/,bscs:/iK = ω₈H/,affine:/degree 3 for primes p ≥ 5/
 })){
-  familyLanding(id);
+  familyCompleteness(id);
   assert.match(el.innerHTML,expect,id);
 }
 for(const id of ['fullreal','superg','imaginary','gaussian']){
-  familyLanding(id);
+  familyCompleteness(id);
   assert(!el.innerHTML.includes('pv-none'),id);
 }
-// From the graph, define the family before its results and diagrams.
+// Family visits link to completeness without rendering any result or proof UI.
+const widthTargets={cs:'cs/3',bscs:'bscs/3',tofhad:'tofhad/3',rev:'rev/4'};
 for(const id of circuitFamilies.keys()){
   familyLanding(id);
   const definition=familyDefinitions.render(id),page=el.innerHTML;
   assert.equal(page.split('class="fr-definition"').length,2,id);
   assert(page.includes(definition)&&definition.startsWith('<div class="fr-definition"><div class="fr-signature">'),id);
   assert(!definition.includes('$')&&!definition.includes('<details open'),id);
-  const [overview,details]=page.split('<details class="fr-more">');
-  assert(overview.includes(definition)&&details?.includes('id="fr-results"'),id);
+  const overview=page,href='#map/'+(widthTargets[id]||'family/'+id);
+  assert.deepEqual([...overview.matchAll(/href="(#map[^"]+)"/g)].map(m=>m[1]),[href],id);
+  assert(overview.includes('href="'+href+'">Completeness →</a>'),id);
+  assert.doesNotMatch(overview,/fr-more|id="fr-results"|<summary>Results|Illustrated rules/,id);
+  const reader=familyExplorer.reader(id);
+  assert(reader.includes('href="'+href+'">Completeness →</a>'),id);
+  assert(reader.includes('href="'+familyResultsURL(id,'all','full')+'">References →</a>'),id);
+  assert(graphSearchResults(familyName(id),'all','full').includes('href="'+href+'" aria-label="Completeness for '),id);
+  if(widthTargets[id]){
+    const [row,w]=widthTargets[id].split('/');
+    assert(LANDSCAPE.some(m=>m.id===row&&m.complete>=+w),id);
+  }
+  familyCompleteness(id);
+  const details=el.innerHTML;
+  assert(details.includes('id="fr-results"')&&details.includes('class="completeness-head"'),id);
   assert(overview.indexOf('<section class="fr-cite">')>overview.indexOf(definition),id);
   assert.doesNotMatch(overview,/data-proof-id|pv-mark|pv-key|Machine-checked|Formal verification|Proof link pending|id="fr-rules"|id="fr-jump"|class="fr-(?:single|survey|table|notes)"/i,id);
   const links=[...overview.matchAll(/href="#papers[/]([a-z0-9]+)"/gi)].map(m=>m[1]);
@@ -77,8 +91,12 @@ for(const id of circuitFamilies.keys()){
   if(id==='cvzwlifting')assert.deepEqual(links,['cvzw','cvfock']);
   if(id==='rigv')assert.deepEqual(links,['rig']);
   if(id==='affine')assert.deepEqual(links,['affine']);
-  const firstResult=page.search(/class="fr-(?:single|survey|table|notes)"|id="fr-rules"/);
-  assert(firstResult>page.indexOf(definition),id);
+  if(id==='mixedtoffoli'){
+    assert(links.includes('fengrefined'));
+    for(const entry of ['fengrefined','fengancilla'])assert(details.includes('href="#papers/fengrefined/'+entry+'"'));
+  }
+  if(['iwama','qubit','ct','prime','allzx'].includes(id))assert(details.includes('class="fr-related"'),id);
+  assert.match(details,/class="fr-(?:single|survey|table|notes)"/,id);
   for(const block of definition.split('class="sy-formula fr-matrix">').slice(1)){
     const matrix=block.split('</math>')[0];
     assert(matrix.includes('<mo>=</mo>')&&matrix.includes('<mtable'),id);
@@ -98,9 +116,11 @@ for(const [id,widths] of Object.entries({
   imaginary:[['All','Not treated']]
 })){
   familyLanding(id);
+  assert(el.innerHTML.includes(synthesisGuide.row(FRAGMENTS[id].gates)),id);
+  assert(el.innerHTML.includes('one clean ancilla'),id);
+  familyCompleteness(id);
   const markup=el.innerHTML;
-  assert(markup.includes(synthesisGuide.row(FRAGMENTS[id].gates)),id);
-  assert(markup.includes('one clean ancilla')&&markup.includes('2612.27300#page=12'),id);
+  assert(markup.includes('2612.27300#page=12'),id);
   const rows=markup.split('<tbody>')[1].split('</tbody>')[0].split('<tr>').slice(1);
   assert.equal(rows.length,widths.length,id);
   widths.forEach(([width,status],i)=>{
@@ -119,8 +139,10 @@ for(const key of ['ancillak','channelk']){
   assert(text.includes(synthesisGuide.formula('K^{∗}')),key);
 }
 familyLanding('rigmodal');
-assert(el.innerHTML.includes(zooMath.html(modalBits.gates))&&el.innerHTML.includes(modalBits.group));
-assert.equal(el.innerHTML.split('id="fr-rules"')[0].split('<mtable').length-1,2);
+assert(el.innerHTML.includes(zooMath.html(modalBits.gates)));
+assert.equal(el.innerHTML.split('<mtable').length-1,2);
+familyCompleteness('rigmodal');
+assert(el.innerHTML.includes(modalBits.group));
 const repair=matrixLibrary.rows.find(r=>r.id==='mlpi').note[3];
 assert.match(repair,/Case 3[.]4.*four entries are odd.*different residues modulo 2/);
 const crown=gateTree.markup('qubit');
@@ -411,7 +433,7 @@ for(const tree of [classicalTree,anglesTree,quditTree,opticsTree]){
 }
 const covered=new Set(),coveredCatalogue=new Set();
 for(const [id,g] of circuitFamilies){
-  familyLanding(id);
+  familyCompleteness(id);
   assert(!el.innerHTML.includes('href="#contrast'),id);
   assert(!el.innerHTML.includes('href="#compare'),id);
   const claims=el.innerHTML.split('id="fr-rules"')[0];
@@ -422,7 +444,11 @@ for(const [id,g] of circuitFamilies){
   for(const key of [...g.items,...g.notes]){
     const f=familyNodes.get(key);
     const href=f?.href||familyEntry(g,key).href;
-    if(!g.items.length||g.items.includes(key))assert(el.innerHTML.includes('href="'+href+'"'),id+' missing '+key+' '+href);
+    // A reference can now lead directly to its particular presentation in the paper.
+    if(!g.items.length||g.items.includes(key)){
+      const scoped=href.startsWith('#papers/')&&el.innerHTML.includes('href="'+href+'/'+key+'"');
+      assert(scoped||el.innerHTML.includes('href="'+href+'"'),id+' missing '+key+' '+href);
+    }
     covered.add(key);
     if(f)routes.add(href);
   }

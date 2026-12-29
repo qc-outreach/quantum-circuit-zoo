@@ -126,7 +126,8 @@ const familyExplorer=(()=>{
       <div id="fx-definition" aria-live="polite" hidden></div>
       <p class="fx-intro">${n.intro}</p>
       <p class="fx-result"><strong>${esc(n.category)}</strong> ${n.result} ${paper(n.paper)}</p>
-      <div class="fx-links"><a href="${familyResultsURL(id,'all','full')}&amp;show=results">All results →</a>
+      <div class="fx-links"><a href="${familyResultsURL(id,'all','full')}">References →</a>
+      <a href="${familyCompletenessURL(circuitFamilies.get(id))}">Completeness →</a>
       ${chapter?'<a href="#families/'+chapter[0]+'">'+chapter[1]+' →</a>':''}</div>
       <div class="fx-related">${groups(id,all,chosen,previous)}</div>
       </section>`;

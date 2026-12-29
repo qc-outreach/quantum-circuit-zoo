@@ -297,7 +297,7 @@ function nodePage(id){
  const links=(keys,heading)=>keys.length?'<h3>'+heading+'</h3>'+keys.map(extension).join(''):'';
  const ins=routes.filter(k=>k.endsWith('-'+id)),outs=routes.filter(k=>k.startsWith(id+'-'));
  const shortcuts=extra.filter(k=>k.split('-').includes(id));
- const assoc='<a class="gt-results" href="'+familyResultsURL(id,'tree')+'">'+(id==='affine0'?'Affine qudits · take d = 2':'View all results for this family')+' →</a>';
+ const assoc='<a class="gt-results" href="'+familyResultsURL(id,'tree')+'">'+(id==='affine0'?'Affine qudits · take d = 2':'View family and references')+' →</a>';
  return ['Circuit family','<h2 id="gt-dt">'+name+'</h2><p class="eq">⟨'+gates+'⟩</p><p>'+why+'</p>'+
  '<h3>Completeness · '+widths+'</h3><p>'+scope+'</p>'+
  '<div class="gt-sources">'+refs(cites)+assoc+'</div>'+

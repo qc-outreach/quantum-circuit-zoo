@@ -220,8 +220,12 @@ for(const [tree,node,record,first,also] of [
   for(const key of new Set([record,familyKey(record)])){
     const html=showFamily('#families/results/'+key+tail);
     assert(html.includes('href="#families/forest/'+tree+'?node='+node+'"'));
-    const row=html.split('<tbody>')[1].split('</tr>')[0];
-    assert(row.includes(first)&&html.includes(also),key+' '+node);
+    const link=html.match(/class="fr-completeness" href="([^"]+)"/)[1];
+    assert.equal(link.split('?')[0],'#map/family/'+familyKey(record));
+    location.hash=link;
+    familyCompleteness(familyKey(record));
+    const row=el.innerHTML.split('<tbody>')[1].split('</tr>')[0];
+    assert(row.includes(first)&&el.innerHTML.includes(also),key+' '+node);
     assert(row.includes('data-proof-id="'+record+'"'),record);
   }
 }

@@ -250,8 +250,8 @@ const familyClaimEnds={
   channelbounded:'complete for channels.',rigmodal:'GL(2ⁿ, 𝔽₂).',cvgaussian:'ideal quadrature states.',
   cvzxgaussian:'in the Gaussian fragment.','cvheurtel-cvvacuum':'with vacuum boundaries.'
 };
-function familyRow(g,key,group,row=familyEntry(g,key)){
-  const p=PAPERS[row.paper],ed=familyEdition(key==='cvheurtel'?key+'-'+g.id:key);
+function familyRow(g,key,group){
+  const row=familyEntry(g,key),p=PAPERS[row.paper],ed=familyEdition(key==='cvheurtel'?key+'-'+g.id:key);
   const survey=familyDefinitions.survey(key,row.href);
   if(survey)return survey;
   const matching=group?.sets.find(s=>s.id===(ed?.id||key)&&s.paper===row.paper);
@@ -365,8 +365,24 @@ function familyReading(id){
     '<p><a href="https://arxiv.org/pdf/'+ref+'#page='+page+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a> · '+esc(note)+'</p>'
   ).join('')+'</details>';
 }
+
+// Use a width cell only for a single presentation with a stated finite bound.
+// All-width and multi-presentation results should not imply a chosen width.
+function familyCompletenessURL(g,selected){
+  if(g.items.length===1){
+    const row=LANDSCAPE.find(m=>m.id===g.id);
+    if(row&&mapChoices.includes(row.complete))return '#map/'+row.id+'/'+row.complete;
+  }
+  const focus=g.items.includes(selected)&&selected!==g.items[0]?'?result='+selected:'';
+  return '#map/family/'+g.id+focus;
+}
+
+function familyItems(g,selected){
+  return g.items.includes(selected)?[selected,...g.items.filter(k=>k!==selected)]:g.items;
+}
+
 function familyLanding(id,directory=''){
-  const group=typeof ruleFamilies==='undefined'?null:ruleFamilies.sharedGroup(id);
+  if(directory)return familyRules(id,directory);
   const g=circuitFamilies.get(id);
   const params=hashParams(),source=params.get('from'),layout=params.get('layout');
   const viewId=Object.hasOwn(allFamilyViews,source)&&Object.hasOwn(allFamilyViews[source].positions,id)?source:'all';
@@ -378,25 +394,31 @@ function familyLanding(id,directory=''){
   else if(source==='tree')back='#families/tree/'+id;
   else if(layout==='full'&&viewId==='all')back+='?view=full';
   else if(layout==='groups'&&viewId==='fragments')back+='?view=groups';
+  const selected=forestLink?.result;
+  const entries=familyItems(g,selected).map(key=>familyEntry(g,key));
+  el.innerHTML=`<article class="sub research fr-page" data-topic="${g.topic}">
+    <div class="fr-top"><a href="${back}">← ${esc(backName)}</a></div>
+    <h1>${esc(g.name)}</h1>
+    ${familyDefinitions.render(id)}
+    ${familyReferences(g,entries)}
+    <a class="fr-completeness" href="${familyCompletenessURL(g,selected)}">Completeness →</a>
+  </article>`;
+}
+
+// Share the mathematical statements with the illustrated rules directory.
+function familyStatements(g,group,selected,withDefinition=false){
+  const id=g.id,items=familyItems(g,selected);
   const introSource=id==='exactqc'?refLink('minimal',8,'Theorem 4.5 ↗'):
     id==='ct'||id==='cs'?refLink('equa',12,'Figure 6 ↗'):'';
-  // Put the clicked result first without changing the order for other visitors.
-  const selected=forestLink?.result;
-  const items=g.items.includes(selected)?[selected,...g.items.filter(k=>k!==selected)]:g.items;
-  const entries=items.map(key=>familyEntry(g,key));
-  const rows=items.map((key,i)=>familyRow(g,key,group,entries[i])).join('');
+  const rows=items.map(key=>familyRow(g,key,group)).join('');
   const showCompare=g.compare&&g.items.length>1&&(showTheoryComparisonLinks||!g.compare.startsWith('#contrast/'));
   const notes=!rows&&g.notes.length?'<ul class="fr-notes">'+g.notes.map(familyNote).join('')+'</ul>':'';
   const table=g.items.length>1?`<table class="fr-table" aria-label="${esc(g.name)} completeness results">
       <thead><tr><th scope="col">Presentation</th><th scope="col">Completeness and scope</th><th scope="col">Source</th></tr></thead>
       <tbody>${rows}</tbody></table>`:rows||'<h2>Partial results</h2>'+notes;
-  const diagrams=group?ruleFamilies.illustrations(group,true):'';
-  const jump=diagrams?`<button class="textbtn" id="fr-jump" type="button" aria-controls="${directory?'fr-results':'fr-rules'}">${directory?'Completeness':'Illustrated rules'} ↓</button>`:'';
-  const rules=diagrams?`<div id="fr-rules" tabindex="-1">${diagrams}</div>`:'';
-  const definition=familyDefinitions.render(id);
-  const statements=`<div id="fr-results" tabindex="-1">
-    ${directory?definition:''}
-    ${group?'<h2>Completeness</h2>':''}
+  return `<div id="fr-results" tabindex="-1">
+    ${withDefinition?familyDefinitions.render(id):''}
+    ${withDefinition?'<h2>Completeness</h2>':''}
     ${g.intro?'<p class="fr-lede">'+esc(g.intro)+(introSource?' '+introSource:'')+'</p>':''}
     ${g.items.length>1?proofStatus.legend('Formal verification'):''}
     ${id==='affine'?'<div class="phase-layout">'+phaseHierarchy()+table+'</div>':table}
@@ -407,23 +429,35 @@ function familyLanding(id,directory=''){
     ${group?ruleFamilies.independence(group,true):''}
     ${familyReading(id)}
   </div>`;
-  // The graph opens on the definition and sources. Readers entering through
-  // Rewrite rules still see the illustrated catalogue immediately.
-  const gallery=group?'<a class="fr-gallery" href="#rules/all">Browse all diagrams</a>':'';
-  const overview=directory?'':`${definition}${familyReferences(g,entries)}
-    <details class="fr-more"${params.get('show')==='results'?' open':''}>
-      <summary>${diagrams?'Results and rules':'Results'}</summary>
-      ${jump}${statements}${rules}${gallery}
-    </details>`;
+}
+
+function familyCompleteness(id){
+  const g=circuitFamilies.get(id);
+  const group=typeof ruleFamilies==='undefined'?null:ruleFamilies.sharedGroup(id);
+  el.innerHTML=`<article class="sub research">
+    ${paperPages.views('circuit')}
+    <section class="fr-page fr-complete" data-topic="${g.topic}">
+      <h2>${esc(g.name)}</h2>
+      ${familyStatements(g,group,hashParams().get('result'))}
+    </section>
+  </article>`;
+}
+
+function familyRules(id,directory){
+  const g=circuitFamilies.get(id),group=ruleFamilies.sharedGroup(id);
+  const diagrams=ruleFamilies.illustrations(group,true);
+  const jump=diagrams?'<button class="textbtn" id="fr-jump" type="button" aria-controls="fr-results">Completeness ↓</button>':'';
   el.innerHTML=`<article class="sub research fr-page" data-topic="${g.topic}">
-    <div class="fr-top"><a href="${directory?esc(directory):back}">← ${directory?'Circuit families':esc(backName)}</a>${directory?jump:''}</div>
+    <div class="fr-top"><a href="${esc(directory)}">← Circuit families</a>${jump}</div>
     <h1>${esc(g.name)}</h1>
-    ${directory?rules+statements+gallery:overview}
+    ${diagrams?'<div id="fr-rules" tabindex="-1">'+diagrams+'</div>':''}
+    ${familyStatements(g,group,null,true)}
+    <a class="fr-gallery" href="#rules/all">Browse all diagrams</a>
   </article>`;
   if(diagrams){
     $('#rf-diagrams').onclick=toggleRules;
     $('#fr-jump').onclick=()=>{
-      const section=$(directory?'#fr-results':'#fr-rules');
+      const section=$('#fr-results');
       section.focus({preventScroll:true});
       section.scrollIntoView({block:'start'});
     };

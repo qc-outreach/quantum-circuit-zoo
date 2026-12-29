@@ -129,7 +129,7 @@ const familyForest=(()=>{
         '<button class="row" data-edge="'+edgeID(e)+'"><span>'+esc(t.nodes[e.from].name+' → '+t.nodes[e.to].name)+'</span><span>'+esc(e.label)+'</span></button>').join('');
       return [t.title,heading(n.name)+'<p class="eq">'+esc(n.sub)+'</p>'+para(n.info)+
         '<h3>Completeness · '+esc(n.status)+'</h3>'+para(n.result)+
-        '<a class="gt-results" href="'+esc(url)+'">View all results for this family →</a>'+
+        '<a class="gt-results" href="'+esc(url)+'">View family and references →</a>'+
         '<h3>Connected branches</h3>'+routes+sources(n.refs)];
     }
     const e=t.edges.find(e=>edgeID(e)===id);

@@ -144,7 +144,7 @@ assert(!$('#hero').hidden);
   assert.deepEqual([...visitorMap.matchAll(/<a [^>]*href="([^"]+)"/g)].map(m=>m[1]).sort(),
     ${JSON.stringify(sectionLinks.slice(0,7).sort())});
   for(const [hash,active] of [
-    ['#map','#map'],['#map/ct/2?claim=minimal','#map'],
+    ['#map','#map'],['#map/ct/2?claim=minimal','#map'],['#map/family/ct','#map'],
     ['#map/matrix?n=4','#map/matrix'],['#map/papers?q=Makary','#map/papers']
   ]){
     const page=navigate(hash);
@@ -660,7 +660,9 @@ assert(!landing.includes('← Circuit families'));
 assert(!landing.includes('#map/matrix')&&!landing.includes('Matrix presentations'));
 assert.equal(location.hash,'#rules/all');
 assert(navigate('#rules/allzx').includes('Linear symbolic angles'));
-assert.equal(location.hash,'#families/results/allzx');
+assert.equal(location.hash,'#map/family/allzx');
+assert(navigate('#families/results/ct?from=all&layout=full&show=results').includes('id="fr-results"'));
+assert.equal(location.hash,'#map/family/ct');
 const directory=navigate('#rules/families');
 assert.doesNotMatch(directory,/href="#sets"|Rule set index/);
 assert(directory.includes('<h1>Rewrite rules</h1>')&&directory.includes('href="#rules/all"'));

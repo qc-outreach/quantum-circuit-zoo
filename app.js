@@ -620,10 +620,16 @@ function route(){
     [page,id,label]=bits;
     history.replaceState(null,'','#'+bits.join('/'));
   }
+  // Earlier explorer links explicitly requested expanded results.
+  if(page==='families'&&id==='results'&&familyKey(label)&&hashParams().get('show')==='results'){
+    const target=familyCompletenessURL(circuitFamilies.get(familyKey(label)));
+    [page,id,label]=target.slice(1).split('/');
+    history.replaceState(null,'',target);
+  }
   // Keep the two source results reachable from old ZX family bookmarks.
   if(page==='rules'&&id==='allzx'){
-    [page,id,label]=['families','results','allzx'];
-    history.replaceState(null,'','#families/results/allzx');
+    [page,id,label]=['map','family','allzx'];
+    history.replaceState(null,'','#map/family/allzx');
   }
   // Preserve bookmarks when an open question gains a published answer.
   if(page==='open'&&id==='mixed-replacement'){
@@ -751,6 +757,11 @@ function route(){
     matrixPages.index();
     page='matrix-index';
     titles[page]='Matrix presentations | Completeness';
+  }
+  else if(page==='map'&&id==='family'&&circuitFamilies.has(label)){
+    familyCompleteness(label);
+    page='family-completeness';
+    titles[page]=familyName(label)+' | Completeness';
   }
   else if(page==='map'){
     mapPage(id,label);

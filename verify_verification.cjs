@@ -31,10 +31,10 @@ function load(base,includeSync=true){
   function get(key){
     if(!nodes.has(key))nodes.set(key,{querySelector:get,querySelectorAll:()=>[],
       value:'',clientWidth:320,innerHTML:'',addEventListener(){},setAttribute(){},insertAdjacentHTML(){},
-      focus(){},scrollIntoView(){}});
+      focus(){},scrollIntoView(){},createElement(){return {}},prepend(){}});
     return nodes.get(key);
   }
-  const ctx=vm.createContext({console,URL,URLSearchParams,location,document:get('document'),layoutChoice:'dawn',
+  const ctx=vm.createContext({console,URL,URLSearchParams,location,document:get('document'),layoutChoice:'dawn',matchMedia:()=>({matches:false}),
     history:{replaceState(a,b,hash){location.hash=hash}},window:{addEventListener(){},scrollTo(){}}});
   const shell=read(base+'index.html');
   for(const [,file] of shell.matchAll(/<script defer src="(.+?)\?/g)){
@@ -345,7 +345,17 @@ function checkRoutes({catalogueEntries,navigate,proofStatus:pv,proofRecords,$,ci
   }
   // The same odd-prime result is also visible at p = 3. Count it once.
   const rows=Array.from(circuitFamilies.keys()).flatMap(id=>{
-    const html=navigate(familyResultsURL(id));
+    const overview=navigate(familyResultsURL(id));
+    assert.deepEqual(marks(overview),[],id+' proof badge on overview');
+    const href=overview.match(/class="fr-completeness" href="([^"]+)"/)[1];
+    const target=navigate(href);
+    assert(target.includes('class="completeness-head"'),href);
+    if(!href.startsWith('#map/family/')){
+      const [,row,width]=href.split('/');
+      assert($('#matrix').innerHTML.includes('data-row="'+row+'" data-width="'+width+'" aria-pressed="true"'),href);
+      assert($('#mapInfo').innerHTML.includes('Completeness · '+width+' wires'),href);
+    }
+    const html=href.startsWith('#map/family/')?target:navigate('#map/family/'+id);
     checkSources(html,id);
     if(['qubit','real'].includes(id))checkClifford(html,id);
     return complete(html);

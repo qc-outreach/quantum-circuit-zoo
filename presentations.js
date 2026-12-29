@@ -206,7 +206,7 @@ function presentationPage(s,label){
   const [reference,claim,meaning]=editionNotes[s.id]||['Paper',s.note];
   const citation=editionCitation(s,reference);
   el.innerHTML='<article class="sub research theory-detail result-page presentation"><div class="crumb"><a href="#sets">← Rule sets</a>'+
-    (s.ruleGroups?' · <a href="#families/results/affine">Phase-affine hierarchy</a>':'')+'</div>'+
+    (s.ruleGroups?' · <a href="#map/family/affine">Phase-affine hierarchy</a>':'')+'</div>'+
     resultIntro(s.name,s.paper,(s.role?esc(s.role)+' · ':'')+citation,claim,editionDefinitions(s,meaning),s.id)+
     editionTable(s,idx)+
     (s.id==='iwama'?companionLinks('iwama'):'')+

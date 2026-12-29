@@ -221,11 +221,11 @@ function graphSearchResults(q,viewId,mode=''){
   const tree=viewId==='tree';
   return results.map(({key,section,g,card,gate})=>{
     const location=tree?'#families/tree/'+key:graphFocusURL(key,gate);
-    const url=familyResultsURL(key,tree?section:'all',tree?mode:'full');
+    const url=tree?familyResultsURL(key,section,mode):familyCompletenessURL(g);
     const desc=tree?card.gates+' · '+card.status:gate>=0?familyGlossary.get(key).gates[gate].name:card.gates;
     const label=esc(g.name)+' <span>'+esc(desc)+'</span>';
     return tree?'<div><a href="'+url+'">'+label+'</a><a href="'+location+'">Locate ↗</a></div>':
-      '<div><a href="'+location+'" aria-label="Show '+esc(g.name)+' on graph">'+label+'</a><a href="'+url+'&amp;show=results" aria-label="Results for '+esc(g.name)+'">Results →</a></div>';
+      '<div><a href="'+location+'" aria-label="Show '+esc(g.name)+' on graph">'+label+'</a><a href="'+url+'" aria-label="Completeness for '+esc(g.name)+'">Completeness →</a></div>';
   }).join('')||'<p>No matching family. Try “Clifford”, “control” or “Gaussian”.</p>';
 }
 function bindGraphSearch(viewId,mode=''){
@@ -291,7 +291,7 @@ function bindDiagram(view,focus){
     }else if(node){
 
       const n=on.size-1,card=graphCard(node);
-      hint.innerHTML='<strong>'+esc(familyName(node))+'</strong> '+esc(card.gates+' · '+card.status)+' · '+n+(n===1?' direct connection':' direct connections')+' · View results →';
+      hint.innerHTML='<strong>'+esc(familyName(node))+'</strong> '+esc(card.gates+' · '+card.status)+' · '+n+(n===1?' direct connection':' direct connections')+' · View family →';
     }else hint.innerHTML=hint.dataset.instruction||normal;
   }
   function inspect(e){
@@ -384,7 +384,7 @@ function familyPage(topic,focus){
       <div class="fg-toolbar"><div class="fg-legend">${key}${main?'<span>k = phase level</span>':''}</div>
       <div class="fg-tools">${options}<button id="fg-zoom" type="button" aria-pressed="false">Enlarge</button></div></div>
       ${graphDrawing(view,mode)}
-      <div class="fg-caption"><div id="fg-hint">${mode==='groups'?'Select a family for its presentations.':'Select a family for results.'} <span class="fg-mouse-hint">Hover to trace connections.</span></div>${sources}</div>
+      <div class="fg-caption"><div id="fg-hint">Select a family for its definition and references. <span class="fg-mouse-hint">Hover to trace connections.</span></div>${sources}</div>
     </div>
     ${graphConnections(view,id,mode)}
     <p class="fg-note">${esc(view.note)}</p>
@@ -402,12 +402,12 @@ function familyReturn(previousHash,page){
   if(page==='families'){familyOrigin='';return}
   if(previousHash.startsWith('#families'))familyOrigin=previousHash;
   else if(previousHash.split('?')[0]!==location.hash.split('?')[0])familyOrigin='';
-  if(!familyOrigin||!['theory','set','fragment','map','papers','compare','contrast','presentation'].includes(page))return;
+  if(!familyOrigin||!['theory','set','fragment','map','family-completeness','papers','compare','contrast','presentation'].includes(page))return;
   if(familyOrigin.startsWith('#families/results/')){
     const name=familyName(familyOrigin.split('?')[0].split('/')[2]);
     if(!name)return;
     const link=document.createElement('a');
-    link.className='fg-return';link.href=familyOrigin;link.textContent='← '+name+' · All results';
+    link.className='fg-return';link.href=familyOrigin;link.textContent='← '+name;
     el.prepend(link);
     if(page==='map'&&matchMedia('(max-width: 880px)').matches){
       $('#mapInfo').scrollIntoView({block:'start'});return true;
@@ -419,7 +419,9 @@ function familyReturn(previousHash,page){
   const view=allFamilyViews[from],key=Object.keys(view.positions).find(k=>familyNodes.get(k).href===location.hash.split('?')[0]);
   const back=key?'#families/'+from+'/'+key+(familyOrigin.includes('?view=groups')?'?view=groups':''):graphLink(from);
   const a=document.createElement('a');
-  a.className='fg-return';a.href=back;a.textContent='← Circuit families · '+view.title;
+  a.className='fg-return';
+  a.href=from==='all'&&familyOrigin.startsWith('#families/all/')?familyOrigin:back;
+  a.textContent='← Circuit families · '+view.title;
   el.prepend(a);
   if(page==='map'&&matchMedia('(max-width: 880px)').matches){
     $('#mapInfo').scrollIntoView({block:'start'});return true;

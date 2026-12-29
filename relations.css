@@ -1,4 +1,4 @@
-/* A single family page, entered from either the map or the rule directory. */
+/* Shared family and rule directory styles. */
 .fr-page .fr-top {display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .fr-top .textbtn,.fr-gallery {font-size:.92rem;font-weight:550}
 .fr-gallery {display:inline-block;margin-top:24px}
@@ -104,14 +104,10 @@
 .fr-cite ul{display:grid;gap:4px;padding:0;margin:0;list-style:none}
 .fr-cite a{display:inline-block;font-size:1rem;font-weight:510;line-height:1.6;color:var(--accent);text-decoration:underline;text-underline-offset:.2em;text-decoration-color:var(--edge)}
 .fr-cite a:hover,.fr-cite a:focus-visible{text-decoration-color:currentColor}
-.fr-more{border-top:1px solid var(--line)}
-.fr-more>summary{width:fit-content;padding:14px 0;cursor:pointer;color:var(--accent);font-weight:560}
-.fr-more>summary:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.2em}
-.fr-more>.textbtn{float:right;margin:4px 0 10px 12px;font-size:.94rem}
-.fr-more #fr-results>:first-child{margin-top:0}
-.fr-more #fr-results>.fr-single:first-child{border-top:0}
-.fr-more .fr-single:first-child :is(h2,h3){margin-top:4px}
+.fr-page .fr-completeness{display:inline-block;padding:8px 0;color:var(--accent);font-weight:560}
+.fr-complete>h2{font-size:clamp(1.5rem,3vw,2rem);margin:0 0 12px}
+.fr-complete #fr-results>:first-child{margin-top:0}
+.fr-complete #fr-results>.fr-single:first-child{border-top:0}
 @media(max-width:600px){
   .fr-cite a{padding:4px 0}
-  .fr-more>.textbtn{float:none;margin:0 0 10px}
 }
