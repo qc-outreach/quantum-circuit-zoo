@@ -464,7 +464,7 @@ normalForms.render('optimisation');
 assert(list.innerHTML.includes('Matsumoto–Amano form'));
 assert.equal($('#nf-live').textContent,'1 matching normal form');
 assert.equal(list.innerHTML.split('<article ').length-1,1);
-assert(gateTree.markup(null).includes('href="#families/all"'));
+assert(gateTree.markup(null).includes('href="'+graphFocusURL('qubit')+'"'));
 console.log(forms.length,'drawings,',sources.size,'sources,',Object.keys(PAPERS).length,'papers total.');
 console.log(grouped.size,'families,',purposes.length,'purposes, combined filters, old URLs, search, references and zoom passed.');
 `,ctx);

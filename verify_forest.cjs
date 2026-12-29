@@ -96,11 +96,13 @@ function showFamily(url){
 }
 const seenFamilies=new Set(),qubitIDs=[];
 const startingPoints={
-  classical:['rev','rev-mixedtoffoli','rev-tofhad'],
-  qubits:['qubit','real-qubit','qubit-ct','qubit-superg'],
-  qudits:['affine','affine0-affine','affine-polycontrol'],
-  optics:['cvpassiveminimal','cvpassiveminimal-cvvacuum'],
-  angles:['exactqc','ct-exactqc','exactqc-isometries','exactqc-ancillak']
+  classical:['rev','rev-mixedtoffoli','rev-tofhad','rev-integral','iwama-rev','rev-tofcat','linearBits-rev','bitAffine-rev'],
+  qubits:['qubit','real-qubit','qubit-ct','qubit-superg','qubit-cs'],
+  qudits:['affine','affine0-affine','affine-polycontrol','prime-affine'],
+  optics:['cvpassiveminimal','cvpassiveminimal-cvvacuum','polycontrol-cvpassiveminimal','exactqc-cvpassiveminimal',
+    'cvpassiveminimal-cvfinitephoton','cvpassiveminimal-pathModel'],
+  angles:['exactqc','ct-exactqc','exactqc-isometries','exactqc-ancillak','exactqc-projectiveqc',
+    'exactqc-cqc','exactqc-polycontrol','exactqc-cvpassiveminimal']
 };
 const scopedNames={
   'classical.linear':'linearBits','qudits.linear':'phase1','qudits.quadratic':'phase2',
@@ -119,8 +121,13 @@ for(const [k,name,url,count] of [...entrances,['angles','Qubit circuits',anglesU
   const [focus,...arrows]=startingPoints[k];
   assert(page.includes('data-focus="'+focus+'"')&&page.includes('data-node="'+focus+'"'),url);
   assert(page.includes('id="fg-find"')&&page.includes('href="#families/forest"'),url);
-  assert.doesNotMatch(page,/class="plate"|Read upwards|family-valley[.]webp|gt-stem|NaN|undefined/,url);
-  for(const edge of arrows)assert(page.includes('data-arrow="'+edge+'"'),url+' missing '+edge);
+  assert(page.includes('href="'+graphFocusURL(focus)+'"'),url);
+  assert.doesNotMatch(page,/class="plate"|Read upwards|family-valley[.]webp|gt-stem|NaN|undefined|data-more|data-choose/,url);
+  assert.deepEqual([...page.matchAll(/data-arrow="([^"]+)"/g)].map(m=>m[1]).sort(),arrows.sort(),url);
+  if(k==='classical'){
+    const kinds=new Set([...page.matchAll(/data-relation="([^"]+)"/g)].map(m=>m[1]));
+    assert.deepEqual(kinds,new Set(['comparison','translation','inclusion']),url);
+  }
   const origin=new URLSearchParams({from:'forest',explore:k,focus});
   assert.equal(familyForest.returnLink(focus,origin).url,url+'?family='+focus);
   assert(!familyForest.returnLink('qutrit',origin));
@@ -166,6 +173,7 @@ console.log('48 family directory links and all 28 alternate qubit tab links retu
 
 for(const [k,t,N,E] of [['classical',classicalTree,5,5],['qudits',quditTree,6,6],['angles',anglesTree,7,7],['optics',opticsTree,6,5]]){
   const ids=Object.keys(t.nodes),rank=id=>t.rows.findIndex(row=>row.includes(id));
+  const localID=id=>scopedNames[k+'.'+id]||familyKey(t.nodes[id].family);
   assert.equal(ids.length,N);
   assert.equal(t.edges.length,E);
   assert.deepEqual(t.rows.flat().sort(),ids.slice().sort());
@@ -190,13 +198,12 @@ for(const [k,t,N,E] of [['classical',classicalTree,5,5],['qudits',quditTree,6,6]
     location.hash=url+(results?'?mode=results':'');
     familyPage('forest',k);
     const page=el.innerHTML;
-    assert(page.includes('href="#families/forest"')&&page.includes('href="#families/all"'));
+    assert(page.includes('href="#families/forest"')&&page.includes('href="'+graphFocusURL(startingPoints[k][0])+'"'));
     assert(!/undefined|NaN|⟨undefined/.test(page));
     for(const id of ids){
       const n=t.nodes[id],panel=familyForest.details(k,'node',id,results)[1];
       assert(panel.includes(esc(n.result))&&panel.includes(esc(n.info)));
-      for(const edge of edgeIds.filter(pair=>pair.split('-').includes(id)))
-        assert(panel.includes('data-legacy-edge="'+edge+'"'),k+' '+id+' missing '+edge);
+      assert(!panel.includes('data-legacy-edge'),k+' '+id);
       const href=panel.match(/class="gt-results" href="([^"]+)"/)[1].replaceAll('&amp;','&');
       assert(href.startsWith('#families/results/'+n.family+'?from=forest&tree='+k+'&node='+id),href);
       location.hash=href;
@@ -205,9 +212,16 @@ for(const [k,t,N,E] of [['classical',classicalTree,5,5],['qudits',quditTree,6,6]
       assert(el.innerHTML.includes('href="'+back+'"'),back);
       // Old links must retain the exact fragment, including when several
       // presentations share a single node in the full graph.
-      const restored=showFamily(back),key=scopedNames[k+'.'+id]||familyKey(n.family);
+      const restored=showFamily(back),key=localID(id);
       assert(restored.includes('data-focus="'+key+'"'),back);
       assert(restored.includes('data-node="'+key+'"'),back);
+      assert(restored.includes('href="'+graphFocusURL(familyKey(n.family))+'"'),back);
+      assert.doesNotMatch(restored,/data-legacy-edge|data-more|data-choose/,back);
+      for(const {from,to} of t.edges){
+        if(from!==id&&to!==id)continue;
+        const edge=localID(from)+'-'+localID(to);
+        assert(restored.includes('data-arrow="'+edge+'"'),back+' missing '+edge);
+      }
       // The cubic definition legitimately says “undefined at p = 3”.
       assert(!/undefined|NaN/.test(restored.replace('undefined at p = 3','')),back);
     }

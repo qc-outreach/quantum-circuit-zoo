@@ -197,7 +197,7 @@ assert(forest.includes('Circuit family forest'));
 assert(forest.includes('The four views overlap. Explore how the models connect and where completeness has been proved.'));
 for(const t of ['qudits','angles','optics'])assert(noCarousel('#families/forest/'+t).includes('<circuit-tree'));
 assert(noCarousel('#families/tree').includes('<circuit-tree'));
-assert(el.innerHTML.includes('href="#families/all"'));
+assert(el.innerHTML.includes('href="'+graphFocusURL('qubit')+'"'));
 {
   const ids=new Set(),size=markup=>markup.split('<tbody class="sy-row">').length-1;
   for(const [mode,count] of [['',185],['/exact',125],['/approximate',60]]){

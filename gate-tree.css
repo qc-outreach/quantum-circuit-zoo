@@ -8,9 +8,9 @@ circuit-tree{
 .ce-wrap{width:min(1120px,91.5%);margin:auto;padding:16px 0 42px;color:var(--ce-ink)}
 .ce-wrap :is(button,input){font-family:inherit}
 .ce-wrap a{color:var(--ce-active);text-decoration:none;text-underline-offset:4px}
-.ce-wrap a:hover,.ce-wrap summary:hover,.ce-about:hover,.ce-group:hover,.ce-more:hover{text-decoration:underline}
-.ce-top,.ce-nav,.ce-bar,.ce-caption,.ce-reader,.ce-modal-head,.ce-row,.ce-kind,.ce-search{display:flex;align-items:center}
-.ce-nav,.ce-top,.ce-bar,.ce-reader,.ce-modal-head,.ce-row{justify-content:space-between}
+.ce-wrap a:hover,.ce-wrap summary:hover,.ce-about:hover,.ce-group:hover{text-decoration:underline}
+.ce-top,.ce-nav,.ce-bar,.ce-caption,.ce-reader,.ce-row,.ce-kind,.ce-search{display:flex;align-items:center}
+.ce-nav,.ce-top,.ce-bar,.ce-reader,.ce-row{justify-content:space-between}
 .ce-nav{font-size:.94rem;font-weight:550;min-height:32px;gap:12px}
 .ce-top{padding:10px 0 4px;gap:16px;flex-wrap:wrap}
 .ce-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px 26px;flex-wrap:wrap}
@@ -24,39 +24,32 @@ circuit-tree{
 #ce-results{position:absolute;top:calc(100% + 6px);right:0;z-index:6;width:min(460px,91vw);max-height:54dvh;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--ce-line);border-radius:8px;box-shadow:0 6px 24px #12383316;background:white;padding:2px 12px}
 #ce-results p{padding:12px 0}
 .ce-search .ce-row:focus-visible{outline-offset:-3px}
-.ce-bar{border-bottom:1px solid var(--ce-line);gap:10px}
+.ce-bar{border-bottom:1px solid var(--ce-line);gap:4px 16px;flex-wrap:wrap}
 .ce-bar nav{display:flex;align-items:stretch;gap:clamp(18px,3vw,34px);height:auto;margin:0}
 .ce-bar nav a{height:auto;min-height:54px;font-size:1rem;font-weight:520;color:#48665f}
 .ce-bar nav a[aria-current]{color:#16554e;font-weight:640}
 .ce-bar nav a[aria-current]:after{content:"";position:absolute;inset:auto 0 -1px;height:3px;background:currentColor;border-radius:2px}
 .ce-back{font-size:.95rem;white-space:nowrap;display:inline-flex;align-items:center;min-height:40px}
-.ce-caption{gap:10px;margin:17px 0 4px;font-size:.98rem;color:#3a5750;min-height:30px}
-.ce-caption strong{margin-right:7px;font-weight:620;color:var(--ce-ink)}
-.ce-caption svg,.ce-kind svg{flex:none}
-/* Keep the legend, diagram and connection list in sync. Line shapes also distinguish the relations. */
+.ce-caption{gap:4px 20px;flex-wrap:wrap;color:#3a5750;font-size:.92rem;padding:8px 0}
+.ce-kind{gap:7px}
+.ce-kind svg{flex:none;width:30px}
 .ce-wrap [data-relation="inclusion"]{color:#4b8376}
 .ce-wrap [data-relation="translation"]{color:#426a84}
 .ce-wrap [data-relation="comparison"]{color:#776391}
 .ce-wrap [data-relation="quotient"]{color:#8f5a38}
 .ce-lines g[data-active=true]{color:#ae641e}
-.ce-down{display:none}
-.ce-board{
-  position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-  --ce-gap:clamp(116px,13vw,178px);gap:var(--ce-gap);align-items:center;
-  padding:16px 0;min-height:193px;
-}
-.ce-board[data-cols="2"]{grid-template-columns:repeat(2,minmax(0,1fr));width:min(835px,100%);margin:auto;--ce-gap:clamp(160px,19vw,210px)}
-.ce-stack,.ce-card{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
-.ce-stack{gap:22px}
+.ce-board{position:relative;isolation:isolate;width:min(1040px,100%);margin:0 auto}
 .ce-card{
-  position:relative;width:100%;min-height:116px;padding:16px 9px;
-  background:#fff;border:1px solid #a9c2b9;border-radius:13px;box-shadow:0 3px 6px #173a3510;
+  position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;
+  justify-content:center;min-height:54px;padding:8px 7px;background:white;border:1px solid #a9c2b9;
+  border-radius:12px;box-shadow:0 2px 5px #173a350b;
 }
-.ce-card[data-root=true]{border:2px solid #287168;padding:15px 8px;background:#edf6f1}
+.ce-card[data-root=true]{border:2px solid #287168;min-height:114px;padding:15px 8px;background:#edf6f1}
 .ce-card:has(.ce-name:hover){border-color:var(--ce-active);box-shadow:0 3px 11px #246a5819}
 .ce-card[data-root=true]:is(.ce-selected,:has(.ce-name[aria-pressed=true])){background:#e8f4ec;border-color:var(--ce-active);box-shadow:none}
 .ce-card[data-root=false].ce-selected{background:var(--ce-warm);border-color:var(--ce-amber);box-shadow:0 0 0 1px var(--ce-amber)}
-.ce-name{font-weight:620;font-size:clamp(1.055rem,1.58vw,1.245rem);line-height:1.21;letter-spacing:-.026em;overflow-wrap:anywhere;text-wrap:balance}
+.ce-card[data-root=false] .ce-name{font-size:clamp(.94rem,1.35vw,1.12rem)}
+.ce-name{max-width:100%;font-weight:620;font-size:clamp(1.055rem,1.58vw,1.245rem);line-height:1.21;letter-spacing:-.026em;overflow-wrap:anywhere;text-wrap:balance}
 .ce-name::after{content:"";position:absolute;inset:0;border-radius:13px}
 .ce-name:hover{color:var(--ce-active)}
 .ce-gates{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px;max-width:100%}
@@ -67,31 +60,41 @@ circuit-tree{
 .ce-chip.ce-change:hover{background:#f8dfaf}
 .ce-card small{margin-top:7px;color:#516960;font-size:.84rem;text-align:center}
 .ce-lines{position:absolute;inset:0;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;overflow:visible}
+.ce-lines g{stroke-width:1.75}
+.ce-lines g[data-active=true]{stroke-width:2.6}
 .ce-lines [data-line]{pointer-events:stroke;cursor:pointer}
 .ce-edge{
-  position:absolute;z-index:1;transform:translate(-50%,-50%);min-height:42px;
-  width:max-content;max-width:calc(var(--ce-gap) - 6px);overflow-wrap:anywhere;
-  text-wrap:balance;color:var(--ce-link);font-size:.94rem;line-height:1.2;font-weight:570;
+  position:absolute;z-index:1;transform:translate(-50%,-50%);min-height:38px;min-width:36px;
+  width:max-content;text-wrap:balance;overflow-wrap:anywhere;color:var(--ce-link);
+  font-size:clamp(.82rem,1.13vw,.94rem);line-height:1.2;font-weight:550;
 }
-.ce-edge span{display:inline-block;background:white;border-radius:5px;padding:3px 4px;text-decoration:underline dotted #9bb9ae;text-underline-offset:4px}
-.ce-edge:hover span,.ce-edge[aria-pressed=true] span{background:var(--ce-warm);color:var(--ce-gold);text-decoration:none}
-.ce-more,.ce-about,.ce-group,.ce-links button{color:var(--ce-active);font-size:.96rem;font-weight:550;text-underline-offset:4px;min-height:38px}
-.ce-more{display:block;margin:0 auto;text-decoration:underline;text-decoration-color:#9bb8ae}
-.ce-reader,.ce-sheet .ce-body{gap:16px 42px}
-.ce-reader{margin:14px 0 0;padding:20px 2px 22px;min-height:136px;border-block:1px solid var(--ce-line);scroll-margin-block:25px}
-.ce-reader>div:first-child,.ce-definition,.ce-body{min-width:0;overflow-wrap:anywhere}
+.ce-edge span{display:inline-block;background:white;border-radius:5px;padding:3px 4px;max-width:100%}
+.ce-edge:hover span,.ce-edge[aria-pressed=true] span,.ce-selected .ce-edge span{background:var(--ce-warm);color:var(--ce-gold)}
+.ce-edge:hover span,.ce-edge[aria-pressed=true] span{text-decoration:underline;text-underline-offset:3px}
+.ce-board[data-compact=true] .ce-card{padding:7px 3px;border-radius:10px}
+.ce-board[data-compact=true] .ce-name{font-size:clamp(.78rem,2.4vw,.94rem);min-height:32px}
+.ce-board[data-compact=true] .ce-card[data-root=true] .ce-name{font-size:clamp(.86rem,2.6vw,1.08rem)}
+.ce-board[data-compact=true] .ce-card small{margin-top:2px;font-size:.74rem;line-height:1.2}
+.ce-board[data-compact=true] .ce-edge{position:relative;transform:none;width:100%;font-size:clamp(.75rem,2vw,.875rem);min-height:28px}
+.ce-board[data-compact=true] .ce-edge span{background:none;padding:2px}
+.ce-board[data-compact=true] .ce-gates{gap:4px;margin-top:6px}
+.ce-board[data-compact=true] .ce-chip{min-width:29px;min-height:32px;font-size:.8rem;padding:3px 5px}
+.ce-about,.ce-group,.ce-links button{color:var(--ce-active);font-size:.96rem;font-weight:550;text-underline-offset:4px;min-height:38px}
+.ce-reader{gap:16px 42px}
+.ce-reader{margin:0;padding:20px 2px 22px;min-height:136px;border-block:1px solid var(--ce-line);scroll-margin-block:25px}
+.ce-reader>div:first-child,.ce-definition{min-width:0;overflow-wrap:anywhere}
 .ce-reader>div:first-child{max-width:min(760px,100%)}
 .ce-wrap :is(h2,h3){font-family:inherit;letter-spacing:-.028em;font-weight:620;line-height:1.28;color:var(--ce-ink)}
 .ce-wrap h2{font-size:1.38rem}
 .ce-wrap h3{margin:14px 0 6px;font-size:1.05rem}
-.ce-reader p,.ce-definition,.ce-body p{margin:6px 0;color:#314d4a;line-height:1.55}
+.ce-reader .ce-gates{justify-content:flex-start;margin:7px 0}
+.ce-reader p,.ce-definition{margin:6px 0;color:#314d4a;line-height:1.55}
 .ce-definition .gl-equation{font-size:1.15rem;overflow-x:auto;margin-top:10px;padding:4px 1px}
 .ce-group{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:8px}
-.ce-reader summary,.ce-body summary,.ce-directory summary{min-height:38px;padding:7px 0;color:var(--ce-active);font-size:.94rem;font-weight:550;cursor:pointer}
+.ce-reader summary,.ce-directory summary{min-height:38px;padding:7px 0;color:var(--ce-active);font-size:.94rem;font-weight:550;cursor:pointer}
 .ce-example{width:min(270px,100%)}
 .ce-example svg{display:block;width:100%}
-.ce-locate{display:inline-block;margin-top:12px;padding:8px 0}
-.ce-glyph{width:min(160px,64%);flex:none;margin-inline:auto}
+.ce-glyph{width:min(146px,48%);flex:none;margin:0 auto}
 .ce-glyph svg{display:block;width:100%;max-height:120px}
 .ce-links{max-width:100%;min-width:0;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:2px 20px;font-size:.95rem;font-weight:540}
 .ce-links a,.ce-links button{display:inline-flex;align-items:center;min-height:38px}
@@ -100,14 +103,6 @@ circuit-tree{
 .ce-row:last-child{border-bottom:0}
 .ce-row span:last-child{font-size:.9rem;text-align:right;color:#45645b}
 .ce-row:hover,.ce-row:focus{color:var(--ce-active);background:#eff7f3;text-decoration:underline;text-underline-offset:3px}
-.ce-kind{font-size:.84rem;gap:7px;margin-bottom:3px;color:#45645b}
-.ce-wrap dialog{width:min(580px,94%);max-height:82dvh;padding:18px 24px 24px;border:1px solid var(--ce-line);border-radius:14px;background:white;color:var(--ce-ink);overscroll-behavior:contain}
-.ce-wrap dialog::backdrop{background:#122c2a52}
-.ce-modal-head{gap:12px;margin-bottom:10px}
-.ce-modal-head h2{font-size:1.18rem;overflow-wrap:anywhere}
-.ce-modal-head button{width:42px;height:42px;flex:none;font-size:1.7rem}
-.ce-wrap dialog.ce-sheet{width:min(610px,100%);max-width:100%;margin:auto auto 0;border-radius:16px 16px 0 0}
-.ce-sheet .ce-modal-head h2{font-size:.95rem;color:#526960}
 .ce-wrap .gt-sources a,.ce-reader details a{display:block;margin:6px 0;font-size:.94rem}
 .ce-directory .ff-section{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;padding-top:10px;justify-content:space-between}
 .ce-directory .ff-tabs{display:flex;align-items:center;gap:6px 19px;flex-wrap:wrap}
@@ -119,21 +114,13 @@ circuit-tree{
 .ce-directory .ff-index a{display:block;padding-block:4px;font-size:.95rem}
 .ce-directory .ff-index [aria-current]{text-decoration:underline;font-weight:600}
 @media(max-width:860px){
-  .ce-board,.ce-board[data-cols="2"]{display:flex;flex-direction:column;width:100%;gap:76px;min-height:0;padding:12px 0}
-  .ce-stack{width:100%;flex-direction:row;align-items:stretch;gap:12px}
-  .ce-card,.ce-card[data-root=true]{width:min(310px,100%);min-height:95px;padding:13px 8px}
-  .ce-card:not(:only-child){width:min(310px,calc(50% - 6px))}
-  .ce-name{font-size:1.08rem}
-  .ce-gates{gap:5px;margin-top:9px}
-  .ce-edge{transform:translateY(-50%);max-width:min(35%,174px);min-height:44px;font-size:.91rem}
-  .ce-caption{font-size:.94rem}
-  .ce-caption svg{transform:rotate(90deg)}
-  .ce-across{display:none}.ce-down{display:inline}
+  .ce-caption{gap:4px 14px;font-size:.84rem}
+  .ce-kind{gap:5px}
+  .ce-kind svg{width:24px}
   .ce-reader,.ce-links{justify-content:flex-start}
   .ce-reader{flex-direction:column;align-items:stretch;padding:16px 0;gap:8px}
   .ce-links .ce-go{justify-content:flex-start}
   .ce-directory .ff-section{gap:3px;flex-direction:column}
-  .ce-wrap dialog{padding:14px 18px 20px}
   .ce-top h1{font-size:2rem}
 }
 @media(max-width:700px){
@@ -147,22 +134,22 @@ circuit-tree{
   .ce-top>div{width:100%}
   .ce-title-row{gap:4px}
   .ce-back{font-size:.91rem}
-  .ce-caption{margin-top:12px}
-  .ce-stack{gap:8px}
-  .ce-card:not(:only-child){padding-inline:5px;width:calc(50% - 4px)}
-  .ce-card:not(:only-child) .ce-name{font-size:1rem}
-  .ce-card:not(:only-child) .ce-chip{min-width:32px;padding:4px 6px}
-  .ce-gates{gap:4px}
-  .ce-edge{font-size:.875rem}
+  .ce-caption{width:100%;padding:5px 0 10px;gap:4px 14px}
   .ce-wrap{padding-top:9px}
 }
 @media(max-width:375px){
   .ce-bar nav a{font-size:.86rem}
   .ce-top h1{font-size:1.72rem}
-  .ce-card:not(:only-child) .ce-chip{padding-inline:4px}
-  .ce-edge{font-size:.82rem}
+  .ce-caption{font-size:.75rem;gap:4px 9px}
+  .ce-kind svg{width:18px}
 }
 @media(pointer:coarse){
   .ce-chip{min-height:42px}
+  .ce-board[data-compact=true] .ce-name{min-height:40px}
+  .ce-board[data-compact=true] .ce-edge{min-height:36px}
+  .ce-board[data-compact=true] .ce-chip{min-height:38px}
   .ce-name{min-height:30px}
 }
+.ce-glyph text{font:17px 'Libertinus Math',serif;stroke:none;fill:currentColor;text-anchor:middle}
+.ce-links .ce-glyph{margin:0}
+.ce-board:not([data-compact]){visibility:hidden}

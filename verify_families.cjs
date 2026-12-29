@@ -189,40 +189,70 @@ familyCompleteness('rigmodal');
 assert(el.innerHTML.includes(modalBits.group));
 const repair=matrixLibrary.rows.find(r=>r.id==='mlpi').note[3];
 assert.match(repair,/Case 3[.]4.*four entries are odd.*different residues modulo 2/);
-// The local explorer renders one connected neighbourhood. The same cards
-// and buttons are used on desktop and on mobile.
+// Collect every incident edge independently from the three sources. Several
+// presentations share a destination on the full graph but differ locally.
 const localView=params=>familyForest.markup('qubits',new URLSearchParams(params));
 const crown=localView({});
 const leaves=[...circuitFamilies.keys()];
 assert.equal(leaves.length,48);
 assert(crown.includes('id="fg-find"')&&crown.includes('data-focus="qubit"'));
+const fullKey=new Map(leaves.map(id=>[id,id]));
+fullKey.set('bitAffine','affine0');
+const scopedNames={
+  'classical.linear':'linearBits','qudits.linear':'phase1','qudits.quadratic':'phase2',
+  'qudits.cubic':'phase3','optics.path':'pathModel','optics.qpath':'qpathModel'
+};
+const localLinks=new Map();
+function addLocal(a,b,type){
+  const id=a+'-'+b;
+  assert(type,id);
+  if(localLinks.has(id))assert.equal(localLinks.get(id).type,type,id);
+  localLinks.set(id,{a,b,type});
+}
+for(const {a,b,type} of familyExplorer.catalogue())addLocal(a,b,type);
+assert.equal(localLinks.size,67);
+for(const [k,t] of Object.entries({classical:classicalTree,qudits:quditTree,angles:anglesTree,optics:opticsTree})){
+  const key=id=>scopedNames[k+'.'+id]||familyKey(t.nodes[id].family);
+  for(const [id,n] of Object.entries(t.nodes))fullKey.set(key(id),familyKey(n.family));
+  for(const {from,to,type} of t.edges)
+    addLocal(key(from),key(to),{extension:'inclusion',encoding:'translation',quotient:'quotient'}[type]);
+}
+for(const pair of Object.keys(gateTree.arrows))
+  addLocal(...pair.replace(/^affine0-/,'bitAffine-').split('-'),'inclusion');
+assert.equal(fullKey.size,55);
+assert.equal(localLinks.size,82);
 function checkLocalView(page,focus,edge){
+  const incident=[...localLinks.values()].filter(e=>e.a===focus||e.b===focus);
+  assert(incident.length,focus);
+  const other=e=>e.a===focus?e.b:e.a;
   const nodes=[...page.matchAll(/data-node="([^"]+)"/g)].map(m=>m[1]);
   const arrows=[...page.matchAll(/data-arrow="([^"]+)"/g)].map(m=>m[1]);
-  assert(page.includes('data-focus="'+focus+'"')&&nodes.includes(focus),focus);
-  assert(nodes.length>=2&&nodes.length<=5,focus+' too few or too many neighbours');
-  assert.equal(new Set(nodes).size,nodes.length,focus);
-  assert.equal(arrows.length,nodes.length-1,focus);
-  assert.equal(new Set(arrows).size,arrows.length,focus);
-  for(const arrow of arrows){
-    const pair=arrow.split('-');
-    assert(pair.length===2&&pair.includes(focus)&&pair.every(id=>nodes.includes(id)),arrow);
+  const kinds=new Set([...page.matchAll(/data-relation="([^"]+)"/g)].map(m=>m[1]));
+  assert(page.includes('data-focus="'+focus+'"'),focus);
+  assert(page.includes('href="'+graphFocusURL(fullKey.get(focus))+'"'),focus+' full graph');
+  assert.deepEqual(nodes.sort(),[focus,...incident.map(other)].sort(),focus+' neighbours');
+  assert.deepEqual(arrows.sort(),incident.map(e=>e.a+'-'+e.b).sort(),focus+' arrows');
+  assert.deepEqual(kinds,new Set(incident.map(e=>e.type)),focus+' legend');
+  for(const id of nodes)assert(page.includes('data-define="'+id+'"'),focus+' definition '+id);
+  if(edge){
+    const target=other(localLinks.get(edge));
+    assert(page.includes('?family='+target+'&amp;via='+focus+'"'),focus+' selected '+edge);
   }
-  if(edge)assert(arrows.includes(edge),focus+' missing requested edge '+edge);
-  assert.doesNotMatch(page,/data-plate=|class="plate"|Read upwards|undefined|NaN|<script/,focus);
+  assert.doesNotMatch(page,/data-more|data-choose|See all [0-9]+ connections/,focus);
+  assert.doesNotMatch(page.replace('undefined at p = 3',''),/data-plate=|class="plate"|Read upwards|undefined|NaN|<script/,focus);
 }
-for(const id of leaves){
+const scopedGateCount={bitAffine:2,linearBits:2,phase1:3,phase2:4,phase3:5,pathModel:3,qpathModel:4};
+for(const [id,key] of fullKey){
   const page=localView({family:id});
   checkLocalView(page,id);
-  const gates=familyGlossary.get(id).gates;
+  const card=page.split('data-node="'+id+'"')[1].split('data-node=')[0];
+  const gates=familyGlossary.get(id==='bitAffine'?'rev':key).gates.slice(0,scopedGateCount[id]);
+  assert.equal(card.split('data-gate="').length-1,gates.length,id+' gate count');
   for(const [i,gate] of gates.entries()){
-    assert(page.includes('data-gate="'+i+'"')&&page.includes(gate.label),id+' / '+gate.key);
+    assert(card.includes('data-gate="'+i+'"')&&card.includes(gate.label),id+' / '+gate.key);
   }
 }
-const localLinks=familyExplorer.catalogue();
-assert.equal(localLinks.length,67);
-for(const {a,b} of localLinks){
-  const edge=a+'-'+b;
+for(const [edge,{a,b}] of localLinks){
   for(const family of [a,b])checkLocalView(localView({family,edge}),family,edge);
 }
 // Keep the more specific qubit extensions and their proof sources even
@@ -268,7 +298,7 @@ assert(graphSearchResults('Soeken','tree').includes('href="'+familyResultsURL('m
 assert(graphSearchResults('Selinger','tree').includes('href="#families/tree/qubit"'));
 assert(graphSearchResults('qutrit','tree').includes('href="'+familyResultsURL('qutrit','tree')+'"'));
 location.hash='';
-console.log(leaves.length,'local families and return links,',localLinks.length,'connections from both endpoints and',Object.keys(gateTree.arrows).length,'qubit extensions passed');
+console.log(leaves.length,'family return links,',fullKey.size,'local views,',localLinks.size,'connections from both endpoints and',Object.keys(gateTree.arrows).length,'qubit extensions passed');
 // A single drawing and collapsed text equivalent, even for old list bookmarks.
 assert(!crown.includes('view=list'));
 const models=['all','classical','qubits','qudits','cv'],topics=['fragments','angles','control'];
@@ -316,7 +346,7 @@ for(const id of Object.keys(allFamilyViews)){
   }
 }
 // Opening Graph, including through an old pair bookmark, skips the single-edge view.
-assert(crown.includes('href="#families/all"'));
+assert(crown.includes('href="'+graphFocusURL('qubit')+'"'));
 for(const [hash,topic,focus] of [
   ['#families'],['#families?view=list'],['#families/all','all'],['#families/all?view=full','all'],
   ['#families/all?pair=qubit-ct','all'],['#families/all/qubit?pair=qubit-ct','all','qubit']

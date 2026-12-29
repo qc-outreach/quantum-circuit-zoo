@@ -91,7 +91,7 @@ const familyForest=(()=>{
     gaussian:'integral-gaussian gaussian-superg gaussian-bscs',
     superg:'gaussian-superg qubit-superg superg-cs superg-ct tofhad-superg',
     ct:'qubit-ct superg-ct ct-exactqc',
-    rev:'rev-mixedtoffoli rev-tofhad rev-integral',
+    rev:'rev-mixedtoffoli rev-tofhad rev-integral linearBits-rev bitAffine-rev',
     real:'real-qubit real-realch real-tofhad',
     exactqc:'ct-exactqc exactqc-isometries exactqc-ancillak',
     tofhad:'real-tofhad rev-tofhad tofhad-superg tofhad-fullreal',
@@ -129,12 +129,10 @@ const familyForest=(()=>{
     const para=s=>'<p>'+esc(s)+'</p>';
     if(kind==='node'){
       const url=familyResultsURL(n.family,'forest')+'&tree='+k+'&node='+id+(status?'&mode=results':'');
-      const routes=t.edges.filter(e=>e.from===id||e.to===id).map(e=>
-        '<button type="button" class="ce-row" data-legacy-edge="'+edgeID(e)+'"><span>'+esc(t.nodes[e.from].name+' → '+t.nodes[e.to].name)+'</span><span>'+esc(e.label)+'</span></button>').join('');
       return [t.title,heading(n.name)+'<p class="eq">'+esc(n.sub)+'</p>'+para(n.info)+
         '<h3>Completeness · '+esc(n.status)+'</h3>'+para(n.result)+
         '<a class="gt-results" href="'+esc(url)+'">View family and references →</a>'+
-        '<h3>Connections</h3>'+routes+sources(n.refs)];
+        sources(n.refs)];
     }
     const e=t.edges.find(e=>edgeID(e)===id);
     const links=[e.from,e.to].map(key=>'<button type="button" class="ce-row" data-family="'+key+'"><span>'+
@@ -232,18 +230,16 @@ const familyForest=(()=>{
     }
     return catalogue=[...items.values()];
   }
+  // The chosen connection is only a selection. It never changes the layout.
   function neighbourhood(id,edge){
     const order=(preferred[id]||'').split(' ');
     const rank=e=>order.includes(e.id)?order.indexOf(e.id):100;
     const all=connections().filter(e=>connects(e,id)).sort((a,b)=>rank(a)-rank(b));
-    const chosen=all.find(e=>e.id===edge);
-    const usual=all.filter(e=>!e.extra);
-    const pool=chosen||!usual.length?all:usual;
-    const main=chosen||pool.find(e=>e.type==='inclusion')||pool[0];
-    const same=[main,...pool.filter(e=>e!==main&&e.type===main.type)];
-    const left=same.filter(e=>e.b===id).slice(0,2),right=same.filter(e=>e.a===id).slice(0,2);
-    const columns=[left.map(e=>e.a),[id],right.map(e=>e.b)].filter(c=>c.length);
-    return {all,chosen,type:main.type,columns,visible:[...left,...right]};
+    return {all,chosen:all.find(e=>e.id===edge)};
+  }
+  function side(e,id){
+    if(e.type==='inclusion')return e.b===id?'left':'right';
+    return e.type==='comparison'||e.b===id?'above':'below';
   }
   function model(id){
     const topic=circuitFamilies.get(keyFor(id)).topic;
@@ -262,26 +258,48 @@ const familyForest=(()=>{
     return pattern?'stroke-dasharray="'+pattern+'"':'';
   }
   const caption={
-    inclusion:'Every circuit on the left can be built on the right.',
-    translation:'The arrow shows how to represent a circuit in another model.',
+    inclusion:'Every circuit at the tail can be built in the family at the arrowhead.',
+    translation:'A circuit is represented in another model.',
     quotient:'Circuits that differ only by a global phase become equal.',
-    comparison:'The families share operations or laws. The line makes no inclusion claim.'
+    comparison:'The families share operations or laws. This line makes no inclusion claim.'
   };
-  const chip=(g,i,id)=>`<button type="button" class="ce-chip" data-gate="${i}" aria-pressed="false" aria-label="${esc(g.key+' · '+g.name+' in '+name(id))}">${g.label}</button>`;
-  function node(id,root){
+  const labels={
+    'iwama-rev':'CX & SWAP','rev-tofcat':'Fix controls to 1','rev-mixedtoffoli':'+ controls',
+    'linearBits-cnotcat':'Prepare & test 1','phase1-phase2':'+ S · odd p','phase2-phase3':'+ T · p ≥ 5',
+    'polycontrol-cvpassiveminimal':'One photon · dⁿ modes',
+    'exactqc-cvpassiveminimal':'One photon · 2ⁿ modes',
+    'cvpassiveminimal-cvvacuum':'+ vacuum & polarisation',
+    'cvvacuum-cvgaussian':'2 modes per port','exactqc-projectiveqc':'Global phase',
+    'qubit-ct':'S = T²','cs-ct':'Build CS','superg-ct':'Build CCZ',
+    'realch-ct':'Build CH','fullreal-ct':'CH & CCZ','superg-cs':'Build CCZ'
+  };
+  function edgeLabel(e,root){
+    // Use the short extension label unless several incoming paths would
+    // otherwise have the very same caption.
+    const distinct=(root==='ct'||root==='cs')&&root===e.b;
+    if(distinct||!['ct','cs'].includes(e.b)){
+      if(labels[e.id])return labels[e.id];
+    }
+    return e.label.replace(/^Add /,'+ ');
+  }
+  const chip=(g,i,id,changed=false)=>`<button type="button" class="ce-chip${changed?' ce-change':''}" data-gate="${i}" data-owner="${id}" aria-pressed="false" aria-label="${esc(g.key+' · '+g.name+' in '+name(id))}">${g.label}</button>`;
+  function gates(id,changes=[],only=false){
     const n=entry(id);
-    return `<div class="ce-card" data-node="${id}" data-root="${id===root}">
-      <button type="button" class="ce-name" data-define="${id}" aria-pressed="${id===root}">${esc(name(id))}</button>
-      <div class="ce-gates" role="group" aria-label="Operations in ${esc(name(id))}">${n.gates.map((g,i)=>chip(g,i,id)).join('')}</div>
+    return '<div class="ce-gates" role="group" aria-label="Operations in '+esc(name(id))+'">'+n.gates.map((g,i)=>!only||changes.includes(g.key)?chip(g,i,id,changes.includes(g.key)):'').join('')+'</div>';
+  }
+  function node(id,root,e){
+    const current=id===root;
+    const arrow=current?'':`<button type="button" class="ce-edge" data-arrow="${e.id}" aria-pressed="false" aria-label="${esc(titles[e.type]+' · '+edgeName(e)+', '+e.label)}"><span>${esc(edgeLabel(e,root))}</span></button>`;
+    return `<div class="ce-card" data-node="${id}" data-root="${current}">
+      <button type="button" class="ce-name" data-define="${id}" aria-pressed="${current}">${esc(name(id))}</button>
+      ${current?gates(id):''}
       ${brief[id]?'<small>'+esc(brief[id])+'</small>':''}
+      ${arrow}
     </div>`;
   }
-  function edgeButton(e){
-    return `<button type="button" class="ce-edge" data-arrow="${e.id}" aria-pressed="false" aria-label="${esc(edgeName(e)+', '+e.label)}"><span>${esc(e.label)}</span></button>`;
-  }
-  const arrowLabel=e=>'<span class="ce-kind">'+symbol(e.type)+titles[e.type]+'</span>';
-  function connectionList(all){
-    return all.map(e=>`<button type="button" class="ce-row" data-choose="${e.id}"><span>${arrowLabel(e)}${esc(edgeName(e))}</span><span>${esc(e.label)}</span></button>`).join('');
+  function legend(all){
+    return Object.keys(caption).filter(type=>all.some(e=>e.type===type)).map(type=>
+      '<span class="ce-kind" title="'+esc(caption[type])+'">'+symbol(type)+titles[type]+'</span>').join('');
   }
   function state(k,p,focus){
     const node=p.get('node'),t=get(k);
@@ -291,38 +309,31 @@ const familyForest=(()=>{
       valid(branch)?branch:roots[k];
     const via=valid(p.get('via'))&&id!==p.get('via')?p.get('via'):null;
     const resultMode=['results','widths'].includes(p.get('mode'));
-    const incoming=via&&connections().find(e=>connects(e,id)&&connects(e,via));
-    const graph=neighbourhood(id,p.get('edge')||incoming?.id);
-    if(!p.has('edge'))graph.chosen=null;
-    return {id,legacy,via,resultMode,...graph};
+    return {id,legacy,via,resultMode,...neighbourhood(id,p.get('edge'))};
   }
   function markup(k,p=hashParams(),focus){
-    const s=state(k,p,focus),{id,columns,visible,all,type,chosen,via}=s;
+    const s=state(k,p,focus),{id,all,chosen,via}=s;
     const current=k==='angles'?'qubits':k;
     const nav=Object.entries(tabs).map(([m,label])=>'<a href="'+route(m)+'"'+(current===m?' aria-current="page"':'')+'>'+label+'</a>').join('');
-    const back=via?'<a class="ce-back" href="'+route(model(via),via)+'">← Back</a>':'';
-    const more=all.length>visible.length?`<button type="button" class="ce-more" data-more aria-haspopup="dialog">See all ${all.length} connections for ${esc(name(id))} →</button>`:'';
-    const hint=type==='inclusion'?'<span class="ce-across">'+caption[type]+'</span><span class="ce-down">Each arrow points to a family that can build the circuits above it.</span>':caption[type];
+    const back=via?'<a class="ce-back" href="'+route(model(via),via)+'">← '+esc(name(via))+'</a>':'';
+    const full='<a href="'+graphFocusURL(keyFor(id))+'" aria-label="Locate '+esc(familyName(keyFor(id)))+' on the full graph">Full graph →</a>';
     const directory=forestMap.navigation(k==='qubits'?'':k);
     const selected=chosen?{edge:chosen}:s.legacy&&s.resultMode?{legacy:s.legacy}:{id};
     return `<circuit-tree data-focus="${id}" data-widths="${s.resultMode}" data-tree="${k}" data-via="${via||''}">
       <div class="ce-wrap">
-        <div class="ce-nav"><a href="#families/forest">← Family forest</a><a href="#families/all">Full graph →</a></div>
+        <div class="ce-nav"><a href="#families/forest">← Family forest</a>${full}</div>
         <div class="ce-top"><div><div class="ce-title-row"><h1>Circuit families</h1>${back}</div><p>Select a family, a gate or an arrow.</p></div>
           <div class="ce-search search">${icon('search')}<input id="fg-find" type="search" placeholder="Find a family or gate…" aria-label="Find a family or gate" autocomplete="off" aria-controls="ce-results" aria-expanded="false">
           <div id="ce-results" hidden></div></div>
         </div>
-        <div class="ce-bar"><nav aria-label="Starting points">${nav}</nav></div>
-        <div class="ce-caption">${symbol(type)}<span><strong>${titles[type]}</strong> ${hint}</span></div>
-        <div class="ce-board" data-cols="${columns.length}" role="group" aria-label="Connections for ${esc(name(id))}">
+        <div class="ce-bar"><nav aria-label="Starting points">${nav}</nav><div class="ce-caption">${legend(all)}</div></div>
+        <div class="ce-board" role="group" aria-label="Connections for ${esc(name(id))}">
           <svg class="ce-lines" width="100%" height="100%" aria-hidden="true"></svg>
-          ${columns.map(c=>'<div class="ce-stack">'+c.map(v=>node(v,id)).join('')+'</div>').join('')}
-          ${visible.map(edgeButton).join('')}
+          ${node(id,id)}
+          ${all.map(e=>node(other(e,id),id,e)).join('')}
         </div>
-        ${more}
         <section class="ce-reader" aria-live="polite">${read(k,id,selected)}</section>
         <div class="ce-directory">${directory}</div>
-        <dialog aria-labelledby="ce-title"><div class="ce-modal-head"><h2 id="ce-title"></h2><button type="button" data-close aria-label="Close">×</button></div><div class="ce-body"></div></dialog>
       </div>
     </circuit-tree>`;
   }
@@ -350,6 +361,37 @@ const familyForest=(()=>{
     return `<rect x="${x-20}" y="14" width="40" height="40" rx="4" fill="white" stroke="${tone}" stroke-width="1.7"/><text x="${x}" y="40" text-anchor="middle" fill="${tone}" font-family="Libertinus Math,serif" font-size="21">${gate}</text>`;
    }
    return `<svg viewBox="0 0 ${end} 68" role="img" aria-label="One ${symbol} gate equals ${gates.join(' followed by ')}"><path d="M5 34H100M162 34H${end-5}" fill="none" stroke="currentColor" stroke-width="1.7"/>${box(52,symbol)}<path d="M120 30H142M120 38H142" fill="none" stroke="currentColor" stroke-width="2.1"/>${gates.map((g,i)=>box(205+i*size,g)).join('')}</svg>`;
+  }
+  // Small circuit examples in the reader, independent of graph positioning.
+  function classicalSample(id){
+    const sample={
+      linearBits:[2,'Controlled NOT and SWAP','swap'],
+      bitAffine:[2,'Bit flip and controlled NOT','affine'],
+      iwama:[2,'A shared linear operation, controlled NOT'],
+      mixedtoffoli:[4,'A bit flip with three controls'],
+      tofhad:[1,'One Hadamard gate','hadamard'],
+      integral:[2,'K applies a Hadamard on each of two wires','hadamard'],
+      tofcat:[3,'With its first control fixed at one, CCX implements CX','fixed']
+    }[id];
+    if(!sample)return '';
+    const [count,description,kind]=sample;
+    const bottom=20+30*(count-1);
+    let drawing='';
+    for(let i=0;i<count;i++){
+      const y=20+30*i;
+      drawing+='<path d="M17 '+y+'H121"/>';
+      if(kind==='hadamard')drawing+='<rect x="57" y="'+(y-12)+'" width="24" height="24" rx="3" fill="white"/><text x="69" y="'+(y+6)+'">H</text>';
+    }
+    if(kind!=='hadamard'){
+      const x=kind==='swap'?44:kind==='affine'?91:69;
+      const flip=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="9" fill="white"/><path d="M'+(x-9)+' '+y+'h18M'+x+' '+(y-9)+'v18"/>';
+      drawing+='<path d="M'+x+' 20V'+bottom+'"/>'+flip(x,bottom);
+      for(let y=20;y<bottom;y+=30)drawing+='<circle cx="'+x+'" cy="'+y+'" r="3.3" fill="currentColor"/>';
+      if(kind==='swap')drawing+='<path d="M94 20V50M89 15l10 10M89 25l10 -10M89 45l10 10M89 55l10 -10"/>';
+      if(kind==='affine')drawing+=flip(44,20);
+      if(kind==='fixed')drawing+='<text x="8" y="25">1</text><text x="130" y="25">1</text>';
+    }
+    return '<div class="ce-glyph"><svg viewBox="0 0 138 '+(bottom+20)+'" role="img" aria-label="'+description+'" stroke="currentColor" stroke-width="1.6" fill="none">'+drawing+'</svg></div>';
   }
   function example(e){
     if(['real-qubit','tofhad-superg'].includes(e.id))return equation('Z',['S','S']);
@@ -383,84 +425,160 @@ const familyForest=(()=>{
     if(selection.edge){
       const e=selection.edge;
       const why=e.id==='rev-tofhad'?'Conjugate the target by a Hadamard. This turns Z, CZ and CCZ into X, CX and CCX, respectively.':e.why?esc(e.why):e.construction[1];
+      const neighbour=other(e,root),changes=highlightedGates(e,neighbour);
+      const chips=changes.length?gates(neighbour,changes,true):'';
       const circuit=example(e);
-      return `<div><h2>${esc(edgeName(e))}</h2><p>${why}</p>${evidence(e)}</div>
-        <div class="ce-links">${circuit?'<div class="ce-example">'+circuit+'</div>':''}${jump(other(e,root),root)}</div>`;
+      const picture=circuit?'<div class="ce-example">'+circuit+'</div>':connects(e,'rev')?classicalSample(other(e,'rev')):'';
+      return `<div><h2>${esc(edgeName(e))}</h2><p>${why}</p>${chips}${evidence(e)}</div>
+        <div class="ce-links">${picture}${jump(neighbour,root)}</div>`;
     }
     const {id,gate}=selection,n=entry(id),key=keyFor(id),scope=scoped.get(id);
     const target=gate==='group'?n.group:n.gates[gate];
     if(target){
       const source=target.source?familySources.external(target.source):'';
       const glyphOK=Object.hasOwn(glyph,target.key)&&model(id)!=='qudits'&&id!=='rigmodal';
+      const picture=glyphOK?'<div class="ce-glyph">'+gateDrawing(target.key)+'</div>':
+        target.key==='K'&&id==='integral'?classicalSample('integral'):'';
       return `<div><h2>${target.label} · ${esc(target.name)}</h2><div class="ce-definition">${target.detail} ${source}</div>
         <button type="button" class="ce-about" data-define="${id}">← ${esc(name(id))}</button></div>
-        ${glyphOK?'<div class="ce-glyph">'+gateDrawing(target.key)+'</div>':''}`;
+        ${picture}`;
     }
     const url=scope?familyResultsURL(scope.n.family,'forest')+'&tree='+scope.k+'&node='+scope.node:
       familyResultsURL(key,'forest')+'&explore='+(id===root?k:model(id))+'&focus='+id;
     const complete=familyCompletenessURL(circuitFamilies.get(key),scope?.n.family);
     const group=n.group?'<button type="button" class="ce-group" data-group-for="'+id+'">'+esc(n.group.name)+' '+n.group.label+'</button>':'';
-    const more=id==='affine'?'<button type="button" data-phases>Phase degrees →</button>':'';
-    return `<div><h2>${esc(name(id))}</h2><p>${n.intro}</p>${group}</div>
+    const more=id==='affine'?'<details><summary>Phase degrees</summary>'+['phase1','phase2','phase3'].map(key=>'<a href="'+esc(route('qudits',key)+'&via='+id)+'">'+name(key)+' · '+brief[key]+'</a>').join('')+'</details>':'';
+    const relation=id!==root&&connections().find(e=>connects(e,id)&&connects(e,root));
+    const operations=relation?gates(id,highlightedGates(relation,id)):'';
+    const sample=root==='rev'&&relation?classicalSample(id):'';
+    return `<div><h2>${esc(name(id))}</h2>${operations}<p>${n.intro}</p>${group}</div>${sample}
       <div class="ce-links">${jump(id,root)}${more}
         <a href="${esc(url)}">${familySources.referenceLabel(key)} →</a><a href="${esc(complete)}">Completeness →</a>
       </div>`;
   }
 
-  // Draw only the edges. Cards and labels stay real keyboard-accessible controls.
-  // Read every anchor before touching layout, including after a font change.
-  function connect(board,edges,active){
-    const rect=board.getBoundingClientRect();
-    if(!rect.width)return;
-    const vertical=getComputedStyle(board).display==='flex';
-    const anchors={};
-    for(const n of board.querySelectorAll('.ce-card')){
-      const r=n.getBoundingClientRect(),x=r.left-rect.left,y=r.top-rect.top;
-      anchors[n.dataset.node]={l:x,t:y,r:x+r.width,b:y+r.height,x:x+r.width/2,y:y+r.height/2,
-        split:n.parentElement.childElementCount>1};
+  // Inclusion runs left to right. Comparisons sit above, and translations
+  // and quotients run down. Each spoke keeps its place across selections.
+  function connect(board,id,all,active){
+    const w=board.clientWidth;
+    if(!w)return;
+    const compact=w<685;
+    const banks={left:[],right:[],above:[],below:[]};
+    const cards=new Map([...board.querySelectorAll('.ce-card')].map(n=>[n.dataset.node,n]));
+    const root=cards.get(id);
+    for(const e of all){
+      const el=cards.get(other(e,id));
+      banks[side(e,id)].push({e,el,btn:el.querySelector('.ce-edge')});
     }
-    const buttons=[...board.querySelectorAll('.ce-edge')].map(btn=>({btn,w:btn.offsetWidth,h:btn.offsetHeight}));
-    let ink='';
-    edges.forEach((e,i)=>{
-      const a=anchors[e.a],b=anchors[e.b],{btn,w,h}=buttons[i];
-      let path,tx,ty,head,tail='';
-      if(vertical){
-        const x1=a.x,x2=b.x,y1=a.b+1,y2=b.t-3;
-        const lane=a.split?x1:b.split?x2:x1;
-        // With two neighbours, keep the label on the outer side of each branch.
-        const inset=(a.split||b.split)?Math.sign(rect.width/2-lane)*Math.min(rect.width*.135,77):0;
-        const mid=lane+inset;
-        const sx=a.split?mid:x1,ex=b.split?mid:x2;
-        path='M'+sx+' '+y1+' C'+sx+' '+(y1+28)+' '+ex+' '+(y2-28)+' '+ex+' '+y2;
-        head='M'+(ex-5)+' '+(y2-9)+' L'+ex+' '+y2+' '+(ex+5)+' '+(y2-9);
-        if(e.type==='translation')tail='M'+(sx-6)+' '+y1+'h12';
-        if(e.type==='quotient')head+=' M'+(ex-5)+' '+(y2-15)+' l5 9 5 -9';
-        const left=lane<rect.width/2-3;
-        tx=Math.max(0,Math.min(rect.width-w,mid+(left?-w-8:8)));
-        ty=(y1+y2)/2;
-      }else{
-        const x1=a.r+1,x2=b.l-3,dx=x2-x1,sign=Math.sign(b.y-a.y);
-        const y1=a.y+(b.split?sign*13:0),y2=b.y-(a.split?sign*13:0);
-        if(!a.split&&!b.split)path='M'+x1+' '+y1+' H'+x2;
-        else if(a.split)path='M'+x1+' '+y1+' H'+(x1+dx*.53)+' C'+(x1+dx*.84)+' '+y1+' '+(x1+dx*.72)+' '+y2+' '+x2+' '+y2;
-        else path='M'+x1+' '+y1+' C'+(x1+dx*.28)+' '+y1+' '+(x1+dx*.16)+' '+y2+' '+(x1+dx*.47)+' '+y2+' H'+x2;
-        head='M'+(x2-8)+' '+(y2-5)+' L'+x2+' '+y2+' '+(x2-8)+' '+(y2+5);
-        if(e.type==='translation')tail='M'+x1+' '+(y1-6)+'v12';
-        if(e.type==='quotient')head+=' M'+(x2-15)+' '+(y2-5)+' l8 5 -8 5';
-        tx=Math.max(x1+w/2,Math.min(x2-w/2,x1+dx*(a.split?.35:b.split?.65:.5)));
-        const near=a.split?y1:y2;
-        ty=near+(a.split?-sign:b.split?sign:-1)*(h/2+1);
+    const {left,right,above,below}=banks;
+    const alone=(!left.length||!right.length)&&!above.length&&!below.length;
+    const flap=compact?Math.min(165,w*(alone ? .34 : .277)):Math.min(231,w*.232);
+    const core=compact?Math.min(235,w*(alone||!left.length&&!right.length ? .49 : .29)):Math.min(310,w*.30);
+    const room=(w-core)/2-flap-3;
+    const gap=alone?Math.min(w-core-flap-12,compact?w*.16:208):room;
+    const cx=w/2+(alone?(left.length?1:-1)*(flap+gap)/2:0);
+    const horizontal=[...left,...right],outer=[...above,...below];
+    board.dataset.compact=String(compact);
+    root.style.width=core+'px';
+    for(const item of horizontal){
+      item.el.style.width=flap+'px';
+      item.btn.style.maxWidth=compact?'':Math.floor(gap*.75)+'px';
+    }
+    for(const bank of [above,below]){
+      if(!bank.length)continue;
+      const cell=Math.min(w/bank.length,compact?202:290);
+      // Single neighbours share their row with the outer inclusion branches.
+      const limit=bank.length===1&&(left.length||right.length)?core:(compact?200:250);
+      for(const item of bank){
+        item.el.style.width=Math.min(limit,cell-(compact?7:14))+'px';
+        item.btn.style.maxWidth=compact?'':Math.floor(bank.length===1?core/2-13:cell-20)+'px';
       }
-      btn.style.left=tx+'px';btn.style.top=ty+'px';
-      ink+='<g data-relation="'+e.type+'" data-active="'+(e===active)+'" stroke="currentColor" stroke-width="'+(e===active?2.6:1.75)+'"><path d="'+path+'" '+dash(e.type)+'/>'+
-        (e.type==='comparison'?'':'<path d="'+head+' '+tail+'"/>')+
-        '<path d="'+path+'" stroke="transparent" stroke-width="24" data-line="'+e.id+'"/></g>';
-    });
+    }
+    // Batch measurements before writing coordinates. Math fonts and wrapped
+    // names can resize the root and individual neighbours independently.
+    const ch=root.offsetHeight;
+    for(const n of [...horizontal,...outer]){
+      n.h=n.el.offsetHeight;n.w=n.el.offsetWidth;
+      n.bw=n.btn.offsetWidth;n.bh=n.btn.offsetHeight;
+    }
+    const maxHeight=bank=>Math.max(0,...bank.map(n=>n.h));
+    const space=bank=>compact?10:bank.length>5?9:bank.length>3?22:34;
+    const total=bank=>bank.reduce((v,n)=>v+n.h,0)+Math.max(0,bank.length-1)*space(bank);
+    const middle=Math.max(ch,total(left),total(right));
+    const air=bank=>compact?42:Math.max(76,...bank.map(n=>n.bh+44));
+    // A single axial neighbour fits between the two side columns.
+    const rise=bank=>bank.length?(bank.length>1?middle:ch)/2+air(bank)+maxHeight(bank):0;
+    const pad=compact?13:18;
+    const cy=pad+Math.max(middle/2,rise(above));
+    board.style.height=Math.ceil(cy+Math.max(middle/2,rise(below))+pad)+'px';
+    function place(el,x,y){
+      el.style.left=x+'px';el.style.top=y+'px';
+    }
+    place(root,cx,cy);
+    let ink='';
+    function wire(e,path,sx,sy,ex,ey,vertical){
+      const head=vertical?'l-4 -7m4 7l4 -7':'l-7 -4m7 4l-7 4';
+      const tail=e.type==='translation'?'M'+sx+' '+sy+(vertical?'m-5 0h10':'m0 -5v10'):'';
+      const tip=e.type==='comparison'?'':'M'+ex+' '+ey+head;
+      ink+='<g data-relation="'+e.type+'" data-connection="'+e.id+'" data-active="'+(e===active)+'" stroke="currentColor">'+
+        '<path d="'+path+'" '+dash(e.type)+'/>'+
+        (tip?'<path d="'+tip+tail+(e.type==='quotient'?'M'+ex+' '+(ey-6)+head:'')+'"/>':'')+
+        '<path d="'+path+'" stroke="transparent" stroke-width="20" data-line="'+e.id+'"/></g>';
+    }
+    function label(n,x,y){
+      n.btn.style.left=compact?'':(x-n.x+n.w/2-1)+'px';
+      n.btn.style.top=compact?'':(y-n.y+n.h/2-1)+'px';
+    }
+    // Spread the ports on the centre card so even eight incoming inclusions
+    // have distinct endpoints. Keep text on the outer side of each curve.
+    for(const bank of [left,right]){
+      const sign=bank===left?-1:1;
+      let top=cy-total(bank)/2;
+      bank.forEach((n,i)=>{
+        const index=i-(bank.length-1)/2;
+        n.x=cx+sign*(core/2+gap+flap/2);
+        n.y=top+n.h/2;
+        top+=n.h+space(bank);
+        place(n.el,n.x,n.y);
+        const port=cy+index*Math.min(22,(ch-24)/Math.max(1,bank.length-1));
+        const start=left===bank;
+        const sx=start?n.x+flap/2+2:cx+core/2+2,ex=start?cx-core/2-3:n.x-flap/2-3;
+        const sy=start?n.y:port,ey=start?port:n.y,dx=ex-sx;
+        const bend=compact ? .08 : .36;
+        const x1=sx+dx*(start?bend:0),x2=ex-dx*(start?0:bend);
+        const path='M'+sx+' '+sy+'H'+x1+'C'+(x1+(x2-x1)*.52)+' '+sy+' '+(x2-(x2-x1)*.52)+' '+ey+' '+x2+' '+ey+'H'+ex;
+        wire(n.e,path,sx,sy,ex,ey,false);
+        const tx=n.x-sign*(flap/2+gap*.43);
+        label(n,tx,n.y+(index>0?1:-1)*(n.bh/2-2));
+      });
+    }
+    for(const bank of [above,below]){
+      if(!bank.length)continue;
+      const start=bank===above,sign=start?-1:1;
+      const span=Math.min(w/bank.length,compact?202:290);
+      bank.forEach((n,i)=>{
+        const index=i-(bank.length-1)/2;
+        n.x=cx+index*span;
+        n.y=cy+sign*((bank.length===1?ch:middle)/2+air(bank)+n.h/2);
+        place(n.el,n.x,n.y);
+        const port=cx+index*Math.min(core*.34,70);
+        const sx=start?n.x:port,ex=start?port:n.x;
+        const sy=start?n.y+n.h/2+2:cy+ch/2+2,ey=start?cy-ch/2-3:n.y-n.h/2-3;
+        // Keep the bend outside the taller of the two side columns.
+        const clearance=bank.length>1?(middle-ch)/2:0;
+        const labelRoom=bank.length>1&&!compact?air(bank)*.48:0;
+        const y1=sy+(start?labelRoom:clearance),y2=ey-(start?clearance:labelRoom);
+        const path='M'+sx+' '+sy+'V'+y1+'C'+sx+' '+(y1+(y2-y1)*.56)+' '+ex+' '+(y2-(y2-y1)*.56)+' '+ex+' '+y2+'V'+ey;
+        wire(n.e,path,sx,sy,ex,ey,true);
+        if(bank.length===1)label(n,cx+n.bw/2+7,(sy+ey)/2);
+        else label(n,n.x,n.y-sign*(n.h/2+n.bh/2+5));
+      });
+    }
     board.querySelector('.ce-lines').innerHTML=ink;
   }
   function search(text){
     const q=norm(text.trim());
-    const rows=familySearchMatches(text,'all').map(({key,rank,gate})=>({key,rank,gate}));
+    const rows=familySearchMatches(text.replace(/controlled-not/ig,'controlled NOT'),'all').map(({key,rank,gate})=>({key,rank,gate}));
     for(const key of [...scoped.keys(),'bitAffine']){
       const label=norm(name(key));
       if(label.includes(q))rows.push({key,rank:label===q?0:2,gate:-1});
@@ -473,44 +591,35 @@ const familyForest=(()=>{
   }
   function bind(host){
     const k=host.dataset.tree,id=host.dataset.focus;
-    const {visible,all,chosen}=state(k,hashParams(),id);
+    const {all,chosen}=state(k,hashParams(),id);
     const $=q=>host.querySelector(q),board=$('.ce-board'),reader=$('.ce-reader');
-    const dialog=$('dialog'),body=$('.ce-body'),query=$('#fg-find'),menu=$('#ce-results');
-    const small=()=>matchMedia('(max-width: 860px)').matches;
+    const query=$('#fg-find'),menu=$('#ce-results');
     let active=chosen;
-    const redraw=()=>connect(board,visible,active);
-    function open(title,html,sheet=false){
-      $('#ce-title').textContent=title;
-      body.innerHTML=html;
-      dialog.classList.toggle('ce-sheet',sheet);
-      if(!dialog.open)dialog.showModal();
-      dialog.scrollTop=0;
-      $('[data-close]').focus({preventScroll:true});
-    }
-    function select(selection,reveal=true){
-      active=selection.edge;
-      const html=read(k,id,selection);
-      reader.innerHTML=html;
+    const redraw=()=>connect(board,id,all,active);
+    function select(selection){
+      const selected=selection.id;
+      active=selection.edge||all.find(e=>other(e,id)===selected);
+      const restoreFocus=reader.contains(document.activeElement);
+      reader.innerHTML=read(k,id,selection);
+      if(restoreFocus){
+        const next=reader.querySelector('.ce-about')||board.querySelector('[data-define="'+selected+'"]');
+        next?.focus({preventScroll:true});
+      }
       for(const card of board.querySelectorAll('[data-node]')){
-        const key=card.dataset.node,on=selection.id===key;
-        const changes=highlightedGates(active,key);
-        const gates=changes.length?entry(key).gates:null;
-        card.classList.toggle('ce-selected',on);
+        const key=card.dataset.node,on=selected===key;
+        card.classList.toggle('ce-selected',on||!!active&&key===other(active,id));
         card.querySelector('.ce-name').setAttribute('aria-pressed',String(on&&selection.gate==null));
-        for(const b of card.querySelectorAll('[data-gate]')){
-          b.classList.toggle('ce-change',!!gates&&changes.includes(gates[b.dataset.gate].key));
-          b.setAttribute('aria-pressed',String(on&&Number(b.dataset.gate)===selection.gate));
+        if(key===id){
+          const changes=highlightedGates(active,key);
+          const operations=entry(key).gates;
+          for(const b of card.querySelectorAll('[data-gate]')){
+            b.classList.toggle('ce-change',selection.gate==null&&changes.includes(operations[b.dataset.gate].key));
+            b.setAttribute('aria-pressed',String(on&&Number(b.dataset.gate)===selection.gate));
+          }
         }
       }
-      for(const btn of board.querySelectorAll('[data-arrow]'))btn.setAttribute('aria-pressed',String(active?.id===btn.dataset.arrow));
-      redraw();
-      if(reveal){
-        if(small())open(active?titles[active.type]:name(selection.id),html,true);
-        else{
-          if(dialog.open)dialog.close();
-          reader.scrollIntoView({block:'nearest'});
-        }
-      }
+      for(const btn of board.querySelectorAll('[data-arrow]'))btn.setAttribute('aria-pressed',String(selection.edge?.id===btn.dataset.arrow));
+      for(const g of board.querySelectorAll('g[data-connection]'))g.dataset.active=String(active?.id===g.dataset.connection);
     }
     const hide=()=>{menu.hidden=true;query.setAttribute('aria-expanded','false')};
     const suggest=()=>{
@@ -535,59 +644,35 @@ const familyForest=(()=>{
       }
     };
     function navigate(hash){
-      if(dialog.open)dialog.close();
       if(location.hash===hash)page(k);
       else location.hash=hash;
     }
     host.onclick=e=>{
       const target=e.target.closest('button,[data-line]');
-      if(e.target.closest('.ce-bar [aria-current]')&&location.hash===e.target.closest('a').hash)select({id},false);
-      if(!target){
-        if(e.target===dialog){
-          const box=dialog.getBoundingClientRect();
-          if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)dialog.close();
-        }
-        return;
-      }
+      if(e.target.closest('.ce-bar [aria-current]')&&location.hash===e.target.closest('a').hash)select({id});
+      if(!target)return;
       const d=target.dataset;
-      if('close' in d){dialog.close();return}
-      if('more' in d){
-        const locate='<a class="ce-locate" href="'+graphFocusURL(keyFor(id))+'">Locate '+esc(familyName(keyFor(id)))+' on the full graph →</a>';
-        open('Connections for '+name(id),connectionList(all)+locate);
-        return;
-      }
-      if('phases' in d){
-        open('Phase degrees',['phase1','phase2','phase3'].map(key=>'<button type="button" class="ce-row" data-pick="'+key+'"><span>'+name(key)+'</span><span>'+brief[key]+'</span></button>').join(''));return;
-      }
       if(d.pick){
         hide();
         const key=d.pick;
         navigate(route(model(key),key)+(key!==id?'&via='+id:'')+(Number(d.index)>=0?'&gate='+d.index:''));
-      }else if(d.choose){
-        navigate(route(k,id)+'&edge='+d.choose+(host.dataset.via?'&via='+host.dataset.via:''));
       }else if(d.arrow||d.line){
-        select({edge:visible.find(e=>e.id===(d.arrow||d.line))});
+        select({edge:all.find(e=>e.id===(d.arrow||d.line))});
       }else if(d.define)select({id:d.define});
       else if(d.groupFor)select({id:d.groupFor,gate:'group'});
-      else if('gate' in d)select({id:target.closest('[data-node]').dataset.node,gate:Number(d.gate)});
-      else if(d.legacyEdge){
-        const e=all.find(e=>e.k===k&&e.spec&&edgeID(e.spec)===d.legacyEdge);
-        if(e)navigate(route(k,id)+'&edge='+e.id);
-      }else if(d.family)navigate('#'+base+'/'+k+'?node='+d.family);
+      else if('gate' in d)select({id:d.owner,gate:Number(d.gate)});
+      else if(d.family)navigate('#'+base+'/'+k+'?node='+d.family);
     };
-    const observer=new ResizeObserver(()=>{
-      if(!small()&&dialog.open&&dialog.classList.contains('ce-sheet'))dialog.close();
-      redraw();
-    });
+    const observer=new ResizeObserver(redraw);
     observer.observe(board);
     for(const card of board.querySelectorAll('.ce-card'))observer.observe(card);
     const p=hashParams();
     const gate=p.has('gate')?Number(p.get('gate')):-1;
     requestAnimationFrame(()=>{
       if(!host.isConnected)return;
-      if(entry(id).gates[gate])select({id,gate},true);
-      else if(chosen)select({edge:chosen},small());
-      else redraw();
+      if(entry(id).gates[gate])select({id,gate});
+      else if(chosen)select({edge:chosen});
+      redraw();
       const current=$('.ff-index [aria-current]');
       if(current){current.focus({preventScroll:true});current.scrollIntoView({block:'center'})}
     });
