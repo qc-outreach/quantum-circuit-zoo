@@ -209,13 +209,13 @@ const familySources=(()=>{
   // Build it once after the optional catalogues have registered their papers.
   const forms={
     qubit:'qubit bruhat gs-lc shallow global-four tableau sample genpzx pzx graph',
-    real:'real real-one',realch:'real-one',prime:'symplectic qudit',qutrit:'qutrit',
+    real:'real real-one',realch:'real-one',prime:'symplectic qudit',qutrit:'qutrit symplectic qudit',
     ct:'pauli-standard ma t-depth alternating internal-h',cs:'cs-many cs-two',bscs:'cs-three',
     cnot:'dihedral dyadic cx-classes t-count parity-layers',cxr:'dyadic t-count parity-layers',
     rev:'swap-stairs stairs',mixedtoffoli:'mixed',iwama:'affine linear',
     cnotcat:'clausal',tofcat:'poly',affine:'phase-affine',exactqc:'euler three-cx kak shannon',
     colouredpbs:'pbs',pureqml:'qif',cvpassiveminimal:'triangle rectangular',
-    cvfinitephoton:'photon',cvgaussian:'bloch',channelk:'channel instrument'
+    cvvacuum:'triangle',cvfinitephoton:'photon',cvgaussian:'bloch',channelk:'channel instrument'
   };
   // Explicit links for papers that treat several signatures, including
   // different presentations of the same model and cross-catalogue results.
@@ -225,6 +225,8 @@ const familySources=(()=>{
     real:'comfort',
     ct:'ding thtriangle syn190806076 nf13032042 nf12100974 nf171201557 syn150404350 syn160607413 syn251007627 syn251007223 syn250814674 syn190309497',
     cs:'syn260420033',cnot:'nf171201859',cxr:'nf171201859 nf190601734',qutrit:'equa',
+    // EquaCert's archived presentations of odd-prime and affine circuits.
+    prime:'equa',affine0:'equa',affine:'equa',
     iwama:'acuaviva nf0701194 nf0302002 nf261211583',cnotcat:'nf0701194 nf190705087',
     polycontrol:'syn230312979',exactqc:'syn220211302',projectiveqc:'nf0303039',
     allzx:'thtriangle',isometries:'syn221206928 syn240519302',channelk:'syn161103463',
@@ -248,7 +250,12 @@ const familySources=(()=>{
   let index;
   function bibliography(){
     if(index)return index;
-    const byFamily=new Map(),byPaper=new Map();
+    const byFamily=new Map(),byPaper=new Map(),contributions=new Map();
+    function tag(id,key,subject,ref){
+      const local=contributions.get(id);
+      if(!local.has(key))local.set(key,new Map());
+      local.get(key).set(subject,ref);
+    }
     const normal=new Map(normalData.forms.map(f=>[f.id,f]));
     const add=(id,key,direct=true)=>{
       if(!PAPERS[key])throw Error('Unknown reference for '+id+' / '+key);
@@ -257,6 +264,7 @@ const familySources=(()=>{
     };
     for(const [id,g] of circuitFamilies){
       byFamily.set(id,new Map(sources[id].map(([key])=>[key,true])));
+      contributions.set(id,new Map());
       for(const key of g.items)add(id,familyEntry(g,key).paper);
       for(const key of g.notes)add(id,theoryById(key)?.paper||key);
       // The survey compares circuit widths for the Figure 2 fragments.
@@ -264,13 +272,31 @@ const familySources=(()=>{
       for(const s of matrixPages.forFamily(id))add(id,s.paper,false);
       for(const form of forms[id]?.split(' ')||[]){
         const f=normal.get(form);
-        for(const ref of f.refs)add(id,ref.key);
+        for(const ref of f.refs){
+          add(id,ref.key);
+          // The lower bound in the global-interaction row supplies no form.
+          if(ref.key!=='nf261206108')tag(id,ref.key,'Normal forms',ref);
+        }
         for(const ref of f.related||[])add(id,ref.key,false);
       }
       for(const key of related[id]?.split(' ')||[])add(id,key,false);
     }
+    // Both odd-prime forms apply at d = 3. Link them together as in the
+    // normal forms catalogue, once under each applicable family.
+    for(const id of ['prime','qutrit']){
+      tag(id,'prime','Normal forms',{page:19,where:'Props. 3.8 & 3.13'});
+    }
+    // EquaCert contributes equations here, beyond its survey and verification.
+    for(const id of ['rev','integral','tofhad'])tag(id,'equa','Equational theory');
     for(const row of synthesisData.familyPapers()){
-      for(const id of synthesisFamilies(row))add(id,row.key);
+      for(const id of synthesisFamilies(row)){
+        add(id,row.key);
+        // These rows cite universality, encoded simulation or non-density.
+        // Keep them separate from direct synthesis in the given gate set.
+        if(['syn0301040','syn0205115','syn251220787'].includes(row.key))continue;
+        if(row.mode==='approximate'&&['nf200309412','syn151002720'].includes(row.key))continue;
+        tag(id,row.key,row.mode==='exact'?'Exact synthesis':'Approximate synthesis');
+      }
     }
     for(const [id,papers] of byFamily){
       for(const key of papers.keys()){
@@ -287,13 +313,13 @@ const familySources=(()=>{
         return {key,title:p.title,label:p.short+' ('+citationYear(p)+')'};
       }));
     }
-    return index={byFamily,byPaper};
+    return index={byFamily,byPaper,contributions};
   }
   function all(id,selected){
     return get(id,selected).concat(bibliography().byFamily.get(familyKey(id)));
   }
   // Group by what the paper studies, not by whether the Zoo has a proof.
-  // Keep the catalogue keys here so papers with multiple results appear once.
+  // These subjects supplement family-specific results. A key can occur in several lists.
   const subjects={
     'Exact synthesis':`
       syn190806076 syn230511305 syn231107741 gajewski syn12120506 syn150404350 syn160607413
@@ -305,23 +331,24 @@ const familySources=(()=>{
     'Approximate synthesis':`
       syn251007627 syn251007223 syn14032975 syn251005816 syn241104790 syn250925702
       syn261038189 syn261018589 syn12126253 syn211010292 syn261134740 syn181200954
-      syn260817846 syn260420033`,
+      syn260817846 syn260420033 syn13052783`,
     'Equational theory':`
       acr affine afflag blake bscs bst ch cnotcat comfort control cpbs cvfock cvgauss cvgsa
       cvheurtel cvlofi cvlov cvpath cvzw ding discardconstruction duncanreal dyadic eqcd
       extensions feng fengrefined generalized iwama iwamaDAC lafont li linearzx makary minimal
       pbs poly prime prop qif qml rig selinger stabilizer staton thesis thpaths thtriangle
-      tofcat tofhad universal whitedots clement19 dyadicorthogonal dyadicunitary greylyn hadamardpi`,
+      tofcat tofhad universal whitedots clement19 dyadicorthogonal dyadicunitary greylyn hadamardpi cvnaga nf261140581`,
     'Normal forms':`
       cvnaga nf0209120 nf0406196 nf08063834 nf170509176 nf180311534 nf200309412
-      nf210700885 nf210910210 nf231106133 normal`,
+      nf210700885 nf210910210 nf231106133 normal qml pbs cvpath cvheurtel nf150104944`,
     'Universality':'barenco boykin syn0301040 syn0205115 syn251220787',
-    'Verification':'cutoff equa nf230908676 nf261140581',
+    'Verification':'cutoff equa nf230908676 nf261140581 bscs bst',
     'Circuit optimisation':`
       acuaviva nf0308045 nf12100974 nf13032042 nf13084134 nf160107363 nf171201557 nf171201859
       nf190203178 nf190312456 nf190601734 nf190705087 nf200612042 nf210103142 nf221016195
       nf230207040 nf240708695 nf251020730 nf261001024 nf261119671 nf261206108 nf261206602
-      nf261211583 nf261239560 syn200612440 syn12060758 syn250921709`,
+      nf261211583 nf261239560 syn200612440 syn12060758 syn250921709
+      nf200105997 csOptimal nf12065236 nf150104944 nf0302002 nf0303039 cpbs normal liTwoQubit`,
     'Block encoding':'syn220603505 syn260911153 syn260728260 syn231111365 syn261220863',
     'Models and semantics':`
       affinechannels akn clementoptics coisotropic crss mobits originalqml pbschannels quipper
@@ -329,21 +356,34 @@ const familySources=(()=>{
     'Fault tolerance':'nf240112017',
     'Randomised benchmarking':'syn151002720'
   };
-  const subjectByPaper=new Map();
+  // Each family has one record per paper. One or more subjects can point to it.
+  const subjectsByPaper=new Map();
   for(const [name,keys] of Object.entries(subjects)){
     for(const key of keys.trim().split(/\s+/)){
-      if(subjectByPaper.has(key))throw Error('Duplicate family reference topic for '+key);
-      subjectByPaper.set(key,name);
+      if(!subjectsByPaper.has(key))subjectsByPaper.set(key,new Set());
+      subjectsByPaper.get(key).add(name);
     }
   }
   function grouped(id,selected){
+    const family=familyKey(id),local=bibliography().contributions.get(family);
     const groups=new Map(Object.keys(subjects).map(name=>[name,[]]));
     for(const paper of all(id,selected)){
-      // The H,Z normal form and the extended CH presentation use different signatures.
-      const subject=familyKey(id)==='real'&&paper.key==='ch'?'Normal forms':subjectByPaper.get(paper.key);
-      const name=subject||'Related work';
-      if(!groups.has(name))groups.set(name,[]);
-      groups.get(name).push(paper);
+      const key=paper.key;
+      const tags=new Set(subjectsByPaper.get(key));
+      // The H,Z base case alone does not present the whole real Clifford family.
+      if(family==='real'&&key==='ch')tags.delete('Equational theory');
+      const evidence=local.get(key);
+      if(evidence)for(const name of evidence.keys())tags.add(name);
+      if(!tags.size)tags.add('Related work');
+      for(const name of tags){
+        if(!groups.has(name))groups.set(name,[]);
+        // Repeated entries can cite the relevant normal form instead of the
+        // gate definition. Keep the original pinpoint on the other entry.
+        const ref=evidence?.get(name);
+        const entry=ref&&tags.size>1&&paper.where?
+          {...paper,where:ref.where,url:pageURL(key,ref.page)}:paper;
+        groups.get(name).push(entry);
+      }
     }
     return [...groups].filter(([,papers])=>papers.length);
   }

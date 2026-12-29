@@ -1274,9 +1274,9 @@ const synthesisData=(()=>{
   // Keep the gate set and dimension of each synthesis result. A secondary
   // citation can supply a general tool without studying that gate set.
   function* familyPapers(){
-    for(const {families,kind,row} of entries){
+    for(const {families,kind,mode,row} of entries){
       const [source]=row[4];
-      for(const [slug,dims] of families)yield {slug,dims,kind,key:keys.get(source)};
+      for(const [slug,dims] of families)yield {slug,dims,kind,mode,key:keys.get(source)};
     }
   }
   return {render,forPaper,keywords,searchIndex,familyPapers};

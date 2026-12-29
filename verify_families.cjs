@@ -114,25 +114,42 @@ for(const id of circuitFamilies.keys()){
   assert.equal(body.split('<section>').length,groups.length+1,id);
   for(const [name,papers] of groups){
     const block=body.split('<h2>'+esc(name)+'</h2>')[1].split('</section>')[0];
-    assert.deepEqual([...block.matchAll(/href="#papers[/]([a-z0-9]+)"/gi)].map(m=>m[1]),papers.map(p=>p.key),id);
+    const entries=[...block.matchAll(/href="#papers[/]([a-z0-9]+)"/gi)].map(m=>m[1]);
+    assert.deepEqual(entries,papers.map(p=>p.key),id);
+    assert.equal(new Set(entries).size,entries.length,id+' / '+name);
   }
   assert.doesNotMatch(overview,/data-proof-id|pv-mark|pv-key|Machine-checked|Formal verification|Proof link pending|id="fr-rules"|id="fr-jump"|class="fr-(?:single|survey|table|notes)"/i,id);
   assert(!familySources.get(id).some(p=>p.key==='equa'),id);
   const links=[...overview.matchAll(/href="#papers[/]([a-z0-9]+)"/gi)].map(m=>m[1]);
-  assert(links.length&&new Set(links).size===links.length,id);
-  assert.equal(links.length,count,id);
-  for(const key of links){
+  const unique=new Set(links);
+  assert.equal(unique.size,count,id);
+  for(const key of unique){
     assert(overview.includes(esc(PAPERS[key].short)+' ('+citationYear(PAPERS[key])+')'),key);
     assert(overview.includes(esc(PAPERS[key].title)),key);
-    assert(familySources.byPaper.get(key).includes(id),key);
+    assert.equal(familySources.byPaper.get(key).filter(x=>x===id).length,1,key);
   }
   const group=circuitFamilies.get(id);
   for(const item of group.items)assert(links.includes(familyEntry(group,item).paper),item);
   for(const row of matrixPages.forFamily(id))assert(links.includes(row.paper),row.id);
+  const contains=(name,key)=>groups.some(([n,papers])=>n===name&&papers.some(p=>p.key===key));
+  if(id==='prime'||id==='qutrit'){
+    for(const key of id==='prime'?['prime']:['li','prime']){
+      assert(contains('Equational theory',key)&&contains('Normal forms',key),id+' / '+key);
+      assert.equal(links.filter(k=>k===key).length,2,key);
+    }
+    const forms=body.split('<h2>Normal forms</h2>')[1].split('</section>')[0];
+    assert(forms.includes(pageURL('prime',19))&&forms.includes('Props. 3.8 &amp; 3.13'),id);
+    assert(contains('Verification','equa')&&!contains('Equational theory','equa'),id);
+    assert(!contains('Normal forms','blake'),id);
+  }
+  if(id==='rev')for(const section of ['Verification','Equational theory','Normal forms'])assert(contains(section,'equa'));
+  if(id==='cs')for(const section of ['Exact synthesis','Approximate synthesis','Normal forms'])assert(contains(section,'csOptimal'));
+  if(id==='cnot')assert(!contains('Approximate synthesis','syn151002720'));
+  if(id==='qubit')assert(!contains('Approximate synthesis','nf200309412'));
   if(id==='tofhad'){
     assert.deepEqual(groups.map(([name,papers])=>[name,papers.map(p=>p.key).sort()]),[
       ['Exact synthesis',['gajewski','syn190806076','syn230511305','syn231107741']],
-      ['Equational theory',['dyadicorthogonal','thpaths','thtriangle','tofhad']],
+      ['Equational theory',['dyadicorthogonal','equa','thpaths','thtriangle','tofhad']],
       ['Universality',['syn0205115','syn0301040']],
       ['Verification',['equa']],
       ['Models and semantics',['thalgebra']]
@@ -145,7 +162,7 @@ for(const id of circuitFamilies.keys()){
   if(id==='ct')assert(!links.includes('syn230710095'));
   const expected=primary[id].split(' ').map(item=>item.split(':'));
   assert.deepEqual(familySources.get(id).map(p=>p.key),expected.map(([key])=>key),id);
-  assert.deepEqual([...links].sort(),familySources.all(id).map(p=>p.key).sort(),id);
+  assert.deepEqual([...unique].sort(),familySources.all(id).map(p=>p.key).sort(),id);
   for(const [key,p] of expected){
     assert(links.includes(key),id+' '+key);
     const href=pageURL(key,+p);
