@@ -516,5 +516,32 @@ for(const base of ['','preview/']){
     assert($('#result-'+id).scrolled,'Did not jump to '+id);
     for(const key of [id,other])assert(html.includes('id="result-'+key+'"'),key);
   }
+  // Cross two independently filtered lists. A warm visit must move the same
+  // typeset rows back in order without carrying open disclosures across visits.
+  function trackRows(root,pattern){
+    root.insertBefore=row=>root.children.push(row);
+    Object.defineProperty(root,'innerHTML',{set(html){
+      root.children=Array.from(html.matchAll(pattern),([,key])=>({
+        key,open:false,setAttribute(){},querySelectorAll(){return this.open?[this]:[]},
+        remove(){root.children=root.children.filter(node=>node!==this)}
+      }));
+    }});
+    return ()=>root.children.slice();
+  }
+  const browse=trackRows($('.paper-list'),/class="paper-item" href="#papers\/([^"]+)"/g);
+  const library=trackRows($('.records'),/<h2><a href="#papers\/([^"]+)"/g);
+  navigate('#map/papers');
+  const paperRows=browse();
+  navigate('#papers');
+  const cards=library();
+  assert(cards.length>paperRows.length&&paperRows.length>1);
+  cards[0].open=true;
+  navigate('#map/papers?q=Makary');
+  assert(browse().includes(paperRows.find(row=>row.key==='makary')));
+  navigate('#papers');
+  assert.equal(cards[0].open,false);
+  assert.deepEqual(library(),cards);
+  navigate('#map/papers');
+  assert.deepEqual(browse(),paperRows);
   console.log(base+'index.html:',Object.keys(PAPERS).length,'papers,',total,'results,',drawings,'illustrations,',items.size,'matrix presentations and width matrix passed.');
 }

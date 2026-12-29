@@ -2,31 +2,6 @@
 
 // Publication-specific numbering, PDF page numbers and angle choices.
 // In each displayed circuit word, the leftmost gate acts first.
-Object.assign(PAPERS, {
-  staton: {
-    title: 'Algebraic Effects, Linearity, and Quantum Programming Languages',
-    authors: 'Sam Staton', short: 'Staton', year: 2015, venue: 'POPL 2015',
-    url: 'https://www.cs.ox.ac.uk/people/samuel.staton/papers/popl2015.pdf',
-    topic: 'Universal circuits',
-    note: 'An algebraic language treats measurement outcomes as branches of a computation. Its unitary operations range over whole matrices.',
-    scope: 'Theorems 9 and 11 distinguish terms without fresh qubits from the theory with allocation. Both assume the algebra of unitaries.'
-  },
-  affinechannels: {
-    title: 'Universal Properties in Quantum Theory',
-    authors: 'Mathieu Huot and Sam Staton', short: 'Huot and Staton', year: 2019, venue: 'QPL 2018 proceedings',
-    id: '1901.10117', topic: 'Universal circuits',
-    note: 'The authors characterise finite-dimensional channels by adjoining discard to isometries. They also prove the construction when dimensions are powers of two.',
-    scope: 'Theorem 5 and Corollary 7 treat general dimensions. Proposition 15 in Appendix B treats qubits.'
-  },
-  discardconstruction: {
-    title: 'Completeness of Graphical Languages for Mixed States Quantum Mechanics',
-    authors: 'Titouan Carette, Emmanuel Jeandel, Simon Perdrix and Renaud Vilmart',
-    short: 'Carette et al.', year: 2019, venue: 'ICALP 2019', id: '1902.07143', topic: 'Universal circuits',
-    note: 'Under a condition on purifications, adjoining discard lifts a complete graphical language from pure maps to completely positive maps.',
-    scope: 'Theorem 1 and Corollary 1 give the transfer result. Propositions 1–4 test the hypotheses in several categories, including stabilizers and Clifford+T.'
-  }
-});
-
 // Write S(t) for an explicit scalar. P(t) is a gate on a wire.
 const qcAlphabet = 'H, P(t) = diag(1, eⁱᵗ), CX and the scalar S(t) = eⁱᵗ, with t real. Read words left to right. CXᵢⱼ targets j. Rₓ(t) = S(−t/2) H P(t) H.';
 const qcEulerInput = 'Rₓ(a) P(b) Rₓ(c)';

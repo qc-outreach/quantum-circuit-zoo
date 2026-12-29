@@ -274,10 +274,35 @@ const familyExplorer=(()=>{
   return {legend,reader,bind,near,catalogue,focusView,openEdge};
 })();
 
+// A change of focus leaves the graph geometry, node links and connection
+// descriptions intact. Let the browser reclaim the map when we leave it.
+let recentFamilyMap;
 function renderFamilyMap(view,focus){
   const id=Object.hasOwn(view.positions,focus)?focus:null;
   const active=familyExplorer.focusView(id);
-  el.innerHTML=`<article class="fg-page fm-page">
+  const page=el.firstElementChild?.matches('.fm-page')?el.firstElementChild:recentFamilyMap?.deref();
+  if(page){
+    const board=page.querySelector('.fm-board'),frame=page.querySelector('.fx-frame');
+    // Reset zoom, filters and disclosures just as on a fresh visit.
+    frame.querySelector('.fx-reader')?.remove();
+    frame.classList.remove('fx-wide');
+    frame.classList.toggle('fx-active',!!id);
+    board.style.width='';
+    board.classList.remove('fx-filtering');
+    board.querySelector('[aria-current]')?.removeAttribute('aria-current');
+    for(const node of board.querySelectorAll('.fm-dim'))node.classList.remove('fm-dim');
+    for(const line of board.querySelectorAll('[data-edge]'))
+      line.classList.toggle('fm-off',!!active.edges[line.dataset.edge].supplementary);
+    for(const row of page.querySelectorAll('[data-relation][hidden]'))row.hidden=false;
+    for(const button of page.querySelectorAll('[data-rel][aria-pressed=true]'))button.setAttribute('aria-pressed','false');
+    for(const note of page.querySelectorAll('details[open]'))note.open=false;
+    page.querySelector('.fg-top').outerHTML=graphHeader('all');
+    page.querySelector('#fm-reset').textContent=id?'Close':'Reset';
+    if(id)frame.insertAdjacentHTML('beforeend',familyExplorer.reader(id));
+    if(page.parentNode!==el)el.replaceChildren(page);
+    if(!id)page.querySelector('.fm-port').scrollTo(0,0);
+  }else{
+    el.innerHTML=`<article class="fg-page fm-page">
     ${graphHeader('all')}
     <section class="fm-panel">
       <div class="fx-toolbar">${familyExplorer.legend(view,true)}
@@ -296,6 +321,11 @@ function renderFamilyMap(view,focus){
     ${graphNotes(view)}
     <div class="refs"><a href="#families/fragments">Clifford+T fragments →</a><a href="#map">Completeness by width →</a></div>
   </article>`;
+    if(el.firstElementChild){
+      for(const node of el.querySelectorAll('.fm-board,.fg-connections'))node.dataset.mathStatic='';
+      if(typeof WeakRef==='function')recentFamilyMap=new WeakRef(el.firstElementChild);
+    }
+  }
   bindGraphHeader('all','full');
   return bindDiagram(active,id);
 }

@@ -1,20 +1,6 @@
 ---
 layout: null
 permalink: /zoo-styles.css
+zoo_group: styles
 ---
-{% comment %}
-  Preserve the cascade. Rebase the two sheets that live in preview/.
-{% endcomment %}
-{% capture document_html %}{% include_relative index.html %}{% endcapture %}
-{% assign styles = document_html | split: '<link rel="stylesheet" href="' %}
-{% for style in styles offset:1 %}
-  {% assign filename = style | split: '"' | first | split: '?' | first %}
-  {% capture sheet %}{% include_relative {{ filename }} %}{% endcapture %}
-/* {{ filename }} */
-  {% case filename %}
-    {% when 'preview/style.css' %}{{ sheet | replace: 'url("../', 'url("' }}
-    {% when 'preview/views.css' %}{{ sheet | replace: 'url("observatory', 'url("preview/observatory' }}
-    {% else %}{{ sheet }}
-  {% endcase %}
-{% endfor %}
-:root{--zoo-styles-ready:1}
+{% include zoo-sheet.liquid %}

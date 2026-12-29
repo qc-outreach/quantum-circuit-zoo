@@ -614,13 +614,3 @@ const sourceNotes = {
     },
   ]},
 };
-
-function sourceDisclosure(id,record=sourceNotes[id]){
-  if(!record)return '';
-  const body=record.entries.map(({label,issue,basis,links})=>
-    '<article><strong>'+esc(label)+'</strong><p>'+esc(issue)+'</p><p>'+esc(basis)+'</p>'+
-    '<p class="note-citations">'+links.map(([url,text])=>ext(url,esc(text))).join('')+'</p></article>'
-  ).join('');
-  return '<details class="source-notes" data-note-for="'+esc(id)+'"><summary>'+
-    esc(record.summary)+'</summary>'+body+'</details>';
-}

@@ -650,7 +650,7 @@ function route(){
   // The forest overview is a static set of links. Only individual trees
   // and result pages need the complete family and catalogue data.
   const overview=hasGuide&&page==='families'&&id==='forest'&&!label;
-  const landing=hasGuide&&(overview||['home','zoo-map','about','synthesis','open','contribute'].includes(page));
+  const landing=hasGuide&&(overview||['home','zoo-map','about','synthesis','normal-forms','open','contribute'].includes(page));
   const s=landing?null:getSet(id),presentation=landing?null:byPresentation.get(id);
   if(page==='rule'&&s&&getRule(s,label)){
     if(!current){$('#hero').hidden=true;setPage(s)}
@@ -663,7 +663,7 @@ function route(){
   if(modal.open)modal.close();
   let atTarget=false;
   const previousHash=lastPage;
-  const titles=landing?{about:'About',synthesis:'Synthesis',open:'Open problems',contribute:'Contribute',families:'Circuit family forest'}:{families:id==='results'&&familyName(label)?familyName(label)+' | Circuit families':'Circuit families',fragment:Object.hasOwn(FRAGMENTS,id)?FRAGMENTS[id].name:'Circuit families',contrast:'Compare theories',theories:Object.hasOwn(branches,id)?branches[id].name:'Circuit theories',theory:theoryById(id)?.name||'Circuit theories',map:'Completeness landscape',open:'Open problems',contribute:'Contribute',papers:'Papers',about:'About',sets:'',set:s?.name,rules:'Rules'};
+  const titles=landing?{about:'About','normal-forms':'Normal forms',synthesis:'Synthesis',open:'Open problems',contribute:'Contribute',families:'Circuit family forest'}:{families:id==='results'&&familyName(label)?familyName(label)+' | Circuit families':'Circuit families',fragment:Object.hasOwn(FRAGMENTS,id)?FRAGMENTS[id].name:'Circuit families',contrast:'Compare theories',theories:Object.hasOwn(branches,id)?branches[id].name:'Circuit theories',theory:theoryById(id)?.name||'Circuit theories',map:'Completeness landscape',open:'Open problems',contribute:'Contribute',papers:'Papers',about:'About',sets:'',set:s?.name,rules:'Rules'};
   if(page==='set'&&s)titles.set=presentation.name;
   if(presentation?.kind==='edition')titles.presentation=presentation.name;
   if(!landing&&typeof synthesisData!=='undefined')titles.synthesis='Synthesis';

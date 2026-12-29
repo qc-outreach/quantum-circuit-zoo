@@ -213,3 +213,48 @@ for(const [query,target] of [['  qubit Clifford ',graphFocusURL('qubit')],['omeg
 const first=familySearchMatches('CNOT','all')[0];
 assert.equal(gl.get(first.key).gates[first.gate].name,'Controlled NOT');
 console.log('Verified family and gate search with Enter and Escape.');
+
+// Count graph mounts separately from reader replacements. A change of focus
+// must not remount all the nodes, paths and their text descriptions.
+{
+  const classes=()=>({
+    values:new Set(),remove(key){this.values.delete(key)},
+    toggle(key,on){if(on)this.values.add(key);else this.remove(key)}
+  });
+  let page,reader,mounts=0;
+  const lines=complete.map((e,edge)=>({classList:classes(),dataset:{edge}}));
+  const board={classList:classes(),style:{},querySelector(){return null},
+    querySelectorAll(q){return q==='[data-edge]'?lines:[]}};
+  const frame={classList:classes(),querySelector(){return reader},
+    insertAdjacentHTML(where,html){reader={html,remove(){reader=null}}}};
+  const parts={'.fm-board':board,'.fx-frame':frame,'#fm-reset':{},'.fg-top':{},'.fm-port':{scrollTo(){}}};
+  context.el={
+    set innerHTML(markup){
+      mounts++;
+      assert(markup.includes('fm-board'));
+      this.firstElementChild=page={parentNode:this,matches:q=>q==='.fm-page',
+        querySelector:q=>parts[q],querySelectorAll:()=>[]};
+    },
+    querySelectorAll:()=>[],
+    replaceChildren(child){assert.equal(child,page);child.parentNode=this;this.firstElementChild=child}
+  };
+  context.bindDiagram=context.bindGraphHeader=()=>{};
+  familyPage('all');
+  for(const id of ids){
+    location.hash=graphFocusURL(id);
+    board.style.width='1400px';
+    board.classList.toggle('fx-filtering',true);
+    frame.classList.toggle('fx-wide',true);
+    if(id==='tofhad'){page.parentNode=null;context.el.firstElementChild=null}
+    familyPage('all',id);
+    assert.equal(page.parentNode,context.el);
+    assert.equal(board.style.width,'');
+    assert(!board.classList.values.has('fx-filtering')&&!frame.classList.values.has('fx-wide'));
+    assert.equal(reader.html,fx.reader(id),id);
+    fx.focusView(id).edges.forEach((e,i)=>assert.equal(lines[i].classList.values.has('fm-off'),!!e.supplementary,id));
+  }
+  familyPage('all');
+  assert(!reader&&!frame.classList.values.has('fx-active'));
+  assert.equal(mounts,1);
+  console.log('Verified a single graph mount across all 48 selections and a return from details.');
+}

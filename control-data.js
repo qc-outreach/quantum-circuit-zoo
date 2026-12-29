@@ -1,59 +1,5 @@
 'use strict';
 // Locators use the linked preprint PDFs. HQC uses the QPL manuscript.
-Object.assign(PAPERS, {
-  rig: {
-    title: 'One Rig to Control Them All',
-    authors: 'Chris Heunen, Robin Kaarsgaard and Louis Lemonnier', short: 'Heunen, Kaarsgaard and Lemonnier',
-    year: 2026, id: '2510.05032', venue: 'LICS 2026', topic: 'Controlled circuits',
-    note: 'Eight equations describe binary control. The corresponding rig construction identifies the chosen involution x with the swap of the two unit summands, then restricts to objects of size 2ⁿ.',
-    scope: 'Theorems 9, 23, 25 and 27–29 separate structural completeness, reversible and modal circuits, computational universality and several exact quantum theories.'
-  },
-  eqcd: {
-    title: 'Extended quantum circuit diagrams',
-    authors: 'William Schober', short: 'Schober', year: 2024, id: '2410.02946', venue: 'Preprint', topic: 'Controlled circuits',
-    note: 'A vertical link between operations expresses a control through an exponential. Basis changes make the roles of the two ends interchangeable.',
-    scope: 'Section 3 gives sound identities. Section 4 leaves completeness open for this particular list. The later HQC presentation uses a different syntax and additional equations.'
-  },
-  qif: {
-    title: 'Laws of Quantum Programming',
-    authors: 'Mingsheng Ying, Li Zhou and Gilles Barthe', short: 'Ying, Zhou and Barthe',
-    year: 2026, id: '2412.19463', venue: 'ACM Transactions on Software Engineering and Methodology 35(7)', topic: 'Controlled circuits',
-    note: 'A coherent conditional chooses a circuit in each basis sector of a guard register. Changing the guard basis and flattening nested cases preserve circuit semantics.',
-    scope: 'Propositions 4.1–4.3 and Theorem 4.1 treat the circuit layer of the language. The normal form for regular circuits need not be unique.'
-  },
-  qml: {
-    title: 'An Algebra of Pure Quantum Programming',
-    authors: 'Thorsten Altenkirch, Jonathan Grattage, Juliana K. Vizzotto and Amr Sabry', short: 'Altenkirch, Grattage, Vizzotto and Sabry',
-    year: 2007, id: 'quant-ph/0506012', venue: 'Electronic Notes in Theoretical Computer Science', topic: 'Controlled circuits',
-    note: 'The pure fragment of QML has a typed quantum conditional, linear combinations and a normalisation procedure based on evaluation.',
-    scope: 'Lemma 6.2 and Proposition 6.16 give soundness and completeness for extensional equality. Measurements are outside this fragment.'
-  },
-  pbs: {
-    title: 'PBS-Calculus: A Graphical Language for Coherent Control of Quantum Computations',
-    authors: 'Alexandre Clément and Simon Perdrix', short: 'Clément and Perdrix',
-    year: 2020, id: '2002.09387', venue: 'MFCS 2020', topic: 'Controlled circuits',
-    note: 'Polarising beam splitters route a photon along paths that can apply gates in different orders. Feedback permits a representation of the quantum switch.',
-    scope: 'Theorems 23–25 prove completeness, independence of the ten equation families and universality for the stated class of path maps.'
-  },
-  cpbs: {
-    title: 'Resource Optimisation of Coherently Controlled Quantum Computations with the PBS-Calculus',
-    authors: 'Alexandre Clément and Simon Perdrix', short: 'Clément and Perdrix',
-    year: 2022, id: '2202.05260', venue: 'MFCS 2022', topic: 'Controlled circuits',
-    note: 'The coloured PBS language admits wires of a specified polarisation, splitters with unused ports and gates labelled by elements of a monoid.',
-    scope: 'Theorems 18–19 concern completeness and family independence. The independence claim assumes a nontrivial monoid. Section 5 studies oracle queries and the number of splitters.'
-  },
-  pbschannels: {
-    title: 'Coherent Control and Distinguishability of Quantum Channels via PBS-Diagrams',
-    authors: 'Cyril Branciard, Alexandre Clément, Mehdi Mhalla and Simon Perdrix', short: 'Branciard, Clément, Mhalla and Perdrix',
-    year: 2021, id: '2103.02073', venue: 'MFCS 2021', topic: 'Controlled circuits',
-    note: 'Implementations of the same channel can become distinguishable when a coherent control has access to a purification.',
-    scope: 'Theorems 17, 19 and 21 characterise observational equivalence in three classes of contexts with one hole, one external input path and one external output path (Definition 13 and Remark 15).'
-  }
-});
-
-PAPERS.generalized.pdf = 'https://cqi.inf.usi.ch/publications/Hierarchical_QPL2026.pdf';
-PAPERS.prop.scope = 'Theorem 6.14 and Corollary 6.15 cover unitaries. Theorem 7.7 and Corollary 7.8 cover isometries with clean ancillas. Figures 6 and 9 compare the axiom lists with and without structural conjugation.';
-
 // Figure 5 shares (28)–(32) between CQC and CCQC.
 const CONTROL_BASE_RULES = [
   ['Scalar period','s(2π)','I₀','I₀ is the empty circuit on zero wires.','Fig. 5 (28)',13],

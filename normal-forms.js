@@ -45,11 +45,38 @@ const normalForms=(()=>{
     const text=step?`In the proof · ${links} (${esc(step)})`:`Proof via ${links}`;
     return `<p class="proof-form">${text}${source}</p>`;
   }
+  // Normal forms can open before the rule catalogue. Keep only the proof
+  // destinations here. The performance test checks both links and titles
+  // against the full presentation records on every push.
+  const destinations={
+    selinger:["#presentation/selinger","Clifford · adjacent CZ"],
+    stabilizer:["#presentation/stabilizer","Real stabilizers · adjacent CZ"],
+    li:["#set/li","Multi-qutrit Clifford"],
+    prime:["#set/prime","Qudit Clifford"],
+    realch:["#theory/realch","Real Clifford with controlled Hadamard"],
+    lafontAffine:["#presentation/lafontAffine","Affine permutations with crossed addition"],
+    acr:["#presentation/acr","CNOT-dihedral · parity phases"],
+    mixedtoffoli:["#theory/mixedtoffoli","Mixed-polarity multi-controlled Toffoli"],
+    cnotcat:["#presentation/cnotcat","CNOT with ancillas"],
+    tofcat:["#presentation/tofcat","Toffoli with ancillas"],
+    dyadic:["#presentation/dyadic","Dyadic CNOT-dihedral"],
+    dyadicx:["#presentation/dyadicx","Dyadic CNOT-dihedral with X"],
+    afflinear:["#presentation/afflinear","Linear phase-affine circuits"],
+    affquadratic:["#presentation/affquadratic","Quadratic phase-affine circuits"],
+    affcubic:["#presentation/affcubic","Cubic phase-affine circuits"],
+    bst:["#presentation/bst","Two-qubit Clifford+T"],
+    bscs:["#presentation/bscs","Clifford+CS with scalar i"],
+    exactqc:["#theory/exactqc","QC · ten independent axioms"],
+    colouredpbs:["#theory/colouredpbs","Coloured PBS diagrams with oracle labels"],
+    cvpprs:["#theory/cvpprs","Passive interferometer normalisation"],
+    cvvacuum:["#theory/cvvacuum","LOᵥ with vacuum and polarisation"],
+    cvfinitephoton:["#theory/cvfinitephoton","LOfi with finite photon sources and detectors"]
+  };
   function usedIn(f){
     const links=[];
     for(const [id,record] of proofs){
       if(!record.used.includes(f))continue;
-      const {href,name}=byPresentation.get(id);
+      const [href,name]=destinations[id];
       links.push(`<a href="${esc(href)}" title="${esc(name+' · '+record.where)}">${esc(record.label)}</a>${record.step?' ('+esc(record.step)+')':''}`);
     }
     const label=links.length===1?'Completeness proof':'Completeness proofs';
@@ -402,7 +429,9 @@ const normalForms=(()=>{
         <dialog class="nf-detail" aria-labelledby="nf-detail-name"></dialog>
       </div></div>`;
     const list=$('#nf-list'),filter=$('#nf-family'),search=$('#nf-search'),zoom=$('.nf-detail');
-    const catalogue=synthesisGuide.catalogueSections(list);
+    // A single-form permalink has a different layout. Keep the catalogue
+    // available for the return trip without pooling the detail or its dialog.
+    const catalogue=!focus&&synthesisGuide.catalogueSections(list,synthesisGuide.priorSections?.('nf-list'));
     const picker=$('#nf-purposes'),clear=$('#nf-clear'),dimension=$('#nf-dim'),targetSize=$('#nf-size');
     const allPurposes=$('#nf-all-purposes'),bar=$('#nf-guarantees');
     const methodBar=$('#nf-construction'),toggle=$('#nf-toggle'),filters=$('#nf-filters');

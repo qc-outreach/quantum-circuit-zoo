@@ -459,7 +459,7 @@ const familyForest=(()=>{
 
   // Inclusion runs left to right. Comparisons sit above, and translations
   // and quotients run down. Each spoke keeps its place across selections.
-  function connect(board,id,all,active){
+  function connect(board,id,all,active,previous){
     const w=board.clientWidth;
     if(!w)return;
     const compact=w<685;
@@ -501,11 +501,16 @@ const familyForest=(()=>{
     }
     // Batch measurements before writing coordinates. Math fonts and wrapped
     // names can resize the root and individual neighbours independently.
-    const ch=root.offsetHeight;
+    const ch=root.offsetHeight,dimensions=[w,ch];
     for(const n of [...horizontal,...outer]){
       n.h=n.el.offsetHeight;n.w=n.el.offsetWidth;
       n.bw=n.btn.offsetWidth;n.bh=n.btn.offsetHeight;
+      dimensions.push(n.h,n.w,n.bw,n.bh);
     }
+    // The initial ResizeObserver delivery and our own board height change
+    // can report the same layout. Selection updates the SVG independently.
+    const geometry=dimensions.join(',');
+    if(geometry===previous)return geometry;
     const maxHeight=bank=>Math.max(0,...bank.map(n=>n.h));
     const space=bank=>compact?10:bank.length>5?9:bank.length>3?22:34;
     const total=bank=>bank.reduce((v,n)=>v+n.h,0)+Math.max(0,bank.length-1)*space(bank);
@@ -582,6 +587,7 @@ const familyForest=(()=>{
       });
     }
     board.querySelector('.ce-lines').innerHTML=ink;
+    return geometry;
   }
   function search(text){
     const q=norm(text.trim());
@@ -601,8 +607,8 @@ const familyForest=(()=>{
     const {all,chosen}=state(k,hashParams(),id);
     const $=q=>host.querySelector(q),board=$('.ce-board'),reader=$('.ce-reader');
     const query=$('#fg-find'),menu=$('#ce-results');
-    let active=chosen;
-    const redraw=()=>connect(board,id,all,active);
+    let active=chosen,geometry;
+    const redraw=()=>{geometry=connect(board,id,all,active,geometry)};
     function select(selection){
       const selected=selection.id;
       active=selection.edge||all.find(e=>other(e,id)===selected);

@@ -153,6 +153,7 @@ const ruleFamilies=(()=>{
         <div id="rf-index-list"></div>
       </div></article>`;
     const box=$('#rf-query'),select=$('#rf-topic'),list=$('#rf-index-list');
+    const catalogue=synthesisGuide.catalogueSections(list,synthesisGuide.priorSections?.('rf-index-list'));
     box.value=params.get('search')||'';
     select.value=topic;
     function refresh(){
@@ -172,11 +173,14 @@ const ruleFamilies=(()=>{
       });
       $('#rf-count').textContent=String(hits.length);
       const search=q?'<a class="rf-search-all" href="#rules/all?q='+encodeURIComponent(q)+'">Search all diagrams for “'+esc(q)+'” →</a>':'';
-      const groups=sections.map(([key,title])=>{
+      // Reuse unchanged groups of SVGs, keeping the search link separate.
+      const groups=new Map();
+      for(const [key,title] of sections){
         const found=hits.filter(g=>g.key===key);
-        return found.length?'<section class="rf-section"><h2>'+title+'</h2><div class="rf-grid">'+found.map(card).join('')+'</div></section>':'';
-      }).join('');
-      list.innerHTML=search+(groups||'<div class="empty"><h3>No matching families</h3><button class="btn" type="button" data-rf-clear>Clear filters</button></div>');
+        if(found.length)groups.set(key,'<section class="rf-section"><h2>'+title+'</h2><div class="rf-grid">'+found.map(card).join('')+'</div></section>');
+      }
+      const empty='<div class="empty"><h3>No matching families</h3><button class="btn" type="button" data-rf-clear>Clear filters</button></div>';
+      catalogue.paint(search+(groups.size?'':empty),groups);
     }
     list.onclick=e=>{
       if(e.target.closest('.rf-card'))directoryY=window.scrollY;

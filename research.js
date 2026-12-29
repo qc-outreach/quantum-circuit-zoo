@@ -12,20 +12,20 @@ function selectField(name,label,options,value,all='All'){
 // Source records live for the lifetime of the tab. Build search text only
 // for records that pass the current filters, once per paper or problem.
 const paperCards=new Map(),libraryText=new Map();
-// Keep the already formatted cards for this visit. A query only removes
-// non-matches or reinserts missing rows in the original order. Shared links,
-// open disclosures and math in surviving rows are left intact.
-let recentPapers;
+// Each list has a stable renderer and its own formatted rows. The browser
+// can discard detached catalogues between visits. Filtering a mounted list
+// preserves its surviving rows, including open disclosures and math.
+const recentPapers=new WeakMap();
 function paperList(root,markup,empty){
-  const bibliography=markup===paperCard&&root.insertBefore&&typeof WeakRef==='function';
-  const rows=(bibliography&&recentPapers?.deref())||new Map();
-  if(bibliography){
-    recentPapers=new WeakRef(rows);
+  const reusable=root.insertBefore&&typeof WeakRef==='function';
+  const rows=(reusable&&recentPapers.get(markup)?.deref())||new Map();
+  if(reusable){
+    recentPapers.set(markup,new WeakRef(rows));
     // Transfer only the formatted records. Release the old list and
     // restore the initial disclosure state before applying new filters.
     for(const card of rows.values()){
       card.remove();
-      for(const item of card.querySelectorAll('details[open]'))item.open=false;
+      if(markup===paperCard)for(const item of card.querySelectorAll('details[open]'))item.open=false;
     }
   }
   function populate(container,items){

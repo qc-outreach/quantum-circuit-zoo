@@ -942,6 +942,9 @@ const synthesisData=(()=>{
       </div>
     </details>`;
   }
+  // Only the unfiltered landing view has a fixed result set. Reuse its
+  // markup and lazy panel factories, never a visit's controls or open state.
+  let overview;
   function render(id){
     const mode=Object.hasOwn(modes,id)?id:'all';
     const params=hashParams(),requested=params.getAll('family');
@@ -953,7 +956,8 @@ const synthesisData=(()=>{
     const dimension=params.get('dim');
     let dim=Object.hasOwn(dimensions,dimension)?dimension:'all';
     let query=(params.get('q')||'').trim();
-    const guides=new Set(),pending=new Map();
+    const plain=mode==='all'&&!params.toString();
+    const guides=new Set(),pending=new Map(plain&&overview?overview.panels:[]);
     const checkLabels={all:'All',none:'Unverified',machine:'Machine verified',human:'Human reviewed'};
     const buckets=Object.keys(checkLabels);
     const requestedCheck=params.get('check');
@@ -1123,7 +1127,8 @@ const synthesisData=(()=>{
       const selection=active.length?`<span class="sy-active">${esc(active.join(' · '))}</span>`:'';
       return {tabs,checks,options,summary:selection+summary,list,sections,mobile:count?'Filters ('+count+')':'Filters'};
     }
-    const initial=view(),previous=synthesisGuide.priorSections?.();
+    const initial=plain&&overview?overview.view:view(),previous=synthesisGuide.priorSections?.();
+    if(plain&&!overview)overview={view:initial,panels:new Map(pending)};
     el.innerHTML=`<article class="sy-page">
       <div class="zoo-banner zoo-dome"><div class="wrap">
         <h1>Synthesis</h1>

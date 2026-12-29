@@ -40,7 +40,9 @@ const paperPages=(()=>{
       matrixLibrary.forPaper(key).some(s=>s.note?.[0]==='Correction notes');
   }
 
-  // A visit gets fresh controls. The paper list only changes with site data.
+  // Keep the renderer stable so paperList can reuse typeset links even
+  // though each visit gets new controls.
+  const paperRow=item=>item.row;
   let items;
   function index(){
     items??=researchKeys().map(key=>{
@@ -70,7 +72,7 @@ const paperPages=(()=>{
     const search=$('#paper-query'),topic=$('#paper-topic'),clear=$('#paper-clear');
     topic.value=topics.includes(params.get('topic'))?params.get('topic'):'';
     search.value=params.get('q')||'';
-    const show=paperList($('.paper-list'),item=>item.row,
+    const show=paperList($('.paper-list'),paperRow,
       '<p>No matching papers. Try a different author, gate or topic.</p>');
     function draw(){
       const words=norm(search.value.trim()).split(/\s+/);

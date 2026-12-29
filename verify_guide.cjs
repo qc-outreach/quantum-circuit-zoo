@@ -1306,15 +1306,15 @@ async function checkBundles(){
   const loader=after.split('<script>')[1].split('</script>')[0];
   const files=[...before.matchAll(/<script defer src="([^"]+)"(?: data-group="([^"]+)")?>/g)]
     .map(([,src,group])=>({getAttribute:()=>src,dataset:{group}}));
-  const links=[...before.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)]
-    .map(([,href])=>({getAttribute:()=>href}));
+  const links=[...before.matchAll(/<link rel="stylesheet" href="([^"]+)"(?: data-sheet="([^"]+)")?/g)]
+    .map(([,href,sheet])=>({getAttribute:()=>href,dataset:{sheet}}));
   assert(links.length>0);
   assert(!after.includes('<link rel="stylesheet"'));
   const packTemplate=fs.readFileSync('_includes/zoo-pack.liquid','utf8');
   assert(packTemplate.includes('document.currentScript.dataset.ready'));
-  assert(fs.readFileSync('zoo-styles.css.liquid','utf8').includes('--zoo-styles-ready'));
+  assert(fs.readFileSync('_includes/zoo-sheet.liquid','utf8').includes('--zoo-{{ page.zoo_group }}-ready'));
   const packs=new Map();
-  for(const key of ['about','sources','core','families']){
+  for(const key of ['about','sources','forms','core','directory','editions','families']){
     const template=fs.readFileSync('zoo-'+key+'.js.liquid','utf8');
     assert(template.includes('permalink: /zoo-'+key+'.js'));
     assert(template.includes('zoo_group: '+key));
@@ -1341,7 +1341,9 @@ async function checkBundles(){
     const run=code=>vm.runInContext(code,ctx);
     run(loader);
     for(const [,file] of after.matchAll(/<script defer src="([^"]+)\?/g))run(fs.readFileSync(file,'utf8'));
-    assert.equal(styles.length,1);
+    assert.equal(styles.length,3);
+    assert.match(styles[1].href,/^zoo-views\.css\?v=/);
+    assert.match(styles[2].href,/^art-previews\.css\?v=/);
     assert.match(styles[0].href,/^zoo-styles\.css\?v=/);
     assert.equal(queue.length,0);
     async function visit(hash,expected){
@@ -1366,27 +1368,52 @@ async function checkBundles(){
     }
     return {ctx,styles,queue,seen,visit,run};
   }
+  // A direct Normal forms visit must not depend on the rules catalogue.
+  // Check every link in the lightweight view against its full proof entry.
+  const cold=setup();
+  cold.styles.forEach(s=>s.onload());
+  await cold.visit('#normal-forms',5);
+  assert(!cold.seen.has('zoo-editions.js')&&!cold.seen.has('zoo-directory.js'));
+  const destinations=cold.run(`normalData.forms.map(f=>{
+    normalForms.render(f.category,f.id);
+    return $('#nf-list').innerHTML;
+  }).join('')`);
+  await cold.visit('#rules/all',3);
+  const proofLinks=[...destinations.matchAll(/<a href="(#(?:set|theory|presentation)\/([^"]+))" title="([^"]+)">/g)];
+  const count=[...fs.readFileSync('normal-forms.js','utf8').matchAll(/^  proof\('/gm)].length;
+  assert(count>0);
+  assert.equal(new Set(proofLinks.map(m=>m[2])).size,count);
+  for(const [,url,id,title] of proofLinks){
+    const target=cold.run('byPresentation.get('+JSON.stringify(id)+')');
+    assert.equal(url,target.href);
+    assert(title.startsWith(cold.run('esc('+JSON.stringify(target.name)+')')+' · '),id);
+  }
+  await cold.visit('#normal-forms',0);
+  await cold.visit('#families/all',2);
+  await cold.visit('#normal-forms',0);
+  await cold.visit('#families/results/tofhad',0);
+  await cold.visit('#normal-forms/completeness/qubit',0);
   const main=setup();
-  main.styles[0].onload();
-  await main.visit('#synthesis',4);
+  main.styles.forEach(s=>s.onload());
+  await main.visit('#synthesis',5);
   assert(!main.seen.has('zoo-core.js'));
   await main.visit('#open',0);
-  await main.visit('#papers',1);
+  await main.visit('#papers',3);
   await main.visit('#families/results/qubit',2);
   await main.visit('#rules/all',0);
-  await main.visit('#normal-forms',1);
+  await main.visit('#normal-forms',0);
   await main.visit('#rules/matrix',0);
   await main.visit('#synthesis',0);
   const direct=setup();
   direct.styles[0].onerror();
   await new Promise(resolve=>setImmediate(resolve));
-  assert.deepEqual(direct.styles.slice(1).map(s=>s.href),links.map(l=>l.getAttribute('href')));
-  direct.styles.slice(1).forEach(s=>s.onload());
-  await direct.visit('#open',4);
-  await direct.visit('#open/mixed-replacement',1);
+  assert.deepEqual(direct.styles.slice(3).map(s=>s.href),links.map(l=>l.getAttribute('href')));
+  direct.styles.slice(3).forEach(s=>s.onload());
+  await direct.visit('#open',5);
+  await direct.visit('#open/mixed-replacement',3);
   assert.equal(direct.ctx.location.hash,'#papers/fengrefined');
   const interrupted=setup();
-  interrupted.styles[0].onload();
+  interrupted.styles.forEach(s=>s.onload());
   const pending=interrupted.ctx.window.zooResources.prepare('about');
   interrupted.queue.forEach(s=>s.onload());
   await assert.rejects(pending,e=>e.useOriginals===true);

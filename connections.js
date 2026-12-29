@@ -1,21 +1,6 @@
 'use strict';
 // A theorem about a diagram language or a decision procedure need not
 // supply a gate-only presentation.
-Object.assign(PAPERS,{
-  linearzx:{
-    title:'Diagrammatic Reasoning beyond Clifford+T Quantum Mechanics',
-    authors:'Emmanuel Jeandel, Simon Perdrix and Renaud Vilmart',
-    short:'Jeandel, Perdrix and Vilmart',year:2018,venue:'LICS 2018',id:'1801.10142',topic:'Symbolic parameters',
-    note:'Linear variables, a multiplicity bound and a nonlinear axiom play distinct roles in ZX completeness.',
-    scope:'Theorems 1 and 3 concern linear diagrams with π/4 constants. Theorems 5 and 6 separate the original equations from the extension to arbitrary angles.'
-  },
-  cutoff:{
-    title:'Cutoff Theorems for the Equivalence of Parameterized Quantum Circuits',
-    authors:'Neil J. Ross and Scott Wesley',short:'Ross and Wesley',year:2025,venue:'MFCS 2025',id:'2506.20985',topic:'Symbolic parameters',
-    note:'An exact finite test for parameterised equivalence comes from a polynomial encoding. The size of the test set depends on the circuit pair.',
-    scope:'The extended version gives the exact grid in Theorem 5.10, the randomised bound in Theorem 5.12 and extensions for rational coefficients and affine global phase in §6.'
-  }
-});
 CONTINUOUS_THEORIES.push({
   id:'linearzx',name:'Linear variables in qubit ZX',paper:'linearzx',theorem:'Theorems 1 and 3',page:6,status:'complete',
   model:'ZX diagrams with integer-linear combinations of real variables and constants in (π/4)ℤ. A circuit may be translated into this diagram language.',

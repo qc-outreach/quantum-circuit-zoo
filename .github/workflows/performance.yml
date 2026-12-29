@@ -1,0 +1,34 @@
+name: Site performance checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  performance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check page sizes, cache versions and repeat visits
+        run: |
+          if git rev-parse --verify HEAD^ >/dev/null 2>&1; then
+            export PERF_BASE="$(git rev-parse HEAD^)"
+          fi
+          node verify_performance.cjs
+      - name: Check navigation, page reuse and family links
+        run: |
+          node verify_catalogue_reuse.cjs
+          node verify_family_explorer.cjs
+          node verify_paper_pages.cjs
+          node verify_normal_forms.cjs
+          node verify_guide.cjs

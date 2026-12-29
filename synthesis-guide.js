@@ -222,17 +222,17 @@ const synthesisGuide=(()=>{
     }
   }
 
-  // Both catalogues render one section per family. Reusing an unchanged
+  // Each catalogue renders one section per family. Reusing an unchanged
   // section preserves its MathML and SVG instead of parsing them on every
   // keystroke. Keep at most one variant per family.
   // A recent catalogue is only a hint. The browser can reclaim it as soon
   // as the reader leaves. Never recycle controls, open panels or tooltips.
-  let recentSynthesis;
-  const priorSections=()=>recentSynthesis?.deref();
+  const recent=new Map();
+  const priorSections=(id='sy-list')=>recent.get(id)?.deref();
   const dirty=new WeakSet();
   function catalogueSections(root,previous){
     const pool=previous||new Map();
-    if(root.id==='sy-list'&&root.insertBefore&&typeof WeakRef==='function')recentSynthesis=new WeakRef(pool);
+    if(root.id&&root.insertBefore&&typeof WeakRef==='function')recent.set(root.id,new WeakRef(pool));
     let prefix;
     function invalidate(target){
       const section=target.closest?.('section');
@@ -263,8 +263,9 @@ const synthesisGuide=(()=>{
         let before=null;
         for(const [key,html] of [...sections].reverse()){
           let entry=pool.get(key);
-          const tooltip=previous&&prefix===undefined&&entry?.node.querySelector('[aria-describedby="sy-work-info"]');
-          if(!entry||entry.html!==html||dirty.has(entry.node)||tooltip){
+          // A fast Back action can precede the asynchronous toggle event.
+          const open=previous&&prefix===undefined&&entry?.node.querySelector('details[open],[aria-describedby="sy-work-info"]');
+          if(!entry||entry.html!==html||dirty.has(entry.node)||open){
             entry?.node.remove();
             root.insertAdjacentHTML('beforeend',html);
             const node=root.lastElementChild;
