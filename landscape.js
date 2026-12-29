@@ -129,7 +129,7 @@ function mapPage(id,width) {
     };
     const tables=mapGroups.map(group=>{
       const list=rows.filter(m=>m.group===group);
-      return !list.length?'':`<tbody><tr class="group-band"><th colspan="6" scope="rowgroup">${group}</th></tr>${list.map(m=>'<tr class="'+(m===active?'active-row':'')+'"><th scope="row"><div class="pv-row">'+esc(m.name)+proofStatus.byWidth(m,w,mode,true)+'</div></th>'+mapChoices.map(i=>cell(m,i)).join('')+'</tr>').join('')}</tbody>`;
+      return !list.length?'':`<tbody><tr class="group-band"><th colspan="6" scope="rowgroup">${group}</th></tr>${list.map(m=>'<tr class="'+(m===active?'active-row':'')+'"><th scope="row"><div class="pv-row"><span class="width-name">'+esc(m.name)+'</span>'+proofStatus.byWidth(m,w,mode,true)+'</div></th>'+mapChoices.map(i=>cell(m,i)).join('')+'</tr>').join('')}</tbody>`;
     }).join('');
     $('#matrix').innerHTML=!active?'<div class="empty"><h3>No matching languages</h3><p>Try changing a filter.</p><button class="btn" data-clear>Reset filters</button></div>':
       proofStatus.legend('Formal checks')+

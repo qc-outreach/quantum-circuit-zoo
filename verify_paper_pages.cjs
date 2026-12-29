@@ -63,14 +63,22 @@ for(const base of ['','preview/']){
   assert(filtered.has('#papers/makary')&&!filtered.has('#papers/minimal'));
   $('#paper-clear').onclick();
   assert(links($('.paper-list').innerHTML).has('#papers/minimal'));
-  for(const path of ['#map','#map/ct/2']){
+  for(const path of ['#map','#map/ct/2','#map/ct/2?claim=minimal']){
     $('#matrix').innerHTML='';
     const page=navigate(path);
     assert(links(visible(page)).has('#map/papers'),'Missing link back to By paper');
     assert.doesNotMatch(page,/Related topics/);
     const matrix=$('#matrix').innerHTML;
     assert.match(matrix,/class="width-map"/);
-    for(const m of LANDSCAPE)assert(matrix.includes('data-row="'+m.id+'"'),m.id);
+    const mode=path.includes('claim=minimal')?'minimal':'complete';
+    for(const m of LANDSCAPE){
+      assert(matrix.includes('data-row="'+m.id+'"'),m.id);
+      // The MathML pass can split a name into several inline nodes. Only
+      // the complete label and the optional proof badge can be layout items.
+      const label='<span class="width-name">'+esc(m.name)+'</span>';
+      const badge=proofStatus.byWidth(m,2,mode,true);
+      assert(matrix.includes('<div class="pv-row">'+label+badge+'</div>'),mode+' '+m.id);
+    }
     assert.match($('#mapInfo').innerHTML,/Clifford\+T/);
   }
 

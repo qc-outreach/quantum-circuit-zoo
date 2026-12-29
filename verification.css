@@ -34,7 +34,7 @@
   .pv-human>svg{color:inherit;background:transparent;padding:0}
 }
 .pv-mark span{padding:0;font:inherit;color:inherit}
-.width-map .pv-row{display:flex;align-items:center;justify-content:space-between}
+.width-map .pv-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
 .width-map .pv-mark.pv-small{margin:0 0 0 1px;flex-shrink:0}
 #matrix .pv-key{margin:0 0 9px 5px;gap:5px 13px}
 #mapInfo .pv-mark{margin:6px 0 0;display:flex}
@@ -76,6 +76,5 @@ p:has(> .pv-mark.pv-small){text-wrap:pretty}
   .pv-guide dd+dt{margin-top:.55rem}
   .pv-key{gap:7px 12px;font-size:.81rem}
   .pv-key strong{flex-basis:100%}
-  .width-map .pv-row{flex-wrap:wrap}
   .pv-mark:not(.pv-small){margin-left:0}
 }
