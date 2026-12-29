@@ -508,9 +508,11 @@ function aboutPage(id){
     </a>
     <section id="about/scope" class="zoo-scope" aria-labelledby="scope-heading">
       <h2 id="scope-heading" tabindex="-1">What does the Zoo cover?</h2>
-      <p>Compare <a href="${hasGuide?'#families/forest':'#families'}">circuit families</a> by which unitaries you can <a href="${hasGuide?'#synthesis':'../#synthesis'}">synthesise</a> and at what cost. Find <a href="${hasGuide?'#rules/all':'#rules'}">rewrite rules</a>, results on <a href="#map">completeness and minimality</a>, and <a href="#open">open problems</a>.</p>
-      <p>See how <a href="${hasGuide?'#normal-forms':'../#normal-forms'}">normal forms</a> help us <a href="${hasGuide?'':'../'}#normal-forms?purpose=synthesis">construct circuits</a> and <a href="${hasGuide?'':'../'}#normal-forms?purpose=completeness">prove completeness</a>.</p>
-      <p>Each result links to its source and, where available, a machine-checked proof. We include work on fault tolerance and quantum algorithms only when it addresses circuit synthesis or rewriting.</p>
+      <p>Here you can explore how different <a href="${hasGuide?'#families/forest':'#families'}">circuit families</a> are related, discover which unitaries you can <a href="${hasGuide?'#synthesis':'../#synthesis'}">synthesise</a> with a given gate set and at what cost, and compare their <a href="${hasGuide?'#rules/all':'#rules'}">rewrite rules</a> and what’s known about <a href="#map">completeness and minimality</a>.</p>
+      <p>You can also see how <a href="${hasGuide?'#normal-forms':'../#normal-forms'}">normal forms</a> help us <a href="${hasGuide?'':'../'}#normal-forms?purpose=synthesis">construct circuits</a> and <a href="${hasGuide?'':'../'}#normal-forms?purpose=completeness">prove completeness</a>. And perhaps, along the way, you’ll come across an <a href="#open">open problem</a> you’d like to work on!</p>
+      <p>We’ve included references for every result and links to machine-checked proofs wherever available.</p>
+      <p>We haven’t yet covered fault-tolerant circuit constructions or quantum algorithms in depth, although you’ll come across some results from both areas where they relate to circuit synthesis and rewriting.</p>
+      <p>There’s still plenty of room for the Zoo to grow!</p>
     </section>
     <section class="zoo-team" aria-labelledby="team-heading">
       <h2 id="team-heading">Meet the Zookeepers</h2>
