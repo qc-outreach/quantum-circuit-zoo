@@ -114,7 +114,8 @@
 .fg-connections a{font-weight:600}
 .fg-connections span{display:block;color:var(--muted);font-size:.86rem}
 .fg-connections:not([open])+.fg-note{margin-top:0}
-.fg-return{display:inline-flex;font-size:.91rem;margin:20px 0 0;font-weight:600}
+/* Keep math and surrounding text on the same baseline. */
+.fg-return{display:inline-block;font-size:.91rem;margin:20px 0 0;font-weight:600}
 .fg-return+.sub{padding-top:18px}
 .fg-detail{max-width:760px;margin:auto}
 .fg-detail .fr-back{display:inline-block;margin-bottom:20px;font-size:.92rem;text-decoration:none}
