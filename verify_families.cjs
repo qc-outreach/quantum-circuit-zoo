@@ -116,6 +116,10 @@ for(const id of circuitFamilies.keys()){
   const groups=familySources.grouped(id);
   assert(groups.length>0&&groups.every(([,papers])=>papers.length>0),id);
   assert.equal(new Set(groups.map(([name])=>name)).size,groups.length,id);
+  const listings=groups.flatMap(([,papers])=>papers);
+  for(const {key,url,where} of familySources.get(id)){
+    assert.equal(listings.filter(p=>p.key===key&&p.url===url&&p.where===where).length,1,id+' / '+key);
+  }
   assert.equal(body.split('<section>').length,groups.length+1,id);
   for(const [name,papers] of groups){
     const block=body.split('<h2>'+esc(name)+'</h2>')[1].split('</section>')[0];
@@ -140,30 +144,47 @@ for(const id of circuitFamilies.keys()){
   if(id==='prime'||id==='qutrit'){
     for(const key of id==='prime'?['prime']:['li','prime']){
       assert(contains('Equational theory',key)&&contains('Normal forms',key),id+' / '+key);
-      assert.equal(links.filter(k=>k===key).length,2,key);
+      assert.equal(contains('Verification',key),key==='prime',id+' / '+key);
+      assert.equal(links.filter(k=>k===key).length,key==='prime'?3:2,key);
     }
     const forms=body.split('<h2>Normal forms</h2>')[1].split('</section>')[0];
     assert(forms.includes(pageURL('prime',19))&&forms.includes('Props. 3.8 &amp; 3.13'),id);
-    assert(contains('Verification','equa')&&!contains('Equational theory','equa'),id);
+    const verification=body.split('<h2>Verification</h2>')[1].split('</section>')[0];
+    assert(verification.includes(pageURL('prime',5))&&verification.includes('§1.1'),id);
+    assert(contains('Verification','equa')&&contains('Equational theory','equa'),id);
     assert(!contains('Normal forms','blake'),id);
   }
   if(id==='rev')for(const section of ['Verification','Equational theory','Normal forms'])assert(contains(section,'equa'));
   if(id==='cs')for(const section of ['Exact synthesis','Approximate synthesis','Normal forms'])assert(contains(section,'csOptimal'));
   if(id==='cnot')assert(!contains('Approximate synthesis','syn151002720'));
-  if(id==='qubit')assert(!contains('Approximate synthesis','nf200309412'));
+  if(id==='qubit'){
+    assert(!contains('Approximate synthesis','nf200309412'));
+    assert(contains('Exact synthesis','nf171201557')&&!contains('Circuit optimisation','nf171201557'));
+  }
+  if(id==='imaginary')assert(contains('Models and semantics','equa')&&!contains('Verification','equa'));
+  if(id==='rev'||id==='iwama')assert.equal(contains('Normal forms','syn0207001'),id==='rev');
+  if(id==='ct'||id==='allzx')assert.equal(contains('Universality','thtriangle'),id==='allzx');
+  if(id==='cvlagrangian'||id==='cvdiscard')assert.equal(contains('Normal forms','cvgsa'),id==='cvlagrangian');
+  if(id==='cvpassiveminimal')for(const section of ['Exact synthesis','Normal forms','Circuit optimisation','Universality'])assert(contains(section,'nf160308788'),section);
+  if(id==='ct')for(const section of ['Exact synthesis','Approximate synthesis','Circuit optimisation','Block encoding'])assert(contains(section,'syn260728260'),section);
+  if(id==='integral'||id==='gaussian')assert(contains('Exact synthesis','syn231107741'),id);
+  if(id==='tofhad'||id==='integral'){
+    for(const section of ['Exact synthesis','Circuit optimisation'])assert(contains(section,'syn230511305'),id);
+    assert(body.includes('Matrix generators'),id);
+  }
   if(id==='tofhad'){
     assert.deepEqual(groups.map(([name,papers])=>[name,papers.map(p=>p.key).sort()]),[
-      ['Exact synthesis',['gajewski','syn190806076','syn230511305','syn231107741']],
+      ['Exact synthesis',['dyadicorthogonal','gajewski','syn190806076','syn230511305']],
       ['Equational theory',['dyadicorthogonal','equa','thpaths','thtriangle','tofhad']],
+      ['Normal forms',['dyadicorthogonal']],
       ['Universality',['syn0205115','syn0301040']],
       ['Verification',['equa']],
+      ['Circuit optimisation',['syn230511305']],
       ['Models and semantics',['thalgebra']]
     ]);
-    for(const key of ['syn230613158','syn14086202','syn230710095'])assert(!links.includes(key),key);
+    for(const key of ['syn231107741','syn230613158','syn14086202','syn230710095'])assert(!links.includes(key),key);
     assert(familySources.keywords(id).includes('2305.11305'));
   }
-  if(id==='integral')assert(links.includes('syn230511305'));
-  if(id==='qubit')assert(links.includes('nf171201557'));
   if(id==='ct')assert(!links.includes('syn230710095'));
   const expected=primary[id].split(' ').map(item=>item.split(':'));
   assert.deepEqual(familySources.get(id).map(p=>p.key),expected.map(([key])=>key),id);

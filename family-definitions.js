@@ -220,8 +220,10 @@ const familySources=(()=>{
   // Explicit links for papers that treat several signatures, including
   // different presentations of the same model and cross-catalogue results.
   const related={
-    tofhad:'syn231107741 gajewski thalgebra thtriangle thpaths',
-    integral:'syn230511305',qubit:'nf171201557 nf230908676 nf240112017',
+    tofhad:'gajewski thalgebra thtriangle thpaths',
+    // Amy et al. (2311.07741) use H ⊗ H for G₂ and ωH for G₄.
+    integral:'syn230511305 syn231107741',gaussian:'syn231107741',
+    qubit:'nf171201557 nf230908676 nf240112017',
     real:'comfort',
     ct:'ding thtriangle syn190806076 nf13032042 nf12100974 nf171201557 syn150404350 syn160607413 syn251007627 syn251007223 syn250814674 syn190309497',
     cs:'syn260420033',cnot:'nf171201859',cxr:'nf171201859 nf190601734',qutrit:'equa',
@@ -231,6 +233,28 @@ const familySources=(()=>{
     polycontrol:'syn230312979',exactqc:'syn220211302',projectiveqc:'nf0303039',
     allzx:'thtriangle',isometries:'syn221206928 syn240519302',channelk:'syn161103463',
     pbscontrol:'clementoptics',cvpassiveminimal:'clementoptics'
+  };
+  // Contributions specific to one gate set. For instance, Heyfron & Campbell
+  // synthesise the Clifford correction, but optimise T-count in larger sets.
+  const familyTopics={
+    ct:{'Exact synthesis':'nf12100974 nf171201557','Circuit optimisation':'nf171201557'},
+    qubit:{'Exact synthesis':'nf171201557'},
+    rev:{'Normal forms':'syn0207001'},
+    mixedtoffoli:{'Universality':'rig'},
+    exactqc:{'Verification':'thesis'},
+    cxr:{'Exact synthesis':'acr nf190601734','Circuit optimisation':'nf171201557'},
+    allzx:{'Universality':'thtriangle','Models and semantics':'thtriangle'},
+    cqc:{'Models and semantics':'prop rig'},
+    aqcclean:{'Models and semantics':'prop'},
+    rigcontrol:{'Models and semantics':'rig prop'},
+    rigv:{'Universality':'rig'},
+    rigmodal:{'Models and semantics':'rig'},
+    cvpassiveminimal:{'Universality':'cvlofi'},
+    cvvacuum:{'Models and semantics':'cvlov'},
+    cvfinitephoton:{'Models and semantics':'cvlofi'},
+    cvlagrangian:{'Normal forms':'cvgsa'},
+    cnot:{'Circuit optimisation':'nf171201557'},
+    realch:{'Equational theory':'ch'}
   };
   function synthesisFamilies({slug,dims,kind,key}){
     if(slug==='clifford'){
@@ -269,7 +293,15 @@ const familySources=(()=>{
       for(const key of g.notes)add(id,theoryById(key)?.paper||key);
       // The survey compares circuit widths for the Figure 2 fragments.
       if(Object.keys(FRAGMENTS).some(key=>familyKey(key)===id))add(id,'equa',false);
-      for(const s of matrixPages.forFamily(id))add(id,s.paper,false);
+      for(const {paper,at} of matrixPages.forFamily(id)){
+        add(id,paper,false);
+        // These algorithms synthesise words in matrix generators. The paper's
+        // generator table specifies the alphabet for the particular group.
+        if(!['greylyn','dyadicorthogonal','dyadicunitary','hadamardpi','clement19'].includes(paper))continue;
+        const ref={page:at,where:'Matrix generators',matrix:true};
+        tag(id,paper,'Exact synthesis',ref);
+        if(paper!=='clement19')tag(id,paper,'Normal forms',ref);
+      }
       for(const form of forms[id]?.split(' ')||[]){
         const f=normal.get(form);
         for(const ref of f.refs){
@@ -285,9 +317,16 @@ const familySources=(()=>{
     // normal forms catalogue, once under each applicable family.
     for(const id of ['prime','qutrit']){
       tag(id,'prime','Normal forms',{page:19,where:'Props. 3.8 & 3.13'});
+      tag(id,'prime','Verification',{page:5,where:'§1.1'});
     }
-    // EquaCert contributes equations here, beyond its survey and verification.
-    for(const id of ['rev','integral','tofhad'])tag(id,'equa','Equational theory');
+    // EquaCert, Table 1, Fig. 6 and §6. The Imaginary fragment appears in
+    // the comparison of models only. Gaussian has a matrix presentation.
+    for(const id of ['qubit','real','ct','cnot','cs','bscs','realch','tofhad','integral',
+      'fullreal','gaussian','superg','rev','prime','qutrit','affine0','affine']){
+      tag(id,'equa','Equational theory');
+      tag(id,'equa','Verification');
+    }
+    tag('imaginary','equa','Models and semantics');
     for(const row of synthesisData.familyPapers()){
       for(const id of synthesisFamilies(row)){
         add(id,row.key);
@@ -298,7 +337,16 @@ const familySources=(()=>{
         tag(id,row.key,row.mode==='exact'?'Exact synthesis':'Approximate synthesis');
       }
     }
+    for(const [id,topics] of Object.entries(familyTopics)){
+      for(const [name,keys] of Object.entries(topics)){
+        for(const key of keys.split(' '))tag(id,key,name);
+      }
+    }
     for(const [id,papers] of byFamily){
+      for(const [key,topics] of contributions.get(id)){
+        if(!papers.has(key))throw Error('Missing family reference '+id+' / '+key);
+        for(const name of topics.keys())if(!Object.hasOwn(subjects,name))throw Error('Unknown subject '+name);
+      }
       for(const key of papers.keys()){
         if(!byPaper.has(key))byPaper.set(key,[]);
         byPaper.get(key).push(id);
@@ -324,36 +372,52 @@ const familySources=(()=>{
     'Exact synthesis':`
       syn190806076 syn230511305 syn231107741 gajewski syn12120506 syn150404350 syn160607413
       syn250814674 syn14086202 syn260119166 syn240519302 syn13063200 syn14045320 syn261211384
-      liTwoQubit niemannGlobal nf12065236 nf150104944 nf200105997 csOptimal
-      syn231010882 syn221206928 syn0207001 syn230312979 syn220211302 syn261007010 syn0308006
-      syn210806150 syn150106911 syn200600016 syn161103463 syn160908103 syn13052783
-      nf0302002 nf0303039 nf0307177 nf0406176 nf0407010 nf0701194 nf160308788 reck`,
+      liTwoQubit niemannGlobal nf12065236 nf150104944 nf200105997 csOptimal syn231010882 syn221206928
+      syn0207001 syn230312979 syn220211302 syn261007010 syn0308006 syn210806150 syn150106911
+      syn200600016 syn161103463 syn160908103 syn13052783 nf0302002 nf0303039 nf0307177 nf0406176
+      nf0407010 nf0701194 nf160308788 reck nf210103142 nf13032042 syn260728260 syn251007223
+      syn190309497 feng nf190705087 cnotcat tofcat barenco nf0209120 nf0308045 dyadic nf160107363
+      nf171201859 nf261001024 akn nf231106133 pbs cvlov`,
     'Approximate synthesis':`
-      syn251007627 syn251007223 syn14032975 syn251005816 syn241104790 syn250925702
-      syn261038189 syn261018589 syn12126253 syn211010292 syn261134740 syn181200954
-      syn260817846 syn260420033 syn13052783`,
+      syn251007627 syn251007223 syn14032975 syn251005816 syn241104790 syn250925702 syn261038189
+      syn261018589 syn12126253 syn211010292 syn261134740 syn181200954 syn260817846 syn260420033
+      syn13052783 syn14045320 nf200105997`,
     'Equational theory':`
-      acr affine afflag blake bscs bst ch cnotcat comfort control cpbs cvfock cvgauss cvgsa
-      cvheurtel cvlofi cvlov cvpath cvzw ding discardconstruction duncanreal dyadic eqcd
-      extensions feng fengrefined generalized iwama iwamaDAC lafont li linearzx makary minimal
-      pbs poly prime prop qif qml rig selinger stabilizer staton thesis thpaths thtriangle
-      tofcat tofhad universal whitedots clement19 dyadicorthogonal dyadicunitary greylyn hadamardpi cvnaga nf261140581`,
+      acr affine afflag blake bscs bst cnotcat comfort control cpbs cvfock cvgauss cvgsa cvheurtel
+      cvlofi cvlov cvpath cvzw ding discardconstruction duncanreal dyadic eqcd extensions feng
+      fengrefined generalized iwama iwamaDAC lafont li linearzx makary minimal pbs poly prime prop qif
+      qml rig selinger stabilizer staton thesis thpaths thtriangle tofcat tofhad universal whitedots
+      clement19 dyadicorthogonal dyadicunitary greylyn hadamardpi cvnaga nf261140581 zxobservables
+      clementoptics`,
     'Normal forms':`
-      cvnaga nf0209120 nf0406196 nf08063834 nf170509176 nf180311534 nf200309412
-      nf210700885 nf210910210 nf231106133 normal qml pbs cvpath cvheurtel nf150104944`,
-    'Universality':'barenco boykin syn0301040 syn0205115 syn251220787',
-    'Verification':'cutoff equa nf230908676 nf261140581 bscs bst',
+      cvnaga nf0209120 nf0406196 nf08063834 nf170509176 nf180311534 nf200309412 nf210700885
+      nf210910210 nf231106133 normal qml pbs cvpath cvheurtel nf150104944 syn221206928 nf230908676
+      nf240112017 syn0308151 duncanreal affine iwamaDAC fengrefined poly syn151002720 acr
+      clementoptics cvlofi cvgauss cvfock`,
+    'Universality':`
+      barenco boykin syn0301040 syn0205115 syn251220787 feng poly nf0209120 syn161103463 zxobservables
+      pbs clementoptics reck nf160308788 cvlov afflag`,
+    'Verification':'cutoff nf230908676 nf261140581 bscs bst whitedots',
     'Circuit optimisation':`
-      acuaviva nf0308045 nf12100974 nf13032042 nf13084134 nf160107363 nf171201557 nf171201859
-      nf190203178 nf190312456 nf190601734 nf190705087 nf200612042 nf210103142 nf221016195
-      nf230207040 nf240708695 nf251020730 nf261001024 nf261119671 nf261206108 nf261206602
-      nf261211583 nf261239560 syn200612440 syn12060758 syn250921709
-      nf200105997 csOptimal nf12065236 nf150104944 nf0302002 nf0303039 cpbs normal liTwoQubit`,
-    'Block encoding':'syn220603505 syn260911153 syn260728260 syn231111365 syn261220863',
+      acuaviva nf0308045 nf12100974 nf13032042 nf13084134 nf160107363 nf171201859 nf190203178
+      nf190312456 nf190601734 nf190705087 nf200612042 nf210103142 nf221016195 nf230207040 nf240708695
+      nf251020730 nf261001024 nf261119671 nf261206108 nf261206602 nf261211583 nf261239560 syn200612440
+      syn12060758 syn250921709 nf200105997 csOptimal nf12065236 nf150104944 nf0302002 nf0303039 cpbs
+      normal liTwoQubit syn260119166 syn260728260 syn261018589 syn260911153 syn261038189 syn261134740
+      syn260817846 syn261220863 syn251005816 syn250925702 syn241104790 syn240519302 syn231111365
+      syn220603505 syn211010292 niemannGlobal syn181200954 syn14045320 syn14032975 syn13063200
+      syn12126253 syn251007223 syn251007627 syn160607413 syn231010882 syn221206928 nf210700885
+      nf200309412 nf170509176 nf0701194 nf0406196 syn0207001 whitedots syn230312979 syn261007010
+      syn210806150 nf0406176 syn0308006 nf0307177 syn220211302 barenco nf0407010 syn150106911
+      syn200600016 syn230511305 syn160908103 syn13052783 nf160308788 nf180311534`,
+    'Block encoding':`
+      syn220603505 syn260911153 syn260728260 syn231111365 syn261220863 syn260817846 syn261018589`,
     'Models and semantics':`
       affinechannels akn clementoptics coisotropic crss mobits originalqml pbschannels quipper
-      thalgebra zxobservables syn0408190 syn0308151 syn190309497`,
-    'Fault tolerance':'nf240112017',
+      thalgebra zxobservables syn0408190 syn0308151 syn190309497 nf231106133 cnotcat tofcat staton
+      discardconstruction syn160908103 control generalized eqcd qml qif pbs cpbs cvgauss cvfock cvnaga
+      afflag cvgsa cvpath cvzw`,
+    'Fault tolerance':'nf240112017 boykin',
     'Randomised benchmarking':'syn151002720'
   };
   // Each family has one record per paper. One or more subjects can point to it.
@@ -370,18 +434,22 @@ const familySources=(()=>{
     for(const paper of all(id,selected)){
       const key=paper.key;
       const tags=new Set(subjectsByPaper.get(key));
-      // The H,Z base case alone does not present the whole real Clifford family.
-      if(family==='real'&&key==='ch')tags.delete('Equational theory');
       const evidence=local.get(key);
       if(evidence)for(const name of evidence.keys())tags.add(name);
       if(!tags.size)tags.add('Related work');
+      // Cite the gate definition once. Other topics keep the paper link and
+      // can point to their own result instead of repeating the definition.
+      const definition=tags.has('Models and semantics')?'Models and semantics':
+        [...tags].find(name=>!evidence?.get(name));
       for(const name of tags){
         if(!groups.has(name))groups.set(name,[]);
-        // Repeated entries can cite the relevant normal form instead of the
-        // gate definition. Keep the original pinpoint on the other entry.
         const ref=evidence?.get(name);
-        const entry=ref&&tags.size>1&&paper.where?
-          {...paper,where:ref.where,url:pageURL(key,ref.page)}:paper;
+        let entry=paper;
+        if(ref&&tags.size>1&&(paper.where||ref.matrix)){
+          entry={...paper,where:ref.where,url:pageURL(key,ref.page)};
+        }else if(paper.where&&definition&&name!==definition){
+          entry={key,title:paper.title,label:paper.label};
+        }
         groups.get(name).push(entry);
       }
     }
