@@ -486,24 +486,28 @@ function aboutPage(id){
     '<span class="keeper-name">'+name+'</span></a><span class="keeper-affiliation">'+esc(affiliation)+'</span></li>'
   ).join('');
   el.innerHTML=`<article class="sub reading"><h1>About the Zoo</h1>
-    <p>This website is curated by ${li}, with input from ${vanDeWetering} and ${bian}.</p>
-    <div class="zoo-ai-note">
-      <h2><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7V4M3.3 12H1.5v4h1.8m17.4-4h1.8v4h-1.8"/><rect x="3.5" y="7" width="17" height="13" rx="4" fill="white"/><path d="M8.5 12v2.2m7-2.2v2.2M10.2 17c1.2.65 2.4.65 3.6 0"/><circle cx="12" cy="3" r="2" fill="#b47233" stroke="none"/></svg>AI acknowledgement</h2>
-      <p>Sarah worked extensively with ChatGPT Astra 6.3, refining the site’s design, code and catalogue entries over many rounds of discussion and revision.</p>
-    </div>
-    <div class="zoo-dialogue">
-      <div class="zoo-visitors">
-        <p class="zoo-questions">Is there a complete set of rewrite rules for a particular gate set? Can we get away with fewer rules? What if we go from qubits to qutrits to qudits?</p>
-        <p class="zoo-questions">Which unitaries can we synthesise, and at what cost? Can normal forms help us prove completeness or optimise circuits?</p>
-      </div>
-      <div class="zoo-answer">
-        <p>Quantum Circuit Zoo is built to help you explore these questions! You can compare different <a href="${hasGuide?'#families/forest':'#families'}">circuit families</a>, their <a href="${hasGuide?'#rules/all':'#rules'}">rewrite rules</a>, and what’s known about their <a href="#map">completeness and minimality</a>. Discover which unitaries can be <a href="${hasGuide?'#synthesis':'../#synthesis'}">synthesised</a> and at what cost. Then see how <a href="${hasGuide?'#normal-forms':'../#normal-forms'}">normal forms</a> can help prove completeness or optimise circuits.</p>
-        <p>We provide references for every result and link to machine-checked proofs where available. We hope you’ll find the Zoo useful, and perhaps stumble upon an interesting <a href="#open">open problem</a> along the way!</p>
-      </div>
-    </div>
+    <p class="zoo-intro">Quantum Circuit Zoo brings together results and <a href="#open">open problems</a> in quantum circuit synthesis and rewriting. For a given gate set, explore which unitaries you can <a href="${hasGuide?'#synthesis':'../#synthesis'}">synthesise</a>, at what cost, and how to prove that two circuits are equivalent.</p>
+    <p class="zoo-byline">This website is curated by <strong>${li}</strong>, with input from ${vanDeWetering} and ${bian}.</p>
+    <a class="zoo-map-preview" href="${hasGuide?'#zoo-map':'../#zoo-map'}">
+      <span class="zoo-map-title">Explore the Zoo map <span aria-hidden="true">→</span></span>
+      <span class="zoo-map-scene" aria-hidden="true">
+        <img src="${hasGuide?'':'../'}zoo-valley.webp?v=alpine" width="1672" height="941" alt="">
+        <svg viewBox="0 0 1600 900" fill="none" stroke="#fff9dd" stroke-width="5" stroke-linecap="round">
+          <path d="M1100 760 C825 716 965 390 715 216 M1100 760 Q1460 733 1280 515 M690 216 Q450 319 690 405"/>
+          <path stroke="#ffd480" stroke-dasharray="14 12" d="M1250 254 Q1530 360 1280 515 M1250 254 C900 160 540 34 494 232 Q440 396 690 405"/>
+        </svg>
+        <span class="zoo-sign-families">Circuit families</span>
+        <span class="zoo-sign-rules">Rewrite rules</span>
+        <span class="zoo-sign-complete">Completeness</span>
+        <span class="zoo-sign-synthesis">Synthesis</span>
+        <span class="zoo-sign-normal">Normal forms</span>
+        <span class="zoo-sign-papers">Papers</span>
+        <span class="zoo-sign-open">Open problems</span>
+      </span>
+    </a>
     <section id="about/scope" aria-labelledby="scope-heading">
       <h2 id="scope-heading" tabindex="-1">What does the Zoo cover?</h2>
-      <p>The Zoo currently focuses on quantum circuit synthesis and rewriting across different gate sets.</p>
+      <p>Compare <a href="${hasGuide?'#families/forest':'#families'}">circuit families</a> and their <a href="${hasGuide?'#rules/all':'#rules'}">rewrite rules</a>, explore results on <a href="#map">completeness and minimality</a>, and see how <a href="${hasGuide?'#normal-forms':'../#normal-forms'}">normal forms</a> help prove completeness or optimise circuits. We cite the original papers and link to machine-checked proofs where available.</p>
       <p>We do not systematically cover fault-tolerant circuit constructions or circuit implementations of quantum algorithms, although we include results from these areas where they relate to synthesis and rewriting.</p>
       <p>Our scope may expand as the Zoo grows!</p>
     </section>
@@ -528,6 +532,9 @@ function aboutPage(id){
       <p class="muted">We adapted ${ext(paperUrl(PAPERS.blake),'Colin Blake’s Figures 2–7')} under ${ext('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')} with new labels, colours and gate groupings.</p>
     </section>
     <p class="zoo-invitation">We collect open questions, conjectures and research directions from the literature.<br>If you know of progress on any of them, <a href="#contribute/update">we’d love to hear from you</a>!</p>
+    <section><h2>AI acknowledgement</h2>
+      <p>Sarah worked extensively with ChatGPT Astra 6.3, refining the site’s design, code and catalogue entries over many rounds of discussion and revision.</p>
+    </section>
   </article>`;
   if(id!=='scope')return false;
   $('#scope-heading').focus({preventScroll:true});

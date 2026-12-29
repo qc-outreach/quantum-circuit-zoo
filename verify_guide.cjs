@@ -750,7 +750,21 @@ assert(about.includes('<h1>About the Zoo</h1>'));
 assert(about.includes('href="https://arxiv.org/abs/2602.09874"')&&about.includes('Colin Blake’s Figures 2–7'));
 assert(about.includes('href="https://creativecommons.org/licenses/by/4.0/"')&&about.includes('CC BY 4.0'));
 const overview=about.split('<section>')[0];
-assert(overview.includes('What if we go from qubits to qutrits to qudits?'));
+assert.doesNotMatch(about,/zoo-dialogue|zoo-questions|zoo-visitors|zoo-ai-note/);
+const aboutOrder=['<h1>About the Zoo</h1>','<p class="zoo-intro">Quantum Circuit Zoo','<p class="zoo-byline">',
+  'href="#zoo-map"','id="about/scope"','id="team-heading"','<h2>Terminology and notation</h2>',
+  '<h2>Circuit diagram conventions</h2>','class="zoo-invitation"','<h2>AI acknowledgement</h2>'];
+let prevAbout=-1;
+for(const item of aboutOrder){
+  const pos=about.indexOf(item);
+  assert(pos>prevAbout,item);
+  prevAbout=pos;
+}
+const previewMap=about.split('<a class="zoo-map-preview" href="#zoo-map">')[1].split('</a>')[0];
+assert(previewMap.includes('Explore the Zoo map')&&previewMap.includes('zoo-valley.webp?v=alpine'));
+assert(previewMap.includes('class="zoo-map-scene" aria-hidden="true"'));
+assert.equal(previewMap.split('class="zoo-sign-').length-1,7);
+assert.doesNotMatch(previewMap,/<a |<button|tabindex=/);
 assert(about.includes('href="#map">Circuit width</a>'));
 assert(about.includes('href="#map/matrix">Matrix presentations</a>'));
 assert(about.includes(synthesisGuide.line('dimension $n$ refers to $n × n$ matrices.')));
@@ -774,15 +788,15 @@ assert(key.includes('awaits human approval')&&key.includes('a human reviewed the
 assert.deepEqual(about.match(/href="#contribute[^"]*"/g), ['href="#contribute/update"']);
 assert(about.includes('<a href="#contribute/update">we’d love to hear from you</a>'));
 assert.doesNotMatch(about,/These are questions we keep asking ourselves|ZX Rewrite Zoo/);
-for(const link of ['#rules/all','#normal-forms','#map','#families/forest','#open']){
+for(const link of ['#rules/all','#normal-forms','#map','#families/forest','#open','#synthesis']){
   assert(overview.includes('href="'+link+'"'), link);
 }
-const byline=overview.split('<h1>About the Zoo</h1>')[1].trimStart().split('</p>')[0];
+const byline=overview.split('<p class="zoo-byline">')[1].split('</p>')[0];
+assert(byline.includes('<strong><a href="https://sarahmengli.com/"'));
 assert.equal(byline.replace(/<[^>]+>/g,''),'This website is curated by Sarah Meng Li, with input from John van de Wetering and Xiaoning Bian.');
 assert.deepEqual([...byline.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<[/]a>/g)].map(([,url,name])=>[name,url]),${JSON.stringify(curators)});
-const aiNote=overview.split('<div class="zoo-ai-note">')[1].split('</div>')[0];
-assert(aiNote.includes('<h2><svg aria-hidden="true" focusable="false"'));
-assert(aiNote.includes('</svg>AI acknowledgement</h2>'));
+const aiNote=about.split('<section><h2>AI acknowledgement</h2>')[1];
+assert(aiNote.trimEnd().endsWith('</article>')&&!aiNote.includes('<svg'));
 assert(aiNote.includes('<p>Sarah worked extensively with ChatGPT Astra 6.3'));
 assert.equal(about.split('AI acknowledgement').length-1,1);
 assert.equal(about.split('ChatGPT Astra 6.3').length-1,1);

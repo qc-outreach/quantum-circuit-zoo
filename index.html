@@ -92,7 +92,7 @@
   <script defer src="rule-families.js?v=perf-e6806f5196" data-group="editions"></script>
   <script defer src="rule-suggestions.js?v=levels-de37d8c856" data-group="editions"></script>
   <script defer src="site-search.js?v=refs-20779460b5" data-group="explore"></script>
-  <link rel="stylesheet" href="preview/style.css?v=invite-d22327b5f3">
+  <link rel="stylesheet" href="preview/style.css?v=about-facb5fc9ab">
   <link rel="stylesheet" href="research.css?v=claims-7fc81cc6e1">
   <link rel="stylesheet" href="theories.css?v=notation-738957fb2b">
   <link rel="stylesheet" href="families.css?v=family-962182dd12">
@@ -194,7 +194,7 @@
         ['map','zoo-arches.svg'],['synthesis','zoo-observatory.svg'],
         ['normal-forms','family-valley.webp'],['open','zoo-lookout.svg'],['papers','zoo-watermill.svg']
       ]);
-      const visitors=['zoo-explorer.svg','zoo-trail-visitor.svg','family-valley.webp',
+      const aboutImages=['zoo-valley.webp?v=alpine','zoo-trail-sign.webp','family-valley.webp',
         'xiaoning-bian.svg','sarah-meng-li.svg','john-van-de-wetering.svg'];
       const preloaded=new Set(),images=new Map();
       function preload(href,as='image',options={}){
@@ -218,7 +218,7 @@
           else preload(portrait?'preview/observatory-portrait.webp':'preview/observatory-dawn.webp');
           return;
         }
-        if(page==='about')for(const src of visitors)preload(src);
+        if(page==='about')for(const src of aboutImages)preload(src);
         if(banners.has(page)&&(!path.includes('/')||page==='map'||page==='synthesis'||page==='normal-forms')){
           preload(banners.get(page));
         }
@@ -397,7 +397,7 @@
   </script>
   <script defer src="guide.js?v=claims-9f6fe06fbc"></script>
   <script defer src="zoo-map.js?v=trails-99e99b8ad4"></script>
-  <script defer src="app.js?v=perf-40623d0ce5"></script>
+  <script defer src="app.js?v=about-03f21fa312"></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
