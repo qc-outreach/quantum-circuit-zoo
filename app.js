@@ -488,7 +488,7 @@ function aboutPage(id){
   el.innerHTML=`<article class="sub reading"><h1>About the Zoo</h1>
     <p class="zoo-intro">Quantum Circuit Zoo connects results on circuit synthesis and rewriting across gate sets.</p>
     <p class="zoo-method">You can see which results apply to your circuits, how they build on one another, and what’s still open.</p>
-    <p class="zoo-byline">This website is curated by <strong>${li}</strong>, with input from ${vanDeWetering} and ${bian}.</p>
+    <p class="zoo-byline">This website is curated by <strong>${li} and ChatGPT Astra 6.3</strong>, with input from ${vanDeWetering} and ${bian}.</p>
     <a class="zoo-map-preview" href="${hasGuide?'#zoo-map':'../#zoo-map'}">
       <span class="zoo-map-title">Explore the Zoo map <span aria-hidden="true">→</span></span>
       <span class="zoo-map-scene" aria-hidden="true">
