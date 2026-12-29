@@ -280,6 +280,9 @@ let stopGallery;
 // Retain at most one rendering per presentation for the lifetime of this
 // gallery. A longer query often leaves most of the groups unchanged.
 const galleryGroups=new WeakMap();
+// A return visit can reuse existing drawings if the browser still has them.
+// Keep only a weak reference and start a fresh set of filters on every visit.
+let recentGallery;
 function fillDrawings(group,s,rows,count=rows.length){
   const boxes=group.querySelectorAll('.drawing');
   for(let i=0;i<count;i++){
@@ -289,7 +292,8 @@ function fillDrawings(group,s,rows,count=rows.length){
 function drawGallery(root,hits){
   const lazy=hasGuide&&typeof IntersectionObserver==='function';
   let remaining=lazy?12:Infinity;
-  const previous=galleryGroups.get(root);
+  const local=galleryGroups.get(root);
+  const previous=local||(lazy&&recentGallery?.deref());
   if(!previous){
     root.innerHTML=hits.map(([s,rows])=>{
       const markup=catalogueRules(s,rows,hasGuide,'',null,remaining);
@@ -321,12 +325,13 @@ function drawGallery(root,hits){
     }
   }
   if(lazy&&root.childElementCount){
-    const cache=previous||new Map();
+    const cache=local||new Map();
     Array.from(root.children).forEach((group,i)=>{
       group.setAttribute('data-math-static','');
       cache.set(hits[i][0].id,{group,rows:hits[i][1]});
     });
     galleryGroups.set(root,cache);
+    if(typeof WeakRef==='function')recentGallery=new WeakRef(cache);
   }
   if(remaining>=0)return;
 
@@ -348,7 +353,10 @@ function drawGallery(root,hits){
     observer.observe(group);
   });
   const focus=e=>reveal(e.target.closest('.group'));
-  const revealAll=()=>{for(const group of pending.keys())reveal(group)};
+  const revealAll=()=>{
+    recentGallery=undefined; // A print or Find pass materialises every diagram.
+    for(const group of pending.keys())reveal(group);
+  };
   const onKey=e=>{
     // Native Find can also target text inside an SVG.
     if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='f')revealAll();

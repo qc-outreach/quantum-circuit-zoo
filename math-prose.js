@@ -67,6 +67,8 @@ const zooMath=(()=>{
     const finish=()=>{if(display)emit(start,end,math(row(notation(text.slice(start,end)))))};
     for(const match of text.matchAll(token)){
       const term=match[0],at=match.index;
+      // Skip English contractions and possessives, e.g. “the Zoo’s results”.
+      if(/^[a-z]$/.test(term)&&/[a-zA-Z]['’]$/.test(text.slice(0,at)))continue;
       // Parenthesised enumeration labels, e.g. "(b) Identity", are prose.
       if(/^[a-z]$/.test(term)&&/^\s*\($/.test(text.slice(0,at))&&/^\)\s+[A-Z]/.test(text.slice(at+1)))continue;
       if(term.includes('(')&&(term.match(words)||[]).some(w=>!keyword.test(w)))continue;

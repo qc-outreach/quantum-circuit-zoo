@@ -1128,7 +1128,7 @@ const synthesisData=(()=>{
       const selection=active.length?`<span class="sy-active">${esc(active.join(' · '))}</span>`:'';
       return {tabs,checks,options,summary:selection+summary,list,sections,mobile:count?'Filters ('+count+')':'Filters'};
     }
-    const initial=view();
+    const initial=view(),previous=synthesisGuide.priorSections?.();
     el.innerHTML=`<article class="sy-page">
       <div class="zoo-banner zoo-dome"><div class="wrap">
         <h1>Synthesis</h1>
@@ -1153,7 +1153,7 @@ const synthesisData=(()=>{
             <div id="sy-checks" role="tablist" aria-labelledby="sy-check-title" aria-orientation="horizontal">${initial.checks}</div>
           </div>
           <div class="sy-results">
-            <div id="sy-list" role="tabpanel" aria-labelledby="sy-check-${check}" tabindex="0">${initial.list}${[...initial.sections.values()].join("")}</div>
+            <div id="sy-list" role="tabpanel" aria-labelledby="sy-check-${check}" tabindex="0">${previous?'':initial.list+[...initial.sections.values()].join('')}</div>
             <div class="sy-links">
               <a href="#open?topic=Synthesis">Open problems in synthesis →</a>
               <a href="#papers?topic=Synthesis">All synthesis papers →</a>
@@ -1163,8 +1163,8 @@ const synthesisData=(()=>{
       </div>
       <div id="sy-work-info" class="sy-work-info" role="tooltip" hidden></div>
     </article>`;
-    const catalogue=synthesisGuide.catalogueSections($('#sy-list'));
-    catalogue.paint(initial.list,initial.sections,true);
+    const catalogue=synthesisGuide.catalogueSections($('#sy-list'),previous);
+    catalogue.paint(initial.list,initial.sections,!previous);
     const hideWorkspace=mountWorkspaceHelp();
     $('#sy-list').onclick=e=>{
       const button=e.target.closest('.sy-expand, .sy-definition-toggle');

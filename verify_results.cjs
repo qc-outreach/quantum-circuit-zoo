@@ -19,6 +19,7 @@ vm.runInContext(fs.readFileSync('compare.js','utf8'),site,{filename:'compare.js'
 vm.runInContext(String.raw`
 // Plain catalogue data should yield structured math only in its visible prose.
 const notation=zooMath.html;
+assert(!notation('The Zoo’s results').includes('<math'));
 const binaryGroup=notation('GL(2ⁿ, 𝔽₂)');
 assert.match(binaryGroup,/<mi>GL<[/]mi>.*<msup><mn>2<[/]mn>.*<msub><mi>𝔽<[/]mi>/);
 assert.match(notation('ω₁₂⁷'),/<msubsup>/);

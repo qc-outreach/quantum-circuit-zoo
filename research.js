@@ -15,8 +15,19 @@ const paperCards=new Map(),libraryText=new Map();
 // Keep the already formatted cards for this visit. A query only removes
 // non-matches or reinserts missing rows in the original order. Shared links,
 // open disclosures and math in surviving rows are left intact.
+let recentPapers;
 function paperList(root,markup,empty){
-  const rows=new Map();
+  const bibliography=markup===paperCard&&root.insertBefore&&typeof WeakRef==='function';
+  const rows=(bibliography&&recentPapers?.deref())||new Map();
+  if(bibliography){
+    recentPapers=new WeakRef(rows);
+    // Transfer only the formatted records. Release the old list and
+    // restore the initial disclosure state before applying new filters.
+    for(const card of rows.values()){
+      card.remove();
+      for(const item of card.querySelectorAll('details[open]'))item.open=false;
+    }
+  }
   function populate(container,items){
     container.innerHTML=items.map(markup).join('');
     paperMath.typeset(container);
