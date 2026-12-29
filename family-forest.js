@@ -472,17 +472,22 @@ const familyForest=(()=>{
     }
     const {left,right,above,below}=banks;
     const alone=(!left.length||!right.length)&&!above.length&&!below.length;
-    const flap=compact?Math.min(165,w*(alone ? .34 : .277)):Math.min(231,w*.232);
-    const core=compact?Math.min(235,w*(alone||!left.length&&!right.length ? .49 : .29)):Math.min(310,w*.30);
+    const most=Math.max(left.length,right.length);
+    // At tablet widths keep room for labels between the cards and the bend.
+    const crowded=most>2&&!alone,minCard=145,gutter=116;
+    const centreWidth=crowded?Math.min(w*.30,Math.max(w*.26,w-2*(minCard+gutter))):w*.30;
+    const core=compact?Math.min(235,w*(alone||!left.length&&!right.length ? .49 : .29)):Math.min(310,centreWidth);
+    const leafWidth=crowded?Math.max(minCard,(w-core)/2-gutter):w*.232;
+    const flap=compact?Math.min(165,w*(alone ? .34 : .277)):Math.min(most>5?188:231,leafWidth);
     const room=(w-core)/2-flap-3;
     const gap=alone?Math.min(w-core-flap-12,compact?w*.16:208):room;
     const cx=w/2+(alone?(left.length?1:-1)*(flap+gap)/2:0);
     const horizontal=[...left,...right],outer=[...above,...below];
     board.dataset.compact=String(compact);
     root.style.width=core+'px';
-    for(const item of horizontal){
+    for(const bank of [left,right])for(const item of bank){
       item.el.style.width=flap+'px';
-      item.btn.style.maxWidth=compact?'':Math.floor(gap*.75)+'px';
+      item.btn.style.maxWidth=compact?'':Math.floor(gap*(bank.length>2 ? .60 : .75))+'px';
     }
     for(const bank of [above,below]){
       if(!bank.length)continue;
@@ -544,12 +549,14 @@ const familyForest=(()=>{
         const start=left===bank;
         const sx=start?n.x+flap/2+2:cx+core/2+2,ex=start?cx-core/2-3:n.x-flap/2-3;
         const sy=start?n.y:port,ey=start?port:n.y,dx=ex-sx;
-        const bend=compact ? .08 : .36;
+        // On crowded branches reserve a straight section for each label.
+        const bend=compact ? .08 : bank.length>2 ? .59 : .36;
         const x1=sx+dx*(start?bend:0),x2=ex-dx*(start?0:bend);
         const path='M'+sx+' '+sy+'H'+x1+'C'+(x1+(x2-x1)*.52)+' '+sy+' '+(x2-(x2-x1)*.52)+' '+ey+' '+x2+' '+ey+'H'+ex;
         wire(n.e,path,sx,sy,ex,ey,false);
-        const tx=n.x-sign*(flap/2+gap*.43);
-        label(n,tx,n.y+(index>0?1:-1)*(n.bh/2-2));
+        const offset=bank.length>2?Math.min(gap*.4,n.bw/2+5):gap*.43;
+        const tx=n.x-sign*(flap/2+offset);
+        label(n,tx,n.y+(index>0?1:-1)*(n.bh/2+(n.bh>38?1:-2)));
       });
     }
     for(const bank of [above,below]){
