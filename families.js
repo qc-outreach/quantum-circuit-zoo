@@ -32,7 +32,6 @@ function familyDetail(id){
     <a class="fr-back" href="#families/fragments">← Qubit families</a>
     <h1>${esc(f.name)}</h1>
     <p><strong>Gates</strong> ${esc(f.gates)}</p>
-    ${familyReferences(id)}
     <h2>Circuit completeness</h2>
     <div class="fr-source"><a href="#papers/equa">${esc(PAPERS.equa.short)} (2026)</a> · ${refLink('equa',12,'Figure 6 ↗')}</div>
     <p>${proofStatus.after(esc(f.circuit),Object.hasOwn(proofRecords.results,id)?proofStatus.mark(id,'complete',0,true):'',fragmentClaimEnds[id])}</p><p>${esc(f.note)}</p>
@@ -45,6 +44,7 @@ function familyDetail(id){
     ${notation.length?'<p class="fr-notation">'+esc(notation.join(' · '))+'</p>':''}
     ${f.group?`<details class="fr-related"><summary>Matrix generators</summary>
       <p>${matrixNotation.generators(f)}</p><p>Brackets list the basis vectors in order. Select a generator for its definition. ${refLink('equa',22,'Appendix A ↗')}</p></details>`:''}
+    ${familyReferences(id)}
   </article>`;
 }
 // Intersect the centre line of a connection with the rectangle boundary.
@@ -194,8 +194,9 @@ function graphDefinitions(){
 function familySearchMatches(q,viewId){
   const needle=norm(q.trim()),words=needle.split(/\s+/);
   const gates = viewId!=='tree' && typeof familyGlossary!=='undefined';
-  const results=[];
+  const results=[],citedBy=familySources.forTitle(q);
   for(const [key,g] of circuitFamilies){
+    if(citedBy&&!citedBy.has(key))continue;
     const card=graphCard(key);
     const origins=familySources.keywords(key);
     const hits=(g.items.length?g.items:g.notes).some(k=>{

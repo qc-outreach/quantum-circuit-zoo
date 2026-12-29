@@ -403,7 +403,7 @@ const familyForest=(()=>{
     const more=id==='affine'?'<button type="button" data-phases>Phase degrees →</button>':'';
     return `<div><h2>${esc(name(id))}</h2><p>${n.intro}</p>${group}</div>
       <div class="ce-links">${jump(id,root)}${more}
-        <a href="${esc(url)}">References →</a><a href="${esc(complete)}">Completeness →</a>
+        <a href="${esc(url)}">${familySources.referenceLabel(key)} →</a><a href="${esc(complete)}">Completeness →</a>
       </div>`;
   }
 

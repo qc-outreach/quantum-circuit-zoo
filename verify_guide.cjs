@@ -932,6 +932,13 @@ for(const term of ['Clifford+T','Clifford + T','Clifford T','T']){
   assert(markup.includes('#explore/ct?'),term);
   assert(!markup.includes('#explore/cs?')&&!markup.includes('#explore/bscs?'),term);
 }
+{
+  const title=PAPERS.syn230511305.title;
+  const hits=navigate('#explore?q='+encodeURIComponent(title)+'&category=family');
+  assert.deepEqual(familySearchMatches(title,'all').map(r=>r.key).sort(),['integral','tofhad']);
+  for(const id of ['tofhad','integral'])assert(hits.includes('#families/results/'+id),id);
+  assert(!hits.includes('#families/results/ct'));
+}
 assert(!navigate('#explore?q=%3Cimg%3E').includes('<img>'));
 for(let s=0;s<2;s++){
   assert(navigate(s?'#try/2':'#try').includes('Show the rule'));
@@ -989,9 +996,9 @@ vm.runInContext(String.raw`{
   assert.equal($('.index-count').textContent,'0 of '+total);
   $('[data-clear]').onclick();
   assert.equal($('.index-count').textContent,total);
-  const definitions=select('Circuit families');
-  assert(definitions.includes('crss')&&definitions.includes('syn190806076')&&!definitions.includes('equa'));
-  assert.deepEqual(definitions,ids.filter(k=>familySources.forPaper(k)).sort());
+  const familyPapers=select('Circuit families');
+  for(const key of ['crss','syn190806076','syn230511305','equa'])assert(familyPapers.includes(key),key);
+  assert.deepEqual(familyPapers,ids.filter(k=>familySources.forPaper(k)).sort());
   const normal=ids.filter(k=>normalForms.forPaper(k));
   const synthesis=ids.filter(k=>synthesisData.keywords(k)||problems.some(p=>p.kind==='Synthesis'&&citesPaper(p,k)));
   assert(normal.includes('prime'));

@@ -197,10 +197,10 @@ function groupedDiagrams(){
 function subfamilyDetail(id){
   const f=mapOfFamilies.subfamilies[id];
   el.innerHTML='<article class="sub research fg-detail"><div class="overline">'+esc(f.gates)+'</div><h1>'+esc(f.name)+'</h1>'+
-    familyReferences(id)+'<div class="fg-result"><div><h2>Circuit completeness</h2><p>'+esc(f.result)+'</p><div class="refs">'+
+    '<div class="fg-result"><div><h2>Circuit completeness</h2><p>'+esc(f.result)+'</p><div class="refs">'+
     '<a href="#papers/'+f.paper+'">'+esc(PAPERS[f.paper].short+' · '+f.theorem)+' ↗</a>'+
     (id==='cxt'?refLink('dyadic',1,'Makary · Theorem 1.1'):'')+
-    '</div></div></div><div class="refs"><a href="#families/all/'+id+'?view=full">← Locate on the full map</a></div></article>';
+    '</div></div></div>'+familyReferences(id)+'<div class="refs"><a href="#families/all/'+id+'?view=full">← Locate on the full map</a></div></article>';
 }
 function mapDrawing(view,layout=''){
   const nodes=Object.keys(view.positions).map(id=>graphBox(id,view,layout)).join('');

@@ -204,13 +204,100 @@ const familySources=(()=>{
     cvqpath:[['cvpath',8,'§§2, 4']],
     cvzwlifting:[['cvzw',6,'§§3.1, 4.1']]
   };
-  const byPaper=new Map();
-  for(const [id,rows] of Object.entries(sources))for(const [key] of rows){
-    if(!byPaper.has(key))byPaper.set(key,[]);
-    byPaper.get(key).push(id);
+  // Primary citations explain the definition. The broader bibliography also
+  // follows the presentations, normal forms and synthesis results for that model.
+  // Build it once after the optional catalogues have registered their papers.
+  const forms={
+    qubit:'qubit bruhat gs-lc shallow global-four tableau sample genpzx pzx graph',
+    real:'real real-one',realch:'real-one',prime:'symplectic qudit',qutrit:'qutrit',
+    ct:'pauli-standard ma t-depth alternating internal-h',cs:'cs-many cs-two',bscs:'cs-three',
+    cnot:'dihedral dyadic cx-classes t-count parity-layers',cxr:'dyadic t-count parity-layers',
+    rev:'swap-stairs stairs',mixedtoffoli:'mixed',iwama:'affine linear',
+    cnotcat:'clausal',tofcat:'poly',affine:'phase-affine',exactqc:'euler three-cx kak shannon',
+    colouredpbs:'pbs',pureqml:'qif',cvpassiveminimal:'triangle rectangular',
+    cvfinitephoton:'photon',cvgaussian:'bloch',channelk:'channel instrument'
+  };
+  // Explicit links for papers that treat several signatures, including
+  // different presentations of the same model and cross-catalogue results.
+  const related={
+    tofhad:'syn231107741 gajewski thalgebra thtriangle thpaths',
+    integral:'syn230511305',qubit:'nf171201557 nf230908676 nf240112017',
+    real:'comfort',
+    ct:'ding thtriangle syn190806076 nf13032042 nf12100974 nf171201557 syn150404350 syn160607413 syn251007627 syn251007223 syn250814674 syn190309497',
+    cs:'syn260420033',cnot:'nf171201859',cxr:'nf171201859 nf190601734',qutrit:'equa',
+    iwama:'acuaviva nf0701194 nf0302002 nf261211583',cnotcat:'nf0701194 nf190705087',
+    polycontrol:'syn230312979',exactqc:'syn220211302',projectiveqc:'nf0303039',
+    allzx:'thtriangle',isometries:'syn221206928 syn240519302',channelk:'syn161103463',
+    pbscontrol:'clementoptics',cvpassiveminimal:'clementoptics'
+  };
+  function synthesisFamilies({slug,dims,kind,key}){
+    if(slug==='clifford'){
+      // An all-dimension row can cite a qubit-only theorem alongside a general one.
+      if(key==='nf200309412')return ['qubit'];
+      return dims.map(d=>({qubit:'qubit',qutrit:'qutrit',qudit:'prime'})[d]).filter(Boolean);
+    }
+    if(slug==='local'){
+      const model={unitary:'exactqc',isometry:'isometries',channel:'channelk'}[kind];
+      return model?[model]:[];
+    }
+    if(slug==='reversible'&&dims.includes('qubit'))return [key==='syn0207001'?'rev':'iwama'];
+    const model={'toffoli-hadamard':'tofhad','clifford-t':'ct','clifford-cs':'cs',
+      'cnot-dihedral':'cnot',optics:'cvpassiveminimal'}[slug];
+    return model?[model]:[];
+  }
+  let index;
+  function bibliography(){
+    if(index)return index;
+    const byFamily=new Map(),byPaper=new Map();
+    const normal=new Map(normalData.forms.map(f=>[f.id,f]));
+    const add=(id,key,direct=true)=>{
+      if(!PAPERS[key])throw Error('Unknown reference for '+id+' / '+key);
+      const papers=byFamily.get(id);
+      papers.set(key,direct||papers.get(key)||false);
+    };
+    for(const [id,g] of circuitFamilies){
+      byFamily.set(id,new Map(sources[id].map(([key])=>[key,true])));
+      for(const key of g.items)add(id,familyEntry(g,key).paper);
+      for(const key of g.notes)add(id,theoryById(key)?.paper||key);
+      // The survey compares circuit widths for the Figure 2 fragments.
+      if(Object.keys(FRAGMENTS).some(key=>familyKey(key)===id))add(id,'equa',false);
+      for(const s of matrixPages.forFamily(id))add(id,s.paper,false);
+      for(const form of forms[id]?.split(' ')||[]){
+        const f=normal.get(form);
+        for(const ref of f.refs)add(id,ref.key);
+        for(const ref of f.related||[])add(id,ref.key,false);
+      }
+      for(const key of related[id]?.split(' ')||[])add(id,key,false);
+    }
+    for(const row of synthesisData.familyPapers()){
+      for(const id of synthesisFamilies(row))add(id,row.key);
+    }
+    for(const [id,papers] of byFamily){
+      for(const key of papers.keys()){
+        if(!byPaper.has(key))byPaper.set(key,[]);
+        byPaper.get(key).push(id);
+      }
+      // Definitions first, then direct results and finally cross-references.
+      const primary=new Set(sources[id].map(([key])=>key));
+      const extra=[...papers.keys()].filter(k=>!primary.has(k))
+        .sort((a,b)=>Number(papers.get(b))-Number(papers.get(a))||
+          PAPERS[b].year-PAPERS[a].year||PAPERS[a].short.localeCompare(PAPERS[b].short,'en'));
+      byFamily.set(id,extra.map(key=>{
+        const p=PAPERS[key];
+        return {key,title:p.title,label:p.short+' ('+citationYear(p)+')'};
+      }));
+    }
+    return index={byFamily,byPaper};
+  }
+  function all(id,selected){
+    return get(id,selected).concat(bibliography().byFamily.get(familyKey(id)));
+  }
+  function referenceLabel(id){
+    const count=all(id).length;
+    return count===1?'Reference':'References ('+count+')';
   }
   function forPaper(key){
-    return (byPaper.get(key)||[]).map(id=>
+    return (bibliography().byPaper.get(key)||[]).map(id=>
       '<a href="'+familyResultsURL(id)+'">Family · '+esc(familyName(id))+'</a>').join('');
   }
   function get(id,selected){
@@ -221,12 +308,29 @@ const familySources=(()=>{
       return {key,url:pageURL(key,page),where,scope,title:p.title,label:p.short+' ('+citationYear(p)+')'};
     });
   }
+  // A full title should match a single paper, even if all its words occur
+  // scattered across the bibliography of another family.
+  let byTitle;
+  function forTitle(query){
+    if(!byTitle){
+      byTitle=new Map();
+      for(const [key,ids] of bibliography().byPaper){
+        const title=norm(PAPERS[key].title);
+        if(!byTitle.has(title))byTitle.set(title,new Set());
+        for(const id of ids)byTitle.get(title).add(id);
+      }
+    }
+    return byTitle.get(norm(query.trim()));
+  }
+  const searchText=new Map();
   function keywords(id){
-    return get(id).map(({key,label,title})=>[label,title,PAPERS[key].authors].join(' ')).join(' ');
+    if(!searchText.has(id))searchText.set(id,all(id).map(({key,label,title})=>
+      [label,title,PAPERS[key].authors,PAPERS[key].id].join(' ')).join(' '));
+    return searchText.get(id);
   }
   function external(p){
     return '<a href="'+esc(p.url)+'" title="'+esc(p.title)+'" target="_blank" rel="noopener noreferrer">'+
       esc([p.label,p.scope,p.where].filter(Boolean).join(' · '))+' ↗</a>';
   }
-  return {get,keywords,external,byPaper,forPaper};
+  return {get,all,referenceLabel,forTitle,keywords,external,get byPaper(){return bibliography().byPaper},forPaper};
 })();

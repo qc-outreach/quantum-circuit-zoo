@@ -92,6 +92,8 @@ for(const base of ['','preview/']){
   navigate('#map/feng/3');
   assert(links($('#mapInfo').innerHTML).has('#papers/fengrefined'));
   assert(links(navigate('#families/results/mixedtoffoli')).has('#papers/whitedots'));
+  const improved=links(navigate('#papers/syn230511305'));
+  for(const id of ['tofhad','integral'])assert(improved.has('#families/results/'+id),id);
   const origins=links(navigate('#papers/syn190806076'));
   for(const id of ['tofhad','integral','fullreal','imaginary','gaussian','superg'])
     assert(origins.has('#families/results/'+id),id);

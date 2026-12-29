@@ -91,7 +91,9 @@ for(const id of circuitFamilies.keys()){
   assert.doesNotMatch(overview,/fr-more|id="fr-results"|<summary>Results|Illustrated rules/,id);
   const reader=familyExplorer.reader(id);
   assert(reader.includes('href="'+href+'">Completeness →</a>'),id);
-  assert(reader.includes('href="'+familyResultsURL(id,'all','full')+'">Family details →</a>'),id);
+  const count=familySources.all(id).length;
+  const label=count===1?'Reference':'References ('+count+')';
+  assert(reader.includes('href="'+familyResultsURL(id,'all','full')+'">'+label+' →</a>'),id);
   assert(graphSearchResults(familyName(id),'all','full').includes('href="'+href+'" aria-label="Completeness for '),id);
   if(widthTargets[id]){
     const [row,w]=widthTargets[id].split('/');
@@ -102,12 +104,29 @@ for(const id of circuitFamilies.keys()){
   assert(details.includes('id="fr-results"')&&details.includes('class="completeness-head"'),id);
   assert(overview.indexOf('<section class="fr-cite">')>overview.indexOf(definition),id);
   assert.doesNotMatch(overview,/data-proof-id|pv-mark|pv-key|Machine-checked|Formal verification|Proof link pending|id="fr-rules"|id="fr-jump"|class="fr-(?:single|survey|table|notes)"/i,id);
-  assert(!overview.includes(PAPERS.equa.id),id);
+  assert(!familySources.get(id).some(p=>p.key==='equa'),id);
   const links=[...overview.matchAll(/href="#papers[/]([a-z0-9]+)"/gi)].map(m=>m[1]);
   assert(links.length&&new Set(links).size===links.length,id);
-  for(const key of links)assert(overview.includes(esc(PAPERS[key].short)+' ('+citationYear(PAPERS[key])+')'),key);
+  assert.equal(links.length,count,id);
+  for(const key of links){
+    assert(overview.includes(esc(PAPERS[key].short)+' ('+citationYear(PAPERS[key])+')'),key);
+    assert(overview.includes(esc(PAPERS[key].title)),key);
+    assert(familySources.byPaper.get(key).includes(id),key);
+  }
+  const group=circuitFamilies.get(id);
+  for(const item of group.items)assert(links.includes(familyEntry(group,item).paper),item);
+  for(const row of matrixPages.forFamily(id))assert(links.includes(row.paper),row.id);
+  if(id==='tofhad'){
+    for(const key of ['syn190806076','syn230511305','tofhad','equa','dyadicorthogonal','syn0205115',
+      'syn0301040','syn231107741','gajewski','thalgebra','thtriangle','thpaths'])assert(links.includes(key),key);
+    for(const key of ['syn230613158','syn14086202','syn230710095'])assert(!links.includes(key),key);
+    assert(familySources.keywords(id).includes('2305.11305'));
+  }
+  if(id==='integral')assert(links.includes('syn230511305'));
+  if(id==='qubit')assert(links.includes('nf171201557'));
+  if(id==='ct')assert(!links.includes('syn230710095'));
   const expected=primary[id].split(' ').map(item=>item.split(':'));
-  assert.deepEqual(links,expected.map(([key])=>key),id);
+  assert.deepEqual(links.slice(0,expected.length),expected.map(([key])=>key),id);
   for(const [key,p] of expected){
     const href=pageURL(key,+p);
     if(+p)assert(href.endsWith('#page='+p),id);

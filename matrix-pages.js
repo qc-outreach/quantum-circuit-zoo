@@ -14,9 +14,13 @@ const matrixPages=(()=>{
       (s.gates.includes('swaps')?' Wire '+matrixNotation.term(s,'swaps')+' exchange modes structurally.':'')+
       '</p><div class="ml-blocks">'+block('B')+'</div>':'';
   }
-  const family=id=>{
+  const forFamily=id=>{
     const ids={ct:['mlgrey'],integral:['mlorth'],tofhad:['mlscaled'],fullreal:['mlpi','mlclem'],gaussian:['mlgauss']}[id];
-    return ids?'<div class="refs">'+rows.filter(s=>ids.includes(s.id)).map(s=>'<a href="'+href(s)+'">'+
+    return ids?rows.filter(s=>ids.includes(s.id)):[];
+  };
+  const family=id=>{
+    const matches=forFamily(id);
+    return matches.length?'<div class="refs">'+matches.map(s=>'<a href="'+href(s)+'">'+
       esc(PAPERS[s.paper].short)+' · '+esc(s.table)+' →</a>').join('')+'</div>':'';
   };
   function filters(n,q){
@@ -252,5 +256,5 @@ const matrixPages=(()=>{
       <div class="paper-return">${back(paper)}${many?'<a href="#papers/'+paper+'">Back to results ↑</a>':''}</div>
     </section>`;
   }
-  return {index:()=>browse(false),rules:()=>browse(true),section,links,back,family,mode,keywords,matches};
+  return {index:()=>browse(false),rules:()=>browse(true),section,links,back,family,forFamily,mode,keywords,matches};
 })();

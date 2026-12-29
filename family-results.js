@@ -325,11 +325,12 @@ function presentationObservation(id){
 }
 
 function familyReferences(id,selected){
-  const sources=familySources.get(id,selected);
+  const sources=familySources.all(id,selected);
   const links=sources.map(({key,title,label,url,where,scope})=>{
     const lead=scope?esc(scope)+' · ':'';
-    return '<li>'+lead+'<a href="#papers/'+key+'" title="'+esc(title)+'">'+esc(label)+'</a> · '+
-      '<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(label+' · '+where)+'">'+esc(where)+' ↗</a></li>';
+    const pinpoint=where?' · <a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(label+' · '+where)+'">'+esc(where)+' ↗</a>':'';
+    return '<li>'+lead+'<a href="#papers/'+key+'">'+esc(label)+'</a>'+pinpoint+
+      '<span class="fr-title">'+esc(title)+'</span></li>';
   }).join('');
   return '<section class="fr-cite"><h2>'+(sources.length===1?'Reference':'References')+'</h2><ul role="list">'+links+'</ul></section>';
 }
@@ -393,11 +394,12 @@ function familyLanding(id,directory=''){
   else if(layout==='groups'&&viewId==='fragments')back+='?view=groups';
   const selected=forestLink?.result;
   el.innerHTML=`<article class="sub research fr-page" data-topic="${g.topic}">
-    <div class="fr-top"><a href="${back}">← ${esc(backName)}</a></div>
+    <div class="fr-top"><a href="${back}">← ${esc(backName)}</a>
+      <a class="fr-completeness" href="${familyCompletenessURL(g,selected)}">Completeness →</a>
+    </div>
     <h1>${esc(g.name)}</h1>
     ${familyDefinitions.render(id)}
     ${familyReferences(id,selected)}
-    <a class="fr-completeness" href="${familyCompletenessURL(g,selected)}">Completeness →</a>
   </article>`;
 }
 

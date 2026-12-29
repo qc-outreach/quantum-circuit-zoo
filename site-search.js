@@ -44,7 +44,7 @@ const siteSearch=(()=>{
         const d=data[id];
         return [d?.tokens,d?.short,d?.note];
       });
-      add('family',g.name,familySubtitle(key),familyResultsURL(key),[g.intro,familyDefinitions.keywords(key),familySources.keywords(key),...members],g.name,controlTerms(key));
+      add('family',g.name,familySubtitle(key)+' · '+familySources.referenceLabel(key),familyResultsURL(key),[g.intro,familyDefinitions.keywords(key),familySources.keywords(key),...members],g.name,controlTerms(key));
     }
     // Guide IDs account for editions whose presentation and family IDs differ.
     // Selected optimisation rewrites belong to the rules catalogue only.
@@ -113,7 +113,10 @@ const siteSearch=(()=>{
     const words=query.split(' ').map(tokens).filter(Boolean);
     const contains=(hay,w)=>hay.includes(' '+w+(w.length===1||w.includes(' ')?' ':''));
     const matches=Object.fromEntries(Object.keys(groups).map(k=>[k,[]]));
+    const citedBy=familySources.forTitle(term);
+    const familyLinks=citedBy&&new Set([...citedBy].map(id=>familyResultsURL(id)));
     for(const item of records){
+      if(familyLinks&&item.kind==='family'&&!familyLinks.has(item.href))continue;
       const {name,alias,hay}=item;
       if(!words.every(w=>contains(hay,w)))continue;
       const score=name===q||item.kind==='paper'&&alias.endsWith(' '+q)?0:alias===q||alias.startsWith(q+' ')?1:
