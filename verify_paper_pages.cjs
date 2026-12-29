@@ -6,7 +6,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 function load(base){
   const nodes=new Map(),location={hash:'#map/papers'};
   function get(key){
-    if(!nodes.has(key))nodes.set(key,{querySelector:get,querySelectorAll:()=>[],
+    if(!nodes.has(key))nodes.set(key,{querySelector:get,querySelectorAll:()=>[],createElement:()=>({}),prepend(){},
       value:'',innerHTML:'',addEventListener(){},setAttribute(){},insertAdjacentHTML(){},
       focus(){},scrollIntoView(){this.scrolled=true}});
     return nodes.get(key);
@@ -91,7 +91,10 @@ for(const base of ['','preview/']){
   assert(links(navigate('#papers/feng')).has('#papers/fengrefined'));
   navigate('#map/feng/3');
   assert(links($('#mapInfo').innerHTML).has('#papers/fengrefined'));
-  assert(links(navigate('#families/results/mixedtoffoli')).has('#papers/fengrefined'));
+  assert(links(navigate('#families/results/mixedtoffoli')).has('#papers/whitedots'));
+  const origins=links(navigate('#papers/syn190806076'));
+  for(const id of ['tofhad','integral','fullreal','imaginary','gaussian','superg'])
+    assert(origins.has('#families/results/'+id),id);
 
   // The list is curated independently of the source's mathematical status.
   const openIndex=navigate('#open');

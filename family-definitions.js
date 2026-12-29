@@ -15,17 +15,17 @@ const familyDefinitions=(()=>{
     cnot:fragment('cnot','The graph uses $T=R_3$. The dyadic extension uses $R_k=diag(1,ζ)$ and the scalar $ζ=e^{2πi/2^k}$ for integers $k≥2$.'),
     cxr:gate('CX, R_k','For integers $k≥2$, let $R_k=diag(1,e^{2πi/2^k})$. At $k=3$ this gives $T$. The gate set has no independent bit flip $X$.'),
     cs:gate('ω, '+FRAGMENTS.cs.gates,'The scalar $ω=ω_8=e^{iπ/4}$ is available separately. The gate $CS$ applies $S$ when the control is $1$.'),
-    bscs:fragment('bscs','The phase $ω=ω_8=e^{iπ/4}$ belongs to the gate $ωH$. The scalar $i$ is available separately, but $ω$ is not.'),
+    bscs:fragment('bscs','The phase $ω=ω_8=e^{iπ/4}$ belongs to the gate $ωH$. Bian and Selinger use $K=ω^{−1}H$, so $iK=ωH$. The scalar $i$ is available separately, but $ω$ is not.'),
     realch:fragment('realch','Add $CH$ to Real Clifford. It applies the Hadamard to its target only when the control is $1$.'),
     tofhad:fragment('tofhad','Conjugating the target by $H$ changes $Z,CZ,CCZ$ into $X,CX,CCX$. The last is Toffoli.'),
     integral:gate('X, CX, CCX, K','Here $K=H⊗H$ acts on two qubits together. The extended three-qubit presentation adds $CCZ$ and $NK$, which applies $K$ when the control is $0$.'),
-    fullreal:fragment('fullreal','Start with Real Clifford and add controlled Hadamard $CH$ and doubly controlled $Z$ ($CCZ$).',
+    fullreal:fragment('fullreal','Add $CH$ and $CCZ$ to Real Clifford. Conjugating the target by $H$ exchanges $Z,CZ,CCZ$ with the paper’s $X,CX,CCX$.',
       'With at most one clean ancilla, the group on $m$ qubits is $O_{2^m}(𝔻[√2])$, where $𝔻=ℤ[1/2]$.'),
-    imaginary:fragment('imaginary','The one-qubit gate $F=frac{H+iI}{√2}$ satisfies $F^2=iH$.',
+    imaginary:fragment('imaginary','The one-qubit gate $F=frac{H+iI}{√2}$ satisfies $F^2=iH$. Conjugating the target by $F^2$ exchanges $Z,CZ,CCZ$ with $X,CX,CCX$.',
       'With at most one clean ancilla, the group on $m$ qubits is $U_{2^m}(𝔻[i√2])$, where $𝔻=ℤ[1/2]$.'),
-    gaussian:fragment('gaussian','Here $ω=e^{iπ/4}$ and $ωH$ is one gate with entries $±(1+i)/2$. Every matrix entry is a Gaussian dyadic number $a+bi$ with $a,b∈ℤ[1/2]$. This excludes the ordinary Hadamard $H$.',
+    gaussian:fragment('gaussian','Here $ω=e^{iπ/4}$ and $ωH$ is one gate with entries $±(1+i)/2$. Every matrix entry is a Gaussian dyadic number $a+bi$ with $a,b∈ℤ[1/2]$. Conjugating the target by $ωH$ exchanges $Z,CZ,CCZ$ with $X,CX,CCX$.',
       'With at most one clean ancilla, the group on $m$ qubits is $U_{2^m}(𝔻[i])$. Here $𝔻=ℤ[1/2]$ consists of fractions whose denominators are powers of two.'),
-    superg:fragment('superg','Replace the Gaussian gate $ωH$ by the ordinary Hadamard $H$. Since $(HS)^3=ωI$ with $ω=e^{iπ/4}$, these gates can still implement $ωH$ exactly.',
+    superg:fragment('superg','Replace the Gaussian gate $ωH$ by the ordinary Hadamard $H$. Since $(HS)^3=ωI$ with $ω=e^{iπ/4}$, these gates can still implement $ωH$ exactly. Conjugating the target by $H$ exchanges $Z,CZ,CCZ$ with $X,CX,CCX$.',
       'With at most one clean ancilla, a unitary $U$ is realisable exactly when $U=frac{M}{(√2)^q}$ for a common integer $q≥0$ and a matrix $M$ over the Gaussian integers $ℤ[i]$.'),
     comfort:model('$CX, H, √2, |1⟩, ⟨1|$','Prepare a qubit in $|1⟩$ or postselect with $⟨1|$. The factor $√2$ is a scalar. These diagrams describe pure real stabilizer maps.'),
 
@@ -110,9 +110,8 @@ const familyDefinitions=(()=>{
     if(!gates&&!more)return '';
     const matrixGroup=more&&gates;
     const label=matrixGroup?'Gate definitions and matrix characterisation':foldLabels[id]||'Gate definitions';
-    const source=matrixGroup?' '+refLink('equa',4,'Figure 2 ↗'):'';
     return '<details class="fr-math-details"><summary>'+label+'</summary>'+
-      (gates?gateList(gates):'')+(more?'<p>'+synthesisGuide.line(more)+source+'</p>':'')+'</details>';
+      (gates?gateList(gates):'')+(more?'<p>'+synthesisGuide.line(more)+'</p>':'')+'</details>';
   }
   function render(id){
     const {label,symbols,operations,description,more}=entries[id];
@@ -148,4 +147,86 @@ const familyDefinitions=(()=>{
     return [symbols||operations,description,more].join(' ').replaceAll('$','');
   }
   return {render,conventions,survey,keywords};
+})();
+
+// Resolve sources by mathematical model. Result tables have their own
+// bibliography, including corrections and proof certificates.
+const familySources=(()=>{
+  // Tuple fields are bibliography key, PDF page, pinpoint and optional scope.
+  const sources={
+    qubit:[['crss',8,'§2','Clifford groups'],['selinger',1,'Eq. (1.1)','Generators']],
+    real:[['crss',8,'§2','Real normaliser'],['duncanreal',11,'§4.1','Generators']],
+    ct:[['boykin',3,'Eq. (2)','Gate set'],['syn12120506',1,'Thm. 1','Exact synthesis']],
+    cnot:[['syn151002720',1,'Eq. (1)','Up to phase'],['acr',3,'Def. 3.1','Exact phases'],['dyadic',2,'§2','Dyadic extension']],
+    cxr:[['nf160107363',9,'§5','Finite order'],['dyadic',2,'§2','Dyadic rotations']],
+    cs:[['nf200105997',3,'§2','Two qubits'],['blake',7,'Def. 16','Explicit ω']],
+    bscs:[['bscs',2,'§2.1']],
+    realch:[['ch',2,'Defs. 2.1–2.3']],
+    tofhad:[['syn190806076',12,'Cor. 5.11']],
+    integral:[['syn190806076',10,'Cor. 5.6','Paired Hadamards'],['tofhad',12,'Thm. 5.2','Three-qubit extension']],
+    fullreal:[['syn190806076',13,'Cor. 5.16']],
+    imaginary:[['syn190806076',14,'Cor. 5.21']],
+    gaussian:[['syn190806076',16,'Cor. 5.27']],
+    superg:[['syn190806076',16,'Cor. 5.31']],
+    comfort:[['comfort',7,'Def. 5.1']],
+    rev:[['syn0207001',9,'Thm. 12']],
+    mixedtoffoli:[['whitedots',3,'Def. 1']],
+    iwama:[['syn0207001',7,'Lemma 7','Linear maps'],['iwamaDAC',2,'Defs. 1–4','Boolean oracles']],
+    cnotcat:[['cnotcat',36,'Thm. C.27']],
+    tofcat:[['tofcat',12,'Thm. 10.6']],
+    prime:[['prime',9,'Defs. 2.11–2.12']],
+    qutrit:[['li',5,'Def. 2.4','H = iF'],['blake',7,'Def. 17','H = F'],['prime',9,'Defs. 2.5, 2.11','H = −iF']],
+    affine0:[['affine',4,'Defs. 5–6']],
+    affine:[['affine',8,'Defs. 13–14']],
+    polycontrol:[['poly',5,'Defs. 2.6–2.8']],
+    exactqc:[['barenco',1,'p. 1','Unitary generation'],['universal',2,'Defs. 1–2','QC']],
+    projectiveqc:[['minimal',10,'Defs. 6.1–6.2']],
+    isometries:[['syn150106911',1,'p. 1','Isometries'],['extensions',8,'Defs. 12–13','Circuit model']],
+    ancillak:[['quipper',6,'§4.4.2','Clean return'],['extensions',10,'Defs. 18–20','Circuit model']],
+    channelk:[['akn',9,'Lemma 4','Unitary dilation'],['extensions',13,'Defs. 24–25','Circuit model']],
+    allzx:[['zxobservables',14,'§2.3']],
+    cqc:[['control',12,'Defs. 7–8']],
+    aqcclean:[['control',15,'§6','Clean restriction']],
+    rigcontrol:[['rig',5,'Defs. 4, 6']],
+    // The linked QPL manuscript has Lemma 4.2 on p. 7 (p. 9 in EPTCS).
+    hqc:[['generalized',7,'Lemma 4.2']],
+    rigv:[['rig',14,'Thm. 27']],
+    rigmodal:[['mobits',3,'pp. 3–4','Modal states'],['rig',13,'§5.3','Controlled gates']],
+    pureqml:[['originalqml',10,'§4.5','Coherent branching'],['qml',3,'§3','Pure QML']],
+    pbscontrol:[['pbs',3,'Defs. 1–2']],
+    colouredpbs:[['cpbs',3,'Defs. 1–2']],
+    cvpassiveminimal:[['reck',0,'Phys. Rev. Lett. 73, 58','Mode unitaries'],['universal',9,'Defs. 23–24','Passive circuits']],
+    cvvacuum:[['cvlov',4,'Defs. 1, 5']],
+    cvfinitephoton:[['cvlofi',10,'Defs. 21, 22, 26']],
+    cvgaussian:[['cvgauss',14,'Def. 37','GSA⁺'],['cvfock',12,'§4.2','Gaussian ZX'],['cvnaga',17,'Table III','One mode']],
+    cvlagrangian:[['afflag',9,'Defs. 4.4–4.5','Affine relations'],['cvgsa',22,'Thm. 45','Symplectic diagrams']],
+    cvdiscard:[['coisotropic',17,'Thm. 4.5','Discard'],['cvgsa',25,'Def. 52, Thm. 53','Symplectic diagrams']],
+    cvqpath:[['cvpath',8,'§§2, 4']],
+    cvzwlifting:[['cvzw',6,'§§3.1, 4.1']]
+  };
+  const byPaper=new Map();
+  for(const [id,rows] of Object.entries(sources))for(const [key] of rows){
+    if(!byPaper.has(key))byPaper.set(key,[]);
+    byPaper.get(key).push(id);
+  }
+  function forPaper(key){
+    return (byPaper.get(key)||[]).map(id=>
+      '<a href="'+familyResultsURL(id)+'">Family · '+esc(familyName(id))+'</a>').join('');
+  }
+  function get(id,selected){
+    // Entering from the Path node opens §2, before QPath is introduced in §4.
+    const rows=selected==='cvpaths'?[['cvpath',3,'§§2, 4']]:sources[familyKey(id)];
+    return rows.map(([key,page,where,scope])=>{
+      const p=PAPERS[key];
+      return {key,url:pageURL(key,page),where,scope,title:p.title,label:p.short+' ('+citationYear(p)+')'};
+    });
+  }
+  function keywords(id){
+    return get(id).map(({key,label,title})=>[label,title,PAPERS[key].authors].join(' ')).join(' ');
+  }
+  function external(p){
+    return '<a href="'+esc(p.url)+'" title="'+esc(p.title)+'" target="_blank" rel="noopener noreferrer">'+
+      esc([p.label,p.scope,p.where].filter(Boolean).join(' · '))+' ↗</a>';
+  }
+  return {get,keywords,external,byPaper,forPaper};
 })();

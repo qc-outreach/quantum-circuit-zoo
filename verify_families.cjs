@@ -16,8 +16,9 @@ assert.equal(Object.keys(FRAGMENTS).length,13);
 assert.equal(figEdges.length,18);
 assert.equal(familySubtitle('prime'),'Bian, Li et al.');
 for(const id of ['ct','cs'])assert(circuitFamilies.get(id).intro.includes(PAPERS.equa.short),id);
-for(const id of ['rev','fullreal','imaginary','gaussian','superg']){
-  assert.equal(familySubtitle(id),'Bian, Li, van de Wetering et al.',id);
+assert.equal(familySubtitle('rev'),'Shende et al.');
+for(const id of ['fullreal','imaginary','gaussian','superg']){
+  assert.equal(familySubtitle(id),'Amy, Glaudell & Ross',id);
 }
 for(const id of [...Object.keys(FRAGMENTS),...Object.keys(mapOfFamilies.subfamilies)]){
   familyDetail(id);
@@ -28,7 +29,7 @@ for(const id of [...Object.keys(FRAGMENTS),...Object.keys(mapOfFamilies.subfamil
 assert.deepEqual(Object.keys(figPositions).sort(),Object.keys(FRAGMENTS).sort());
 
 // The repaired three-qubit proof uses CCZ and a negatively controlled K.
-assert.equal(familySubtitle('integral'),'Amy · Bian, Li, van de Wetering et al.');
+assert.equal(familySubtitle('integral'),'Amy');
 familyCompleteness('integral');
 const integralRows=el.innerHTML.split('<tbody>')[1].split('</tbody>')[0].split('<tr>').slice(1);
 assert.equal(integralRows.length,2);
@@ -54,6 +55,29 @@ for(const id of ['fullreal','superg','imaginary','gaussian']){
   assert(!el.innerHTML.includes('pv-none'),id);
 }
 // Family visits link to completeness without rendering any result or proof UI.
+// Independent checks of the primary source and PDF location, including
+// model variants. The DOI-only article has no PDF page fragment.
+const primary={
+  qubit:'crss:8 selinger:1',real:'crss:8 duncanreal:11',ct:'boykin:3 syn12120506:1',
+  cnot:'syn151002720:1 acr:3 dyadic:2',cxr:'nf160107363:9 dyadic:2',
+  cs:'nf200105997:3 blake:7',bscs:'bscs:2',realch:'ch:2',
+  tofhad:'syn190806076:12',integral:'syn190806076:10 tofhad:12',
+  fullreal:'syn190806076:13',imaginary:'syn190806076:14',
+  gaussian:'syn190806076:16',superg:'syn190806076:16',comfort:'comfort:7',
+  rev:'syn0207001:9',mixedtoffoli:'whitedots:3',iwama:'syn0207001:7 iwamaDAC:2',
+  cnotcat:'cnotcat:36',tofcat:'tofcat:12',prime:'prime:9',qutrit:'li:5 blake:7 prime:9',
+  affine0:'affine:4',affine:'affine:8',polycontrol:'poly:5',
+  exactqc:'barenco:1 universal:2',projectiveqc:'minimal:10',
+  isometries:'syn150106911:1 extensions:8',ancillak:'quipper:6 extensions:10',
+  channelk:'akn:9 extensions:13',allzx:'zxobservables:14',
+  cqc:'control:12',aqcclean:'control:15',rigcontrol:'rig:5',hqc:'generalized:7',
+  rigv:'rig:14',rigmodal:'mobits:3 rig:13',pureqml:'originalqml:10 qml:3',
+  pbscontrol:'pbs:3',colouredpbs:'cpbs:3',cvpassiveminimal:'reck:0 universal:9',
+  cvvacuum:'cvlov:4',cvfinitephoton:'cvlofi:10',cvgaussian:'cvgauss:14 cvfock:12 cvnaga:17',
+  cvlagrangian:'afflag:9 cvgsa:22',cvdiscard:'coisotropic:17 cvgsa:25',
+  cvqpath:'cvpath:8',cvzwlifting:'cvzw:6'
+};
+assert.deepEqual(Object.keys(primary).sort(),[...circuitFamilies.keys()].sort());
 const widthTargets={cs:'cs/3',bscs:'bscs/3',tofhad:'tofhad/3',rev:'rev/4'};
 for(const id of circuitFamilies.keys()){
   familyLanding(id);
@@ -67,7 +91,7 @@ for(const id of circuitFamilies.keys()){
   assert.doesNotMatch(overview,/fr-more|id="fr-results"|<summary>Results|Illustrated rules/,id);
   const reader=familyExplorer.reader(id);
   assert(reader.includes('href="'+href+'">Completeness →</a>'),id);
-  assert(reader.includes('href="'+familyResultsURL(id,'all','full')+'">References →</a>'),id);
+  assert(reader.includes('href="'+familyResultsURL(id,'all','full')+'">Family details →</a>'),id);
   assert(graphSearchResults(familyName(id),'all','full').includes('href="'+href+'" aria-label="Completeness for '),id);
   if(widthTargets[id]){
     const [row,w]=widthTargets[id].split('/');
@@ -78,21 +102,22 @@ for(const id of circuitFamilies.keys()){
   assert(details.includes('id="fr-results"')&&details.includes('class="completeness-head"'),id);
   assert(overview.indexOf('<section class="fr-cite">')>overview.indexOf(definition),id);
   assert.doesNotMatch(overview,/data-proof-id|pv-mark|pv-key|Machine-checked|Formal verification|Proof link pending|id="fr-rules"|id="fr-jump"|class="fr-(?:single|survey|table|notes)"/i,id);
+  assert(!overview.includes(PAPERS.equa.id),id);
   const links=[...overview.matchAll(/href="#papers[/]([a-z0-9]+)"/gi)].map(m=>m[1]);
   assert(links.length&&new Set(links).size===links.length,id);
   for(const key of links)assert(overview.includes(esc(PAPERS[key].short)+' ('+citationYear(PAPERS[key])+')'),key);
-  const g=circuitFamilies.get(id);
-  for(const key of g.items)assert(links.includes(familyEntry(g,key).paper),id+' missing '+key);
-  if(['ct','cs','tofhad','bscs'].includes(id))assert(links.includes('equa'),id);
-  if(id==='bscs'){
-    assert.deepEqual(links,['bscs','equa']);
-    assert(!overview.includes('17 relation families')&&details.includes('data-proof-id="bscs"'));
+  const expected=primary[id].split(' ').map(item=>item.split(':'));
+  assert.deepEqual(links,expected.map(([key])=>key),id);
+  for(const [key,p] of expected){
+    const href=pageURL(key,+p);
+    if(+p)assert(href.endsWith('#page='+p),id);
+    for(const text of [overview,reader])assert(text.includes('href="'+esc(href)+'"'),id+' '+key);
   }
-  if(id==='cvzwlifting')assert.deepEqual(links,['cvzw','cvfock']);
-  if(id==='rigv')assert.deepEqual(links,['rig']);
-  if(id==='affine')assert.deepEqual(links,['affine']);
+  for(const [key,cor] of Object.entries({integral:'5.6',tofhad:'5.11',fullreal:'5.16',imaginary:'5.21',gaussian:'5.27',superg:'5.31'})){
+    if(key===id)assert(overview.includes('Cor. '+cor+' ↗'),id);
+  }
+  if(id==='bscs')assert(!overview.includes('17 relation families')&&details.includes('data-proof-id="bscs"'));
   if(id==='mixedtoffoli'){
-    assert(links.includes('fengrefined'));
     for(const entry of ['fengrefined','fengancilla'])assert(details.includes('href="#papers/fengrefined/'+entry+'"'));
   }
   if(['iwama','qubit','ct','prime','allzx'].includes(id))assert(details.includes('class="fr-related"'),id);
@@ -219,6 +244,8 @@ for(const id of leaves){
   familyPage('tree',id);
   checkLocalView(el.innerHTML,id);
 }
+assert(graphSearchResults('Glaudell','tree').includes('href="#families/tree/fullreal"'));
+assert(graphSearchResults('Soeken','tree').includes('href="'+familyResultsURL('mixedtoffoli','tree')+'"'));
 assert(graphSearchResults('Selinger','tree').includes('href="#families/tree/qubit"'));
 assert(graphSearchResults('qutrit','tree').includes('href="'+familyResultsURL('qutrit','tree')+'"'));
 location.hash='';

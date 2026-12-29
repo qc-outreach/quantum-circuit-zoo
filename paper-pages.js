@@ -184,6 +184,7 @@ const paperPages=(()=>{
       ${matrices.map(s=>matrixPages.section(s,many)).join('')}
       ${list.length===1?`<div class="paper-context"><p>${esc(p.note)}</p><p>${esc(p.scope)}</p></div>`:''}
       <div class="refs record-actions">
+        ${familySources.forPaper(key)}
         ${typeof normalForms==='undefined'?'':normalForms.forPaper(key)}
         ${typeof synthesisData==='undefined'?'':synthesisData.forPaper(key)}
         ${problems.some(p=>citesPaper(p,key))?'<a href="#open?paper='+key+'">Questions from this paper</a>':''}

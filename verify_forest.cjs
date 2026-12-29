@@ -233,6 +233,9 @@ for(const [tree,node,record,first,also] of [
   for(const key of new Set([record,familyKey(record)])){
     const html=showFamily('#families/results/'+key+tail);
     assert(html.includes('href="#families/forest/'+tree+'?node='+node+'"'));
+    if(record==='cvpaths')assert(html.includes(pageURL('cvpath',3)));
+    if(record==='cvqpath')assert(html.includes(pageURL('cvpath',8)));
+    if(record==='lafont')assert(html.includes(pageURL('syn0207001',7)));
     const link=html.match(/class="fr-completeness" href="([^"]+)"/)[1];
     assert.equal(link.split('?')[0],'#map/family/'+familyKey(record));
     location.hash=link;

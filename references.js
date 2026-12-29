@@ -231,6 +231,154 @@ Object.assign(PAPERS, {
   }
 });
 
+
+// Primary sources used by circuit families. Keep the existing bibliography
+// keys for papers shared with the synthesis and normal-form catalogues.
+Object.assign(PAPERS,{
+  crss:{
+    title:'Quantum Error Correction via Codes over GF(4)',
+    authors:'A. R. Calderbank, E. M. Rains, P. W. Shor and N. J. A. Sloane',short:'Calderbank et al.',
+    venue:'IEEE Transactions on Information Theory',year:1998,topic:'Discrete circuits',id:'quant-ph/9608006',
+    note:'Section 2 describes the real and complex Clifford groups as normalisers.',
+    scope:'The real group acts on a real vector space. The complex construction also allows complex phases.'
+  },
+  duncanreal:{
+    title:'Pivoting makes the ZX-calculus complete for real stabilizers',
+    authors:'Ross Duncan and Simon Perdrix',short:'Duncan and Perdrix',
+    venue:'QPL 2013 · EPTCS 171',year:2014,topic:'Discrete circuits',id:'1307.7048',
+    note:'Section 4.1 gives H, Z and CZ as generators for real Clifford operators.',
+    scope:'The diagrammatic completeness result concerns real stabilizers. The Zoo keeps the overall sign in its circuit family.'
+  },
+  boykin:{
+    title:'On Universal and Fault-Tolerant Quantum Computing',
+    authors:'P. Oscar Boykin, Tal Mor, Matthew Pulver, Vwani Roychowdhury and Farrokh Vatan',short:'Boykin et al.',
+    venue:'FOCS 1999',year:1999,topic:'Discrete circuits',id:'quant-ph/9906054',
+    note:'Equation (2) gives the gate set consisting of Hadamard, a π/8 gate and controlled NOT.',
+    scope:'Universality here concerns approximation. Exact synthesis requires a separate characterisation.'
+  },
+  whitedots:{
+    title:'White Dots do Matter: Rewriting Reversible Logic Circuits',
+    authors:'Mathias Soeken and Michael Kirkedal Thomsen',short:'Soeken and Thomsen',
+    venue:'Reversible Computation 2013',year:2013,topic:'Reversible circuits',
+    url:'https://msoeken.github.io/papers/2013_rc_2.pdf',
+    note:'Definition 1 describes a multiple-control Toffoli gate by a set of literals and a target.',
+    scope:'A positive literal tests for one and a negative literal tests for zero. The target lies outside the control set.'
+  },
+  barenco:{
+    title:'Elementary gates for quantum computation',
+    authors:'A. Barenco, C. H. Bennett, R. Cleve, D. P. DiVincenzo, N. Margolus, P. Shor, T. Sleator, J. Smolin and H. Weinfurter',short:'Barenco et al.',
+    venue:'Physical Review A 52, 3457',year:1995,topic:'Universal circuits',id:'quant-ph/9503016',
+    note:'Single-qubit unitaries together with controlled NOT generate every multiqubit unitary.',
+    scope:'The elementary gates allow continuously varying single-qubit matrices.'
+  },
+  quipper:{
+    title:'Quipper: A Scalable Quantum Programming Language',
+    authors:'Alexander S. Green, Peter LeFanu Lumsdaine, Neil J. Ross, Peter Selinger and Benoît Valiron',short:'Green et al.',
+    venue:'PLDI 2013',year:2013,topic:'Universal circuits',id:'1304.3390',
+    note:'Section 4.4.2 introduces a block that allocates a zero ancilla and requires its return to zero.',
+    scope:'Section 4.2.2 distinguishes an assertion about the final value from discarding a wire.'
+  },
+  akn:{
+    title:'Quantum Circuits with Mixed States',
+    authors:'Dorit Aharonov, Alexei Kitaev and Noam Nisan',short:'Aharonov, Kitaev and Nisan',
+    venue:'STOC 1998',year:1998,topic:'Universal circuits',id:'quant-ph/9806029',
+    note:'The circuit model allows gates acting on mixed states.',
+    scope:'Lemma 4 realises a physically admissible operation using a unitary, initialised wires and a partial trace.'
+  },
+  zxobservables:{
+    title:'Interacting Quantum Observables: Categorical Algebra and Diagrammatics',
+    authors:'Bob Coecke and Ross Duncan',short:'Coecke and Duncan',
+    venue:'New Journal of Physics 13, 043016',year:2011,topic:'Universal circuits',id:'0906.4725',
+    note:'Section 2.3 interprets ZX diagrams as linear maps on qubits.',
+    scope:'The diagrams include spiders with phases, wires and the Hadamard operation.'
+  },
+  mobits:{
+    title:'Modal quantum theory',
+    authors:'Benjamin Schumacher and Michael D. Westmoreland',short:'Schumacher and Westmoreland',
+    venue:'Foundations of Physics 42',year:2012,topic:'Controlled circuits',id:'1010.2929',
+    note:'A modal bit over the two-element field has three possible nonzero state vectors.',
+    scope:'The model assigns possibilities to measurement outcomes. Invertible linear maps act as reversible evolutions.'
+  },
+  originalqml:{
+    title:'A functional quantum programming language',
+    authors:'Thorsten Altenkirch and Jonathan Grattage',short:'Altenkirch and Grattage',
+    venue:'LICS 2005',year:2005,topic:'Controlled circuits',id:'quant-ph/0409065',
+    note:'QML includes a coherent conditional whose branches satisfy an orthogonality condition.',
+    scope:'Sections 4.5 and 4.7 describe the conditional and orthogonality. The measurements of the full language are excluded from the pure fragment.'
+  },
+  reck:{
+    title:'Experimental realization of any discrete unitary operator',
+    authors:'Michael Reck, Anton Zeilinger, Herbert J. Bernstein and Philip Bertani',short:'Reck et al.',
+    venue:'Physical Review Letters 73, 58',year:1994,topic:'Continuous variables',
+    url:'https://doi.org/10.1103/PhysRevLett.73.58',
+    note:'A decomposition into two-mode transformations implements an arbitrary finite-dimensional unitary optically.',
+    scope:'The unitary acts on mode amplitudes. The circuit syntax for passive optics is specified separately.'
+  },
+  afflag:{
+    title:'A Graphical Calculus for Lagrangian Relations',
+    authors:'Cole Comfort and Aleks Kissinger',short:'Comfort and Kissinger',
+    venue:'ACT 2021 · EPTCS 372',year:2022,topic:'Continuous variables',id:'2105.06244',
+    note:'Definitions 4.4 and 4.5 describe affine Lagrangian relations and their composition.',
+    scope:'These relations include the empty relation. The phase spaces in the continuous-variable family are real.'
+  },
+  coisotropic:{
+    title:'The Algebra for Stabilizer Codes',
+    authors:'Cole Comfort',short:'Comfort',
+    venue:'Preprint',year:2023,topic:'Continuous variables',id:'2304.10584',
+    note:'Section 4 relates affine coisotropic relations to affine Lagrangian relations with discarded systems.',
+    scope:'Theorem 4.5 treats discarding in the relational model over a field.'
+  },
+  syn190806076:{
+    title:'Number-Theoretic Characterizations of Some Restricted Clifford+T Circuits',
+    authors:'Matthew Amy, Andrew N. Glaudell, Neil J. Ross',short:'Amy, Glaudell & Ross',
+    venue:'Quantum 4, 252',year:2020,topic:'Synthesis',id:'1908.06076',
+    note:'The paper characterises six gate sets inside Clifford+T by their matrix entries.',
+    scope:'With at most one clean ancilla, Corollaries 5.6, 5.11, 5.16, 5.21, 5.27 and 5.31 cover Integral, Toffoli+H, Real, Imaginary, Gaussian and Super-Gaussian respectively.'
+  },
+  syn12120506:{
+    title:'Exact synthesis of multiqubit Clifford+T circuits',
+    authors:'Brett Giles, Peter Selinger',short:'Giles & Selinger',
+    venue:'Physical Review A 87, 032332',year:2013,topic:'Synthesis',id:'1212.0506',
+    note:'Theorem 1 characterises exact Clifford+T synthesis by membership of the matrix entries in ℤ[1/√2, i].',
+    scope:'One clean ancilla suffices. Without ancillas an additional determinant condition applies.'
+  },
+  syn0207001:{
+    title:'Synthesis of Reversible Logic Circuits',
+    authors:'Vivek V. Shende, Aditya K. Prasad, Igor L. Markov, John P. Hayes',short:'Shende et al.',
+    venue:'IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems',year:2003,topic:'Synthesis',id:'quant-ph/0207001',
+    note:'Lemma 7 characterises linear reversible circuits. Theorem 12 treats reversible circuits built from X, CX and CCX.',
+    scope:'For four or more bits without extra wires these gates generate exactly the even permutations.'
+  },
+  syn150106911:{
+    title:'Quantum Circuits for Isometries',
+    authors:'Raban Iten, Roger Colbeck, Ivan Kukuljan, Jonathan Home, Matthias Christandl',short:'Iten et al.',
+    venue:'Physical Review A 93, 032318',year:2016,topic:'Synthesis',id:'1501.06911',
+    note:'An isometry embeds the input space into an output space of equal or larger dimension while preserving inner products.',
+    scope:'The circuits initialise extra qubits in zero and use controlled NOT and single-qubit gates.'
+  },
+  syn151002720:{
+    title:'Scalable randomised benchmarking of non-Clifford gates',
+    authors:'Andrew W. Cross, Easwar Magesan, Lev S. Bishop, John A. Smolin, Jay M. Gambetta',short:'Cross et al.',
+    venue:'npj Quantum Information 2, 16012',year:2016,topic:'Synthesis',id:'1510.02720',
+    note:'Equation (1) defines a CNOT-dihedral group with a phase gate of finite order.',
+    scope:'The quotient removes global phases. The exact circuit presentation retains them.'
+  },
+  nf160107363:{
+    title:'T-count optimization and Reed-Muller codes',
+    authors:'Matthew Amy and Michele Mosca',short:'Amy & Mosca',
+    venue:'IEEE Transactions on Information Theory',year:2019,topic:'Normal forms',id:'1601.07363',
+    note:'Phase polynomials describe circuits generated by CNOT and T. Section 5 allows rotations of arbitrary finite order.',
+    scope:'At order eight the minimum T-count is the fewest odd coefficients among equivalent phase polynomials modulo eight.'
+  },
+  nf200105997:{
+    title:'Optimal two-qubit circuits for universal fault-tolerant quantum computation',
+    authors:'Andrew N. Glaudell, Neil J. Ross, and Jacob M. Taylor',short:'Glaudell et al.',
+    venue:'npj Quantum Information 7, 103',year:2021,topic:'Normal forms',id:'2001.05997',
+    note:'Section 2 defines the two-qubit Clifford+CS group.',
+    scope:'The authors give a normal form and an exact synthesis algorithm minimising the number of CS gates on two qubits.'
+  }
+});
+
 PAPERS.iwamaDAC={
   title:'Transformation Rules for Designing CNOT-based Quantum Circuits',
   authors:'Kazuo Iwama, Yahiko Kambayashi and Shigeru Yamashita',short:'Iwama, Kambayashi and Yamashita',

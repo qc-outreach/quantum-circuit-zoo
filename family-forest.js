@@ -361,7 +361,7 @@ const familyForest=(()=>{
     const {id,gate}=selection,n=entry(id),key=keyFor(id),scope=scoped.get(id);
     const target=gate==='group'?n.group:n.gates[gate];
     if(target){
-      const source=target.source?'<a href="'+esc(target.source.url)+'" target="_blank" rel="noopener noreferrer">'+esc(target.source.label)+' ↗</a>':'';
+      const source=target.source?familySources.external(target.source):'';
       const glyphOK=Object.hasOwn(glyph,target.key)&&model(id)!=='qudits'&&id!=='rigmodal';
       return `<div><h2>${target.label} · ${esc(target.name)}</h2><div class="ce-definition">${target.detail} ${source}</div>
         <button type="button" class="ce-about" data-define="${id}">← ${esc(name(id))}</button></div>

@@ -31,15 +31,17 @@ function familyDetail(id){
   el.innerHTML=`<article class="sub research fg-detail">
     <a class="fr-back" href="#families/fragments">← Qubit families</a>
     <h1>${esc(f.name)}</h1>
-    <div class="fr-source"><a href="#papers/equa">${esc(PAPERS.equa.short)} (2026)</a> · ${refLink('equa',12,'Figure 6 ↗')}</div>
     <p><strong>Gates</strong> ${esc(f.gates)}</p>
-    <h2>Circuit completeness</h2><p>${proofStatus.after(esc(f.circuit),Object.hasOwn(proofRecords.results,id)?proofStatus.mark(id,'complete',0,true):'',fragmentClaimEnds[id])}</p><p>${esc(f.note)}</p>
+    ${familyReferences(id)}
+    <h2>Circuit completeness</h2>
+    <div class="fr-source"><a href="#papers/equa">${esc(PAPERS.equa.short)} (2026)</a> · ${refLink('equa',12,'Figure 6 ↗')}</div>
+    <p>${proofStatus.after(esc(f.circuit),Object.hasOwn(proofRecords.results,id)?proofStatus.mark(id,'complete',0,true):'',fragmentClaimEnds[id])}</p><p>${esc(f.note)}</p>
     ${id==='integral'?sourceDisclosure(id):''}
     ${result?'<div class="refs">'+result+'</div>':''}
     ${f.group?`<h2>Matrix presentation</h2>
       <p><strong>${esc(f.group)}</strong> ${inlineNotation(f.matrix)}</p>
       ${matrixPages.family(id)}
-      <p>The group description allows up to one clean ancilla. ${refLink('equa',4,'Figure 2 ↗')}</p>`:''}
+      <p>The group description allows up to one clean ancilla.</p>`:''}
     ${notation.length?'<p class="fr-notation">'+esc(notation.join(' · '))+'</p>':''}
     ${f.group?`<details class="fr-related"><summary>Matrix generators</summary>
       <p>${matrixNotation.generators(f)}</p><p>Brackets list the basis vectors in order. Select a generator for its definition. ${refLink('equa',22,'Appendix A ↗')}</p></details>`:''}
@@ -195,11 +197,12 @@ function familySearchMatches(q,viewId){
   const results=[];
   for(const [key,g] of circuitFamilies){
     const card=graphCard(key);
+    const origins=familySources.keywords(key);
     const hits=(g.items.length?g.items:g.notes).some(k=>{
       const f=familyNodes.get(k),t=theoryById(k);
       const row=g.items.includes(k)?familyEntry(g,k):null;
       const p=PAPERS[row?.paper||t?.paper||k];
-      const tokens=norm([key,k,g.name,card.gates,card.status,key==='tofhad'?'Toffoli-Hadamard':'',familyEdition(k)?.name,f?.name,f?.label,f?.status,f?.gates,f?.group,p?.title,p?.authors,row?.label,t?.model,t?.semantics].join(' '));
+      const tokens=norm([key,k,g.name,origins,card.gates,card.status,key==='tofhad'?'Toffoli-Hadamard':'',familyEdition(k)?.name,f?.name,f?.label,f?.status,f?.gates,f?.group,p?.title,p?.authors,row?.label,t?.model,t?.semantics].join(' '));
       return words.every(w=>tokens.includes(w));
     });
     const ops=gates?familyGlossary.get(key).gates:[];

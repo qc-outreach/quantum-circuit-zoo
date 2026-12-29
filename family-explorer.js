@@ -76,7 +76,6 @@ const familyExplorer=(()=>{
     return `<button class="fx-mini" type="button" title="Show ${esc(familyName(id))} on the full graph" aria-label="Locate ${esc(familyName(id))} on the full graph">
       <svg viewBox="0 0 ${width} ${height}" aria-hidden="true"><g>${links}</g>${nodes}</svg>Full graph</button>`;
   }
-  const paper=source=>`<a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.label)} ↗</a>`;
   function groups(id,all,chosen,previous){
     const primary=new Set();
     if(chosen)primary.add(chosen);
@@ -125,8 +124,8 @@ const familyExplorer=(()=>{
       ${n.group?'<div class="fx-group">'+esc(n.group.name)+' '+item(n.group,n.gates.length)+'</div>':''}
       <div id="fx-definition" aria-live="polite" hidden></div>
       <p class="fx-intro">${n.intro}</p>
-      <p class="fx-result"><strong>${esc(n.category)}</strong> ${n.result} ${paper(n.paper)}</p>
-      <div class="fx-links"><a href="${familyResultsURL(id,'all','full')}">References →</a>
+      <p class="fx-result">${n.sources.map(familySources.external).join('<br>')}</p>
+      <div class="fx-links"><a href="${familyResultsURL(id,'all','full')}">Family details →</a>
       <a href="${familyCompletenessURL(circuitFamilies.get(id))}">Completeness →</a>
       ${chapter?'<a href="#families/'+chapter[0]+'">'+chapter[1]+' →</a>':''}</div>
       <div class="fx-related">${groups(id,all,chosen,previous)}</div>
@@ -139,7 +138,7 @@ const familyExplorer=(()=>{
       const selected=index===n.gates.length?n.group:n.gates[index];
       buttons.forEach((b,i)=>b.setAttribute('aria-expanded',i===index));
       def.hidden=!selected;
-      def.innerHTML=selected?'<strong>'+esc(selected.name)+'</strong><div>'+selected.detail+'</div>'+(selected.source?paper(selected.source):''):'';
+      def.innerHTML=selected?'<strong>'+esc(selected.name)+'</strong><div>'+selected.detail+'</div>':'';
     }
     buttons.forEach((b,i)=>{
       if(b.getAttribute('aria-expanded')==='true')describe(i);

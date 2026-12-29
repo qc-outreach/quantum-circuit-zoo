@@ -958,7 +958,7 @@ vm.runInContext(String.raw`{
   const corrected=Object.keys(PAPERS).filter(key=>visit('#papers/'+key).includes('<summary>Correction notes</summary>'));
   assert(checked.length&&corrected.length);
 
-  const topics=['Rewrite rules','Normal forms','Synthesis','Completeness','Minimality','Formal verification','Open problems','Corrections'];
+  const topics=['Circuit families','Rewrite rules','Normal forms','Synthesis','Completeness','Minimality','Formal verification','Open problems','Corrections'];
   const boxes=topics.map(value=>({name:'topic',value,checked:false}));
   el.querySelectorAll=selector=>{
     if(selector!=='input[name="topic"]')return [];
@@ -989,6 +989,9 @@ vm.runInContext(String.raw`{
   assert.equal($('.index-count').textContent,'0 of '+total);
   $('[data-clear]').onclick();
   assert.equal($('.index-count').textContent,total);
+  const definitions=select('Circuit families');
+  assert(definitions.includes('crss')&&definitions.includes('syn190806076')&&!definitions.includes('equa'));
+  assert.deepEqual(definitions,ids.filter(k=>familySources.forPaper(k)).sort());
   const normal=ids.filter(k=>normalForms.forPaper(k));
   const synthesis=ids.filter(k=>synthesisData.keywords(k)||problems.some(p=>p.kind==='Synthesis'&&citesPaper(p,k)));
   assert(normal.includes('prime'));

@@ -14,8 +14,6 @@ const normalData=(()=>{
     '0806.3834': ['Representation of quantum circuits with Clifford and π/8 gates','Ken Matsumoto and Kazuyuki Amano','Matsumoto & Amano',2008],
     '1501.04944': ['Exact synthesis of single-qubit unitaries over Clifford-cyclotomic gate sets','Simon Forest, David Gosset, Vadym Kliuchnikov, and David McKinnon','Forest et al.',2015],
     '1803.05047': ['Canonical forms for single-qutrit Clifford+T operators','Andrew N. Glaudell, Neil J. Ross, and Jacob M. Taylor','Glaudell et al.',2018],
-    '2001.05997': ['Optimal two-qubit circuits for universal fault-tolerant quantum computation','Andrew N. Glaudell, Neil J. Ross, and Jacob M. Taylor','Glaudell et al.',2020],
-    '1601.07363': ['T-count optimization and Reed-Muller codes','Matthew Amy and Michele Mosca','Amy & Mosca',2016],
     '1705.09176': ['Shorter stabilizer circuits via Bruhat decomposition and quantum circuit transformations','Dmitri Maslov and Martin Roetteler','Maslov & Roetteler',2017],
     '1902.03178': ['Graph-theoretic simplification of quantum circuits with the ZX-calculus','Ross Duncan, Aleks Kissinger, Simon Perdrix, and John van de Wetering','Duncan et al.',2019],
     '2612.39560': ['Shallow Cliffords and stabilizer states on the line','Timothée Goubault de Brugière, Ali Javadi-Abhari, Tristan Cam, and Simon Martiel','Goubault de Brugière et al.',2026],

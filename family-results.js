@@ -324,17 +324,14 @@ function presentationObservation(id){
     </section>`;
 }
 
-// Cite each paper once, even when it supplies several presentations.
-function familyReferences(g,entries){
-  const papers=new Set(entries.map(row=>row.paper));
-  if(!entries.length)for(const key of g.notes)papers.add(theoryById(key)?.paper||key);
-  // Figure 6 supplies the additional width information for these families.
-  if(['ct','cs','tofhad','bscs'].includes(g.id))papers.add('equa');
-  const links=[...papers].map(key=>{
-    const paper=PAPERS[key];
-    return `<li><a href="#papers/${key}" title="${esc(paper.title)}">${esc(paper.short)} (${esc(citationYear(paper))})</a></li>`;
+function familyReferences(id,selected){
+  const sources=familySources.get(id,selected);
+  const links=sources.map(({key,title,label,url,where,scope})=>{
+    const lead=scope?esc(scope)+' · ':'';
+    return '<li>'+lead+'<a href="#papers/'+key+'" title="'+esc(title)+'">'+esc(label)+'</a> · '+
+      '<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(label+' · '+where)+'">'+esc(where)+' ↗</a></li>';
   }).join('');
-  return `<section class="fr-cite"><h2>${papers.size===1?'Reference':'References'}</h2><ul role="list">${links}</ul></section>`;
+  return '<section class="fr-cite"><h2>'+(sources.length===1?'Reference':'References')+'</h2><ul role="list">'+links+'</ul></section>';
 }
 
 // These references change the signature, semantics or allowed intermediate
@@ -395,12 +392,11 @@ function familyLanding(id,directory=''){
   else if(layout==='full'&&viewId==='all')back+='?view=full';
   else if(layout==='groups'&&viewId==='fragments')back+='?view=groups';
   const selected=forestLink?.result;
-  const entries=familyItems(g,selected).map(key=>familyEntry(g,key));
   el.innerHTML=`<article class="sub research fr-page" data-topic="${g.topic}">
     <div class="fr-top"><a href="${back}">← ${esc(backName)}</a></div>
     <h1>${esc(g.name)}</h1>
     ${familyDefinitions.render(id)}
-    ${familyReferences(g,entries)}
+    ${familyReferences(id,selected)}
     <a class="fr-completeness" href="${familyCompletenessURL(g,selected)}">Completeness →</a>
   </article>`;
 }
@@ -465,12 +461,7 @@ function familyRules(id,directory){
 }
 
 function familySubtitle(id){
-  const g=circuitFamilies.get(id);
-  const authors=g.items.map(k=>{
-    const {paper}=familyEntry(g,k);
-    const {short}=PAPERS[paper];
-    return paper==='equa'||paper==='prime'?short:short.split(/,| and | & | et al/)[0];
-  });
-  if(!authors.length)return 'Partial results';
-  return [...new Set(authors)].join(' · ');
+  const papers=familySources.get(id).map(({key})=>PAPERS[key].short);
+  if(papers.length===1)return papers[0];
+  return [...new Set(papers.map(author=>author.split(/,| and | & | et al/)[0]))].join(' · ');
 }

@@ -109,14 +109,16 @@ const blocks={H,ωH:H,Hr:H,X,'±X':X,Flip:X,J:'11/10','√X':'1+i1−i/1−i1+i'
 let total=0,groups=0,matrices=0;
 for(const id of ids){
   const n=gl.get(id);
-  assert(n.intro&&n.category&&n.result&&n.paper.label&&n.gates.length,id);
-  assert.match(n.paper.url,/^https:\/\/(arxiv\.org|doi\.org)\//);
+  assert(n.intro&&n.sources.length&&n.gates.length,id);
+  for(const p of n.sources)assert(p.key!=='equa'&&p.label&&p.where&&p.url.startsWith('https://'),id);
   context.$=()=>placeholder;
   location.hash=graphFocusURL(id);
   familyPage('all',id);
   const page=context.el.innerHTML;
-  assert(page.includes('class="fx-here"')&&page.includes(n.intro)&&page.includes(n.result),id);
-  assert(page.includes('href="'+esc(n.paper.url)+'"')&&page.includes(esc(n.paper.label)),id);
+  assert(page.includes('class="fx-here"')&&page.includes(n.intro),id);
+  for(const p of n.sources){
+    assert(page.includes('href="'+esc(p.url)+'"')&&page.includes(esc(p.label))&&page.includes(esc(p.where)),id);
+  }
   assert(!/undefined|NaN|\[matrix\]/.test(page),id);
   const primary=graphSearchResults(familyName(id),'all','full').match(/href="([^"]+)"/)[1];
   assert.equal(primary,graphFocusURL(id),id);
@@ -134,7 +136,7 @@ for(const id of ids){
     button[i].onclick();
     assert.equal(details.hidden,false,trace);
     assert(details.innerHTML.includes(t.detail)&&button[i].getAttribute('aria-expanded')==='true',trace);
-    if(t.source)assert(details.innerHTML.includes(esc(t.source.url)),trace);
+    if(t.source)assert(page.includes(esc(t.source.url))&&!details.innerHTML.includes(esc(t.source.url)),trace);
     assert(!/undefined|NaN|\[matrix\]|\$/.test(details.innerHTML),trace);
     for(const [,table] of t.detail.matchAll(/<mtable[^>]*>(.*?)<\/mtable>/gs)){
       const rows=table.match(/<mtr>.*?<\/mtr>/gs);
@@ -180,16 +182,16 @@ for(const e of fx.catalogue()){
 }
 
 // Guard against collapsing distinct exact-synthesis and circuit hypotheses.
-for(const id of ['real','realch','qutrit'])assert.match(gl.get(id).result,/#page=25/);
+assert.deepEqual(Array.from(gl.get('qutrit').sources,p=>p.scope),['H = iF','H = F','H = −iF']);
 for(const id of ['ct','integral','tofhad','fullreal','imaginary','gaussian','superg']){
   const {detail,source}=gl.get(id).group;
   assert(detail.includes('at most one clean ancilla')&&source?.label,id);
 }
 for(const id of ['superg','tofhad'])assert.match(gl.get(id).group.detail,/common factor/i);
-assert.match(strip(gl.get('integral').result),/W\(E8\).*O8/);
+assert.match(strip(gl.get('integral').group.detail),/W\(E8\)/);
 assert.match(strip(gl.get('qubit').group.detail),/\(HS\)3=ωI/);
 assert.match(strip(gl.get('projectiveqc').group.detail),/V=e.*U/);
-console.log('Verified both endpoints of all connections, return context, corrections and synthesis scope.');
+console.log('Verified both endpoints of all connections, return context, primary citations and synthesis scope.');
 
 // Exercise the keyboard shortcut a visitor can use without knowing the URL.
 const area={},input={setAttribute(){},focus(){}};

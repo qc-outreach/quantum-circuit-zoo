@@ -54,7 +54,7 @@ function paperCard(key){
   if(paperCards.has(key))return paperCards.get(key);
   const p=PAPERS[key];
   const sets=SETS.filter(s=>s.paper===key);
-  const links=matrixPages.links(key)+(typeof normalForms==='undefined'?'':normalForms.forPaper(key))+(typeof synthesisData==='undefined'?'':synthesisData.forPaper(key))+paperPresentations(key)+sets.map(s=>'<a href="#set/'+s.id+'">'+esc(s.name)+'</a>').join('')+theoryLinks(key);
+  const links=familySources.forPaper(key)+matrixPages.links(key)+(typeof normalForms==='undefined'?'':normalForms.forPaper(key))+(typeof synthesisData==='undefined'?'':synthesisData.forPaper(key))+paperPresentations(key)+sets.map(s=>'<a href="#set/'+s.id+'">'+esc(s.name)+'</a>').join('')+theoryLinks(key);
   const source=ext(articleURL(p),p.id?'arXiv ↗':'Source ↗');
   const citation=esc(p.authors)+' ('+citationYear(p)+')';
   const card=`<section class="record">
@@ -172,7 +172,7 @@ function paperTopicIndex(){
   for(const key of ['makary','dyadic','equa','thesis','universal','generalized','rig','eqcd'])minimal.add(key);
   const normal=new Set();
   for(const f of normalData.forms)for(const r of f.refs.concat(f.related||[]))normal.add(r.key);
-  const topics=new Map([['Rewrite rules',rules],['Normal forms',normal]]);
+  const topics=new Map([['Circuit families',new Set(familySources.byPaper.keys())],['Rewrite rules',rules],['Normal forms',normal]]);
   if(typeof synthesisData!=='undefined'){
     const synthesis=new Set(papers.filter(k=>synthesisData.forPaper(k)));
     for(const item of problems)if(item.kind==='Synthesis')for(const [key] of item.sources)synthesis.add(key);
@@ -265,7 +265,7 @@ function libraryPage(page,id) {
       if(!words[0])return true;
       if(!libraryText.has(x)){
         const synthesis=papers&&typeof synthesisData!=='undefined'?synthesisData.keywords(x):'';
-        const hay=papers?[...Object.values(PAPERS[x]),synthesis,citationYear(PAPERS[x]),matrixPages.keywords(x),formal[x]||'',...catalogueEntries.filter(s=>s.paper===x).map(s=>s.name+' '+s.gates)]:problemKeywords(x);
+        const hay=papers?[...Object.values(PAPERS[x]),...(familySources.byPaper.get(x)||[]).map(familyName),synthesis,citationYear(PAPERS[x]),matrixPages.keywords(x),formal[x]||'',...catalogueEntries.filter(s=>s.paper===x).map(s=>s.name+' '+s.gates)]:problemKeywords(x);
         libraryText.set(x,norm(hay.join(' ')));
       }
       const haystack=libraryText.get(x);
