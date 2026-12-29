@@ -453,7 +453,7 @@ const familyForest=(()=>{
     const sample=root==='rev'&&relation?classicalSample(id):'';
     return `<div><h2>${esc(name(id))}</h2>${operations}<p>${n.intro}</p>${group}</div>${sample}
       <div class="ce-links">${jump(id,root)}${more}
-        <a href="${esc(url)}">${familySources.referenceLabel(key)} →</a><a href="${esc(complete)}">Completeness →</a>
+        <a href="${esc(url)}&amp;show=references">${familySources.referenceLabel(key)} →</a><a href="${esc(complete)}">Completeness →</a>
       </div>`;
   }
 

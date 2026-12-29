@@ -93,7 +93,8 @@ for(const id of circuitFamilies.keys()){
   assert(reader.includes('href="'+href+'">Completeness →</a>'),id);
   const count=familySources.all(id).length;
   const label=count===1?'Reference':'References ('+count+')';
-  assert(reader.includes('href="'+familyResultsURL(id,'all','full')+'">'+label+' →</a>'),id);
+  const refURL=familyResultsURL(id,'all','full')+'&amp;show=references';
+  assert(reader.includes('href="'+refURL+'">'+label+' →</a>'),id);
   assert(graphSearchResults(familyName(id),'all','full').includes('href="'+href+'" aria-label="Completeness for '),id);
   if(widthTargets[id]){
     const [row,w]=widthTargets[id].split('/');
@@ -102,7 +103,19 @@ for(const id of circuitFamilies.keys()){
   familyCompleteness(id);
   const details=el.innerHTML;
   assert(details.includes('id="fr-results"')&&details.includes('class="completeness-head"'),id);
-  assert(overview.indexOf('<section class="fr-cite">')>overview.indexOf(definition),id);
+  const disclosure='<details class="fr-cite"><summary>'+label+'</summary>';
+  assert(overview.indexOf(disclosure)>overview.indexOf(definition),id);
+  assert.equal(overview.split('class="fr-cite"').length,2,id);
+  const body=overview.split(disclosure)[1].split('</details>')[0];
+  assert.doesNotMatch(body,/<details|<summary|<button|<select|<h2>Related work/,id);
+  const groups=familySources.grouped(id);
+  assert(groups.length>0&&groups.every(([,papers])=>papers.length>0),id);
+  assert.equal(new Set(groups.map(([name])=>name)).size,groups.length,id);
+  assert.equal(body.split('<section>').length,groups.length+1,id);
+  for(const [name,papers] of groups){
+    const block=body.split('<h2>'+esc(name)+'</h2>')[1].split('</section>')[0];
+    assert.deepEqual([...block.matchAll(/href="#papers[/]([a-z0-9]+)"/gi)].map(m=>m[1]),papers.map(p=>p.key),id);
+  }
   assert.doesNotMatch(overview,/data-proof-id|pv-mark|pv-key|Machine-checked|Formal verification|Proof link pending|id="fr-rules"|id="fr-jump"|class="fr-(?:single|survey|table|notes)"/i,id);
   assert(!familySources.get(id).some(p=>p.key==='equa'),id);
   const links=[...overview.matchAll(/href="#papers[/]([a-z0-9]+)"/gi)].map(m=>m[1]);
@@ -117,8 +130,13 @@ for(const id of circuitFamilies.keys()){
   for(const item of group.items)assert(links.includes(familyEntry(group,item).paper),item);
   for(const row of matrixPages.forFamily(id))assert(links.includes(row.paper),row.id);
   if(id==='tofhad'){
-    for(const key of ['syn190806076','syn230511305','tofhad','equa','dyadicorthogonal','syn0205115',
-      'syn0301040','syn231107741','gajewski','thalgebra','thtriangle','thpaths'])assert(links.includes(key),key);
+    assert.deepEqual(groups.map(([name,papers])=>[name,papers.map(p=>p.key).sort()]),[
+      ['Exact synthesis',['gajewski','syn190806076','syn230511305','syn231107741']],
+      ['Equational theory',['dyadicorthogonal','thpaths','thtriangle','tofhad']],
+      ['Universality',['syn0205115','syn0301040']],
+      ['Verification',['equa']],
+      ['Models and semantics',['thalgebra']]
+    ]);
     for(const key of ['syn230613158','syn14086202','syn230710095'])assert(!links.includes(key),key);
     assert(familySources.keywords(id).includes('2305.11305'));
   }
@@ -126,8 +144,10 @@ for(const id of circuitFamilies.keys()){
   if(id==='qubit')assert(links.includes('nf171201557'));
   if(id==='ct')assert(!links.includes('syn230710095'));
   const expected=primary[id].split(' ').map(item=>item.split(':'));
-  assert.deepEqual(links.slice(0,expected.length),expected.map(([key])=>key),id);
+  assert.deepEqual(familySources.get(id).map(p=>p.key),expected.map(([key])=>key),id);
+  assert.deepEqual([...links].sort(),familySources.all(id).map(p=>p.key).sort(),id);
   for(const [key,p] of expected){
+    assert(links.includes(key),id+' '+key);
     const href=pageURL(key,+p);
     if(+p)assert(href.endsWith('#page='+p),id);
     for(const text of [overview,reader])assert(text.includes('href="'+esc(href)+'"'),id+' '+key);
@@ -372,6 +392,11 @@ assert(graphSearchResults('Selinger','all','full').includes('#families/all/qubit
 for(const id of circuitFamilies.keys()){
   location.hash=familyResultsURL(id,'all','full');
   familyLanding(id);
+  assert(el.innerHTML.includes('href="#families/all/'+id+'?view=full"'),id);
+  assert(el.innerHTML.includes('<details class="fr-cite">'),id);
+  location.hash+='&show=references';
+  familyLanding(id);
+  assert(el.innerHTML.includes('<details class="fr-cite" open>'),id);
   assert(el.innerHTML.includes('href="#families/all/'+id+'?view=full"'),id);
   location.hash=familyResultsURL(id,'connection')+'&pair=qubit-ct';
   familyLanding(id);

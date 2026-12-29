@@ -131,6 +131,10 @@ for(const [k,name,url,count] of [...entrances,['angles','Qubit circuits',anglesU
   const origin=new URLSearchParams({from:'forest',explore:k,focus});
   assert.equal(familyForest.returnLink(focus,origin).url,url+'?family='+focus);
   assert(!familyForest.returnLink('qutrit',origin));
+  const refs=page.match(/href="([^"]+show=references)">Reference/)[1].replaceAll('&amp;','&');
+  const opened=showFamily(refs);
+  assert(opened.includes('<details class="fr-cite" open>'),refs);
+  assert(opened.includes('href="'+url+'?family='+focus+'"'),refs);
   const qubits=k==='qubits'||k==='angles';
   assert.equal(page.includes('class="ff-tabs"'),qubits,k);
   if(qubits){
@@ -154,6 +158,7 @@ for(const [k,name,url,count] of [...entrances,['angles','Qubit circuits',anglesU
     if(k!=='angles')seenFamilies.add(id);
     const result=showFamily(href),back=url+'?browse='+id;
     assert(result.includes('href="'+back+'">← '+esc(name)+'</a>'),href);
+    assert(result.includes('<details class="fr-cite">'),href);
     const restored=showFamily(back).split('class="ff-section"')[1].split('</details>')[0];
     assert(restored.includes('<details open>'),back);
     assert(restored.includes('href="'+raw+'" aria-current="location"'),back);

@@ -69,8 +69,8 @@
 .fr-page .fr-signature math.sy-formula{font-size:1.23em}
 .fr-page :is(.fr-matrix,.fr-definition math:has(mfrac)){math-style:normal}
 .fr-math-details{margin-top:7px}
-.fr-math-details summary{cursor:pointer;width:fit-content;padding:5px 0;font-weight:550;color:var(--accent);line-height:1.5}
-.fr-math-details summary:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.2em}
+:is(.fr-math-details,.fr-cite) summary{cursor:pointer;width:fit-content;padding:5px 0;font-weight:550;color:var(--accent);line-height:1.5}
+:is(.fr-math-details,.fr-cite) summary:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.2em}
 .fr-math-details[open]{padding-bottom:13px;border-bottom:1px solid var(--line)}
 .fr-gates,.fr-conventions{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 22px;margin-top:8px}
 .fr-gates{align-items:center}
@@ -93,22 +93,27 @@
   .fr-signature{flex-direction:column}
   .fr-page .fr-signature math.sy-formula{font-size:1.15em}
   .fr-definition{margin-top:12px}
-  .fr-math-details summary{padding:9px 0}
+  :is(.fr-math-details,.fr-cite) summary{padding:9px 0}
   .fr-survey :is(th,td){padding:8px}
   .fr-proof-link{display:block;margin-left:0}
 }
 
-/* Keep the family introduction readable before the detailed results. */
-.fr-page .fr-cite{margin:21px 0 18px}
-.fr-page .fr-cite h2{font-size:1.04rem;letter-spacing:normal;margin:0 0 7px}
-.fr-cite .fr-title{display:block;font-size:.98rem;line-height:1.45;overflow-wrap:anywhere}
+/* A single disclosure with plain, scannable subject headings. */
+.fr-cite{margin:6px 0 18px}
+.fr-cite section{margin-top:18px}
+.fr-cite section+section{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+.fr-cite section h2{color:var(--deep);font-size:1.16rem;font-weight:650;line-height:1.35;letter-spacing:normal;margin:0 0 12px}
 .fr-cite ul{display:grid;gap:14px;padding:0;margin:0;list-style:none}
-.fr-cite a{display:inline-block;font-size:1rem;font-weight:510;line-height:1.6;color:var(--accent);text-decoration:underline;text-underline-offset:.2em;text-decoration-color:var(--edge)}
-.fr-cite a:hover,.fr-cite a:focus-visible{text-decoration-color:currentColor}
+.fr-cite li{min-width:0;overflow-wrap:anywhere;line-height:1.45}
+.fr-cite .fr-title{font-size:1rem;font-weight:520;color:var(--accent)}
+.fr-cite .fr-byline{margin-top:2px;color:var(--muted);font-size:.94rem;line-height:1.45}
+.fr-cite .fr-byline a{color:var(--accent);white-space:normal}
+.fr-cite a:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.2em}
 .fr-page .fr-completeness{display:inline-block;padding:8px 0;color:var(--accent);font-weight:560}
 .fr-complete>h2{font-size:clamp(1.5rem,3vw,2rem);margin:0 0 12px}
 .fr-complete #fr-results>:first-child{margin-top:0}
 .fr-complete #fr-results>.fr-single:first-child{border-top:0}
 @media(max-width:600px){
-  .fr-cite a{padding:4px 0}
+  .fr-cite ul{gap:16px}
+  .fr-cite .fr-title{display:inline-block}
 }

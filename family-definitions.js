@@ -292,6 +292,61 @@ const familySources=(()=>{
   function all(id,selected){
     return get(id,selected).concat(bibliography().byFamily.get(familyKey(id)));
   }
+  // Group by what the paper studies, not by whether the Zoo has a proof.
+  // Keep the catalogue keys here so papers with multiple results appear once.
+  const subjects={
+    'Exact synthesis':`
+      syn190806076 syn230511305 syn231107741 gajewski syn12120506 syn150404350 syn160607413
+      syn250814674 syn14086202 syn260119166 syn240519302 syn13063200 syn14045320 syn261211384
+      liTwoQubit niemannGlobal nf12065236 nf150104944 nf200105997 csOptimal
+      syn231010882 syn221206928 syn0207001 syn230312979 syn220211302 syn261007010 syn0308006
+      syn210806150 syn150106911 syn200600016 syn161103463 syn160908103 syn13052783
+      nf0302002 nf0303039 nf0307177 nf0406176 nf0407010 nf0701194 nf160308788 reck`,
+    'Approximate synthesis':`
+      syn251007627 syn251007223 syn14032975 syn251005816 syn241104790 syn250925702
+      syn261038189 syn261018589 syn12126253 syn211010292 syn261134740 syn181200954
+      syn260817846 syn260420033`,
+    'Equational theory':`
+      acr affine afflag blake bscs bst ch cnotcat comfort control cpbs cvfock cvgauss cvgsa
+      cvheurtel cvlofi cvlov cvpath cvzw ding discardconstruction duncanreal dyadic eqcd
+      extensions feng fengrefined generalized iwama iwamaDAC lafont li linearzx makary minimal
+      pbs poly prime prop qif qml rig selinger stabilizer staton thesis thpaths thtriangle
+      tofcat tofhad universal whitedots clement19 dyadicorthogonal dyadicunitary greylyn hadamardpi`,
+    'Normal forms':`
+      cvnaga nf0209120 nf0406196 nf08063834 nf170509176 nf180311534 nf200309412
+      nf210700885 nf210910210 nf231106133 normal`,
+    'Universality':'barenco boykin syn0301040 syn0205115 syn251220787',
+    'Verification':'cutoff equa nf230908676 nf261140581',
+    'Circuit optimisation':`
+      acuaviva nf0308045 nf12100974 nf13032042 nf13084134 nf160107363 nf171201557 nf171201859
+      nf190203178 nf190312456 nf190601734 nf190705087 nf200612042 nf210103142 nf221016195
+      nf230207040 nf240708695 nf251020730 nf261001024 nf261119671 nf261206108 nf261206602
+      nf261211583 nf261239560 syn200612440 syn12060758 syn250921709`,
+    'Block encoding':'syn220603505 syn260911153 syn260728260 syn231111365 syn261220863',
+    'Models and semantics':`
+      affinechannels akn clementoptics coisotropic crss mobits originalqml pbschannels quipper
+      thalgebra zxobservables syn0408190 syn0308151 syn190309497`,
+    'Fault tolerance':'nf240112017',
+    'Randomised benchmarking':'syn151002720'
+  };
+  const subjectByPaper=new Map();
+  for(const [name,keys] of Object.entries(subjects)){
+    for(const key of keys.trim().split(/\s+/)){
+      if(subjectByPaper.has(key))throw Error('Duplicate family reference topic for '+key);
+      subjectByPaper.set(key,name);
+    }
+  }
+  function grouped(id,selected){
+    const groups=new Map(Object.keys(subjects).map(name=>[name,[]]));
+    for(const paper of all(id,selected)){
+      // The H,Z normal form and the extended CH presentation use different signatures.
+      const subject=familyKey(id)==='real'&&paper.key==='ch'?'Normal forms':subjectByPaper.get(paper.key);
+      const name=subject||'Related work';
+      if(!groups.has(name))groups.set(name,[]);
+      groups.get(name).push(paper);
+    }
+    return [...groups].filter(([,papers])=>papers.length);
+  }
   function referenceLabel(id){
     const count=all(id).length;
     return count===1?'Reference':'References ('+count+')';
@@ -332,5 +387,5 @@ const familySources=(()=>{
     return '<a href="'+esc(p.url)+'" title="'+esc(p.title)+'" target="_blank" rel="noopener noreferrer">'+
       esc([p.label,p.scope,p.where].filter(Boolean).join(' · '))+' ↗</a>';
   }
-  return {get,all,referenceLabel,forTitle,keywords,external,get byPaper(){return bibliography().byPaper},forPaper};
+  return {get,all,grouped,referenceLabel,forTitle,keywords,external,get byPaper(){return bibliography().byPaper},forPaper};
 })();

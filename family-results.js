@@ -324,15 +324,17 @@ function presentationObservation(id){
     </section>`;
 }
 
-function familyReferences(id,selected){
-  const sources=familySources.all(id,selected);
-  const links=sources.map(({key,title,label,url,where,scope})=>{
-    const lead=scope?esc(scope)+' · ':'';
-    const pinpoint=where?' · <a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(label+' · '+where)+'">'+esc(where)+' ↗</a>':'';
-    return '<li>'+lead+'<a href="#papers/'+key+'">'+esc(label)+'</a>'+pinpoint+
-      '<span class="fr-title">'+esc(title)+'</span></li>';
-  }).join('');
-  return '<section class="fr-cite"><h2>'+(sources.length===1?'Reference':'References')+'</h2><ul role="list">'+links+'</ul></section>';
+function familyReferences(id,selected,open=false){
+  function citation({key,title,label,url,where,scope}){
+    const detail=[scope,where].filter(Boolean).map(esc).join(' · ');
+    const pinpoint=where?' · <a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(label)+' · '+detail+'">'+detail+' ↗</a>':'';
+    return '<li><a class="fr-title" href="#papers/'+key+'">'+esc(title)+'</a>'+
+      '<div class="fr-byline">'+esc(label)+pinpoint+'</div></li>';
+  }
+  const groups=familySources.grouped(id,selected).map(([name,papers])=>
+    '<section><h2>'+esc(name)+'</h2><ul role="list">'+papers.map(citation).join('')+'</ul></section>');
+  return '<details class="fr-cite"'+(open?' open':'')+'><summary>'+familySources.referenceLabel(id)+
+    '</summary>'+groups.join('')+'</details>';
 }
 
 // These references change the signature, semantics or allowed intermediate
@@ -399,7 +401,7 @@ function familyLanding(id,directory=''){
     </div>
     <h1>${esc(g.name)}</h1>
     ${familyDefinitions.render(id)}
-    ${familyReferences(id,selected)}
+    ${familyReferences(id,selected,params.get('show')==='references')}
   </article>`;
 }
 
