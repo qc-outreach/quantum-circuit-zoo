@@ -44,7 +44,7 @@ function widthContribution(m,entry){
       note:'With these gates and wiring conventions, '+count+' rules suffice and no smaller set is complete.'};
   }
   if(m.minimal===Infinity)return {kind:'minimal',label:'Minimality',
-    note:'The rules prove every valid equality. Remove any one and some equalities can no longer be proved.'};
+    note:'These rules are complete. Removing any one of them breaks completeness.'};
   if(m.minimal){
     const limit=m.minimal===1?'1 wire':'≤ '+m.minimal+' wires';
     const coverage=m.complete===Infinity?'at every width':'on up to '+m.complete+' wires';
@@ -59,7 +59,7 @@ function widthContribution(m,entry){
 }
 function contributionTag(result){
   const limit=result.limit?'<span>'+esc(result.limit)+'</span>':'';
-  return '<span class="paper-result '+result.kind+'">'+result.label+limit+'</span>';
+  return '<span class="width-result-badge '+result.kind+'">'+result.label+limit+'</span>';
 }
 function widthRecord(m){
   const entry=byPresentation.get(m.edition||m.id);
@@ -119,6 +119,8 @@ function mapInfo(m,w,mode) {
   const detailSource=useWidthSource?scope:splitWidths?widthSource:'';
   const evidence=formal[m.paper]&&!(m.id==='bscs'&&w<3)?
     '<div class="map-proof"><b>Formal evidence for the source</b><p>'+esc(formal[m.paper])+'</p><div class="refs">'+proofLinks(m.paper)+'</div></div>':'';
+  // The unrestricted completeness badge already states the full scope.
+  const note=mode==='complete'&&result?.kind==='complete'&&m.complete===Infinity?'':mapNote(m,w,mode);
   const selectedClaim=`<div class="map-cap">${label} · ${w===5?'5+':w} ${w===1?'wire':'wires'}</div>`;
   return `${result?'':selectedClaim}
     <h2>${esc(m.name)}</h2>
@@ -129,7 +131,7 @@ function mapInfo(m,w,mode) {
     </div>${selectedClaim}`:''}
     <p class="map-decision ${status}">${mapSigns[status]}  ${mapLabels[status]}</p>
     ${proofStatus.byWidth(m,w,mode)}
-    <p>${mapNote(m,w,mode)}</p>
+    ${note?'<p>'+note+'</p>':''}
     ${status==='partial'?proofStatus.partial(m.id):''}
     <div class="map-facts">${Object.keys(mapFields).map(k=>'<div><span>'+mapFields[k]+'</span><b>'+esc(m[k])+'</b></div>').join('')}
     <div><span>Gates</span><b>${esc(gates)}</b></div>

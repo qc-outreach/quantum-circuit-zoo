@@ -104,7 +104,7 @@ for(const base of ['','preview/']){
         assert.equal(group.split('>'+esc(author)+'</a>').length,2,source);
         assert(group.includes('href="#papers/'+m.paper+'"'));
         assert(row.includes('class="width-variant"'),m.id);
-      }else assert(row.includes('>'+esc(author)+(expected[id]?'<span class="paper-result ':'</button>')),m.id);
+      }else assert(row.includes('>'+esc(author)+(expected[id]?'<span class="width-result-badge ':'</button>')),m.id);
       assert.equal(row.split('data-row="'+m.id+'"').length,6);
       if(m.id==='selinger'||m.id==='stabilizer'){
         assert(row.includes('CZ</span><small>Ordered wires'));
@@ -116,7 +116,7 @@ for(const base of ['','preview/']){
     for(const [key,body] of groups){
       const ids=expected[key];
       const papers=new Set(LANDSCAPE.filter(m=>ids?.includes(m.id)).map(m=>m.paper));
-      assert.equal((body.match(/class="paper-result /g)||[]).length,papers.size,key);
+      assert.equal((body.match(/class="width-result-badge /g)||[]).length,papers.size,key);
     }
     assert(matrix.includes('Build SWAP from gates.')&&matrix.includes('Cross wires directly.'));
     for(const [id,variant,n] of [
@@ -155,7 +155,7 @@ for(const base of ['','preview/']){
     ['qutrit','minimal','Minimality','≤ 2 wires'],['bst','complete','Completeness','2 wires'],
     ['bscs','complete','Completeness','3 wires'],['minimal','minimal','Minimality']
   ]){
-    const tag='<span class="paper-result '+kind+'">'+label+(limit?'<span>'+limit+'</span>':'')+'</span>';
+    const tag='<span class="width-result-badge '+kind+'">'+label+(limit?'<span>'+limit+'</span>':'')+'</span>';
     for(const query of ['1','2?claim=minimal','5?claim=minimal']){
       navigate('#map/'+id+'/'+query);
       const panel=$('#mapInfo').innerHTML;
@@ -164,6 +164,8 @@ for(const base of ['','preview/']){
       const heading=$('#matrix').innerHTML.split('id="'+source+'"')[1].split('</th>')[0];
       assert(heading.includes(tag),id+' row');
       assert(panel.includes('Paper result '+tag)&&panel.indexOf(tag)<panel.indexOf('class="map-cap"'),id+' panel');
+      assert(!panel.includes('class="paper-result'), 'Keep the paper page layout out of the width panel');
+      if(id==='acr'&&query==='1')assert(!panel.includes('The rules are complete at every circuit width.'));
       if(id==='dyadic')assert(panel.includes('11 rules suffice'));
     }
   }
