@@ -151,11 +151,14 @@ function catalogueTable(sets){
       ext(s.kind==='legacy'?pdf(s):pageURL(s.paper,s.page||s.topic?.page),esc(source(s)))+'</td></tr>').join('')+'</tbody></table></div>';
 }
 function catalogueRules(s,rows,gallery=false,caption='',samples=null,initial=Infinity,inTable=false){
+  // Family pages start collapsed. Keep every link and caption available,
+  // but parse only the visible SVGs until the reader asks for more.
+  const collapsed=gallery&&caption&&samples&&rows.length>samples.length;
   const cards=rows.map((r,i)=>{
     const sample=samples?samples.includes(r[0]):i<3;
     const index=Number(r[0])-1;
     const [label,name]=s.topic?ruleHeading(s.topic,s.topic.rules[index],index):r;
-    return '<a class="card small '+s.id+'"'+(sample?' data-sample':'')+' href="'+catalogueLink(s,r)+'"><div class="drawing">'+(i<initial?catalogueDrawing(s,r):'')+
+    return '<a class="card small '+s.id+'"'+(sample?' data-sample':'')+' href="'+catalogueLink(s,r)+'"><div class="drawing">'+(i<initial&&(!collapsed||sample)?catalogueDrawing(s,r):'')+
       '</div><div class="info"><span class="label">'+esc(label)+'</span><h3>'+esc(name)+'</h3></div></a>';
   });
   const paper=PAPERS[s.paper];

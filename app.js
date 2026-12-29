@@ -147,7 +147,10 @@ function rulesBanner(matrix=false){
 }
 function toggleRules(e){
   const toggle=e.target.closest('.rules-toggle');
-  if(toggle)toggle.setAttribute('aria-expanded',toggle.getAttribute('aria-expanded')!=='true');
+  if(!toggle)return;
+  const expand=toggle.getAttribute('aria-expanded')!=='true';
+  toggle.setAttribute('aria-expanded',expand);
+  if(expand&&typeof ruleFamilies!=='undefined')ruleFamilies.reveal(toggle);
 }
 function controls(resume){
   const rules=current==='rules';
@@ -274,14 +277,57 @@ function measureGallery(root,groups=root.querySelectorAll('.group')){
 // Keep every link, heading and fixed-height drawing box in the initial grid.
 // Observe whole groups so content-visibility can skip their descendants.
 let stopGallery;
+// Retain at most one rendering per presentation for the lifetime of this
+// gallery. A longer query often leaves most of the groups unchanged.
+const galleryGroups=new WeakMap();
+function fillDrawings(group,s,rows,count=rows.length){
+  const boxes=group.querySelectorAll('.drawing');
+  for(let i=0;i<count;i++){
+    if(!boxes[i].firstChild)boxes[i].innerHTML=catalogueDrawing(s,rows[i]);
+  }
+}
 function drawGallery(root,hits){
   const lazy=hasGuide&&typeof IntersectionObserver==='function';
   let remaining=lazy?12:Infinity;
-  root.innerHTML=hits.map(([s,rows])=>{
-    const markup=catalogueRules(s,rows,hasGuide,'',null,remaining);
-    remaining-=rows.length;
-    return markup;
-  }).join('');
+  const previous=galleryGroups.get(root);
+  if(!previous){
+    root.innerHTML=hits.map(([s,rows])=>{
+      const markup=catalogueRules(s,rows,hasGuide,'',null,remaining);
+      remaining-=rows.length;
+      return markup;
+    }).join('');
+  }else{
+    const buffer=document.createElement('div');
+    const keep=new Set();
+    for(const [s,rows] of hits){
+      const cached=previous.get(s.id);
+      if(cached&&rows.length===cached.rows.length&&rows.every((r,i)=>r===cached.rows[i])){
+        const group=cached.group;
+        group.style.contentVisibility='';
+        group.querySelector('.rules-toggle[aria-expanded=false]')?.setAttribute('aria-expanded','true');
+        if(remaining>0)fillDrawings(group,s,rows,Math.min(rows.length,remaining));
+        keep.add(group);
+      }else{
+        buffer.innerHTML=catalogueRules(s,rows,hasGuide,'',null,remaining);
+        keep.add(buffer.firstElementChild);
+      }
+      remaining-=rows.length;
+    }
+    for(const group of [...root.children])if(!keep.has(group))group.remove();
+    let next=root.firstElementChild;
+    for(const group of keep){
+      if(group===next)next=next.nextElementSibling;
+      else root.insertBefore(group,next);
+    }
+  }
+  if(lazy&&root.childElementCount){
+    const cache=previous||new Map();
+    Array.from(root.children).forEach((group,i)=>{
+      group.setAttribute('data-math-static','');
+      cache.set(hits[i][0].id,{group,rows:hits[i][1]});
+    });
+    galleryGroups.set(root,cache);
+  }
   if(remaining>=0)return;
 
   const pending=new Map();
@@ -291,9 +337,7 @@ function drawGallery(root,hits){
     pending.delete(group);
     observer.unobserve(group);
     const [s,rows]=pair;
-    group.querySelectorAll('.drawing').forEach((box,i)=>{
-      if(!box.firstChild)box.innerHTML=catalogueDrawing(s,rows[i]);
-    });
+    fillDrawings(group,s,rows);
   }
   const observer=new IntersectionObserver(entries=>{
     for(const entry of entries)if(entry.isIntersecting)reveal(entry.target);
@@ -538,6 +582,7 @@ function route(){
     const active=()=>visit===routeVersion&&hash===location.hash;
     pending.then(()=>{if(active())route()},error=>{
       if(!active())return;
+      if(window.zooResources?.retry?.(error))return;
       console.error(error);
       el.removeAttribute('aria-busy');
       el.inert=false;
@@ -591,8 +636,7 @@ function route(){
   // The forest overview is a static set of links. Only individual trees
   // and result pages need the complete family and catalogue data.
   const overview=hasGuide&&page==='families'&&id==='forest'&&!label;
-  const landing=hasGuide&&(page==='home'||page==='zoo-map'||page==='about'||overview);
-  if(!landing)initFilters();
+  const landing=hasGuide&&(overview||['home','zoo-map','about','synthesis','open','contribute'].includes(page));
   const s=landing?null:getSet(id),presentation=landing?null:byPresentation.get(id);
   if(page==='rule'&&s&&getRule(s,label)){
     if(!current){$('#hero').hidden=true;setPage(s)}
@@ -605,7 +649,7 @@ function route(){
   if(modal.open)modal.close();
   let atTarget=false;
   const previousHash=lastPage;
-  const titles=landing?{about:'About',families:'Circuit family forest'}:{families:id==='results'&&familyName(label)?familyName(label)+' | Circuit families':'Circuit families',fragment:Object.hasOwn(FRAGMENTS,id)?FRAGMENTS[id].name:'Circuit families',contrast:'Compare theories',theories:Object.hasOwn(branches,id)?branches[id].name:'Circuit theories',theory:theoryById(id)?.name||'Circuit theories',map:'Completeness landscape',open:'Open problems',contribute:'Contribute',papers:'Papers',about:'About',sets:'',set:s?.name,rules:'Rules'};
+  const titles=landing?{about:'About',synthesis:'Synthesis',open:'Open problems',contribute:'Contribute',families:'Circuit family forest'}:{families:id==='results'&&familyName(label)?familyName(label)+' | Circuit families':'Circuit families',fragment:Object.hasOwn(FRAGMENTS,id)?FRAGMENTS[id].name:'Circuit families',contrast:'Compare theories',theories:Object.hasOwn(branches,id)?branches[id].name:'Circuit theories',theory:theoryById(id)?.name||'Circuit theories',map:'Completeness landscape',open:'Open problems',contribute:'Contribute',papers:'Papers',about:'About',sets:'',set:s?.name,rules:'Rules'};
   if(page==='set'&&s)titles.set=presentation.name;
   if(presentation?.kind==='edition')titles.presentation=presentation.name;
   if(!landing&&typeof synthesisData!=='undefined')titles.synthesis='Synthesis';
@@ -658,6 +702,7 @@ function route(){
     lastList=page;listHash=lastPage;
   }
   else if(page==='sets'||page==='rules'){
+    initFilters();
     if(page==='rules')titles.rules=rulesTitle;
     const p=hashParams();
     reset();

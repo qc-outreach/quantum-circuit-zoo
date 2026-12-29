@@ -323,9 +323,10 @@ const normalForms=(()=>{
     if(!single&&!expanded)rowCache.set(key,markup);
     return markup;
   }
-  function draw(hits,expanded,single=false,size=''){
-    if(!hits.size)return '<p class="nf-empty">No matches. <button data-nf-reset>Clear filters</button></p>';
-    let markup=proofStatus.legend('Formal checks')+heading;
+  function draw(hits,expanded,single=false,size='',catalogue){
+    const sections=new Map();
+    const intro=hits.size?proofStatus.legend('Formal checks')+heading:
+      '<p class="nf-empty">No matches. <button data-nf-reset>Clear filters</button></p>';
     // Put exact-width matches first, keeping each circuit family together.
     const groups=Array.from(families,([name,group])=>[name,group.filter(f=>hits.has(f))]);
     if(size&&size!=='n'){
@@ -334,9 +335,10 @@ const normalForms=(()=>{
       groups.sort((a,b)=>b[1].some(fixed)-a[1].some(fixed));
     }
     for(const [name,rows] of groups){
-      if(rows.length)markup+=`<section class="nf-group"><h2>${esc(name)}</h2>${rows.map(f=>row(f,single,expanded.has(f),size)).join('')}</section>`;
+      if(rows.length)sections.set(name,`<section class="nf-group"><h2>${esc(name)}</h2>${rows.map(f=>row(f,single,expanded.has(f),size)).join('')}</section>`);
     }
-    return markup;
+    if(catalogue)catalogue.paint(intro,sections);
+    else return intro+[...sections.values()].join('');
   }
   function render(category,id){
     const focus=forms.find(f=>f.id===id&&f.category===category);
@@ -400,6 +402,7 @@ const normalForms=(()=>{
         <dialog class="nf-detail" aria-labelledby="nf-detail-name"></dialog>
       </div></div>`;
     const list=$('#nf-list'),filter=$('#nf-family'),search=$('#nf-search'),zoom=$('.nf-detail');
+    const catalogue=synthesisGuide.catalogueSections(list);
     const picker=$('#nf-purposes'),clear=$('#nf-clear'),dimension=$('#nf-dim'),targetSize=$('#nf-size');
     const allPurposes=$('#nf-all-purposes'),bar=$('#nf-guarantees');
     const methodBar=$('#nf-construction'),toggle=$('#nf-toggle'),filters=$('#nf-filters');
@@ -445,7 +448,7 @@ const normalForms=(()=>{
       }else if(size&&[...hits].some(f=>widthById.get(f.id)==='n')){
         hint.textContent='Includes general forms valid at this size.';
       }
-      list.innerHTML=draw(hits,expanded,false,size);
+      draw(hits,expanded,false,size,catalogue);
       const active=[...selected].map(k=>choices[k]);
       allPurposes.checked=!selected.size;
       for(const box of picker.querySelectorAll('input[name="purpose"]'))box.checked=selected.has(box.value);

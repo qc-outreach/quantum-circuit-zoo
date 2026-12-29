@@ -123,6 +123,20 @@ const paperMath=(()=>{
       '<span class="zoo-math-tail">$1$2</span>');
   }
 
+  // Filters rebuild the same catalogue rows. A symbol can have different
+  // meanings between papers, and equations and prose use different parsers.
+  const cache=new Map();
+  function render(text,key,format=prose){
+    const id=(format===prose?'p:':'e:')+(key||'')+':'+text;
+    if(cache.has(id))return cache.get(id);
+    const markup=format(text,key);
+    if(text.length<=256&&markup.length<=3072){
+      if(cache.size>=1536)cache.delete(cache.keys().next().value);
+      cache.set(id,markup);
+    }
+    return markup;
+  }
+
   // Process only content nodes. Keep syntax out of attributes, labels, SVG
   // and already rendered MathML, and leave the verification controls intact.
   function typeset(root,key){
@@ -130,7 +144,7 @@ const paperMath=(()=>{
       if(node.closest('svg')||node.querySelector('math,small')||node.textContent==='swaps')continue;
       const s=node.textContent;
       if(node.matches('button:not([aria-label],[aria-labelledby])'))node.setAttribute('aria-label',s);
-      node.innerHTML=node.matches('.ml-range')?prose(s,key):equation(s,key);
+      node.innerHTML=render(s,key,node.matches('.ml-range')?prose:equation);
     }
     for(const node of root.querySelectorAll('p:not(.authors,.note-citations), .paper-locator, .paper-scopes dd, .ml-table small, h1, .paper-info strong, .record h2 a, .source-notes h4, .draw-note, .source-notes strong, .paper-jumps a, .paper-result h2, .law-anchor, .ml-range')){
       // The shared observer still handles new content outside these runs.
@@ -145,15 +159,21 @@ const paperMath=(()=>{
         parent.normalize();
       }
       const paper=key||node.closest('.record')?.querySelector('h2 a')?.hash.split('/')[1];
-      const walker=document.createTreeWalker(node,4);
+      const skip='math, svg, button, code, sup, sub, .ml-op, .refs, .authors, .note-citations';
+      if(node.closest(skip))continue;
+      const walker=document.createTreeWalker(node,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{
+        acceptNode(el){
+          if(el.nodeType===3)return NodeFilter.FILTER_ACCEPT;
+          return el.matches(skip)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_SKIP;
+        }
+      });
       const texts=[];
       while(walker.nextNode()){
         const t=walker.currentNode;
-        if(t.parentElement.closest('math, svg, button, code, sup, sub, .ml-op, .refs, .authors, .note-citations'))continue;
         if(t.parentElement.matches('.law-label')&&/^\d+[a-z]?$/.test(t.data))continue;
         texts.push(t);
       }
-      for(const t of texts)zooMath.replace(t,prose(t.data,paper));
+      for(const t of texts)zooMath.replace(t,render(t.data,paper));
     }
   }
   return {row,matrix,equation,prose,typeset};

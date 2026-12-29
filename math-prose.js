@@ -112,12 +112,25 @@ const zooMath=(()=>{
 
   // The Zoo inserts proofs, drawers and filtered results after navigation.
   // Decorate just the new text nodes, after claim links and badges are positioned.
-  const skip='math,svg,style,script,code,pre,textarea,select,option,kbd,samp,sup,sub,[contenteditable],.mn-term,.ml-op,.ml-bracket,.authors,.result-source,.fr-source,.fr-cite,.zg-result-row,.sy-formula,[data-paper-math]';
+  const skip='math,svg,style,script,code,pre,textarea,select,option,kbd,samp,sup,sub,[contenteditable],.mn-term,.ml-op,.ml-bracket,.authors,.result-source,.fr-source,.fr-cite,.zg-result-row,.sy-formula,[data-paper-math],[data-math-pending]';
   const possible=/(?:\[\[|[α-ωΑ-Ωℓℤℝℚℂℕ𝔽𝔻⟨⟩√⁰¹²³⁴-⁹₀-₉⁻⁺ⁿᵏᵐᵢⁱ†⊕⊗×∑∏⋊∉∈≤≥↦≈≠^_=]|\d+[a-z]\b|\b[A-Za-z]\b|\b(?:GL|SU|SO|exp|diag|log|det|CX|CZ|CCX|CCZ|CH|CS|NK|SUM)\b)/u;
+  // Keep the compiled text across filters and route changes. Do not retain
+  // whole pages or arbitrary search queries in an unbounded cache.
+  const proseCache=new Map();
   function typeset(node){
-    if(node.nodeType!==3||!possible.test(node.data)||!node.parentElement||node.parentElement.closest(skip))return;
-    replace(node,html(node.data));
+    const text=node.data;
+    if(!possible.test(text))return;
+    let markup=proseCache.get(text);
+    if(markup===undefined){
+      markup=html(text);
+      if(text.length<=256&&markup.length<=2048){
+        if(proseCache.size>=2048)proseCache.delete(proseCache.keys().next().value);
+        proseCache.set(text,markup);
+      }
+    }
+    replace(node,markup);
   }
+  let tpl;
   function replace(node,markup){
     if(!markup.includes('<math '))return;
     // Chromium can omit MathML from a link's computed name. Preserve the
@@ -127,32 +140,53 @@ const zooMath=(()=>{
        !link.matches('[aria-label],[aria-labelledby]')){
       link.setAttribute('aria-label',link.textContent.trim());
     }
-    const tpl=document.createElement('template');
+    tpl??=document.createElement('template');
     tpl.innerHTML=markup;
     node.replaceWith(tpl.content);
   }
+  // Only immutable chunks deliberately reused by a view opt into this.
+  // Weak membership preserves detached rows without retaining old pages.
+  const finished=new WeakSet();
   function visit(root){
     if(!root.isConnected)return;
     const element=root.nodeType===3?root.parentElement:root;
-    if(!element?.closest?.('#page,dialog,[role="dialog"]')||element.closest(skip))return;
+    if(finished.has(root)||!element?.closest?.('#page,dialog,[role="dialog"]')||element.closest(skip))return;
     if(root.nodeType===3)return typeset(root);
+    if(element.hasAttribute('data-math-static'))finished.add(root);
     const walker=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{
       acceptNode(n){
         if(n.nodeType===3)return NodeFilter.FILTER_ACCEPT;
-        return n.matches(skip)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_SKIP;
+        if(finished.has(n)||n.matches(skip))return NodeFilter.FILTER_REJECT;
+        if(n.hasAttribute('data-math-static'))finished.add(n);
+        return NodeFilter.FILTER_SKIP;
       }
     });
     const text=[];
     while(walker.nextNode())text.push(walker.currentNode);
     for(const n of text)typeset(n);
   }
-  if(typeof MutationObserver!=='undefined'&&typeof document!=='undefined'&&document.body){
+  // A cached catalogue can execute while the HTML parser is still in the head.
+  const target=typeof document!=='undefined'&&(document.body||document.documentElement);
+  if(typeof MutationObserver!=='undefined'&&target){
     const observer=new MutationObserver(changes=>{
-      for(const change of changes)for(const child of change.addedNodes)visit(child);
+      // When a route mounts its container then fills several tables in the
+      // same turn, one walk of the final container already covers all of them.
+      const roots=new Set();
+      for(const change of changes){
+        // A newly expanded matrix panel has just finished the paper pass.
+        if(change.type==='attributes')roots.add(change.target);
+        else for(const child of change.addedNodes)if(child.isConnected)roots.add(child);
+      }
+      outer:for(const child of roots){
+        if(roots.size>1)for(let p=child.parentElement;p;p=p.parentElement){
+          if(roots.has(p))continue outer;
+        }
+        visit(child);
+      }
       // The only new nodes from this pass are finished MathML and plain text.
       observer.takeRecords();
     });
-    observer.observe(document.body,{childList:true,subtree:true});
+    observer.observe(target,{childList:true,subtree:true,attributeFilter:['data-math-pending']});
   }
   return {html,replace};
 })();

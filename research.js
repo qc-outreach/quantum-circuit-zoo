@@ -12,6 +12,33 @@ function selectField(name,label,options,value,all='All'){
 // Source records live for the lifetime of the tab. Build search text only
 // for records that pass the current filters, once per paper or problem.
 const paperCards=new Map(),libraryText=new Map();
+// Keep the already formatted cards for this visit. A query only removes
+// non-matches or reinserts missing rows in the original order. Shared links,
+// open disclosures and math in surviving rows are left intact.
+function paperList(root,markup,empty){
+  const rows=new Map();
+  function populate(container,items){
+    container.innerHTML=items.map(markup).join('');
+    paperMath.typeset(container);
+    Array.from(container.children||[]).forEach((row,i)=>{
+      row.setAttribute('data-math-static','');
+      rows.set(items[i],row);
+    });
+  }
+  return hits=>{
+    if(!hits.length){root.innerHTML=empty;return}
+    if(!rows.size)return populate(root,hits);
+    const needed=hits.filter(key=>!rows.has(key));
+    if(needed.length)populate(document.createElement('div'),needed);
+    const keep=new Set(hits.map(key=>rows.get(key)));
+    for(const row of [...root.children])if(!keep.has(row))row.remove();
+    let next=root.firstElementChild;
+    for(const row of keep){
+      if(row===next)next=next.nextElementSibling;
+      else root.insertBefore(row,next);
+    }
+  };
+}
 function paperCard(key){
   if(paperCards.has(key))return paperCards.get(key);
   const p=PAPERS[key];
@@ -114,6 +141,7 @@ function questionList(hits,query){
 
 // Build the index only after all of the site catalogues have loaded. A paper
 // can contribute to several sections, but appears only once in the results.
+let libraryTopics;
 function paperTopicIndex(){
   const papers=Object.keys(PAPERS);
   const sources=rows=>new Set(rows.map(s=>s.paper));
@@ -176,7 +204,7 @@ function libraryPage(page,id) {
   }
   const params=hashParams();
   const items=papers?Object.keys(PAPERS).sort((a,b)=>PAPERS[b].year-PAPERS[a].year):problems;
-  const topics=papers?paperTopicIndex():null;
+  const topics=papers?(libraryTopics??=paperTopicIndex()):null;
   const scopes=papers?paperScopes(params,topics):[];
   const options=papers?[...topics.keys()]:[...new Set(items.map(x=>x.kind))];
   const selected=new Set(params.getAll('topic'));
@@ -202,6 +230,9 @@ function libraryPage(page,id) {
       </details>`:''}<button class="textbtn" data-clear>Clear</button>
     </div><div class="index-count" aria-live="polite"></div><div class="records"></div>${papers?'':review}</article>`;
   const search=el.querySelector('input'),filters=[...el.querySelectorAll(papers?'input[name="topic"]':'select')];
+  const nothing='<div class="empty"><h2>No matches</h2><p>Change your search or clear the filters.</p></div>';
+  const drawPapers=papers&&paperList($('.records'),paperCard,nothing);
+  let priorQuestions;
   function draw(){
     const query=new URLSearchParams();
     if(paper)query.set('paper',paper);
@@ -240,8 +271,17 @@ function libraryPage(page,id) {
       return n?n+' '+label.toLowerCase()+(n===1?'':'s'):'';
     }).filter(Boolean).join(' · ');
     $('.index-count').textContent=papers?context+(searching?hits.length+' of '+total:total):counts;
-    $('.records').innerHTML=hits.length?(papers?hits.map(paperCard).join(''):questionList(hits,query)):'<div class="empty"><h2>No matches</h2><p>Change your search or clear the filters.</p></div>';
-    if(papers)paperMath.typeset($('.records'));
+    if(papers)return drawPapers(hits);
+    // A longer prefix can match exactly the same questions. Only the return
+    // query changes, so keep the existing topic groups, citations and math.
+    const records=$('.records');
+    if(hits.length===priorQuestions?.length&&hits.every((x,i)=>x===priorQuestions[i])){
+      const suffix=query.size?'?'+query.toString():'';
+      for(const a of records.querySelectorAll('.problem-title'))a.setAttribute('href',a.hash.split('?')[0]+suffix);
+    }else{
+      records.innerHTML=hits.length?questionList(hits,query):nothing;
+      priorQuestions=hits;
+    }
   }
   search.oninput=draw;filters.forEach(f=>f.onchange=draw);
   $('[data-clear]').onclick=()=>{

@@ -1286,4 +1286,98 @@ async function checkNavigation(){
   }
   console.log('On-demand scripts, repeated landing visits and interrupted navigation passed.');
 }
-checkNavigation().catch(error=>{console.error(error);process.exitCode=1});
+// Exercise the Pages bundles using the same ordered sources as the Liquid
+// templates. Also assert the number of blocking requests and the fallback
+// for a missing stylesheet or a script that did not finish evaluating.
+async function checkBundles(){
+  const [before,after]=html.split('</template>');
+  const loader=after.split('<script>')[1].split('</script>')[0];
+  const files=[...before.matchAll(/<script defer src="([^"]+)"(?: data-group="([^"]+)")?>/g)]
+    .map(([,src,group])=>({getAttribute:()=>src,dataset:{group}}));
+  const links=[...before.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)]
+    .map(([,href])=>({getAttribute:()=>href}));
+  assert(links.length>0);
+  assert(!after.includes('<link rel="stylesheet"'));
+  const packTemplate=fs.readFileSync('_includes/zoo-pack.liquid','utf8');
+  assert(packTemplate.includes('document.currentScript.dataset.ready'));
+  assert(fs.readFileSync('zoo-styles.css.liquid','utf8').includes('--zoo-styles-ready'));
+  const packs=new Map();
+  for(const key of ['about','sources','core','families']){
+    const template=fs.readFileSync('zoo-'+key+'.js.liquid','utf8');
+    assert(template.includes('permalink: /zoo-'+key+'.js'));
+    assert(template.includes('zoo_group: '+key));
+    const code=files.filter(f=>(f.dataset.group||'core')===key)
+      .map(f=>fs.readFileSync(f.getAttribute('src').split('?')[0],'utf8')).join('\n;\n');
+    assert(code.length>0);
+    packs.set('zoo-'+key+'.js',{key,code});
+  }
+  function setup(){
+    const ctx=loadSite(''),get=ctx.document.querySelector,queue=[],styles=[],seen=new Set();
+    ctx.location.hostname='qc-outreach.github.io';
+    ctx.navigator={connection:{saveData:true}};
+    const storage=new Map();
+    ctx.sessionStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
+    ctx.matchMedia=()=>({matches:false});
+    ctx.getComputedStyle=()=>({getPropertyValue:()=>'1'});
+    ctx.document.createElement=tag=>({tag,dataset:{},setAttribute(){},remove(){}});
+    ctx.document.head={appendChild(node){
+      if(node.tag==='script')queue.push(node);
+      if(node.rel==='stylesheet')styles.push(node);
+    }};
+    get('#zoo-catalogue').content={querySelectorAll:s=>s==='link'?links:files};
+    get('input').value=get('input[type=search]').value=get('#dial0').value='';
+    const run=code=>vm.runInContext(code,ctx);
+    run(loader);
+    for(const [,file] of after.matchAll(/<script defer src="([^"]+)\?/g))run(fs.readFileSync(file,'utf8'));
+    assert.equal(styles.length,1);
+    assert.match(styles[0].href,/^zoo-styles\.css\?v=/);
+    assert.equal(queue.length,0);
+    async function visit(hash,expected){
+      ctx.location.hash=hash;
+      run('route()');
+      if(expected!=null)assert.equal(queue.length,expected,hash);
+      for(const node of queue.splice(0)){
+        const path=node.src.split('?')[0];
+        assert(!seen.has(path),'Duplicate script '+path);
+        seen.add(path);
+        assert.equal(node.async,false);
+        const pack=packs.get(path);
+        if(pack){
+          run(pack.code);
+          node.dataset.ready=pack.key;
+        }else run(fs.readFileSync(path,'utf8'));
+        node.onload();
+      }
+      await new Promise(resolve=>setImmediate(resolve));
+      assert.equal(get('#page').inert,false);
+      assert(get('#page').innerHTML.length>100,hash);
+    }
+    return {ctx,styles,queue,seen,visit,run};
+  }
+  const main=setup();
+  main.styles[0].onload();
+  await main.visit('#synthesis',4);
+  assert(!main.seen.has('zoo-core.js'));
+  await main.visit('#open',0);
+  await main.visit('#papers',1);
+  await main.visit('#families/results/qubit',2);
+  await main.visit('#rules/all',0);
+  await main.visit('#normal-forms',1);
+  await main.visit('#rules/matrix',0);
+  await main.visit('#synthesis',0);
+  const direct=setup();
+  direct.styles[0].onerror();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual(direct.styles.slice(1).map(s=>s.href),links.map(l=>l.getAttribute('href')));
+  direct.styles.slice(1).forEach(s=>s.onload());
+  await direct.visit('#open',4);
+  await direct.visit('#open/mixed-replacement',1);
+  assert.equal(direct.ctx.location.hash,'#papers/fengrefined');
+  const interrupted=setup();
+  interrupted.styles[0].onload();
+  const pending=interrupted.ctx.window.zooResources.prepare('about');
+  interrupted.queue.forEach(s=>s.onload());
+  await assert.rejects(pending,e=>e.useOriginals===true);
+  console.log('Production script packs, request budgets, citation dependencies and stylesheet fallback passed.');
+}
+checkNavigation().then(checkBundles).catch(error=>{console.error(error);process.exitCode=1});

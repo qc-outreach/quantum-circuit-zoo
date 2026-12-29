@@ -70,14 +70,14 @@ const paperPages=(()=>{
     const search=$('#paper-query'),topic=$('#paper-topic'),clear=$('#paper-clear');
     topic.value=topics.includes(params.get('topic'))?params.get('topic'):'';
     search.value=params.get('q')||'';
+    const show=paperList($('.paper-list'),item=>item.row,
+      '<p>No matching papers. Try a different author, gate or topic.</p>');
     function draw(){
       const words=norm(search.value.trim()).split(/\s+/);
       const matches=items.filter(item=>(!topic.value||topic.value===item.topic)&&words.every(w=>item.hay.includes(w)));
       clear.hidden=!topic.value&&!search.value;
       $('#paper-total').textContent=(clear.hidden?'':matches.length+' of ')+items.length+' papers';
-      $('.paper-list').innerHTML=matches.length?matches.map(item=>item.row).join(''):
-        '<p>No matching papers. Try a different author, gate or topic.</p>';
-      paperMath.typeset($('.paper-list'));
+      show(matches);
       const query=new URLSearchParams();
       if(topic.value)query.set('topic',topic.value);
       if(search.value)query.set('q',search.value);
@@ -157,6 +157,13 @@ const paperPages=(()=>{
     const p=PAPERS[key],list=entries(key),matrices=matrixLibrary.forPaper(key);
     const all=[...list,...matrices],many=all.length>1;
     const active=all.find(s=>s.id===target);
+    // A result link within this publication is an in-page jump. Retain all
+    // mounted equations, SVG download buttons and open proof disclosures.
+    if(el.firstElementChild?.id==='papers/'+key){
+      if(active)return focusResult(active);
+      el.querySelector('.paper-jumps a')?.focus({preventScroll:true});
+      return false;
+    }
     const citation=esc(p.authors)+(p.venue?.includes(citationYear(p))?'':' ('+citationYear(p)+')')+(p.venue?' · '+esc(p.venue):'');
     const source=ext(articleURL(p),p.id?'arXiv '+esc(p.id)+' ↗':'Source ↗');
     const jumps=many?`<div class="paper-jumps" role="navigation" aria-label="Results in this paper">
@@ -184,13 +191,13 @@ const paperPages=(()=>{
     </article>`;
     paperMath.typeset(el,key);
     for(const s of list)enableArtwork(s,$('#result-'+s.id));
-    if(active){
-      const current=$('#result-'+active.id);
-      current.focus({preventScroll:true});
-      current.scrollIntoView({block:'start'});
-      return true;
-    }
-    return false;
+    return active?focusResult(active):false;
+  }
+  function focusResult(active){
+    const current=$('#result-'+active.id);
+    current.focus({preventScroll:true});
+    current.scrollIntoView({block:'start'});
+    return true;
   }
   return {index,views,render,hasEvidence,hasCorrections};
 })();

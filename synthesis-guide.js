@@ -221,5 +221,58 @@ const synthesisGuide=(()=>{
       default:return '';
     }
   }
-  return {definitions,prose,line,row,formula};
+
+  // Both catalogues render one section per family. Reusing an unchanged
+  // section preserves its MathML and SVG instead of parsing them on every
+  // keystroke. Keep at most one variant per family for this visit only.
+  function catalogueSections(root){
+    const pool=new Map();
+    const dirty=new WeakSet();
+    let prefix;
+    function invalidate(target){
+      const section=target.closest?.('section');
+      if(section)dirty.add(section);
+    }
+    root.addEventListener?.('toggle',event=>invalidate(event.target),true);
+    function paint(intro,sections,initial=false){
+      const markup=()=>intro+[...sections.values()].join('');
+      if(!root.insertBefore){
+        if(!initial)root.innerHTML=markup();
+        return;
+      }
+      if(prefix===undefined){
+        if(!initial)root.innerHTML=markup();
+        const nodes=root.querySelectorAll(':scope > section');
+        let i=0;
+        for(const [key,html] of sections){
+          const node=nodes[i++];
+          node.dataset.mathStatic='';
+          pool.set(key,{html,node});
+        }
+      }else{
+        if(intro!==prefix){
+          for(const node of root.querySelectorAll(':scope > :not(section)'))node.remove();
+          if(intro)root.insertAdjacentHTML('afterbegin',intro);
+        }
+        for(const [key,{node}] of pool)if(!sections.has(key))node.remove();
+        let before=null;
+        for(const [key,html] of [...sections].reverse()){
+          let entry=pool.get(key);
+          if(!entry||entry.html!==html||dirty.has(entry.node)){
+            entry?.node.remove();
+            root.insertAdjacentHTML('beforeend',html);
+            const node=root.lastElementChild;
+            node.dataset.mathStatic='';
+            pool.set(key,entry={html,node});
+          }
+          const {node}=entry;
+          if(node.parentNode!==root||node.nextElementSibling!==before)root.insertBefore(node,before);
+          before=node;
+        }
+      }
+      prefix=intro;
+    }
+    return {paint,invalidate};
+  }
+  return {definitions,prose,line,row,formula,catalogueSections};
 })();

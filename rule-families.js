@@ -105,6 +105,7 @@ const ruleFamilies=(()=>{
     return [s.name,s.gates,s.dim,s.family,companionSearch(s),p.authors,p.title,citationYear(p),label(s),ruleScopes[s.id]];
   })].join(' '));
   const artwork=new Map();
+  const familyTerms=new Map();
   function drawing(g){
     if(artwork.has(g.id))return artwork.get(g.id);
     // Pick a compact actual equation with readable gates, without using a
@@ -164,7 +165,9 @@ const ruleFamilies=(()=>{
         if(select.value==='qudits'){
           if(!g.sets.some(s=>s.dim==='Qutrits'||/qudits$/i.test(s.dim)||s.dim==='Primes above three'))return false;
         }else if(select.value&&select.value!==g.key)return false;
-        const hay=searchText(g);
+        if(!q)return true;
+        if(!familyTerms.has(g))familyTerms.set(g,searchText(g));
+        const hay=familyTerms.get(g);
         return terms.every(t=>hay.includes(t));
       });
       $('#rf-count').textContent=String(hits.length);
@@ -252,6 +255,18 @@ const ruleFamilies=(()=>{
     }).join('');
     return groups?'<section class="rf-illustrations"><div class="heading"><h2>Illustrated rules <span>'+g.diagrams+' diagrams</span></h2></div><div id="rf-diagrams">'+groups+'</div></section>':'';
   }
+  function reveal(toggle){
+    // The full gallery has its own IntersectionObserver and filtered row
+    // order. In the family gallery every card follows the original set.
+    if(!toggle.closest('#rf-diagrams'))return;
+    const id=toggle.getAttribute('aria-controls'), grid=document.getElementById(id);
+    if(!grid||grid.dataset.drawn)return;
+    const s=circuitRuleEntries.find(item=>'rules-'+item.id===id);
+    grid.querySelectorAll('.drawing').forEach((box,i)=>{
+      if(!box.firstChild)box.innerHTML=catalogueDrawing(s,s.rows[i]);
+    });
+    grid.dataset.drawn='true';
+  }
   // An ID match alone is insufficient. A directory can collect different
   // signatures (e.g. the two CS conventions), or only circuit extracts.
   function sharedGroup(id){
@@ -297,5 +312,5 @@ const ruleFamilies=(()=>{
     return (!params.has('topic')&&!params.has('search'))||
       ['q','family','dim','result','coverage'].some(k=>params.has(k));
   }
-  return {render,isGallery,byId,sharedGroup,illustrations,independence};
+  return {render,isGallery,byId,sharedGroup,illustrations,independence,reveal};
 })();

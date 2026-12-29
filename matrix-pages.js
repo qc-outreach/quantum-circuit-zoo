@@ -71,6 +71,19 @@ const matrixPages=(()=>{
       </div>`);
   }
 
+  // Keep the text, anchors and diagrams of closed sets available to native
+  // Find. Only build their MathML when the reader needs it.
+  function typesetPanel(body){
+    if(!body?.hasAttribute?.('data-math-pending'))return;
+    paperMath.typeset(body);
+    body.removeAttribute('data-math-pending');
+  }
+  if(typeof window!=='undefined'&&window.addEventListener){
+    window.addEventListener('beforeprint',()=>{
+      document.querySelectorAll('.ml-content[data-math-pending]').forEach(typesetPanel);
+    });
+  }
+
   // The same dimension and group filters drive two different reading tasks.
   // Search whole rule sets so no condition or inherited relation is lost.
   function browse(asRules){
@@ -103,6 +116,17 @@ const matrixPages=(()=>{
     query.value=params.get('q')||'';
     // Keep independently opened sets when narrowing a search or returning from a paper.
     const opened=new Set(params.getAll('open'));
+    const searchText=new Map(all.map(s=>[s,norm(indexed(s))]));
+    // The native toggle event may run after paint. Observe disclosure state
+    // only within this list to handle keyboard, click and Find alike.
+    if(asRules&&typeof MutationObserver!=='undefined'){
+      const disclosures=new MutationObserver(changes=>{
+        for(const {target} of changes)if(target.isConnected&&target.open&&target.matches('.ml-set')){
+          typesetPanel(target.querySelector('.ml-content'));
+        }
+      });
+      disclosures.observe($('#ml-list'),{subtree:true,attributeFilter:['open']});
+    }
     function save(){
       const state=filters(field.value.trim(),query.value.trim());
       if(asRules)for(const s of all)if(opened.has(s.id))state.append('open',s.id);
@@ -111,7 +135,7 @@ const matrixPages=(()=>{
     function draw(){
       const n=field.value.trim(),q=query.value.trim(),bad=n&&!valid(n);
       const words=norm(q).split(/\s+/);
-      const hits=bad?[]:all.filter(s=>matches(s,Number(n))&&words.every(w=>norm(indexed(s)).includes(w)));
+      const hits=bad?[]:all.filter(s=>matches(s,Number(n))&&words.every(w=>searchText.get(s).includes(w)));
       reset.hidden=!n&&!q;
       field.setAttribute('aria-invalid',bad?'true':'false');
       const count=$('#ml-count');
@@ -121,11 +145,14 @@ const matrixPages=(()=>{
         (asRules?'<p>No matching rule sets. Try a different dimension or author.</p>':'<p>No matching presentation. Try a different dimension or author.</p>'):
         asRules?grouped(hits,sets=>ruleHead+sets.map(s=>ruleSet(s,opened.has(s.id))).join('')):
           presentations(hits,suffix(filters(n,q)));
-      paperMath.typeset($('#ml-list'));
+      if(!asRules)paperMath.typeset($('#ml-list'));
       if(asRules)for(const s of hits){
         const panel=$('#result-'+s.id);
+        paperMath.typeset(opened.has(s.id)?panel:panel.querySelector('summary'));
         panel.ontoggle=()=>{
-          if(!panel.isConnected||panel.open===opened.has(s.id))return;
+          if(!panel.isConnected)return;
+          if(panel.open)typesetPanel(panel.querySelector('.ml-content'));
+          if(panel.open===opened.has(s.id))return;
           if(panel.open)opened.add(s.id);
           else opened.delete(s.id);
           save();
@@ -172,7 +199,7 @@ const matrixPages=(()=>{
         <span class="ml-identity">${field(0)}<strong>${esc(s.group)}</strong> ${field(1)}<span>${esc(s.name)}</span></span>
         <span class="ml-reference">${field(2)}<span class="ml-range">${esc(s.range)}</span> ${field(3)}<span>${esc(citation(PAPERS[s.paper]))}</span></span>
       </summary>
-      <div class="ml-result ml-content">
+      <div class="ml-result ml-content"${open?'':' data-math-pending'}>
         ${s.existing?opticalRules(s.id):relations(s,relationColumns)}
         <div class="paper-return"><a href="${href(s)}">View result in paper →</a></div>
       </div>

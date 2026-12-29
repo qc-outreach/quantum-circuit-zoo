@@ -799,6 +799,9 @@ const synthesisData=(()=>{
     return hide;
   }
 
+  // One cached string per entry. A result may change gate family, size
+  // variant, or optional columns when filters change.
+  const rowCache=new Map();
   function comparison(items,type,family,mode){
     if(!items.length)return '';
     const test=type==='test',time=items.some(r=>r.label.time),space=items.some(r=>r.label.ancillas);
@@ -810,6 +813,9 @@ const synthesisData=(()=>{
     const caption={test:'Criteria and guarantees',bound:'Lower bounds and existence',algorithm:'Algorithms'}[type];
     const rows=items.map(item=>{
       const {id,primary,slug,label,row}=item;
+      const cached=rowCache.get(id);
+      if(cached&&cached.slug===slug&&cached.variant===item.variant&&
+          cached.time===time&&cached.space===space)return cached.html;
       const method=[slug!==primary&&esc(familyBySlug.get(primary)[1]),label.method&&field(label.method)].filter(Boolean).join(' · ');
       const cells=columns.map(([key,title])=>{
         if(key==='problem')return `<th scope="row"><button type="button" class="sy-expand" aria-expanded="false" aria-controls="sy-more-${id}">
@@ -833,8 +839,10 @@ const synthesisData=(()=>{
         }
         return `<td class="sy-cost" data-label="${title}"><div>${explainTerms(cell)}${parameterKey(label)}</div></td>`;
       }).join('');
-      return `<tbody class="sy-row"><tr>${cells}</tr>
+      const html=`<tbody class="sy-row"><tr>${cells}</tr>
         <tr id="sy-more-${id}" hidden><td colspan="${columns.length}" data-target="${item.kind}"></td></tr></tbody>`;
+      rowCache.set(id,{slug,variant:item.variant,time,space,html});
+      return html;
     }).join('');
     return `<div class="sy-table-wrap" style="--sy-rows:${items.length}"><table class="sy-table sy-${type}" data-precision="${mode}" aria-label="${esc(family+' · '+titles[mode]+' · '+caption)}">
       <thead><tr>${header}</tr></thead>${rows}</table></div>`;
@@ -983,7 +991,7 @@ const synthesisData=(()=>{
         // A single result can have different costs at each supported width.
         const variant=typeof item.wires==='object'&&item.wires?.[width];
         const label=variant?{...item.label,...variant}:item.label;
-        yield {...item,slug,gates,label};
+        yield {...item,slug,gates,label,variant};
       }
     }
     // A disabled option only needs to know whether a single row qualifies.
@@ -1079,7 +1087,12 @@ const synthesisData=(()=>{
       const summary=`<span>${rows.length} ${rows.length===1?'result':'results'}${overlap?' · Shared results counted once':''}</span>${limited?'<a href="#synthesis">Reset</a>':''}`;
       // Filters can change the label or the applicable definitions for the same ID.
       pending.clear();
-      let list=families.map(f=>section(f,rows,mode,dim,guides,pending)).join('');
+      const sections=new Map();
+      for(const family of families){
+        const html=section(family,rows,mode,dim,guides,pending);
+        if(html)sections.set(family[0],html);
+      }
+      let list='';
       if(rows.some(r=>r.label.time))list='<p class="sy-time-hint">Time bounds are worst-case unless marked&nbsp;*. Select a bound for its assumptions and derivation.</p>'+list;
       if(check!=='all'&&!rows.length&&matching.length){
         const note={
@@ -1113,7 +1126,7 @@ const synthesisData=(()=>{
       if(target==='block')list='<p class="sy-time-hint">We cover general block encoding constructions, circuit costs and lower bounds. We leave out algorithms that only use a given block encoding.</p>'+list;
       const active=labels(false);
       const selection=active.length?`<span class="sy-active">${esc(active.join(' · '))}</span>`:'';
-      return {tabs,checks,options,summary:selection+summary,list,mobile:count?'Filters ('+count+')':'Filters'};
+      return {tabs,checks,options,summary:selection+summary,list,sections,mobile:count?'Filters ('+count+')':'Filters'};
     }
     const initial=view();
     el.innerHTML=`<article class="sy-page">
@@ -1140,7 +1153,7 @@ const synthesisData=(()=>{
             <div id="sy-checks" role="tablist" aria-labelledby="sy-check-title" aria-orientation="horizontal">${initial.checks}</div>
           </div>
           <div class="sy-results">
-            <div id="sy-list" role="tabpanel" aria-labelledby="sy-check-${check}" tabindex="0">${initial.list}</div>
+            <div id="sy-list" role="tabpanel" aria-labelledby="sy-check-${check}" tabindex="0">${initial.list}${[...initial.sections.values()].join("")}</div>
             <div class="sy-links">
               <a href="#open?topic=Synthesis">Open problems in synthesis →</a>
               <a href="#papers?topic=Synthesis">All synthesis papers →</a>
@@ -1150,10 +1163,13 @@ const synthesisData=(()=>{
       </div>
       <div id="sy-work-info" class="sy-work-info" role="tooltip" hidden></div>
     </article>`;
+    const catalogue=synthesisGuide.catalogueSections($('#sy-list'));
+    catalogue.paint(initial.list,initial.sections,true);
     const hideWorkspace=mountWorkspaceHelp();
     $('#sy-list').onclick=e=>{
       const button=e.target.closest('.sy-expand, .sy-definition-toggle');
       if(!button)return;
+      catalogue.invalidate(button);
       const open=button.getAttribute('aria-expanded')!=='true';
       const id=button.getAttribute('aria-controls');
       const panel=$('#'+id),guide=id.startsWith('sy-guide-');
@@ -1251,7 +1267,7 @@ const synthesisData=(()=>{
       $('#sy-checks').innerHTML=next.checks;
       $('#sy-list').setAttribute('aria-labelledby','sy-check-'+check);
       $('#sy-options').innerHTML=next.options;
-      $('#sy-list').innerHTML=next.list;
+      catalogue.paint(next.list,next.sections);
       $('#sy-toggle span').textContent=next.mobile;
     }
     toggle.onclick=()=>{
