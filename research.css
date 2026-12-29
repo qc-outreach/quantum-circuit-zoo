@@ -80,8 +80,10 @@ main:has(.zoo-contact) + footer a[href="#contribute"]{display:none}
   .menu[aria-expanded=true]{color:var(--light-blue)}
   nav{order:4;flex:1 0 100%;height:auto;margin:8px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
   .menu[aria-expanded=false]+nav{display:none}
-  nav a{padding:9px;border-radius:6px;min-height:44px}
-  nav a[aria-current]{background:#1a305b}nav a[aria-current]:after{display:none}
+  /* The dark menu belongs to the legacy header, not the family tabs. */
+  :where(.bar) nav a{padding:9px;border-radius:6px;min-height:44px}
+  :where(.bar) nav a[aria-current]{background:#1a305b}
+  :where(.bar) nav a[aria-current]:after{display:none}
   .choice{flex-basis:20%}.collection .search{flex-basis:30%}
   .research-filters:not(.collection) .choice{flex-basis:40%}
   .research-filters:not(.collection) .textbtn{min-height:26px}

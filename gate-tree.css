@@ -26,8 +26,8 @@ circuit-tree{
 .ce-search .ce-row:focus-visible{outline-offset:-3px}
 .ce-bar{border-bottom:1px solid var(--ce-line);gap:4px 16px;flex-wrap:wrap}
 .ce-bar nav{display:flex;align-items:stretch;gap:clamp(18px,3vw,34px);height:auto;margin:0}
-.ce-bar nav a{height:auto;min-height:54px;font-size:1rem;font-weight:520;color:#48665f}
-.ce-bar nav a[aria-current]{color:#16554e;font-weight:640}
+.ce-bar nav a{height:auto;min-height:54px;font-size:1rem;font-weight:520;color:#48665f;-webkit-tap-highlight-color:rgba(22,102,92,.12)}
+.ce-bar nav a[aria-current]{color:#16554e;font-weight:640;text-decoration:none}
 .ce-bar nav a[aria-current]:after{content:"";position:absolute;inset:auto 0 -1px;height:3px;background:currentColor;border-radius:2px}
 .ce-back{font-size:.95rem;white-space:nowrap;display:inline-flex;align-items:center;min-height:40px}
 .ce-caption{gap:4px 20px;flex-wrap:wrap;color:#3a5750;font-size:.92rem;padding:8px 0}
