@@ -181,6 +181,35 @@ const familyForest=(()=>{
   const titles={inclusion:'Inclusion',translation:'Translation',comparison:'Shared structure',quotient:'Quotient'};
   const other=(e,id)=>e.a===id?e.b:e.a;
   const connects=(e,id)=>e.a===id||e.b===id;
+  // Highlight the operations illustrated by an inclusion. Differing generator
+  // lists alone do not tell us what was added. A pair marks a substitution.
+  const gateChanges={
+    'real-qubit':{from:['Z'],to:['S']},'tofhad-superg':{from:['Z'],to:['S']},
+    'gaussian-superg':{from:['ωH'],to:['H']},
+    'qubit-ct':{from:['S'],to:['T']},'superg-ct':{from:['S'],to:['T']},
+    'integral-tofhad':{from:['K'],to:['H']},'integral-gaussian':{from:['K'],to:['ωH']},
+    'integral-imaginary':{to:['F']},'ct-exactqc':{from:['T'],to:['P(θ)']},
+    'real-tofhad':{to:['CCZ']},'qubit-superg':{to:['CCZ']},'realch-fullreal':{to:['CCZ']},
+    'real-realch':{to:['CH']},'tofhad-fullreal':{to:['CH']},'rev-integral':{to:['K']},
+    'rev-tofhad':{to:['H']},'rev-mixedtoffoli':{to:['Controls']},
+    'linearBits-rev':{to:['X','CCX']},'linearBits-cnotcat':{to:['Prepare','Test']},
+    'bitAffine-rev':{to:['CCX']},'bitAffine-real':{to:['H']},'bitAffine-cnot':{to:['T']},
+    'cnotcat-tofcat':{to:['CCX']},'cxr-cnot':{to:['X']},'cnot-ct':{to:['H']},
+    'gaussian-bscs':{to:['CS']},'qubit-cs':{to:['CS']},'superg-cs':{to:['CS']},
+    'tofhad-cs':{to:['S','CS']},'bscs-cs':{to:['ω']},
+    'cs-ct':{to:['T']},'realch-ct':{to:['T']},'fullreal-ct':{to:['T']},
+    'affine0-affine':{to:['ω','Z','S','T']},'affine0-phase1':{to:['ω','Z']},
+    'phase1-phase2':{to:['S']},'phase2-phase3':{to:['T']},
+    'exactqc-isometries':{to:['|0⟩']},'isometries-ancillak':{to:['⟨0|']},
+    'exactqc-ancillak':{to:['|0⟩','⟨0|']},'cqc-aqcclean':{to:['|0⟩','⟨0|']},
+    'projectiveqc-channelk':{to:['|0⟩','Discard']},
+    'cvpassiveminimal-cvvacuum':{to:['W','Flip','PBS','Vacuum','Select']},
+    'cvlagrangian-cvgaussian':{to:['Vacuum']},'cvlagrangian-cvdiscard':{to:['Discard']}
+  };
+  function highlightedGates(edge,id){
+    if(edge?.type!=='inclusion'||!connects(edge,id))return [];
+    return gateChanges[edge.id]?.[edge.a===id?'from':'to']||[];
+  }
   let catalogue;
   function connections(){
     if(catalogue)return catalogue;
@@ -226,7 +255,7 @@ const familyForest=(()=>{
   const edgeName=e=>name(e.a)+(e.type==='comparison'?' and ':' → ')+name(e.b);
   function symbol(type){
     const parts={comparison:'',inclusion:'M26 2l8 5-8 5',translation:'M2 1v12 M26 2l8 5-8 5',quotient:'M20 2l8 5-8 5M26 2l8 5-8 5'};
-    return `<svg width="37" height="14" viewBox="0 0 37 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 7H34" ${dash(type)}/><path d="${parts[type]}"/></svg>`;
+    return `<svg data-relation="${type}" width="37" height="14" viewBox="0 0 37 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 7H34" ${dash(type)}/><path d="${parts[type]}"/></svg>`;
   }
   function dash(type){
     const pattern={comparison:'5 5',translation:'9 3',quotient:'2 3'}[type];
@@ -423,7 +452,7 @@ const familyForest=(()=>{
         ty=near+(a.split?-sign:b.split?sign:-1)*(h/2+1);
       }
       btn.style.left=tx+'px';btn.style.top=ty+'px';
-      ink+='<g stroke="currentColor" stroke-width="'+(e===active?2.6:1.75)+'"><path d="'+path+'" '+dash(e.type)+'/>'+
+      ink+='<g data-relation="'+e.type+'" data-active="'+(e===active)+'" stroke="currentColor" stroke-width="'+(e===active?2.6:1.75)+'"><path d="'+path+'" '+dash(e.type)+'/>'+
         (e.type==='comparison'?'':'<path d="'+head+' '+tail+'"/>')+
         '<path d="'+path+'" stroke="transparent" stroke-width="24" data-line="'+e.id+'"/></g>';
     });
@@ -463,11 +492,15 @@ const familyForest=(()=>{
       const html=read(k,id,selection);
       reader.innerHTML=html;
       for(const card of board.querySelectorAll('[data-node]')){
-        const on=selection.id===card.dataset.node;
+        const key=card.dataset.node,on=selection.id===key;
+        const changes=highlightedGates(active,key);
+        const gates=changes.length?entry(key).gates:null;
         card.classList.toggle('ce-selected',on);
         card.querySelector('.ce-name').setAttribute('aria-pressed',String(on&&selection.gate==null));
-        for(const b of card.querySelectorAll('[data-gate]'))
+        for(const b of card.querySelectorAll('[data-gate]')){
+          b.classList.toggle('ce-change',!!gates&&changes.includes(gates[b.dataset.gate].key));
           b.setAttribute('aria-pressed',String(on&&Number(b.dataset.gate)===selection.gate));
+        }
       }
       for(const btn of board.querySelectorAll('[data-arrow]'))btn.setAttribute('aria-pressed',String(active?.id===btn.dataset.arrow));
       redraw();

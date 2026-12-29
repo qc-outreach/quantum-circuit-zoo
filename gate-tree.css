@@ -2,7 +2,8 @@
 #page:has(>circuit-tree){width:100%;max-width:none;margin:0}
 circuit-tree{
   display:block;background:white;min-width:0;color:var(--ink);
-  --ce-ink:#193f3c;--ce-active:#166358;--ce-line:#d5e2dd;--ce-wire:#40766c;
+  --ce-ink:#153935;--ce-active:#16665c;--ce-line:#d8e4de;--ce-link:#39675e;
+  --ce-warm:#fff6e6;--ce-gold:#8a4917;--ce-amber:#b9752d;
 }
 .ce-wrap{width:min(1120px,91.5%);margin:auto;padding:16px 0 42px;color:var(--ce-ink)}
 .ce-wrap :is(button,input){font-family:inherit}
@@ -13,9 +14,9 @@ circuit-tree{
 .ce-nav{font-size:.94rem;font-weight:550;min-height:32px;gap:12px}
 .ce-top{padding:10px 0 4px;gap:16px;flex-wrap:wrap}
 .ce-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px 26px;flex-wrap:wrap}
-.ce-top p{margin:5px 0 0;color:#45645b;font-size:.99rem}
+.ce-top p{margin:5px 0 0;color:#4c6863;font-size:.99rem}
 .ce-top h1{color:inherit;font-size:clamp(2rem,4vw,2.7rem);font-weight:600;letter-spacing:-.047em}
-.ce-search{width:min(352px,100%);background:#fff;position:relative;min-height:44px;border:1px solid #a9beb7;border-radius:8px;gap:10px;padding:0 12px}
+.ce-search{width:min(352px,100%);background:#fff;position:relative;min-height:44px;border:1px solid #98b3aa;border-radius:8px;gap:10px;padding:0 12px}
 .ce-search>svg{flex:none}
 .ce-search:focus-within{border-color:var(--ce-active);box-shadow:0 0 0 1px var(--ce-active)}
 .ce-search>input{width:100%;min-width:0;outline:none;border:none;background:none;padding:0;height:42px}
@@ -26,12 +27,18 @@ circuit-tree{
 .ce-bar{border-bottom:1px solid var(--ce-line);gap:10px}
 .ce-bar nav{display:flex;align-items:stretch;gap:clamp(18px,3vw,34px);height:auto;margin:0}
 .ce-bar nav a{height:auto;min-height:54px;font-size:1rem;font-weight:520;color:#48665f}
-.ce-bar nav a[aria-current]{color:var(--ce-active);font-weight:640}
+.ce-bar nav a[aria-current]{color:#16554e;font-weight:640}
 .ce-bar nav a[aria-current]:after{content:"";position:absolute;inset:auto 0 -1px;height:3px;background:currentColor;border-radius:2px}
 .ce-back{font-size:.95rem;white-space:nowrap;display:inline-flex;align-items:center;min-height:40px}
 .ce-caption{gap:10px;margin:17px 0 4px;font-size:.98rem;color:#3a5750;min-height:30px}
 .ce-caption strong{margin-right:7px;font-weight:620;color:var(--ce-ink)}
-.ce-caption svg,.ce-kind svg{flex:none;color:var(--ce-wire)}
+.ce-caption svg,.ce-kind svg{flex:none}
+/* Keep the legend, diagram and connection list in sync. Line shapes also distinguish the relations. */
+.ce-wrap [data-relation="inclusion"]{color:#4b8376}
+.ce-wrap [data-relation="translation"]{color:#426a84}
+.ce-wrap [data-relation="comparison"]{color:#776391}
+.ce-wrap [data-relation="quotient"]{color:#8f5a38}
+.ce-lines g[data-active=true]{color:#ae641e}
 .ce-down{display:none}
 .ce-board{
   position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
@@ -43,27 +50,31 @@ circuit-tree{
 .ce-stack{gap:22px}
 .ce-card{
   position:relative;width:100%;min-height:116px;padding:16px 9px;
-  background:#fff;border:1px solid #9dbbb0;border-radius:13px;
+  background:#fff;border:1px solid #a9c2b9;border-radius:13px;box-shadow:0 3px 6px #173a3510;
 }
-.ce-card[data-root=true]{border:2px solid var(--ce-active);padding:15px 8px}
-.ce-card:has(.ce-name:hover),.ce-card.ce-selected{border-color:var(--ce-active);box-shadow:0 0 0 1px var(--ce-active)}
+.ce-card[data-root=true]{border:2px solid #287168;padding:15px 8px;background:#edf6f1}
+.ce-card:has(.ce-name:hover){border-color:var(--ce-active);box-shadow:0 3px 11px #246a5819}
+.ce-card[data-root=true]:is(.ce-selected,:has(.ce-name[aria-pressed=true])){background:#e8f4ec;border-color:var(--ce-active);box-shadow:none}
+.ce-card[data-root=false].ce-selected{background:var(--ce-warm);border-color:var(--ce-amber);box-shadow:0 0 0 1px var(--ce-amber)}
 .ce-name{font-weight:620;font-size:clamp(1.055rem,1.58vw,1.245rem);line-height:1.21;letter-spacing:-.026em;overflow-wrap:anywhere;text-wrap:balance}
 .ce-name::after{content:"";position:absolute;inset:0;border-radius:13px}
-.ce-name:hover,.ce-card.ce-selected .ce-name{color:var(--ce-active)}
+.ce-name:hover{color:var(--ce-active)}
 .ce-gates{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px;max-width:100%}
-.ce-chip{display:inline-flex;align-items:center;justify-content:center;min-height:36px;min-width:36px;max-width:100%;background:#fff;padding:4px 8px;border:1px solid #acc4bb;border-radius:6px;position:relative;font-size:.9rem;font-weight:520;line-height:1.2}
+.ce-chip{display:inline-flex;align-items:center;justify-content:center;min-height:36px;min-width:36px;max-width:100%;background:#fff;padding:4px 8px;border:1px solid #a8c1b6;border-radius:6px;position:relative;font-size:.9rem;font-weight:520;line-height:1.2}
 .ce-chip math{font-size:1.26rem;color:inherit}
 .ce-chip:hover,.ce-chip[aria-pressed=true]{color:white;background:var(--ce-active);border-color:var(--ce-active)}
+.ce-chip.ce-change{background:#fff3dc;border-color:#c28236;color:#713d12;box-shadow:inset 0 0 0 1px #c28236}
+.ce-chip.ce-change:hover{background:#f8dfaf}
 .ce-card small{margin-top:7px;color:#516960;font-size:.84rem;text-align:center}
-.ce-lines{position:absolute;inset:0;fill:none;stroke-linecap:round;stroke-linejoin:round;color:var(--ce-wire);pointer-events:none;overflow:visible}
+.ce-lines{position:absolute;inset:0;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;overflow:visible}
 .ce-lines [data-line]{pointer-events:stroke;cursor:pointer}
 .ce-edge{
   position:absolute;z-index:1;transform:translate(-50%,-50%);min-height:42px;
   width:max-content;max-width:calc(var(--ce-gap) - 6px);overflow-wrap:anywhere;
-  text-wrap:balance;color:var(--ce-active);font-size:.94rem;line-height:1.2;font-weight:570;
+  text-wrap:balance;color:var(--ce-link);font-size:.94rem;line-height:1.2;font-weight:570;
 }
-.ce-edge span{display:inline-block;background:white;padding:3px 4px;text-decoration:underline dotted #82a69b;text-underline-offset:4px}
-.ce-edge:hover span,.ce-edge[aria-pressed=true] span{text-decoration:underline;text-decoration-thickness:2px}
+.ce-edge span{display:inline-block;background:white;border-radius:5px;padding:3px 4px;text-decoration:underline dotted #9bb9ae;text-underline-offset:4px}
+.ce-edge:hover span,.ce-edge[aria-pressed=true] span{background:var(--ce-warm);color:var(--ce-gold);text-decoration:none}
 .ce-more,.ce-about,.ce-group,.ce-links button{color:var(--ce-active);font-size:.96rem;font-weight:550;text-underline-offset:4px;min-height:38px}
 .ce-more{display:block;margin:0 auto;text-decoration:underline;text-decoration-color:#9bb8ae}
 .ce-reader,.ce-sheet .ce-body{gap:16px 42px}
@@ -73,7 +84,7 @@ circuit-tree{
 .ce-wrap :is(h2,h3){font-family:inherit;letter-spacing:-.028em;font-weight:620;line-height:1.28;color:var(--ce-ink)}
 .ce-wrap h2{font-size:1.38rem}
 .ce-wrap h3{margin:14px 0 6px;font-size:1.05rem}
-.ce-reader p,.ce-definition,.ce-body p{margin:6px 0;color:#324f4a;line-height:1.55}
+.ce-reader p,.ce-definition,.ce-body p{margin:6px 0;color:#314d4a;line-height:1.55}
 .ce-definition .gl-equation{font-size:1.15rem;overflow-x:auto;margin-top:10px;padding:4px 1px}
 .ce-group{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:8px}
 .ce-reader summary,.ce-body summary,.ce-directory summary{min-height:38px;padding:7px 0;color:var(--ce-active);font-size:.94rem;font-weight:550;cursor:pointer}
@@ -88,7 +99,7 @@ circuit-tree{
 .ce-row{width:100%;gap:10px;border-bottom:1px solid var(--ce-line);min-height:48px;padding:10px 5px;text-align:left;font-size:.96rem}
 .ce-row:last-child{border-bottom:0}
 .ce-row span:last-child{font-size:.9rem;text-align:right;color:#45645b}
-.ce-row:hover,.ce-row:focus{color:var(--ce-active);text-decoration:underline;text-underline-offset:3px}
+.ce-row:hover,.ce-row:focus{color:var(--ce-active);background:#eff7f3;text-decoration:underline;text-underline-offset:3px}
 .ce-kind{font-size:.84rem;gap:7px;margin-bottom:3px;color:#45645b}
 .ce-wrap dialog{width:min(580px,94%);max-height:82dvh;padding:18px 24px 24px;border:1px solid var(--ce-line);border-radius:14px;background:white;color:var(--ce-ink);overscroll-behavior:contain}
 .ce-wrap dialog::backdrop{background:#122c2a52}
