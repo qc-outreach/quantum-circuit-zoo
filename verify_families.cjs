@@ -181,7 +181,7 @@ assert(!crown.includes('view=list'));
 const models=['all','classical','qubits','qudits','cv'],topics=['fragments','angles','control'];
 const diagrams=[...models,...topics];
 assert.deepEqual([...diagrams,'finite','across'].sort(),Object.keys(allFamilyViews).sort());
-function checkDiagramLinks(id){
+function checkDiagramLinks(id,focus){
   const markup=el.innerHTML;
   assert(!markup.includes('More diagrams')&&!markup.includes('fc-chapters'),location.hash);
   assert(!markup.includes('href="#theories"')&&markup.includes('href="#map"'),location.hash);
@@ -190,19 +190,15 @@ function checkDiagramLinks(id){
   const summary='<details class="fg-connections"><summary>Connections in text</summary>';
   assert.equal(markup.split(summary).length,2,location.hash);
   assert(markup.indexOf(summary)>markup.indexOf('class="fg-board'),location.hash);
-  assert.equal(markup.split('<li data-relation=').length-1,allFamilyViews[id].edges.length,location.hash);
+  assert.equal(markup.split('<li data-relation=').length-1,(id==='all'?familyExplorer.focusView(focus):allFamilyViews[id]).edges.length,location.hash);
   assert(markup.includes(id==='all'?'id="fm-in"':'id="fg-zoom"'),location.hash);
   assert.equal(markup.includes('class="fg-options"'),id==='fragments');
   const views=markup.split('aria-label="Family views">')[1].split('</div>')[0];
   assert(views.includes('href="#families/forest"')&&views.includes('href="#families/all" aria-current="true"'));
-  const row=markup.split('aria-label="Family diagrams">')[1].split('</div>').slice(0,2).join('</div>');
-  for(const [name,keys] of [['Circuit models',models],['Explore by topic',topics]]){
-    const group=row.split('aria-label="'+name+'">')[1].split('</div>')[0];
-    assert.deepEqual([...group.matchAll(/href="#families[/]([a-z]+)"/g)].map(m=>m[1]),keys);
-  }
-  const links=[...row.matchAll(new RegExp('<a href="#families/([a-z]+)"([^>]*)>','g'))];
-  assert.deepEqual(links.map(m=>m[1]),diagrams,location.hash);
-  assert.deepEqual(links.filter(m=>m[2].includes('aria-current="page"')).map(m=>m[1]),diagrams.includes(id)?[id]:[],location.hash);
+  assert(!markup.includes('aria-label="Family diagrams"')&&!markup.includes('Explore by topic'));
+  assert(markup.includes('placeholder="Find on the graph…"'));
+  assert(markup.includes(familyExplorer.legend(allFamilyViews[id],id==='all')));
+
 }
 for(const id of Object.keys(allFamilyViews)){
   for(const mode of id==='fragments'?['','list','groups']:['','list']){
@@ -218,11 +214,11 @@ for(const id of Object.keys(allFamilyViews)){
       assert(el.innerHTML.includes(graphConnections(allFamilyViews[id],id,layout)));
     }
     if(id==='all'&&!mode){
-      assert(el.innerHTML.includes('>Highlight a topic</summary>'));
-      const options=[...el.innerHTML.matchAll(/<button data-topic="([a-z]+)"/g)].map(m=>m[1]);
-      assert.deepEqual(options,diagrams.slice(1));
-      const coverage=new Set(options.flatMap(k=>Object.keys(allFamilyViews[k].positions)));
+      assert(!el.innerHTML.includes('>Highlight a topic</summary>'));
+      assert.deepEqual([...el.innerHTML.matchAll(/<button type="button" data-rel="([a-z]+)"/g)].map(m=>m[1]),Object.keys(graphRelation));
+      const coverage=new Set(diagrams.slice(1).flatMap(k=>Object.keys(allFamilyViews[k].positions)));
       assert.deepEqual([...coverage].sort(),[...circuitFamilies.keys()].sort());
+      assert.equal(el.innerHTML.split('class="fg-foot"').length,1);
     }
   }
 }
@@ -234,13 +230,13 @@ for(const [hash,topic,focus] of [
 ]){
   location.hash=hash;
   familyPage(topic,focus);
-  checkDiagramLinks('all');
+  checkDiagramLinks('all',focus);
   const markup=el.innerHTML;
   assert(markup.includes('fm-board')&&markup.includes('href="#families/forest"'),hash);
   assert(!/fc-diagram|One connection at a time|>Connections<|Next connection|[?&]pair=/.test(markup),hash);
   assert.equal(markup.split('class="fg-node fm-node"').length-1,circuitFamilies.size);
-  assert.equal(markup.split('data-edge="').length-1,mapOfFamilies.edges.length);
-  assert(markup.includes('data-rel="quotient"')&&markup.includes('>Quotient</button>'));
+  assert.equal(markup.split('data-edge="').length-1,familyExplorer.focusView(focus).edges.length);
+  assert(markup.includes('data-rel="quotient"')&&markup.includes('>Quotient</b>'));
   assert(markup.includes('href="#families/fragments"'));
 }
 location.hash='#families/results/cvgaussian?from=cv&layout=list';
@@ -305,10 +301,12 @@ for(const [chapter,view] of Object.entries(allFamilyViews)){
   const text=graphConnections(view,chapter,layout);
   assert(!/NaN|undefined|<script/.test(drawing+text));
   for(const id of keys){
-    const label=esc([familyName(id),graphCard(id).gates,graphCard(id).status].join(' · '));
+    const label=esc([familyName(id),graphCard(id).gates,chapter==='all'?'':graphCard(id).status].filter(Boolean).join(' · '));
     const box=drawing.split('data-key="'+id+'"')[1].split('</a>')[0];
     assert(box.includes('aria-label="'+label+'"'),chapter+' '+id);
-    assert(box.includes(esc(graphCard(id).gates))&&box.includes(esc(graphCard(id).status)));
+    assert(box.includes(esc(graphCard(id).gates)));
+    if(chapter!=='all')assert(box.includes(esc(graphCard(id).status)));
+    else assert(!box.includes('class="fg-foot"'));
     assert(!box.includes(familyCount(id))||graphCard(id).status==='Partial results');
   }
   const rows=text.split('<li data-relation="').slice(1).map(s=>s.split('</li>')[0]);
@@ -328,10 +326,10 @@ for(const [chapter,view] of Object.entries(allFamilyViews)){
       // A level or dimension shown only on hover gets lost in a screenshot.
       if(scopes[id])assert(line.includes('>'+scopes[id]+'</text>'),chapter+' drawing '+id);
     }
-    // Each distinct edge must appear once, with both results in the correct direction.
+    // Each distinct edge must appear once, with both endpoints in the correct direction.
     const row=rows[i];
     const endpoints=[...row.matchAll(/href="([^"]+)"/g)].map(m=>m[1]);
-    assert.deepEqual(endpoints,[e.a,e.b].map(k=>familyResultsURL(k,chapter,layout)),chapter+' '+id);
+    assert.deepEqual(endpoints,[e.a,e.b].map(k=>chapter==='all'?graphFocusURL(k):familyResultsURL(k,chapter,layout)),chapter+' '+id);
     assert(row.startsWith(e.type+'"')&&row.includes(graphRelation[e.type])&&row.includes(graphSymbol[e.type]));
     assert(row.includes(esc(e.why)),chapter+' '+id);
     if(scopes[id]){
@@ -353,7 +351,7 @@ for(const [chapter,view] of Object.entries(allFamilyViews)){
   }
   for(const key of keys){
     assert(circuitFamilies.has(key),key);
-    const href=familyResultsURL(key,chapter,layout);
+    const href=chapter==='all'?graphFocusURL(key):familyResultsURL(key,chapter,layout);
     assert(text.includes('href="'+href+'"'),key);
     assert.equal(drawing.split('href="'+href+'"').length,2,key);
   }
@@ -382,7 +380,8 @@ for(const [id,gates,status] of [
 ])assert.deepEqual(graphCard(id),{gates,status});
 assert(graphCard('cvqpath').status.includes('closed QPath'));
 assert(graphCard('rigv').status.includes('incomplete'));
-assert(graphSearchResults('Selinger','all','full').includes('H, S, CZ · All widths'));
+assert(graphSearchResults('Selinger','all','full').includes('H, S, CZ'));
+assert(graphSearchResults('Qubit Clifford','all','full').startsWith('<div><a href="#families/all/qubit?view=full"'));
 // These encode the complete register in a single photon, not one photon per wire.
 for(const [id,modes] of [['exactqc','2ⁿ'],['polycontrol','dⁿ']]){
   const optical=graphPairs.get(pairKey(id,'cvpassiveminimal'));
@@ -432,7 +431,7 @@ for(const [id,g] of circuitFamilies){
 for(const k of familyNodes.keys())assert(covered.has(k),k);
 // Contextual entries remain in the catalogue, outside the family completeness tables.
 const outside=catalogueEntries.filter(s=>!s.role&&!coveredCatalogue.has(s.id)).map(s=>s.id).sort();
-assert.deepEqual(outside,['channeluniversal','controlbases','cvclassical','eqcdcontrol','fengancilla','iwamaDAC',
+assert.deepEqual(outside,['channeluniversal','controlbases','cvclassical','eqcdcontrol','iwamaDAC',
   'lafontAffine','lafontBoolean','lafontCopy','lafontInj','lafontLinear','lafontSurj','measuredterms','mixedtransfer','qceulerlimit','qcwidth','quantumcase','rigdiscrete','signaturewidth']);
 console.log(coveredCatalogue.size,'presentations linked from family results');
 for(const id of ['qubit','qutrit','real','ct','cnot','cqc','exactqc','cvgaussian','cvpassiveminimal','ancillak','channelk'])

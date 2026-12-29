@@ -33,7 +33,7 @@ groupFamily('superg','Super-Gaussian','qubit');
 groupFamily('comfort','Real stabilizer maps','qubit');
 
 groupFamily('rev','Reversible circuits','bits');
-groupFamily('mixedtoffoli','Controlled bit flips','bits','mixedtoffoli fengrefined rigperm');
+groupFamily('mixedtoffoli','Controlled bit flips','bits','mixedtoffoli fengrefined fengancilla rigperm');
 groupFamily('iwama','Boolean circuits','bits','lafont iwama');
 groupFamily('cnotcat','CNOT+ancillas','bits');
 groupFamily('tofcat','Toffoli+ancillas','bits');
@@ -124,7 +124,7 @@ const familyScope={
   rigmodal:['X and J over 𝔽₂','Complete for GL(2ⁿ, 𝔽₂). Three single-wire relations and one two-wire relation supplement the eight control laws.'],
   mixedtoffoli:['Mixed-polarity Toffoli','Five schemata are complete at all widths for mixed-polarity Toffoli circuits. A fixed Hamiltonian path determines the canonical form. Rule 5 changes control polarities and has unbounded length.'],
   rigperm:['Nested controls on X','All widths. The binary control laws and involutivity of X present all bit permutations.'],
-  realch:['H, Z, CZ, CH','Complete at all widths with structural wire permutations and no ancillas. The equations include a family indexed by n ≥ 5.'],
+  realch:['H, Z, CZ, CH','With the corrected controls and distinct indices, the equations are complete at all widths with structural wire permutations and no ancillas. One family is indexed by n ≥ 5.'],
   hqc:['Powers and control products','Complete for exact unitary equality with real powers and generalised control at every width.'],
   pureqml:['Pure QML','Complete for equality of the resulting isometries when the terms have the same input context and result type.'],
   pbscontrol:['PBS diagrams','Ten independent schemata are complete for equality of the output path, polarisation and data matrix for each input route.'],
@@ -161,7 +161,9 @@ function familyEdition(key){
 function familyEntry(group,key){
   const id=group.id;
   if(key==='fengrefined')return {paper:key,href:'#papers/'+key,label:'Mixed-polarity Toffoli · refined rules',
-    claim:PAPERS[key].note+' Rule 8 flips each negative control bit before and after the corresponding positive-control gate.',theorem:'Theorem 1',page:5};
+    claim:'Without ancillas or garbage, five rules are complete at every width. Refined Rule 5 is the original Rule 8. It applies X to each negative control before and after the positive-control gate.',theorem:'Theorem 1',page:6};
+  if(key==='fengancilla')return {paper:'fengrefined',href:'#presentation/fengancilla',label:'Fixed inputs and discarded outputs',
+    claim:'With ancillary inputs fixed and garbage outputs ignored, the extended system RC⁺ is complete for equality of the Boolean function on primary outputs.',theorem:'Theorem 2',page:11};
   // Only the extended signature matches the archived proof keyed by integral.
   if(key==='integralBase')return {paper:'tofhad',href:'#fragment/integral',action:'Circuit & matrix',
     label:'X, CX, CCX, K',claim:'On three qubits X, CX, CCX and K = H⊗H generate W(E₈). Figure 4 presents this group on the expanded signature Σ_D with Z, CZ and swaps after correcting (33).',
@@ -335,6 +337,34 @@ function familyReferences(g,entries){
   return `<section class="fr-cite"><h2>${papers.size===1?'Reference':'References'}</h2><ul role="list">${links}</ul></section>`;
 }
 
+// These references change the signature, semantics or allowed intermediate
+// diagrams. Keep them separate from completeness for the selected calculus.
+function familyReading(id){
+  const works={
+    iwama:[
+      ['1304.5916',4,'Sakashita · §§3–4','Six directed CNOTs on exactly three wires. The draft reports 114 reductions and 168 normal forms.']
+    ],
+    qubit:[
+      ['1310.7932',4,'Ranchin and Coecke · §§IV–V','Stabilizer circuits with preparation and postselection, ignoring overall scalars.']
+    ],
+    ct:[
+      ['1705.11151',5,'Jeandel, Perdrix and Vilmart · Theorem 1','ZX diagrams with π/4 phases. A proof may leave the Clifford+T circuit language.']
+    ],
+    prime:[
+      ['2306.05204',12,'Qupit Stabiliser ZX · Theorems 18 and 21','Odd-prime stabilizer ZX and a layered Clifford decomposition. The 16 circuit rules use a different signature.']
+    ],
+    allzx:[
+      ['1507.03854',9,'Backens · Theorems 14 and 16','Stabilizer ZX with exact scalars, including zero diagrams.'],
+      ['1705.11151',5,'Jeandel, Perdrix and Vilmart · Theorem 1','The fragment with phases in multiples of π/4.'],
+      ['1812.09114',5,'Vilmart · Theorem 1','An alternative universal presentation with an Euler rule.'],
+      ['2608.14872',5,'Stoltz and Vilmart · Theorem 2.5 and §5','Two complete presentations with independent rules. Independence concerns each specified list.']
+    ]
+  }[id];
+  if(!works)return '';
+  return '<details class="fr-related"><summary>Related work</summary>'+works.map(([ref,page,label,note])=>
+    '<p><a href="https://arxiv.org/pdf/'+ref+'#page='+page+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a> · '+esc(note)+'</p>'
+  ).join('')+'</details>';
+}
 function familyLanding(id,directory=''){
   const group=typeof ruleFamilies==='undefined'?null:ruleFamilies.sharedGroup(id);
   const g=circuitFamilies.get(id);
@@ -375,12 +405,13 @@ function familyLanding(id,directory=''){
     ${showCompare?`<div class="refs"><a href="${g.compare}">Compare presentations →</a></div>`: ''}
     ${presentationObservation(id)}
     ${group?ruleFamilies.independence(group,true):''}
+    ${familyReading(id)}
   </div>`;
   // The graph opens on the definition and sources. Readers entering through
   // Rewrite rules still see the illustrated catalogue immediately.
   const gallery=group?'<a class="fr-gallery" href="#rules/all">Browse all diagrams</a>':'';
   const overview=directory?'':`${definition}${familyReferences(g,entries)}
-    <details class="fr-more">
+    <details class="fr-more"${params.get('show')==='results'?' open':''}>
       <summary>${diagrams?'Results and rules':'Results'}</summary>
       ${jump}${statements}${rules}${gallery}
     </details>`;

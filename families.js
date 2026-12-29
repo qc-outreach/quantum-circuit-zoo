@@ -80,10 +80,12 @@ function graphConnectors(view,compact=false){
       const baseline=(y+v)/2+size*(y===v?-.75:.34);
       scope=`<text class="fg-scope" text-anchor="middle" x="${(x+u)/2}" y="${baseline}" font-size="${size}">${esc(e.scope)}</text>`;
     }
-    return `<g class="fg-edge fg-${e.type}" data-edge="${i}"><path class="fg-cut" d="${d}"/><path class="fg-line" d="${d}"${marker}/>${scope}<path class="fg-hit" d="${d}"><title>${esc(graphLabel(e,view.labels)+' · '+e.why)}</title></path></g>`;
+    const start=e.type==='translation'?' marker-start="url(#fg-tail'+suffix+')"':'';
+    return `<g class="fg-edge fg-${e.type}${e.supplementary?' fm-off':''}" data-edge="${i}"><path class="fg-cut" d="${d}"/><path class="fg-line" d="${d}"${marker}${start}/>${scope}<path class="fg-hit" d="${d}"><title>${esc(graphLabel(e,view.labels)+' · '+e.why)}</title></path></g>`;
   }).join('');
   return `<svg class="fg-wires${suffix}" viewBox="0 0 ${view.width||1120} ${view.height*scale}" aria-hidden="true">
     <defs>
+      <marker id="fg-tail${suffix}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="${m}" markerHeight="${m}" markerUnits="userSpaceOnUse" orient="auto"><path d="M5 0V10" fill="none" stroke="#3d5a5e" stroke-width="2"/></marker>
       <marker id="fg-tip-inclusion${suffix}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="${m}" markerHeight="${m}" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5 0 10 2.4 5Z" fill="#435e7c"/></marker>
       <marker id="fg-tip-translation${suffix}" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="${m+2}" markerHeight="${m+2}" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 1L10 6 2 11" fill="none" stroke="#84364a" stroke-width="2"/></marker>
       <marker id="fg-tip-quotient${suffix}" viewBox="0 0 16 12" refX="14" refY="6" markerWidth="${m*1.6}" markerHeight="${m*1.2}" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L7 6 1 11 M8 1L14 6 8 11" fill="none" stroke="#246556" stroke-width="2"/></marker>
@@ -141,21 +143,21 @@ function graphCard(id){
   return {gates,status};
 }
 function graphBox(id,view,mode){
-  const full=view===mapOfFamilies,chapter=Object.keys(allFamilyViews).find(k=>allFamilyViews[k]===view);
+  const full=view===mapOfFamilies||view.overview,chapter=Object.keys(allFamilyViews).find(k=>allFamilyViews[k]===view);
   const [x,y]=view.positions[id],name=familyName(id),card=graphCard(id);
   const f=chapter==='fragments'?fragmentRecord(id):null;
-  const foot=f&&mode==='groups'?(f.group||fragmentTypes[f.kind]):card.status;
+  const foot=full?'':f&&mode==='groups'?(f.group||fragmentTypes[f.kind]):card.status;
   const topic=mapOfFamilies.topic(id);
   const kind=f?f.kind:({angles:'angles',control:'control',cv:'cv',bits:'paper'})[topic]||'fixed';
-  const label=esc([name,card.gates,foot].join(' · '));
+  const label=esc([name,card.gates,foot].filter(Boolean).join(' · '));
   const tag=full?'fm-node':'fg-'+kind;
   const formula=fragmentRecord(id)||['prime','qutrit','rev','cxr','affine0','polycontrol','exactqc','projectiveqc','cqc'].includes(id);
-  return `<a class="fg-node ${tag}" data-key="${id}" data-topic="${topic}" href="${familyResultsURL(id,chapter,mode)}"
+  return `<a class="fg-node ${tag}" data-key="${id}" data-topic="${topic}" href="${full?graphFocusURL(id):familyResultsURL(id,chapter,mode)}"
     style="left:${x/(view.width||1120)*100}%;top:${y/view.height*100}%"
     title="${label}" aria-label="${label}">
     <span class="fg-name">${esc(name).replaceAll('+','<wbr>+').replaceAll('–','–<wbr>')}</span>
     <span class="fg-gates${formula?' fg-formula':''}">${esc(card.gates)}</span>
-    <span class="fg-foot">${esc(foot)}</span></a>`;
+    ${foot?'<span class="fg-foot">'+esc(foot)+'</span>':''}</a>`;
 }
 function graphLegend(view){
   if(view===allFamilyViews.fragments)return '<div class="fg-key"><span class="fg-matrix">Matrix group</span><span class="fg-shared">Shared group</span><span class="fg-finite">Finite group</span></div>';
@@ -169,7 +171,7 @@ function graphDrawing(view,mode){
     </div></div>`;
 }
 function graphConnections(view,chapter,mode=''){
-  const link=id=>`<a href="${familyResultsURL(id,chapter,mode)}">${esc(familyName(id))}</a>`;
+  const link=id=>`<a href="${chapter==='all'?graphFocusURL(id):familyResultsURL(id,chapter,mode)}">${esc(familyName(id))}</a>`;
   const rows=view.edges.map(e=>`<li data-relation="${e.type}">
     <div>${link(e.a)} ${graphSymbol[e.type]} ${link(e.b)}
       <span>${graphRelation[e.type]}${e.scope?' ('+esc(e.scope)+')':''}</span></div>
@@ -188,7 +190,8 @@ function graphDefinitions(){
   </details>`;
 }
 function familySearchMatches(q,viewId){
-  const words=norm(q.trim()).split(/\s+/);
+  const needle=norm(q.trim()),words=needle.split(/\s+/);
+  const gates = viewId!=='tree' && typeof familyGlossary!=='undefined';
   const results=[];
   for(const [key,g] of circuitFamilies){
     const card=graphCard(key);
@@ -199,17 +202,31 @@ function familySearchMatches(q,viewId){
       const tokens=norm([key,k,g.name,card.gates,card.status,key==='tofhad'?'Toffoli-Hadamard':'',familyEdition(k)?.name,f?.name,f?.label,f?.status,f?.gates,f?.group,p?.title,p?.authors,row?.label,t?.model,t?.semantics].join(' '));
       return words.every(w=>tokens.includes(w));
     });
-    if(!hits)continue;
+    const ops=gates?familyGlossary.get(key).gates:[];
+    const gateRank=ops.map(op=>[op.key,op.name,...op.aliases].map(name=>norm(name)));
+    const literal=ops.findIndex(op=>[op.key,op.name,...op.aliases].some(s=>s.toLowerCase()===q.trim().toLowerCase()));
+    const exact=literal>=0?literal:gateRank.findIndex(names=>names.includes(needle));
+    const gate=exact>=0?exact:gateRank.findIndex(names=>names.some(name=>name.includes(needle)));
+    if(!hits&&gate<0)continue;
     const section=viewId==='tree'||graphViewFor(key).includes(viewId)?viewId:'all';
-    results.push({key,section,g,card,rank:norm(g.name).startsWith(words[0])?0:section===viewId?1:2});
+    const family=norm(g.name);
+    const rank=family===needle?0:literal>=0?1:exact>=0?1.5:family.startsWith(needle)?2:gate>=0?3:section===viewId?4:5;
+    results.push({key,section,g,card,rank,gate:rank===1||rank===1.5||rank===3?gate:-1});
   }
   results.sort((a,b)=>a.rank-b.rank||a.g.name.localeCompare(b.g.name));
   return results;
 }
 function graphSearchResults(q,viewId,mode=''){
   const results=familySearchMatches(q,viewId);
-  const full=mode==='full';
-  return results.map(({key,section,g,card})=>`<div><a href="${familyResultsURL(key,section,mode)}">${esc(g.name)} <span>${esc(card.gates)} · ${esc(card.status)}</span></a><a href="#families/${section}/${key}${full?'?view=full':''}" aria-label="Locate ${esc(g.name)} in the ${section==='tree'?'tree':'graph'}">Locate ↗</a></div>`).join('')||'<p>No matching family. Try “Clifford”, “control” or “Gaussian”.</p>';
+  const tree=viewId==='tree';
+  return results.map(({key,section,g,card,gate})=>{
+    const location=tree?'#families/tree/'+key:graphFocusURL(key,gate);
+    const url=familyResultsURL(key,tree?section:'all',tree?mode:'full');
+    const desc=tree?card.gates+' · '+card.status:gate>=0?familyGlossary.get(key).gates[gate].name:card.gates;
+    const label=esc(g.name)+' <span>'+esc(desc)+'</span>';
+    return tree?'<div><a href="'+url+'">'+label+'</a><a href="'+location+'">Locate ↗</a></div>':
+      '<div><a href="'+location+'" aria-label="Show '+esc(g.name)+' on graph">'+label+'</a><a href="'+url+'&amp;show=results" aria-label="Results for '+esc(g.name)+'">Results →</a></div>';
+  }).join('')||'<p>No matching family. Try “Clifford”, “control” or “Gaussian”.</p>';
 }
 function bindGraphSearch(viewId,mode=''){
   const input=$('#fg-find'),menu=$('#fg-results'),area=$('.fg-find');
@@ -219,21 +236,38 @@ function bindGraphSearch(viewId,mode=''){
     input.setAttribute('aria-expanded',!menu.hidden);
   }
   input.oninput=input.onfocus=search;
-  area.onfocusout=e=>{if(!area.contains(e.relatedTarget)){menu.hidden=true;input.setAttribute('aria-expanded','false')}};
-  area.onkeydown=e=>{
-    if(e.key==='Escape'){input.value='';input.focus();search()}
-    if(e.target===input&&(e.key==='ArrowDown'||e.key==='Enter')&&!menu.hidden&&menu.querySelector('a')){
+  const hide=()=>{menu.hidden=true;input.setAttribute('aria-expanded','false')};
+  // In WebKit a mouse click may blur the input before the link activates.
+  menu.onmousedown=e=>{if(e.button===0&&e.target.closest('a'))e.preventDefault()};
+  menu.onclick=e=>{
+    const target=e.target.closest('a');
+    if(!target)return;
+    hide();
+    if(target.hash===location.hash){
       e.preventDefault();
-      if(e.key==='Enter')menu.querySelector('a').click();
-      else menu.querySelector('a').focus();
+      if(viewId!=='tree')familyPage('all',target.hash.split('?')[0].split('/')[2]);
+    }
+  };
+  area.onfocusout=e=>{if(!area.contains(e.relatedTarget))hide()};
+  area.onkeydown=e=>{
+    if(e.key==='Escape'){input.value='';input.focus();hide();return}
+    if(menu.hidden)return;
+    const links=[...menu.querySelectorAll('div > a:first-child')];
+    if(!links.length)return;
+    if(e.target===input&&e.key==='Enter'){e.preventDefault();links[0].click();return}
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault();
+      const i=links.indexOf(e.target)+(e.key==='ArrowDown'?1:-1);
+      (i<0?input:links[Math.min(i,links.length-1)]).focus();
     }
   };
 }
 function bindDiagram(view,focus){
-  const board=$('.fg-board'),port=$(view===mapOfFamilies?'.fm-port':'.fg-viewport'),hint=$('#fg-hint');
+  const board=$('.fg-board'),port=$(view===mapOfFamilies||view.overview?'.fm-port':'.fg-viewport'),hint=$('#fg-hint');
   const nodes=[...board.querySelectorAll('.fg-node')],edges=[...board.querySelectorAll('.fg-edge')];
   const normal=hint.innerHTML;
   let locked=focus;
+  const visible=view===mapOfFamilies||view.overview;
   function paint(node,edge){
     const on=new Set();
     if(node)on.add(node);
@@ -246,7 +280,11 @@ function bindDiagram(view,focus){
       a.classList.toggle('is-hot',a.dataset.key===node);
       a.classList.toggle('is-near',on.has(a.dataset.key));
     });
-    board.classList.toggle('is-tracing',on.size>0);
+    board.classList.toggle('is-tracing',on.size>0&&!(visible&&board.classList.contains('fx-filtering')));
+    if(visible){
+      if(hint)hint.textContent=edge!==undefined?graphLabel(view.edges[edge],familyName):node?familyName(node):'';
+      return;
+    }
     if(edge!==undefined){
       const e=view.edges[edge];
       hint.innerHTML='<strong>'+esc(graphLabel(e,view.labels))+'</strong> '+esc(e.why);
@@ -258,7 +296,8 @@ function bindDiagram(view,focus){
   }
   function inspect(e){
     const anchor=e.target.closest('[data-key]'),line=e.target.closest('[data-edge]');
-    if(anchor)paint(anchor.dataset.key);
+    if(visible&&locked&&anchor&&e.type==='pointermove')paint(locked);
+    else if(anchor)paint(anchor.dataset.key);
     else if(line)paint(null,Number(line.dataset.edge));
     else paint(locked);
   }
@@ -273,13 +312,25 @@ function bindDiagram(view,focus){
   };
   board.onpointerleave=board.onfocusout=()=>{previousTarget=null;paint(locked)};
   board.onclick=e=>{
-    if(e.target.closest('a'))return;
+    if(e.target.closest('a')){
+      if(visible&&e.target.closest('a').hash===location.hash){
+        e.preventDefault();
+        familyPage('all',focus);
+      }
+      return;
+    }
+    if(visible){
+      const line=e.target.closest('[data-edge]');
+      if(line)familyExplorer.openEdge(view.edges[+line.dataset.edge],focus);
+      return;
+    }
     if(e.target.closest('[data-edge]')){inspect(e);return}
     locked=null;
     inspect(e);
   };
-  if(view===mapOfFamilies){
-    bindMapTools(port,board,()=>{previousTarget=null;locked=null;paint(null)});
+  if(visible){
+    if(board.classList)paint(focus);
+    return familyExplorer.bind(port,board,focus,()=>{previousTarget=null;paint(focus)});
   }
   const zoom=$('#fg-zoom');
   if(zoom)zoom.onclick=()=>{
@@ -299,31 +350,16 @@ function bindDiagram(view,focus){
   }
   return false;
 }
-const familyModels=['all','classical','qubits','qudits','cv'];
-const familyTopics=['fragments','angles','control'];
+const graphFocusURL=(id,gate=-1)=>'#families/all/'+id+'?view=full'+(gate>=0?'&gate='+gate:'');
 function graphHeader(id){
   const tree=typeof familyForest!=='undefined'
     ? '<a href="#families/forest">Family forest</a>'
     : '<a href="#families/tree">Family tree</a>';
-  // Combined qubit/bit and cross-family diagrams remain available to old links.
-  const tabs=keys=>keys.map(key=>
-    `<a href="${graphLink(key)}"${id===key?' aria-current="page"':''}>${esc(allFamilyViews[key].title)}</a>`
-  ).join('');
   return `<div class="fg-top"><h1>Circuit families</h1>
     <div class="fg-view" role="navigation" aria-label="Family views">${tree}<a href="#families/all" aria-current="true">Family graph</a></div>
-    <div class="fg-find"><div class="search">${icon('search')}<input type="search" id="fg-find" placeholder="Find a family or gate…" aria-label="Search all circuit families" aria-controls="fg-results" aria-expanded="false" autocomplete="off"></div><div id="fg-results" hidden></div></div></div>
-    <div class="fg-tabs" role="navigation" aria-label="Family diagrams">
-      <div class="fg-areas" role="group" aria-label="Circuit models">${tabs(familyModels)}</div>
-      <div class="fg-topics" role="group" aria-label="Explore by topic"><span>Topics</span>${tabs(familyTopics)}</div>
-    </div>`;
+    <div class="fg-find"><div class="search">${icon('search')}<input type="search" id="fg-find" placeholder="Find on the graph…" aria-label="Find a family or gate on the graph" aria-controls="fg-results" aria-expanded="false" autocomplete="off"></div><div id="fg-results" hidden></div></div></div>`;
 }
-function bindGraphHeader(id,mode=''){
-  bindGraphSearch(id,mode);
-  for(const strip of $('.fg-tabs').querySelectorAll('.fg-areas,.fg-topics')){
-    const active=strip.querySelector('[aria-current="page"]');
-    if(active&&strip.scrollWidth>strip.clientWidth)strip.scrollLeft=active.offsetLeft-(strip.clientWidth-active.offsetWidth)/2;
-  }
-}
+function bindGraphHeader(id,mode=''){bindGraphSearch(id,mode)}
 function familyPage(topic,focus){
   const dawnHome=typeof layoutChoice!=='undefined'&&layoutChoice==='dawn'&&!topic&&!hashParams().has('view');
   if(topic==='forest'&&typeof familyForest!=='undefined')return familyForest.page(focus);
@@ -339,7 +375,7 @@ function familyPage(topic,focus){
     <a href="${graphLink(id)}"${mode?'':' aria-current="true"'}>Completeness</a>
     <a href="${graphLink(id,'groups')}"${mode?' aria-current="true"':''}>Matrix groups</a>
   </div>`:'';
-  const key=Object.entries(graphRelation).filter(([t])=>view.edges.some(e=>e.type===t)).map(([t,name])=>'<span class="fg-symbol fg-'+t+'">'+name+'</span>').join('');
+  const key=familyExplorer.legend(view,false);
   const sources=main?'<span>'+esc(PAPERS.equa.short)+' (2026) '+graphSource()+'</span>':'<span>'+Object.keys(view.positions).length+' nodes · '+view.edges.length+' connections</span>';
   el.innerHTML=`<article class="fg-page">
     ${graphHeader(id)}
@@ -348,7 +384,7 @@ function familyPage(topic,focus){
       <div class="fg-toolbar"><div class="fg-legend">${key}${main?'<span>k = phase level</span>':''}</div>
       <div class="fg-tools">${options}<button id="fg-zoom" type="button" aria-pressed="false">Enlarge</button></div></div>
       ${graphDrawing(view,mode)}
-      <div class="fg-caption"><div id="fg-hint">${mode==='groups'?'Select a family for its presentations.':'Each card shows representative operations and the scope of completeness.'} <span class="fg-mouse-hint">Hover to trace connections.</span></div>${sources}</div>
+      <div class="fg-caption"><div id="fg-hint">${mode==='groups'?'Select a family for its presentations.':'Select a family for results.'} <span class="fg-mouse-hint">Hover to trace connections.</span></div>${sources}</div>
     </div>
     ${graphConnections(view,id,mode)}
     <p class="fg-note">${esc(view.note)}</p>

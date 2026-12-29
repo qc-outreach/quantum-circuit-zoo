@@ -87,7 +87,7 @@ for(const base of ['','preview/']){
   assert(index.has('#papers/fengrefined'));
   const refined=navigate('#open/mixed-replacement');
   assert(refined.includes(esc(PAPERS.fengrefined.title)));
-  assert(links(refined).has(pageURL('fengrefined',5))&&links(refined).has('#papers/feng'));
+  assert(links(refined).has(pageURL('fengrefined',6))&&links(refined).has('#papers/feng'));
   assert(links(navigate('#papers/feng')).has('#papers/fengrefined'));
   navigate('#map/feng/3');
   assert(links($('#mapInfo').innerHTML).has('#papers/fengrefined'));

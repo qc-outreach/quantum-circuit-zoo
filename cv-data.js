@@ -29,7 +29,7 @@ Object.assign(PAPERS, {
     authors: 'Hironari Nagayoshi, Warit Asavanant, Ryuhoh Ide, Kosuke Fukui, Atsushi Sakaguchi, Jun-ichi Yoshikawa, Nicolas C. Menicucci and Akira Furusawa',
     short: 'Nagayoshi et al.', year: 2025, id: '2405.07246', venue: 'Physical Review Research 7, 033141', topic: 'Continuous variables',
     note: 'A directed CV ZX calculus gives a normal form for one-mode Gaussian chains. The authors also analyse displacement, measurement and non-Gaussian operations.',
-    scope: 'See Theorem 2, Table III and the discussion on pp. 16–17 of the preprint. The limitations of the general rewrite rules are discussed on pp. 23–25.'
+    scope: 'The one-mode normal form is Theorem 2 in the preprint and Theorem 1 in the journal article (§IV B). See Table III on pp. 16–17 and the limitations on pp. 23–25 of the preprint.'
   },
   cvlov: {
     title: 'LOv-Calculus: A Graphical Language for Linear Optical Quantum Circuits',
@@ -103,10 +103,10 @@ const CV_THEORIES = [
   },
   {
     id: 'cvonemode', name: 'One-mode Gaussian ZX chains', paper: 'cvnaga',
-    theorem: 'Theorem 2 and its consequence on p. 17 · Table III', page: 16, status: 'complete',
+    theorem: 'Preprint Theorem 2 · Journal Theorem 1 · Table III', page: 16, status: 'complete',
     model: 'A finite sequence of one-input, one-output spiders with real phase polynomials of degree at most two. This calculus uses directed wires.',
     semantics: 'One-mode Gaussian gates up to global phase. The diagrams suppress scalar factors. Read the products here in matrix order, with the rightmost gate acting first.',
-    result: 'Move displacements to the edge of the chain. At most four quadratic spiders remain in a unique Table III form. The authors combine this with Eq. (158) for ideal one-mode squeezed states and projections.',
+    result: 'Move displacements to the edge of the chain. At most four quadratic spiders remain in a unique Table III form. The authors combine this with preprint Eq. (158) for ideal one-mode squeezed states and projections.',
     limits: 'The argument uses unary chains. The discussion on pp. 23–25 explains difficulties with improper states and multimode diagrams. The multimode theorem by Shaikh, Yeh and Gogioso uses a different calculus.',
     related: ['cvfock', 'cvgauss'],
     rules: [

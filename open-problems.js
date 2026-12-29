@@ -134,7 +134,7 @@ const problems = [
   {id:'mixed-independence', kind:'Independence',
     title:"Are the five original mixed-polarity Toffoli rules independent?",
     detail:"Which rules of RC, if any, follow from the other four without ancillas? Feng, Xiong and Li proved that replacing Rule 5 by the original Rule 8 preserves completeness. This leaves deletion without replacement open.",
-    sources:[["feng",13,"§V"],["fengrefined",5,"Theorem 1"]]},
+    sources:[["feng",13,"§V"],["fengrefined",6,"Theorem 1"]]},
   {id:'greylyn-independence', kind:'Independence',
     title:"Which subsets of Greylyn’s U₄ relations are minimal and complete?",
     detail:"For U₄(ℤ[1/√2,i]), find the inclusion-minimal complete subsets of Table 3.1. For example, (3) follows from (1), (2) and (18). Taking H and X on levels j < k, HX = ωₖ⁴H gives X² = Hωₖ⁸H = I.",
