@@ -13,13 +13,13 @@ groupFamily('qubit','Qubit Clifford','qubit','selinger qubit makqubit orderedQ s
 groupFamily('real','Real Clifford','qubit','stabilizer real makreal orderedR','',
   'Ordered wires require a circuit for each SWAP. Structural swaps let you cross wires directly. The crossing laws do not count towards the rule total.');
 groupFamily('ct','Clifford+T','qubit','bst ct sqrtpifragments pik','normal rigdiscrete signaturewidth',
-  'Bian, Li, van de Wetering et al. list completeness for three or more qubits as open for this fixed gate set.');
+  'Bian and Selinger ask for a complete presentation on three or more qubits.');
 groupFamily('cnot','CNOT-dihedral','qubit','acr cnot dyadic','',
   'The arrow into Clifford+T uses the level k = 3.');
 groupFamily('cxr','CNOT+Rₖ','qubit','cxt cxr','',
   'The minimum assumes exact phases, structural wire permutations and no ancillas.');
 groupFamily('cs','Clifford+CS+ω','qubit','cs','',
-  'Bian, Li, van de Wetering et al. list completeness beyond three qubits as open.');
+  'Blake’s presentation includes a separate scalar ω₈ and covers up to three qubits.');
 groupFamily('bscs','Clifford+CS (ωH)','qubit');
 groupFamily('realch','Real Clifford+CH','qubit');
 groupFamily('tofhad','Toffoli+H','qubit','tofhad','',
@@ -419,7 +419,7 @@ function familyLanding(id,directory=''){
 function familyStatements(g,group,selected,withDefinition=false){
   const id=g.id,items=familyItems(g,selected);
   const introSource=id==='exactqc'?refLink('minimal',8,'Theorem 4.5 ↗'):
-    id==='ct'||id==='cs'?refLink('equa',12,'Figure 6 ↗'):'';
+    id==='ct'?refLink('bst',15,'§7 ↗'):id==='cs'?refLink('blake',12,'Theorem 22(5) ↗'):'';
   const rows=items.map(key=>familyRow(g,key,group)).join('');
   const showCompare=g.compare&&g.items.length>1&&(showTheoryComparisonLinks||!g.compare.startsWith('#contrast/'));
   const notes=!rows&&g.notes.length?'<ul class="fr-notes">'+g.notes.map(familyNote).join('')+'</ul>':'';

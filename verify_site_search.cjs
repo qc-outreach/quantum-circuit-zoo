@@ -77,6 +77,16 @@ for(const [term,href] of [['Unitary group','#synthesis'],['Circuit rules','#rule
 assert.equal(rows(search('Circuit family graph'))[0],'#families/all');
 assert.equal(rows(search('Recursive Clifford form'))[0],'#normal-forms/completeness/qubit');
 assert.equal(rows(search(problems[0].title))[0],'#open/'+problems[0].id);
+const compiled=search('Compiled by the Zoo','problem');
+assert.deepEqual(rows(compiled).sort(),problems.filter(p=>!p.sources.length).map(p=>'#open/'+p.id).sort());
+assert(compiled.includes('Completeness · Compiled by the Zoo'));
+assert(!search('EquaCert','problem').includes('#open/ct"'));
+for(const [id,key] of [['ct','bst'],['bscs','bscs'],['gaussian','dyadicunitary']]){
+  const item=problems.find(p=>p.id===id);
+  const hits=search(item.title,'problem');
+  assert.equal(rows(hits)[0],'#open/'+id);
+  assert(hits.includes(PAPERS[key].short+' · '+citationYear(PAPERS[key])),id);
+}
 assert(rows(search('Clifford + T completeness','result')).some(x=>x.startsWith('#explore/ct?')));
 const all=search('Clifford+T');
 assert.equal(rows(all)[0],'#families/results/ct');

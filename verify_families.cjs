@@ -15,7 +15,11 @@ vm.runInContext(`
 assert.equal(Object.keys(FRAGMENTS).length,13);
 assert.equal(figEdges.length,18);
 assert.equal(familySubtitle('prime'),'Bian, Li et al.');
-for(const id of ['ct','cs'])assert(circuitFamilies.get(id).intro.includes(PAPERS.equa.short),id);
+for(const [id,key,page] of [['ct','bst',15],['cs','blake',12]]){
+  const g=circuitFamilies.get(id);
+  assert(g.intro.includes(PAPERS[key].short),id);
+  assert(familyStatements(g).includes(pageURL(key,page)),id);
+}
 assert.equal(familySubtitle('rev'),'Shende et al.');
 for(const id of ['fullreal','imaginary','gaussian','superg']){
   assert.equal(familySubtitle(id),'Amy, Glaudell & Ross',id);

@@ -101,7 +101,7 @@ function mapInfo(m,w,mode) {
   const status=mapStatus(m,w,mode),s=m.set;
   const {entry,gates,author,variant,wiring,result}=widthRecord(m);
   const question=m.id;
-  const listed=mode==='complete'&&status==='open'&&problems.some(p=>p.id===question&&p.width<=w);
+  const listed=mode==='complete'&&status==='open'&&problems.find(p=>p.id===question&&p.width<=w);
   const label=mode==='complete'?'Completeness':'Minimality';
   let scope=refLink(m.paper,m.page,m.theorem);
   if(mode==='minimal'){
@@ -115,7 +115,8 @@ function mapInfo(m,w,mode) {
   const splitWidths=m.id==='tofhad'||m.id==='bscs';
   const widthSource=m.id==='rev'?refLink('equa',13,PAPERS.equa.short+' · §6'):refLink('equa',12,PAPERS.equa.short+' · Figure 6');
   const useWidthSource=status==='open'||(splitWidths&&w<3&&mode==='complete');
-  const source=useWidthSource?widthSource:scope;
+  const origin=listed&&(listed.sources[0]||listed.context.find(ref=>ref===openRange));
+  const source=origin?problemSource(origin):useWidthSource?widthSource:scope;
   const detailSource=useWidthSource?scope:splitWidths?widthSource:'';
   const evidence=formal[m.paper]&&!(m.id==='bscs'&&w<3)?
     '<div class="map-proof"><b>Formal evidence for the source</b><p>'+esc(formal[m.paper])+'</p><div class="refs">'+proofLinks(m.paper)+'</div></div>':'';

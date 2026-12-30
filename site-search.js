@@ -77,7 +77,7 @@ const siteSearch=(()=>{
     }
     for(const item of problems){
       const type=item.type==='conjecture'?'Conjecture · ':'';
-      add('problem',item.title,type+item.kind+' · '+cite(item.sources[0][0]),
+      add('problem',item.title,type+item.kind+' · '+(problemOrigin(item)?cite(problemOrigin(item)):compiledCredit),
         '#open/'+item.id,problemKeywords(item));
     }
     for(const [key,p] of Object.entries(PAPERS)){

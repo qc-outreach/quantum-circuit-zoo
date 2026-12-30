@@ -68,9 +68,11 @@ function paperCard(key){
 function questionType(item){
   return ({direction:'Research direction',conjecture:'Conjecture'})[item.type]||'Open question';
 }
+const compiledCredit='Compiled by the Zoo';
+const problemOrigin=item=>item.sources[0]?.[0]||'';
 function problemSource([key,page,where,url]){
   const p=PAPERS[key];
-  return ext(url||pageURL(key,page),esc(p.short+' ('+citationYear(p)+') · '+where+' ↗'));
+  return ext(url||pageURL(key,page),esc((key==='equa'?'EquaCert':p.short+' ('+citationYear(p)+')')+' · '+where+' ↗'));
 }
 function adjacentProblems(items,key){
   const groups=[];
@@ -84,16 +86,17 @@ function adjacentProblems(items,key){
   return groups;
 }
 function problemPaper(items,query){
-  const paper=PAPERS[items[0].sources[0][0]];
+  const paper=PAPERS[problemOrigin(items[0])];
   const refs=items.map(({sources})=>{
+    if(!paper)return {parts:[]};
     const [key,page,where,url]=sources[0];
     return {href:url||pageURL(key,page),parts:where.split(' · ')};
   });
   // Share whole locator components only. Figure 8 and Figure 8(e) are distinct.
   const sameTarget=refs.every(ref=>ref.href===refs[0].href);
   const common=refs[0].parts.filter(part=>refs.every(ref=>ref.parts.includes(part)));
-  const heading=[paper.short+' ('+citationYear(paper)+')',...common].join(' · ');
-  const source=ext(sameTarget?refs[0].href:articleURL(paper),esc(heading)+' ↗');
+  const heading=paper&&[paper.short+' ('+citationYear(paper)+')',...common].join(' · ');
+  const source=paper?ext(sameTarget?refs[0].href:articleURL(paper),esc(heading)+' ↗'):compiledCredit;
   const questions=items.map((item,i)=>{
     const {parts,href}=refs[i];
     const unique=parts.filter(part=>!common.includes(part));
@@ -109,15 +112,15 @@ function problemPaper(items,query){
   </div>`;
 }
 function problemDetail(item){
-  const {id,kind,width,title,detail,sources,followUp}=item;
+  const {id,kind,width,title,detail,sources,context=[],followUp}=item;
   const m=width&&LANDSCAPE.find(x=>x.id===id);
   const related=item.synthesis?`<a href="#synthesis/${esc(item.synthesis)}">Browse synthesis results</a>`:
     m?`<a href="#map/${id}/${width}">Width map</a>${m.set?'<a href="#set/'+id+'">Equations</a>':'<a href="#papers/'+m.paper+'">Presentation</a>'}`:
     width?`<a href="#fragment/${id}">Circuit family</a>`:'';
   return `<section class="record problem">
-    <div class="overline">${esc(questionType(item))} · ${item.synthesis?(item.synthesis.startsWith('exact')?'Exact synthesis':'Approximate synthesis'):esc(kind)}</div>
+    <div class="overline">${esc(questionType(item))} · ${item.synthesis?(item.synthesis.startsWith('exact')?'Exact synthesis':'Approximate synthesis'):esc(kind)}${sources.length?'':' · '+compiledCredit}</div>
     <h1>${esc(title)}</h1><p>${esc(detail)}</p>
-    <div class="question-sources">${sources.map(source=>`<p>${problemSource(source)} <a href="#papers/${source[0]}">Paper entry</a></p>`).join('')}
+    <div class="question-sources">${[...sources,...context].map(source=>`<p>${problemSource(source)} <a href="#papers/${source[0]}">Paper entry</a></p>`).join('')}
       ${followUp?`<p>${ext(followUp[1],esc(followUp[0])+' ↗')}</p>`:''}</div>
     <div class="refs record-actions">${related}<a href="#contribute/update/${id}">Report progress</a></div>
   </section>`;
@@ -125,6 +128,7 @@ function problemDetail(item){
 const citesPaper=(item,key)=>item.sources.some(([source])=>source===key);
 function problemKeywords(item){
   const words=[item.title,item.detail,item.kind,questionType(item)];
+  if(!problemOrigin(item))words.push(compiledCredit);
   if(item.synthesis)words.push(item.synthesis.split('?')[0]+' synthesis');
   if(item.followUp)words.push(item.followUp[0]);
   if(item.width)words.push(item.width+' wires',item.width+' qubits',item.width+(item.id==='fullreal'?'':'+'));
@@ -138,7 +142,7 @@ function questionList(hits,query){
   const suffix=query.size?'?'+esc(query.toString()):'';
   function topics(list,tag){
     return adjacentProblems(list,item=>item.kind).map(topic=>{
-      const papers=adjacentProblems(topic,item=>item.sources[0][0]);
+      const papers=adjacentProblems(topic,problemOrigin);
       return `<section class="problem-topic">
         <${tag} class="topic-heading">${esc(topic[0].kind)}</${tag}>
         ${papers.map(paper=>problemPaper(paper,suffix)).join('')}

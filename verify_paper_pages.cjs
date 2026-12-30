@@ -208,7 +208,7 @@ for(const base of ['','preview/']){
       const prev=ordered[i-1],directions=item.type==='direction';
       const topic=!prev||item.kind!==prev.kind||directions!==(prev.type==='direction');
       if(topic)headings.push(esc(item.kind));
-      if(topic||item.sources[0][0]!==prev.sources[0][0])papers.push([]);
+      if(topic||item.sources[0]?.[0]!==prev.sources[0]?.[0])papers.push([]);
       papers.at(-1).push(item);
     }
     assert.deepEqual([...markup.matchAll(/class="topic-heading">([^<]+)</g)].map(m=>m[1]),headings);
@@ -216,15 +216,21 @@ for(const base of ['','preview/']){
     assert.doesNotMatch(markup,/\bResearch direction\b/);
     assert.equal(blocks.length,papers.length);
     for(const [index,[,block]] of blocks.entries()){
-      const group=papers[index],paper=PAPERS[group[0].sources[0][0]];
+      const group=papers[index],paper=PAPERS[group[0].sources[0]?.[0]];
       const heading=block.match(/<p class="problem-source">(.*?)<\/p>/)[1];
-      assert(heading.includes(esc(paper.short+' ('+citationYear(paper)+')')),group[0].id);
+      if(paper)assert(heading.includes(esc(paper.short+' ('+citationYear(paper)+')')),group[0].id);
+      else assert.equal(heading,'Compiled by the Zoo');
       const rows=[...block.matchAll(/<li>(.*?)<\/li>/g)];
       assert.equal(rows.length,group.length);
       for(const [j,{id,type,sources}] of group.entries()){
-        const row=rows[j][1], [key,page,where,url]=sources[0];
+        const row=rows[j][1];
         assert.equal(row.match(/href="#open\/([^"?]+)/)[1],id);
         assert.equal(row.includes('class="problem-conjecture">Conjecture</span>'),type==='conjecture',id);
+        if(!sources.length){
+          assert.doesNotMatch(row,/problem-locator/);
+          continue;
+        }
+        const [key,page,where,url]=sources[0];
         assert(links(heading+row).has(esc(url||pageURL(key,page))),id);
         for(const part of where.split(' · ')){
           const shared=group.every(p=>p.sources[0][2].split(' · ').includes(part));
@@ -261,9 +267,9 @@ for(const base of ['','preview/']){
     assert(navigate(dest).includes('class="sy-row"'),dest);
   }
   for(const entry of problems){
-    const {id,title,detail,kind,sources,type}=entry;
+    const {id,title,detail,kind,sources,context=[],type}=entry;
     assert.match(id,/^[a-z0-9-]+$/);
-    assert(listed.has('#open/'+id)&&kind&&sources.length,id);
+    assert(listed.has('#open/'+id)&&kind&&(sources.length||context.length),id);
     assert([undefined,'conjecture','direction'].includes(type),id);
     assert.doesNotMatch(title+' '+detail,/Toffoli(?:\+|–|-)H|seven (?:reversible |Boolean )?rules|Clifford\s+\+/i,id);
     const page=navigate('#open/'+id);
@@ -271,13 +277,18 @@ for(const base of ['','preview/']){
     if(entry.followUp)assert(links(page).has(entry.followUp[1]),id);
     assert(links(page).has('#contribute/update/'+id),id);
     assert.doesNotMatch(page,/undefined|NaN|\[object Object\]/,id);
-    for(const [key,num,where,url] of sources){
+    assert.equal(page.includes('Compiled by the Zoo'),sources.length===0,id);
+    for(const [key] of sources)papersWithQuestions.add(key);
+    for(const [key,num,where,url] of [...sources,...context]){
       assert(Object.hasOwn(PAPERS,key)&&where&&Number.isInteger(num)&&num>=0,id);
       const target=url||pageURL(key,num);
       assert.match(target,/^https:\/\//);
       if(num)assert(target.endsWith('#page='+num),id);
       assert(links(page).has(esc(target))&&links(page).has('#papers/'+key),id);
-      papersWithQuestions.add(key);
+      if(key==='equa'&&context.some(([k])=>k===key)){
+        assert.match(where,/^(Open status|Euler phase correction) · /,id);
+        assert(page.includes('EquaCert · '+where),id);
+      }
     }
   }
   for(const key of papersWithQuestions){
@@ -288,9 +299,34 @@ for(const base of ['','preview/']){
       assert.equal(shown.has('#open/'+id+'?paper='+key),sources.some(([k])=>k===key),id);
     }
   }
-  assert(links(navigate('#open/ct?paper=equa')).has('#open?paper=equa'));
+  // A survey status or erratum must never put the question under that paper.
+  navigate('#open?paper=equa');
+  const fromEqua=links($('.records').innerHTML);
+  for(const id of ['ct','cs','bscs','gaussian','integral','fullreal','superg','greylyn-extension','qutrit-independence']){
+    assert(!fromEqua.has('#open/'+id+'?paper=equa'),id);
+  }
+  for(const [id,key,page] of [['ct','bst',15],['bscs','bscs',12],['gaussian','dyadicunitary',11],
+    ['greylyn-extension','greylyn',59],['greylyn-independence','greylyn',59],['qutrit-independence','blake',15]]){
+    const item=problems.find(p=>p.id===id);
+    assert.equal(item.sources.length,1,id);
+    assert.equal(item.sources[0][0],key,id);
+    assert.equal(item.sources[0][1],page,id);
+    if(id==='ct'||id==='bscs'){
+      navigate('#map/'+id+'/'+item.width);
+      assert(links(visible($('#mapInfo').innerHTML)).has(pageURL(key,page)),id);
+    }
+  }
+  for(const id of ['cs','integral','fullreal','superg']){
+    const item=problems.find(p=>p.id===id);
+    assert.equal(item.sources.length,0,id);
+    assert(item.context.some(([key,page])=>key==='equa'&&page===12),id);
+  }
+  assert(links(navigate('#open/ct?paper=bst')).has('#open?paper=bst'));
   navigate('#open');
   const search=$('input');
+  search.value='Compiled by the Zoo';
+  search.oninput();
+  checkGroups(problems.filter(p=>!p.sources.length));
   search.value='Blake Clifford + T';
   search.oninput();
   assert.match($('.records').innerHTML,/#open\/ct-independence\?/);
