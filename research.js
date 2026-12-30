@@ -70,16 +70,14 @@ function problemSource([key,page,where,url]){
   const p=PAPERS[key];
   return ext(url||pageURL(key,page),esc((key==='equa'?'EquaCert':p.short+' ('+citationYear(p)+')')+' · '+where+' ↗'));
 }
-function adjacentProblems(items,key){
-  const groups=[];
-  let previous;
+function problemGroups(items,key){
+  const groups=new Map();
   for(const item of items){
     const value=key(item);
-    if(value!==previous)groups.push([]);
-    groups[groups.length-1].push(item);
-    previous=value;
+    if(!groups.has(value))groups.set(value,[]);
+    groups.get(value).push(item);
   }
-  return groups;
+  return [...groups.values()];
 }
 function problemPaper(items,query){
   const paper=PAPERS[problemOrigin(items[0])];
@@ -150,9 +148,12 @@ function problemKeywords(item){
 }
 function questionList(hits,query){
   const suffix=query.size?'?'+esc(query.toString()):'';
+  // Use the byline's year. Zoo compilations sort last, regardless of context
+  // or later progress. Stable sorting preserves editorial order within a year.
+  const year=group=>PAPERS[problemOrigin(group[0])]?.year??0;
   function topics(list,tag){
-    return adjacentProblems(list,item=>item.kind).map(topic=>{
-      const papers=adjacentProblems(topic,problemOrigin);
+    return problemGroups(list,item=>item.kind).map(topic=>{
+      const papers=problemGroups(topic,problemOrigin).sort((a,b)=>year(b)-year(a));
       return `<section class="problem-topic">
         <${tag} class="topic-heading">${esc(topic[0].kind)}</${tag}>
         ${papers.map(paper=>problemPaper(paper,suffix)).join('')}

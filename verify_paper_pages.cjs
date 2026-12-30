@@ -215,18 +215,21 @@ for(const base of ['','preview/']){
   // Match each rendered question to the closest topic, paper and locator.
   function checkGroups(entries){
     const markup=$('.records').innerHTML;
-    const ordered=[...entries.filter(x=>x.type!=='direction'),...entries.filter(x=>x.type==='direction')];
     const headings=[],papers=[];
     const blocks=[...markup.matchAll(/<div class="problem-paper">([\s\S]*?)<\/div>/g)];
-    for(const [i,item] of ordered.entries()){
-      const prev=ordered[i-1],directions=item.type==='direction';
-      const topic=!prev||item.kind!==prev.kind||directions!==(prev.type==='direction');
-      if(topic)headings.push(esc(item.kind));
-      if(topic||item.sources[0]?.[0]!==prev.sources[0]?.[0])papers.push([]);
-      papers.at(-1).push(item);
+    const origin=item=>item.sources[0]?.[0];
+    for(const directions of [false,true]){
+      const section=entries.filter(x=>(x.type==='direction')===directions);
+      for(const kind of new Set(section.map(x=>x.kind))){
+        headings.push(esc(kind));
+        const topic=section.filter(x=>x.kind===kind);
+        const keys=[...new Set(topic.map(origin))];
+        const year=k=>k?PAPERS[k].year:0;
+        for(const k of keys.sort((a,b)=>year(b)-year(a)))papers.push(topic.filter(x=>origin(x)===k));
+      }
     }
     assert.deepEqual([...markup.matchAll(/class="topic-heading">([^<]+)</g)].map(m=>m[1]),headings);
-    assert.equal(markup.includes('class="direction-heading"'),ordered.some(x=>x.type==='direction'));
+    assert.equal(markup.includes('class="direction-heading"'),entries.some(x=>x.type==='direction'));
     assert.doesNotMatch(markup,/\bResearch direction\b/);
     assert.equal(blocks.length,papers.length);
     for(const [index,[,block]] of blocks.entries()){
@@ -769,7 +772,7 @@ checkHistory(load(''));
 // Exercise both entry points with real checked values. A paper can have
 // multiple topics, but a question has one topic and one type.
 for(const base of ['','preview/']){
-  const {navigate,problems,$,location}=load(base);
+  const {navigate,problems,PAPERS,$,location}=load(base);
   const page=$('#page');
   let radios;
   page.querySelectorAll=selector=>{
@@ -783,11 +786,21 @@ for(const base of ['','preview/']){
     radios.find(f=>f.name===name&&f.checked).onchange();
   }
   const questions=()=>Array.from($('.records').innerHTML.matchAll(/href="#open\/([^"?]+)/g),m=>m[1]);
+  // One paper spans topics. Each question keeps its own topic and unique URL.
+  navigate('#open?paper=bscs');
+  assert.deepEqual(questions(),['bscs','cs-normal','cs-amalgam']);
+  choose('topic','Normal forms');
+  assert.deepEqual(questions(),['cs-normal','cs-amalgam']);
+  assert(location.hash.includes('paper=bscs'));
+  choose('topic','Completeness');
+  assert.deepEqual(questions(),['bscs']);
   const html=navigate('#open?topic=Optimisation&type=Conjecture');
   assert.match(html,/class="problem-filters"/);
   assert.equal(radios.length,new Set(problems.map(p=>p.kind)).size+5);
   assert.equal(radios.filter(f=>f.checked).length,2);
-  assert.deepEqual(questions(),Array.from(problems.filter(p=>p.kind==='Optimisation'&&p.type==='conjecture'),p=>p.id));
+  const year=p=>PAPERS[p.sources[0]?.[0]]?.year??0;
+  const conjectures=problems.filter(p=>p.kind==='Optimisation'&&p.type==='conjecture');
+  assert.deepEqual(questions(),Array.from(conjectures.sort((a,b)=>year(b)-year(a)),p=>p.id));
   choose('topic','Minimality');
   assert.match($('.records').innerHTML,/No matches/);
   choose('type','Research direction');
