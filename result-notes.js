@@ -159,10 +159,10 @@ const resultNotes = {
     'Here ω = exp(iπ/4), S = diag(1,i) and V = H diag(−1,i) H. In particular the braid equation retains a scalar factor.'
   ],
   pik: [
-    'For every k ≥ 2, equal unitaries in Πₖ have a derivation with auxiliary qubits. This includes Clifford+T on any number of qubits at k = 3.',
-    'At k = 2, Theorem 2 gives completeness for Gaussian dyadic unitaries without auxiliary blocks.',
-    'Here f ≈ₖ g means that f ⊕ a = g ⊕ b is derivable for auxiliary blocks a and b. Whether f = g always follows in Πₖ alone is open for k ≥ 3.',
-    'The three equations extend reversible classical computation. Here ζₖ = exp(2πi/2ᵏ), S = diag(1,i) and V = HSH.'
+    'Πₖ adds two generators to reversible permutations, the scalar ζₖ = exp(2πi/2ᵏ) and V = √X = HSH, where S = diag(1,i).',
+    'Circuits translate into programs. Π₂ covers Gaussian qubits, Π₃ covers Clifford+T at every width and Π₄ adds √T.',
+    'Proofs use composition, tensor products and direct sums. The three equations supplement the structural laws.',
+    'Π₂ needs no auxiliary blocks (Theorem 2). For k ≥ 3, f ≈ₖ g allows a proof of f ⊕ a = g ⊕ b. Whether f = g always follows without auxiliary blocks is open.'
   ],
   pikchannels: [
     'Two programs in the measurement extension of Πₖ are provably equal exactly when they denote the same quantum channel.',

@@ -116,14 +116,33 @@ const familyDefinitions=(()=>{
       (gates?gateList(gates):'')+(more?'<p>'+synthesisGuide.line(more)+
       (id==='cyclotomic'?' '+refLink('syn231107741',6,'Amy et al. · Theorem 1 ↗'):'')+'</p>':'')+'</details>';
   }
+  // The gates below are inputs to the translation. A proof can leave that signature.
   function precisionLevels(){
-    return '<p>Each circuit translates into a <a href="#theory/pik">Πₖ program</a>. Proofs may use direct sums. For k ≥ 3, '+refLink('freequantum',21,'Theorem 20 ↗')+' allows auxiliary blocks.</p>'+
-      '<table class="fr-table fr-precision" aria-label="Dyadic phase precision"><thead><tr><th>Model</th><th>Circuit family</th><th>Phase gate</th></tr></thead><tbody>'+
-      '<tr><th scope="row">Π₂</th><td><a href="#families/results/gaussian">Gaussian qubits</a> · scaled Hadamard</td><td>R₂ = S</td></tr>'+
-      '<tr><th scope="row">Π₃</th><td><a href="#families/results/ct">Clifford+T</a></td><td>R₃ = T</td></tr>'+
-      '<tr><th scope="row">Π₄</th><td>Clifford+T+√T</td><td>R₄ = √T</td></tr>'+
-      '<tr><th scope="row">Πₖ, k ≥ 5</th><td>Clifford with finer dyadic phases</td><td>Rₖ</td></tr></tbody></table>'+
-      '<p>In Π₂, '+refLink('freequantum',8,'Theorem 2 ↗')+' gives completeness without auxiliary blocks. This model contains Clifford+Toffoli up to global phase ('+refLink('freequantum',9,'proof of Theorem 3 ↗')+').</p>';
+    return '<table class="pi-levels" aria-label="Circuit gate sets covered by Πₖ"><thead><tr><th>Model</th><th>Circuit family</th><th>Circuit gates</th><th>Phase gate</th></tr></thead><tbody>'+
+      '<tr><th scope="row">Π₂</th><td><a href="#families/results/gaussian">Gaussian qubits</a></td><td>ωH, S, CZ, CCZ</td><td>R₂ = S</td></tr>'+
+      '<tr><th scope="row">Π₃</th><td><a href="#families/results/ct">Clifford+T</a></td><td>H, T, CZ</td><td>R₃ = T</td></tr>'+
+      '<tr><th scope="row">Π₄</th><td>Clifford+√T</td><td>H, √T, CZ</td><td>R₄ = √T</td></tr>'+
+      '<tr><th scope="row">Πₖ, k ≥ 5</th><td>Clifford-cyclotomic</td><td>H, Rₖ, CZ</td><td>Rₖ</td></tr></tbody></table>'+
+      '<p>Π₂ has the scaled gate ωH = VSV, where ω = exp(iπ/4). This covers Clifford+Toffoli up to global phase ('+refLink('freequantum',9,'Theorem 3 ↗')+'). The ordinary H is available from Π₃.</p>';
+  }
+  function program(id){
+    const row=widthPrograms.find(m=>m.paper==='freequantum'&&widthFamily[m.id]===id);
+    if(!row)return '';
+    const full=id==='cyclotomic',channel=id==='channelk';
+    const title=full?'Circuit gates and Πₖ proofs':row.language+(channel?' with measurement':' proofs');
+    const explanation=full?
+      'For k ≥ 2, a <a href="#theory/pik">Πₖ proof</a> can use operations outside the circuit gate set.':'';
+    const scope=full?
+      'Π₂ needs no auxiliary blocks ('+refLink('freequantum',8,'Theorem 2 ↗')+'). For k ≥ 3, if f and g denote the same unitary, Πₖ proves f ⊕ a = g ⊕ b for auxiliary blocks a and b that may differ ('+refLink('freequantum',21,'Theorem 20 ↗')+').':
+      row.claim;
+    return '<section class="pi-language"><h3>'+title+'</h3>'+
+      (full?'<p>'+explanation+'</p>':'')+
+      '<dl><dt>Generators</dt><dd>'+row.generators+(full?' · '+refLink('freequantum',6,'p. 6 ↗'):'')+'</dd>'+
+      '<dt>Proof operations</dt><dd>'+piOperations+'</dd>'+
+      (full?'<dt>Phase gate</dt><dd>Rₖ = 1 ⊕ ζₖ = diag(1, ζₖ)</dd>':'')+'</dl>'+
+      (full?precisionLevels():'')+
+      '<p><strong>'+(channel?'Channels':'Proof scope')+'</strong> '+scope+'</p>'+
+      (full?'<a href="#open/pik-cancellation">Can the auxiliary blocks be removed? →</a>':'<a href="#families/results/cyclotomic">Compare Πₖ gate sets →</a>')+'</section>';
   }
   function render(id){
     const {label,symbols,operations,description,more}=entries[id];
@@ -131,7 +150,7 @@ const familyDefinitions=(()=>{
     const signature=symbols?'<math class="sy-formula"><mo>{</mo>'+row(symbols)+'<mo>}</mo></math>':line(operations);
     const explanation=id==='rigmodal'?zooMath.html(description):line(description);
     return '<div class="fr-definition"><div class="fr-signature"><strong>'+label+'</strong><span>'+signature+'</span></div>'+
-      '<p>'+explanation+'</p>'+disclosure(id,more)+(id==='cyclotomic'?precisionLevels():'')+'</div>';
+      '<p>'+explanation+'</p>'+disclosure(id,more)+program(id)+'</div>';
   }
   // Fig. 6 distinguishes a dash (not treated) from a cross (open).
   // Machine checking reported there does not grant a Zoo review badge.
@@ -158,7 +177,7 @@ const familyDefinitions=(()=>{
     const {symbols,operations,description,more}=entries[id];
     return [symbols||operations,description,more].join(' ').replaceAll('$','');
   }
-  return {render,conventions,survey,keywords};
+  return {render,conventions,survey,keywords,program};
 })();
 
 // Resolve sources by mathematical model. Result tables have their own

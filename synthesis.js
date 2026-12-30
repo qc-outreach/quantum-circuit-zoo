@@ -925,27 +925,6 @@ const synthesisData=(()=>{
     if(target==='beyond')return !isUnitary(kind);
     return target==='all'||target===kind;
   }
-  function groupExample(){
-    const line=synthesisGuide.line;
-    return `<details class="sy-group-example">
-      <summary>Unitary group ${line('$⟨G⟩$')} <span>Definition and example</span></summary>
-      <div>
-        <p>Fix the number of wires. A <strong>gate set</strong> ${line('$G$')} specifies the gates you may use and their allowed placements. The <strong>unitary group</strong> ${line('$⟨G⟩$')} is the smallest group containing them. It consists of all finite products of these gates and their inverses, including the empty product ${line('$I$.')}</p>
-        <p>${line('If inverses are available and no ancillas are used, $⟨G⟩$ tells you exactly which unitaries you can synthesise. How do you build a circuit for one of them?')}</p>
-        <h2>One gate, two questions</h2>
-        <p>${line('Take one qubit and just the bit flip $X$. Flipping twice does nothing.')}</p>
-        <div class="sy-group-equations">
-          <math class="sy-formula"><mi>G</mi><mo>=</mo><mo>{</mo><mi>X</mi><mo>}</mo></math>
-          ${line('$X² = I$')}
-          <math class="sy-formula"><mo>⟨</mo><mi>G</mi><mo>⟩</mo><mo>=</mo><mo>{</mo><mi>I</mi><mo>,</mo><mi>X</mi><mo>}</mo></math>
-        </div>
-        <p><strong>Normal forms.</strong> ${line('Cancel adjacent pairs of flips. An even number leaves the empty circuit $I$, and an odd number leaves one $X$.')}</p>
-        <p><strong>Synthesis.</strong> ${line('Given a target in the group, pick its normal form. For $I$, use no gates. For $X$, use one flip.')}</p>
-        <p><strong>Completeness.</strong> ${line('Equal circuits reduce to the same form because $I$ and $X$ act differently. So the single rewrite rule $X² = I$ proves every valid equality here.')}</p>
-        <p class="sy-group-note">This example uses exact equality with no ancillas. In general, the allowed gates, inverses, phase convention and ancillary wires matter. Synthesis also covers approximations and targets beyond unitaries.</p>
-      </div>
-    </details>`;
-  }
   // Only the unfiltered landing view has a fixed result set. Reuse its
   // markup and lazy panel factories, never a visit's controls or open state.
   let overview;
@@ -1136,10 +1115,12 @@ const synthesisData=(()=>{
     el.innerHTML=`<article class="sy-page">
       <div class="zoo-banner zoo-dome"><div class="wrap">
         <h1>Synthesis</h1>
-        <p>How can you implement a target operation with a given gate set?</p>
       </div></div>
       <div class="wrap">
-        ${groupExample()}
+        <p class="sy-intro">
+          <span><strong>Exact synthesis</strong> requires equality with the target.</span>
+          <span><strong>Approximate synthesis</strong> allows an error up to the chosen tolerance&nbsp;${synthesisGuide.line('$ε$.')}</span>
+        </p>
         <div class="sy-top">
           <div class="paper-views" id="sy-tabs" role="navigation" aria-label="Precision">${initial.tabs}</div>
           <div id="sy-summary" role="status">${initial.summary}</div>

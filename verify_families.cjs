@@ -218,9 +218,31 @@ const directSums=el.innerHTML.split('<h2>Proofs with direct sums</h2>')[1];
 assert(directSums.includes('Theorem 25 ↗')&&directSums.includes('Theorem 2 ↗'));
 assert(directSums.includes('2310.14056#page=25')&&directSums.includes('2602.16927#page=8'));
 assert.equal(directSums.split('<tr><th scope="row">').length,3);
-familyLanding('cyclotomic');
-for(const part of ['Π₂','Π₃','Π₄','Πₖ','R₄ = √T','2311.07741#page=6','2602.16927#page=21','href="#theory/pik"'])
-  assert(el.innerHTML.includes(part),part);
+// Input gates, the two additional generators and the allowed proof steps
+// must remain visible together, even when the gate glossary stays closed.
+for(const [id,level,phase,proof] of [
+  ['gaussian','Π₂','ζ₂ = i','without auxiliary blocks'],
+  ['ct','Π₃','ζ₃ = exp(iπ/4)','f ⊕ a = g ⊕ b'],
+  ['cyclotomic','Πₖ','ζₖ = exp(2πi/2ᵏ)','f ⊕ a = g ⊕ b'],
+  ['channelk','Πₖ','ζₖ = exp(2πi/2ᵏ)','classical control']
+]){
+  familyLanding(id);
+  const family=el.innerHTML.replace(/<details[^>]*>[^]*?<[/]details>/g,'');
+  assert(family.includes('class="pi-language"')&&family.includes('Proof operations'),id);
+  assert(family.includes('tensor products')&&family.includes('direct sums'),id);
+  assert(family.includes(proof),id+' / '+proof);
+  familyCompleteness(id);
+  for(const page of [family,el.innerHTML]){
+    for(const text of [level,phase,'V = √X = HSH','Generators'])assert(page.includes(text),id+' / '+text);
+    if(id!=='cyclotomic')continue;
+    for(const text of ['Π₂','Π₃','Π₄','Πₖ','R₄ = √T','ωH, S, CZ, CCZ','H, T, CZ','H, √T, CZ','H, Rₖ, CZ',
+      'Rₖ = 1 ⊕ ζₖ','2602.16927#page=6','2602.16927#page=8','2602.16927#page=21','href="#theory/pik"','href="#open/pik-cancellation"']){
+      assert(page.includes(text),text);
+    }
+  }
+}
+assert(familyDefinitions.render('cyclotomic').includes('2311.07741#page=6'));
+assert(!familyDefinitions.render('qubit').includes('class="pi-language"'));
 // Controlled gates are single identifiers, unlike a product such as HS.
 for(const [id,symbol] of [['realch','CH'],['cs','CS'],['integral','NK']]){
   const gate='<mi>'+symbol+'</mi>';

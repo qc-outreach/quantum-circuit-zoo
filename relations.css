@@ -77,6 +77,27 @@
 .fr-gates span{max-width:100%}
 .fr-conventions{gap:4px 16px;margin:0 0 6px}
 .fr-conventions math{white-space:nowrap}
+.pi-language{margin:18px 0 16px;padding-top:14px;border-top:1px solid var(--line);color:var(--body);max-width:79ch}
+.pi-language h3{margin:0;color:var(--deep);font-size:1.08rem}
+.pi-language dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:9px 0}
+.pi-language dt,.pi-language strong{color:var(--accent);font-weight:600}
+.pi-language dd{margin:0}
+.pi-language p{margin:7px 0;line-height:1.5}
+.pi-language a{font-weight:550}
+.pi-levels{margin:14px 0 10px}
+.pi-levels :is(th,td){padding:8px 10px;text-align:left;vertical-align:baseline}
+.pi-levels thead th{background:var(--wash);color:var(--deep)}
+.pi-levels tbody th{background:none}
+.pi-signature{display:block;color:var(--body);font-weight:420;font-size:.92em;margin-top:5px}
+@media(max-width:600px){
+  .pi-language dl{display:block}
+  .pi-language dt{margin-top:7px}
+  .pi-levels :is(th,td){padding:7px 4px;font-size:.9rem}
+  .pi-levels tr{display:grid;grid-template-columns:24% 1fr 30%;border-bottom:1px solid var(--line)}
+  .pi-levels :is(th,td){border:0}
+  .pi-levels thead th:nth-child(3){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .pi-levels tbody td:nth-child(3){grid-area:2/2/3/4;padding-top:0;color:var(--muted)}
+}
 .fr-page .fr-survey{margin:19px 0 0}
 .fr-survey table{max-width:38rem;margin:10px 0 14px}
 .fr-survey :is(th,td){text-align:left;padding:9px 13px;font-size:.98rem;line-height:1.5}

@@ -136,6 +136,7 @@ for(const base of ['','preview/']){
         const n=mode==='minimal'?0:m.id==='sqrtpict'?2:5;
         assert.equal((row.match(/tile yes/g)||[]).length,n,m.id);
         assert.equal((row.match(/tile unknown/g)||[]).length,5-n,m.id);
+        if(m.paper==='freequantum')assert(row.includes('Proof generators · ζ')&&row.includes(', V</small>'),m.id);
         if(m.id==='pikgaussian')assert(parts.includes('Π₂ · strong cancellation')&&parts.includes('Direct sums'));
         else assert(parts.includes(m.variant),m.id);
         assert.doesNotMatch(row,/pv-(human|machine)/);
@@ -185,7 +186,14 @@ for(const base of ['','preview/']){
       assert(links(info).has('#map/family/'+widthFamily[m.id]),m.id);
       assert(links(info).has(pageURL(m.paper,m.page)),m.id);
     }
-    assert(info.includes('<h2>'+esc(m.name)+'</h2>')&&info.includes('<span>Gates</span>'),m.id);
+    assert(info.includes('<h2>'+esc(m.name)+'</h2>'),m.id);
+    if(m.paper==='freequantum'){
+      const model=({pik:'Π₃',pikgaussian:'Π₂',cyclotomic:'Πₖ',pikchannels:'Πₖ'})[m.id];
+      assert(info.includes(model+' generators')&&info.includes('V = √X = HSH'),m.id);
+      assert(info.includes('tensor products and direct sums')&&info.includes(esc(m.gates)),m.id);
+      assert(info.includes(m.id==='pikchannels'?'Classical control':m.id==='pikgaussian'?'Not needed':'Allowed in proofs'),m.id);
+      assert(links(info).has('#families/results/cyclotomic'));
+    }else assert(info.includes('<span>Gates</span>')&&!info.includes('Compare Πₖ gate sets'),m.id);
     if(['selinger','stabilizer','orderedQ','orderedR'].includes(m.id))assert(info.includes('build SWAP from the listed gates.'),m.id);
     if(['qubit','real','makqubit','makreal'].includes(m.id))assert(info.includes('A crossing implements SWAP directly.'),m.id);
     if(m.id==='selinger')assert(info.includes('Proposition 7.1')&&info.includes('15 rules'));

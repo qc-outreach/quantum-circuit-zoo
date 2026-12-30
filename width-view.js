@@ -151,6 +151,14 @@ function mapInfo(m,w,mode) {
   // The unrestricted completeness badge already states the full scope.
   const note=mode==='complete'&&result?.kind==='complete'&&m.complete===Infinity?'':mapNote(m,w,mode);
   const selectedClaim=`<div class="map-cap">${label} · ${w===5?'5+':w} ${w===1?'wire':'wires'}</div>`;
+  const facts=m.generators?[
+    [m.id==='pikchannels'?'Operations':'Circuit gates',gates],
+    [m.language+' generators',m.generators],
+    ['Proof operations','Permutations, composition, tensor products and direct sums'],
+    [m.id==='pikchannels'?'Extension':'Auxiliary blocks',m.id==='pikchannels'?'Classical control':m.aux==='None'?'Not needed':'Allowed in proofs'],
+    ['Equality',m.sem]
+  ]:[...Object.entries(mapFields).map(([k,label])=>[label,m[k]]),['Gates',gates],
+    ...(variant?[[wiring?'Wiring':'Variant',variant]]:[])];
   return `${result?'':selectedClaim}
     <h2>${esc(m.name)}</h2>
     <a class="map-paper authors" href="#papers/${m.paper}">${esc(author)} · Results and rules →</a>
@@ -163,14 +171,12 @@ function mapInfo(m,w,mode) {
     ${proofStatus.byWidth(m,w,mode)}
     ${note?'<p>'+note+'</p>':''}
     ${status==='partial'?proofStatus.partial(m.id):''}
-    <div class="map-facts">${Object.keys(mapFields).map(k=>'<div><span>'+mapFields[k]+'</span><b>'+esc(m[k])+'</b></div>').join('')}
-    <div><span>Gates</span><b>${esc(gates)}</b></div>
-    ${variant?'<div><span>'+(wiring?'Wiring':'Variant')+'</span><b>'+esc(variant)+'</b></div>':''}</div>
+    <div class="map-facts">${facts.map(([name,value])=>'<div><span>'+name+'</span><b>'+esc(value)+'</b></div>').join('')}</div>
     ${wiring?'<p class="wiring-note">'+esc(wiringExplanation[wiring])+'</p>':''}
     ${!s&&m.detail?'<p>'+esc(m.detail)+'</p>':''}
     ${m.id==='poly'?'<p><a href="#theory/polycontrol/5">See all three qutrit controls →</a></p>':''}
     ${m.id==='feng'&&mode==='complete'?'<p><a href="#papers/fengrefined">Theorem 1 of Feng, Xiong and Li</a> proves that the original Rule 8 can replace Rule 5.</p>':''}
-    <div class="refs">${source}${rules}${compare}${listed?'<a href="#open/'+question+'">Open problem</a>':''}</div>
+    <div class="refs">${source}${rules}${compare}${m.generators?'<a href="#families/results/cyclotomic">Compare Πₖ gate sets →</a>':''}${listed?'<a href="#open/'+question+'">Open problem</a>':''}</div>
     ${s||detailSource||evidence?`<details class="record-more"><summary>Sources and proof details</summary>
       ${s?'<p>'+esc(proofMethod(s))+'</p>':''}
       ${detailSource?'<div class="refs">'+detailSource+'</div>':''}
@@ -229,7 +235,8 @@ function mapPage(id,width) {
       const resultName=result?[result.label,result.limit].filter(Boolean).join(' '):'';
       const euler=({minimal:'3-angle Euler',alternativeqc:'2-angle Euler'})[m.id];
       const qualifier=m.id==='pikgaussian'?'Direct sums':variant===subtitle?'':variant;
-      const name=[m.name,author,subtitle,qualifier,euler,showCounts?entry.rows.length+' rules':''].filter(Boolean).join(', ');
+      const proof=m.generators?'Proof generators · '+m.phase+', V':'';
+      const name=[m.name,author,subtitle,qualifier,proof,euler,showCounts?entry.rows.length+' rules':''].filter(Boolean).join(', ');
       const sourceId='source-'+(widthFamily[m.id]||m.id)+'-'+m.paper;
       const selectName=[name,resultName].filter(Boolean).join(', ');
       const select=(label,cls)=>`<button class="${cls}" data-presenter="${m.id}" aria-label="Show ${esc(selectName)}">${label}</button>`;
@@ -238,7 +245,7 @@ function mapPage(id,width) {
       const citation=shared?`<a class="authors" href="#papers/${m.paper}">${esc(author)}</a>${tag}`:select(esc(author)+caption+tag,'authors');
       const count=showCounts?'<small class="width-count">'+entry.rows.length+' rules</small>':'';
       const detail=[qualifier,euler].filter(Boolean).join(' · ');
-      const label='<span>'+esc(gates)+'</span>'+(detail?'<small>'+esc(detail)+'</small>':'')+count;
+      const label='<span>'+esc(gates)+'</span>'+(detail?'<small>'+esc(detail)+'</small>':'')+(proof?'<small>'+esc(proof)+'</small>':'')+count;
       const presentation=shared?select(label,'width-variant'):'<div>'+label+'</div>';
       const cell=i=>{
         const state=mapStatus(m,i,mode);

@@ -20,24 +20,11 @@
   --deep:#143b37;--wash:#f3f7f5;--gold:#ab7238;color:var(--ink);
   font:400 1rem/1.48 var(--sans);padding-bottom:44px
 }
-.sy-group-example{border-bottom:1px solid var(--line)}
-.sy-group-example summary{
-  width:fit-content;padding:11px 0;min-height:44px;cursor:pointer;color:var(--accent);font-weight:600
+.sy-intro{
+  display:flex;flex-wrap:wrap;gap:.35em 1.25em;text-wrap:pretty;
+  padding:11px 0;border-bottom:1px solid var(--line)
 }
-.sy-group-example summary span{margin-left:.5em;color:var(--muted);font-size:.92em;font-weight:400}
-.sy-group-example summary:hover{text-decoration:underline;text-underline-offset:.2em}
-.sy-group-example summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.sy-group-example>div{max-width:72ch;padding:0 0 1.15em;line-height:1.55}
-.sy-group-example h2{margin-top:1em;font-size:1.25rem}
-.sy-group-example p+p,.sy-group-example h2+p{margin-top:.55em}
-.sy-group-equations{
-  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.45em 1.45em;
-  margin:.75em 0;padding:.65em;background:var(--wash);font-size:1.12em
-}
-.sy-group-note{font-size:.92em;color:var(--muted)}
-@media(max-width:25rem){
-  .sy-group-example summary span{display:block;margin-left:1.08rem}
-}
+.sy-intro strong{font-weight:600;color:var(--accent)}
 .sy-heading,.sy-top,#sy-summary,.sy-links,.sy-search,.sy-family-head,.sy-definition-toggle{display:flex;align-items:center}
 .sy-heading{justify-content:space-between;gap:14px;padding-top:38px;margin-bottom:6px}
 .sy-heading h1{font-size:clamp(2rem,4vw,2.7rem);font-weight:570;line-height:1.16;letter-spacing:-.03em}
@@ -124,7 +111,7 @@
 .sy-family h3:first-of-type{margin-top:2px}
 .sy-family h4{font-size:1rem}
 .sy-symbols{padding:0 10px 10px;text-wrap:pretty}
-.sy-family math.sy-formula,.sy-group-example math.sy-formula,.reading math.sy-formula,
+.sy-family math.sy-formula,.sy-intro math.sy-formula,.reading math.sy-formula,
 :is(.paper-page,.paper-index,.bibliography,.mn-tip) math.sy-formula{
   font-family:var(--math);font-size:1.15em;font-style:normal;font-weight:400;
   font-synthesis:none;letter-spacing:normal;color:var(--deep);line-height:1.22;

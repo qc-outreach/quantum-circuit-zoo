@@ -60,28 +60,32 @@ const widthEditions=[
 });
 // Width counts the input circuit's wires. Direct sums and auxiliary blocks
 // belong to the proof language, so these rows never inherit fixed-gate results.
+const piOperations='Permutations, sequential composition (∘), tensor products (⊗) and direct sums (⊕).';
 const widthPrograms=[
   ['sqrtpiqubit','Qubit Clifford','ω, H, S, CZ',18,'Theorem 16'],
   ['sqrtpict','Clifford+T','ω, H, S, T, CZ',21,'Theorem 19'],
   ['sqrtpigaussian','Gaussian qubits','ωH, S, CZ, CCZ',25,'Theorem 25','The Gaussian Clifford+T fragment uses K = (ωH)⁻¹. Conjugating Z, CZ and CCZ on the target by ωH gives X, CX and CCX.'],
-  ['pikgaussian','Gaussian qubits','ωH, S, CZ, CCZ',8,'Theorem 2','Π₂ presents the unitaries over ℤ[1/2,i]. The proof needs no extra cancellation rule.'],
+  ['pikgaussian','Gaussian qubits','ωH, S, CZ, CCZ',8,'Theorem 2','Π₂ presents the unitaries over ℤ[1/2,i].'],
   ['pik','Clifford+T','H, T, CZ',21,'Theorem 20'],
-  ['cyclotomic','Clifford-cyclotomic','H, Rₖ, CZ',21,'Theorem 20','Here k ≥ 3 and Rₖ = diag(1, exp(2πi/2ᵏ)). The parameter k sets the phase precision.'],
-  ['pikchannels','Quantum channels','ζₖ, V, prepare, discard, measure',30,'Corollary 34 and Theorem 35','Theorem 35 compares embedded reversible programs up to global phase and auxiliary blocks.']
+  ['cyclotomic','Clifford-cyclotomic','H, Rₖ, CZ',21,'Theorem 20','For k ≥ 3, Rₖ = 1 ⊕ ζₖ. This gives T at k = 3 and √T at k = 4.'],
+  ['pikchannels','Quantum channels','Πₖ, prepare, discard, measure',30,'Corollary 34 and Theorem 35','Embedded reversible programs are compared up to global phase and auxiliary blocks.']
 ].map(([id,name,gates,page,theorem,detail])=>{
   const root=id.startsWith('sqrtpi'),channel=id==='pikchannels';
   const blocks=id==='pik'||id==='cyclotomic';
   const language=root?'√Π':id==='pikgaussian'?'Π₂':id==='pik'?'Π₃':'Πₖ';
   const aux=blocks?'Auxiliary blocks':channel?'Discard':'None';
   const syntax=channel?'Measurement':'Direct sums';
-  return {id,name,gates,page,theorem,detail,aux,syntax,dim:'Qubits',group:'Discrete qubits',
+  const phase=id==='pikgaussian'?'ζ₂':id==='pik'?'ζ₃':'ζₖ';
+  const scalar=id==='pikgaussian'?'i':id==='pik'?'exp(iπ/4)':'exp(2πi/2ᵏ)';
+  const generators=root?null:'Scalar '+phase+' = '+scalar+' and V = √X = HSH';
+  return {id,name,gates,page,theorem,detail,aux,syntax,language,phase,generators,dim:'Qubits',group:'Discrete qubits',
     paper:root?'sqrtpi':'freequantum',theory:root?'sqrtpifragments':channel?id:'pik',
-    variant:language+' · '+(blocks?'auxiliary blocks':channel?'measurement':'direct sums'),
+    variant:language+' · '+(blocks?'direct sums and auxiliary blocks':channel?'measurement':'direct sums'),
     sem:channel?'Channel':'Exact unitary',complete:id==='sqrtpict'?2:Infinity,minimal:null,
     claim:root?'Derivations in √Π may use direct sums and tensor products.':
-      channel?'Corollary 34 gives completeness for channels expressible in the measurement extension.':
-      blocks?'For equal circuits f and g, the proof derives f ⊕ a = g ⊕ b in '+language+'. The auxiliary blocks a and b may differ.':
-      'The proof uses direct sums in Π₂, which extends reversible computation with i and V = HSH.'};
+      channel?'Add preparation, discard, measurement and classical control. Two programs are provably equal exactly when they denote the same channel.':
+      blocks?'At any width, if f and g denote the same unitary, '+language+' proves f ⊕ a = g ⊕ b. The auxiliary blocks a and b may differ.':
+      'At all widths, Π₂ proves exact equality without auxiliary blocks. Here ωH = VSV is a single scaled Hadamard.'};
 });
 const LANDSCAPE=[...MAP_SETS,...MAP_MORE,...widthEditions,...widthPrograms];
 const mapChoices=[1,2,3,4,5];

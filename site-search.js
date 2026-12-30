@@ -8,7 +8,7 @@ const siteSearch=(()=>{
     form:'Normal form',problem:'Open problem',paper:'Paper',page:'Page'};
   const pages=[
     ['#zoo-map','Zoo map','Explore the Zoo','Visitor guide · Gate set · Orientation'],
-    ['#synthesis','Synthesis','Unitary group · Definition and example','Generated group · Gate set · Bit flip'],
+    ['#synthesis','Synthesis','Exact and approximate synthesis','Unitary group · Gate set · Error tolerance'],
     ['#families/forest','Circuit families','Forest'],
     ['#families/tree','Gate sets','Circuit family tree'],
     ['#families/all','Circuit family graph','Full graph'],

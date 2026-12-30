@@ -169,12 +169,12 @@ function familyEntry(group,key){
       sqrtpiqubit:'All widths. Proofs may use direct sums and tensor products.',
       sqrtpict:'At most two qubits. Proofs may use direct sums and tensor products.',
       sqrtpigaussian:'Gaussian Clifford+T at all widths. Proofs may use direct sums and tensor products.',
-      pikgaussian:program.detail,
-      pik:'At all widths, proofs may use auxiliary qubits and cancel direct summands.',
-      cyclotomic:'At every width and precision k ≥ 3, equal circuits translate to programs with a proof of f ⊕ a = g ⊕ b. The auxiliary blocks may differ.',
-      pikchannels:'Complete for channels expressible in the measurement extension. Embedded unitaries are compared up to global phase and auxiliary qubits.'
+      pikgaussian:'At all widths, Π₂ allows permutations, tensor products and direct sums. The equations suffice without auxiliary blocks.',
+      pik:'At all widths, Π₃ allows permutations, tensor products, direct sums and auxiliary qubits in the proof. A derivation may establish f ⊕ a = g ⊕ b.',
+      cyclotomic:'At every width and precision k ≥ 3, the three equations and the laws of reversible computation suffice with auxiliary blocks.',
+      pikchannels:'Preparation, discard, measurement and classical control extend Πₖ. Completeness concerns channel equality. Embedded unitaries agree up to global phase and auxiliary blocks.'
     }[program.id];
-    return {paper,href:theoryURL(theoryById(theory)),label,claim,theorem,page};
+    return {paper,href:theoryURL(theoryById(theory)),label,claim,theorem,page,program};
   }
   if(key==='fengrefined')return {paper:key,href:'#papers/'+key,label:'Refined · 5 rules · Rule 8 replaces Rule 5',
     claim:'Without ancillas or garbage, five rules are complete at every width. Refined Rule 5 is the original Rule 8. It applies X to each negative control before and after the positive-control gate.',theorem:'Theorem 1',page:6};
@@ -274,7 +274,10 @@ function familyRow(g,key,group){
   const primary=ed?.href||row.href;
   const title=key==='cvfinitephoton'||key==='cvgaussian'?synthesisGuide.line(
     row.label.replace('LO𝒻ᵢ','$LO_{fi}$').replace('GSA⁺','$GSA^+$')):esc(row.label);
-  const label=primary==='#papers/'+row.paper?title:`<a href="${primary}">${title}</a>`;
+  const pi=row.program?.generators&&g.items.length>1?row.program:null;
+  const signature=pi?(key==='pikchannels'?'':'<span class="pi-signature"><b>Circuit gates</b> '+esc(pi.gates)+'</span>')+
+    '<span class="pi-signature"><b>Generators</b> '+esc(pi.generators)+'</span>':'';
+  const label=(primary==='#papers/'+row.paper?title:`<a href="${primary}">${title}</a>`)+signature;
   const extra=ed&&row.href!==primary&&!row.href.startsWith('#papers/')?
     `<a class="fr-alt" href="${row.href}">${esc(row.action)} →</a>`:'';
   const widthSource=key==='tofhad'||key==='bscs'?'<small>'+refLink('equa',12,PAPERS.equa.short+' · Figure 6 ↗')+'</small>':'';
@@ -450,8 +453,8 @@ function familyStatements(g,group,selected,withDefinition=false){
     ${['integral','qutrit','rigv','iwama'].includes(id)?sourceDisclosure(id):''}
     ${id==='cvvacuum'||id==='cvgaussian'?graphOpticalNote():''}
     ${showCompare?`<div class="refs"><a href="${g.compare}">Compare presentations →</a></div>`: ''}
-    ${id==='ct'||id==='cyclotomic'?'<div class="refs">'+(id==='ct'||!withDefinition?'<a href="#families/results/cyclotomic">Clifford-cyclotomic hierarchy →</a>':'')+'<a href="#open/pik-cancellation">Can Πₖ proofs dispense with auxiliary qubits?</a></div>':''}
-    ${id==='gaussian'?'<div class="refs"><a href="#open/sqrt-pi">Full √Π completeness →</a><a href="#families/results/cyclotomic">Higher phase precision →</a></div>':''}
+    ${id==='ct'?'<div class="refs"><a href="#families/results/cyclotomic">Compare Πₖ gate sets →</a><a href="#open/pik-cancellation">Can the auxiliary blocks be removed? →</a></div>':''}
+    ${id==='gaussian'?'<div class="refs"><a href="#open/sqrt-pi">Full √Π completeness →</a><a href="#families/results/cyclotomic">Compare Πₖ gate sets →</a></div>':''}
     ${presentationObservation(id)}
     ${group?ruleFamilies.independence(group,true):''}
     ${familyReading(id)}
@@ -465,6 +468,7 @@ function familyCompleteness(id){
     ${paperPages.views('circuit')}
     <section class="fr-page fr-complete" data-topic="${g.topic}">
       <h2>${esc(g.name)}</h2>
+      ${id==='cyclotomic'?familyDefinitions.program(id):''}
       ${familyStatements(g,group,hashParams().get('result'))}
     </section>
   </article>`;
