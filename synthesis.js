@@ -7,6 +7,7 @@ const synthesisData=(()=>{
     ['clifford-cs','Clifford+CS','Clifford gates and controlled S, with CS = diag(1,1,1,i).'],
     ['clifford-v','Clifford+V','V gates are (I ± 2iP)/√5 for P = X, Y, Z. Cliffords are free in the V-count.'],
     ['cyclotomic','Clifford-cyclotomic','On qubits P<sub>m</sub> = diag(1, ζ<sub>m</sub>) and R<sub>m</sub> = ℤ[1/2, ζ<sub>m</sub>]. On qudits the linear phase multiplies |x⟩ by ζ<sub>m</sub><sup>x</sup>. For standard qubit and qutrit T the orders are 8 and 9 respectively, up to Clifford factors.'],
+    ['pik','Πₖ programs','Direct sums, tensor products and permutations are available alongside the scalar ζₖ of order 2ᵏ and a fixed square root of X. The cost counts terms in this language.'],
     ['toffoli-hadamard','Toffoli–Hadamard','The real gate library uses X, CX, CCX and H. All four matrices are real.'],
     ['cnot-dihedral','CNOT-dihedral','X, CX and P<sub>m</sub> = diag(1, ζ<sub>m</sub>), up to global phase unless specified. The usual T gate has m = 8.'],
     ['qutrit-t','Qutrit Clifford+T','T = diag(1, ζ₉, ζ₉⁻¹). For exact matrices the choice of Clifford scalars matters.'],
@@ -18,7 +19,7 @@ const synthesisData=(()=>{
   const anyDimension=['qubit','qutrit','qudit'];
   const defaults={
     'clifford':['qubit'],'clifford-t':['qubit'],'clifford-cs':['qubit'],'clifford-v':['qubit'],'cyclotomic':['qubit'],
-    'toffoli-hadamard':['qubit'],'cnot-dihedral':['qubit'],'qutrit-t':['qutrit'],'qudit-t':['qudit'],
+    'pik':['qubit'],'toffoli-hadamard':['qubit'],'cnot-dihedral':['qubit'],'qutrit-t':['qutrit'],'qudit-t':['qudit'],
     'qudit-shift':['qutrit','qudit'],'qutrit-r':['qutrit'],
     'optics':['optical'],'matchgate':['qubit'],'inverse-free':['qubit'],
     'reversible':['qubit'],'local':['qubit'],'qudit-local':anyDimension,'adaptive':['qubit'],'access':['qubit']
@@ -506,6 +507,9 @@ const synthesisData=(()=>{
     ['approximate','clifford-t','block',["Sparse block encoding · L = log(1/ε)",{"problem":"Encode a sparse matrix in a unitary block","method":"$2ⁿ×2ⁿ$ · at most $s$ nonzeros per row and column","aliases":"$2ⁿ×2ⁿ$ matrix · at most $s$ nonzeros per row and column","cost":"$O(√(2ⁿs(n+L))+L)$ T gates","ancillas":"$O(n+log(s/ε))$ block qubits plus workspace","order":25,"key":"$L=log(1/ε)$ · $ε$ operator error"},{wires:'n',also:['access','cyclotomic']}],'2ⁿ × 2ⁿ matrices',"Given $A$ with $|a_{ij}|≤1$ and $1≤s≤2ⁿ$, find a unitary $U$ whose block $U_{00}$ scaled by $α=2·2^{⌈log₂ s⌉}$ approximates $A$ to operator-norm tolerance $0<ε<1$.","Adding a control preserves the T scaling of the sparse block encoding. For $1≤s≤2ⁿ$, $|a_{ij}|≤1$ and $0<ε<1$, the block selected by zero ancillas satisfies $‖A−αU_{00}‖≤ε$ in operator norm with $α=2·2^{⌈log₂ s⌉}$. Including clean lookup workspace, the total qubit bound scales like the T count.",['2607.28260',30,'Lemma 4.6 & Thm 4.7']],
     ['approximate','clifford-t','block',["Real matrix · pre-rotated construction",{"problem":"Encode a real $N×N$ matrix in a unitary","method":"Parallel rotations · $N=2ⁿ$","aliases":"Parallel block encoding","cost":"T-depth $O(log N+log(α/ε))$","ancillas":"$O(N²)$","order":26,"key":"$α=‖A‖_F$ · $ε$ operator error"},{wires:'n',also:['access','cyclotomic','adaptive']}],'N = 2ⁿ',"Given a classically specified real matrix $A$ and $0<ε<α$, find a unitary $U$ such that $αU_{00}$ approximates $A$ within operator-norm error $ε$.","Preparing rotations in parallel buys logarithmic T depth at the cost of quadratic space. For a classically supplied real matrix $A$ and $0<ε<α$, the block selected by zero ancillas satisfies $‖A−αU_{00}‖≤ε$ in operator norm. T depth counts sequential layers of T gates. The resource estimates allow intermediate measurement and classical control.",['2206.03505',3,'Table I & Eqs. (48)–(49)']]
   ];
+  extra.push(["exact","pik","unitary",["Gaussian dyadic entry test",{"problem":"Which unitaries can Π₂ express?","method":"Matrix entries in the direct-sum language","aliases":"Gaussian dyadic rationals exact representability","cost":"All entries in $ℤ[1/2,i]$","type":"test"},{"wires":"m","dims":["qubit"]}],"Π₂ · exact representation","Given an $m×m$ unitary for any finite $m$, decide whether a Π₂ program represents it exactly.","Theorem 2 identifies Π₂ with the category of unitaries over the Gaussian dyadics. The characterisation also applies to registers of $n$ qubits. It gives no bound on program size.",["2602.16927",8,"Theorem 2"]]);
+  extra.push(["exact","pik","unitary",["Exact Fourier transform",{"problem":"Implement the quantum Fourier transform","method":"$n$ qubits · $k≥3$ and $n≤k$","aliases":"QFT exact Fourier transform Pi_k","cost":"$O(n²)$ terms"},{"wires":"n","dims":["qubit"]}],"QFT · exact Πₖ term size","Implement the $n$-qubit QFT in Πₖ when $k≥3$ and $n≤k$.","The construction uses $n$ Hadamards and $n(n−1)/2$ controlled phases. Every required phase angle $2π/2^d$ has $d≤k$. The authors count program terms with these phases available at level $k$.",["2602.16927",32,"Supporting Information · QFT"]]);
+  extra.push(["approximate","pik","unitary",["Approximate Fourier transform",{"problem":"Approximate the quantum Fourier transform","method":"$n>k≥3$ · equal operator-norm error budgets","aliases":"QFT approximate Fourier transform Pi_k","cost":"$O(n²+M log(M/ε))$ terms","key":"$M=(n−k)(n−k+1)/2$"},{"wires":"from4","dims":["qubit"]}],"QFT · conditional Πₖ term estimate","Approximate the $n$-qubit QFT to operator-norm error at most $ε$ in Πₖ.","The authors leave the native phases exact and divide the error budget evenly among the $M$ remaining controlled phases. Their estimate assumes $O(log(M/ε))$ terms per approximation at error $ε/M$. It gives no ancilla bound or optimality guarantee.",["2602.16927",32,"Supporting Information · QFT"]]);
   const modes={exact,approximate};
   const titles={exact:'Exact synthesis',approximate:'Approximate synthesis'};
   const math=synthesisGuide.prose;
@@ -1284,5 +1288,12 @@ const synthesisData=(()=>{
       for(const [slug,dims] of families)yield {slug,dims,kind,mode,key:keys.get(source)};
     }
   }
-  return {render,forPaper,keywords,searchIndex,familyPapers};
+  // One stable claim per result, even if a filter lists it more than once.
+  function* claims(){
+    for(const {claim,mode,kind,dims,row,families,label} of entries){
+      yield {claim,mode,kind,dims,time:label.time,ancillas:label.ancillas,links:[...families.keys()].map(slug=>route(mode,slug,kind)),
+        sources:row.slice(4).map(([id,page,where])=>({key:keys.get(id),page,where}))};
+    }
+  }
+  return {render,forPaper,keywords,searchIndex,familyPapers,claims};
 })();

@@ -356,6 +356,20 @@ const familySources=(()=>{
         for(const key of keys.split(' '))tag(id,key,name);
       }
     }
+    // The entry test and the two Fourier constructions concern different levels.
+    tag('gaussian','freequantum','Exact synthesis',{page:8,where:'Theorem 2 · Π₂',matrix:true});
+    tag('cyclotomic','freequantum','Exact synthesis',{page:32,where:'QFT · Πₖ terms'});
+    tag('cyclotomic','freequantum','Approximate synthesis',{page:32,where:'QFT · Πₖ terms'});
+    const paperFamilySubjects = {
+    };
+    for(const [key,links] of Object.entries(paperFamilySubjects)){
+      for(const [id,names] of Object.entries(links)){
+        add(id,key,false);
+        for(const name of names){
+          if(!contributions.get(id).get(key)?.has(name))tag(id,key,name);
+        }
+      }
+    }
     for(const [id,papers] of byFamily){
       for(const [key,topics] of contributions.get(id)){
         if(!papers.has(key))throw Error('Missing family reference '+id+' / '+key);

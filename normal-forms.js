@@ -249,6 +249,16 @@ const normalForms=(()=>{
     bloch:claim('At most one parallel squeezing stage.','bounds')
   };
 
+  // Additional forms carry their filters alongside their source.
+  for(const f of forms)if(f.filters){
+    const {dims,width,minimum:min,methods:tags,uses,kinds,summary}=f.filters;
+    dimensionsById.set(f.id,dims);
+    widthById.set(f.id,width);
+    if(min)minimum[f.id]=min;
+    methods.set(f,tags);
+    purposes.set(f,Object.keys(labels).filter(k=>k===f.category||uses.includes(k)));
+    if(kinds.length)guarantees[f.id]=claim(summary,...kinds);
+  }
   function guarantee(f,full=false){
     const g=guarantees[f.id];
     if(!g)return esc(f.guarantee);

@@ -201,7 +201,11 @@ assert(noCarousel('#families/tree').includes('<circuit-tree'));
 assert(el.innerHTML.includes('href="'+graphFocusURL('qubit')+'"'));
 {
   const ids=new Set(),size=markup=>markup.split('<tbody class="sy-row">').length-1;
-  for(const [mode,count] of [['',185],['/exact',125],['/approximate',60]]){
+  const inventory=[...synthesisData.claims()];
+  for(const [mode,minimum] of [['',188],['/exact',127],['/approximate',61]]){
+    const expected=inventory.filter(c=>!mode||'/'+c.mode===mode);
+    const count=expected.length;
+    assert(count>=minimum,'Reconcile removed synthesis results');
     const base='#synthesis'+mode,all=navigate(base);
     assert.equal(size(all),count);
     assert.equal(all.split('role="tablist" aria-labelledby="sy-check-title"').length,2);
@@ -217,6 +221,7 @@ assert(el.innerHTML.includes('href="'+graphFocusURL('qubit')+'"'));
     const checks=Array.from(all.matchAll(/class="pv-mark pv-(none|machine|human) pv-small" data-proof-id="([^"]+)" data-proof-kind="synthesis"/g));
     assert.equal(checks.length,count);
     assert.equal(new Set(checks.map(m=>m[2])).size,count);
+    assert.deepEqual(checks.map(m=>m[2]).sort(),expected.map(c=>esc(c.claim)).sort());
     assert.deepEqual(checks.filter(m=>m[1]!=='none').map(m=>[m[1],m[2]]),mode==='/approximate'?[]:[['human','cs-two']]);
     const unitary=navigate(base+'?target=unitary'),beyond=navigate(base+'?target=beyond');
     assert.equal(size(unitary)+size(beyond),count);
@@ -282,7 +287,10 @@ assert(el.innerHTML.includes('href="'+graphFocusURL('qubit')+'"'));
       }
     }
   }
-  assert.equal(ids.size,133);
+  assert(ids.size>=134);
+  assert.deepEqual(ids,new Set(inventory.flatMap(c=>c.sources.map(s=>PAPERS[s.key].id)).filter(Boolean)));
+  assert.equal(size(navigate('#synthesis/exact?family=pik&q=2602.16927')),2);
+  assert.equal(size(navigate('#synthesis/approximate?family=pik&q=2602.16927')),1);
   const cs=navigate('#synthesis/exact?family=clifford-cs');
   assert.equal(size(cs),4);
   assert(cs.includes('data-proof-id="cs-two"')&&cs.includes('2001.05997#page=11'));
@@ -317,7 +325,7 @@ assert(el.innerHTML.includes('href="'+graphFocusURL('qubit')+'"'));
   assert(groupExample.includes('Unitary group')&&groupExample.includes('empty product'));
   assert(groupExample.includes('bit flip')&&groupExample.includes('<mo>{</mo><mi>I</mi><mo>,</mo><mi>X</mi><mo>}</mo>'));
   assert(!glossary.includes('general block encoding constructions'));
-  assert.equal(glossary.split('class="sy-lead"').length-1,185);
+  assert.equal(glossary.split('class="sy-lead"').length-1,inventory.length);
   assert(!glossary.includes('Also indexed under')&&!glossary.includes('class="sy-scope"'));
   assert(glossary.includes('class="sy-stages"')&&glossary.includes('one kind of gate'));
   for(const kind of ['tcount','bloch','matrix','rect']){
@@ -340,10 +348,14 @@ assert(el.innerHTML.includes('href="'+graphFocusURL('qubit')+'"'));
   assert(encoder.includes(synthesisGuide.line('Encode $k$ qubits into $n$ qubits')+'<small>Clifford circuit · only adjacent pairs on a line'));
   assert(encoder.includes('a two-qubit gate can act on wires 2 and 3'));
   const timed=navigate('#synthesis?time=1');
-  assert.equal(size(timed),39);
+  const withTime=inventory.filter(c=>c.time);
+  assert(withTime.length>=39);
+  assert.equal(size(timed),withTime.length);
   const none=navigate('#synthesis?ancillas=0');
-  assert.equal(size(none),85);
-  assert.equal(size(navigate('#synthesis?time=1&ancillas=0')),31);
+  const noAncillas=inventory.filter(c=>c.ancillas==='0');
+  assert(noAncillas.length>=85);
+  assert.equal(size(none),noAncillas.length);
+  assert.equal(size(navigate('#synthesis?time=1&ancillas=0')),noAncillas.filter(c=>c.time).length);
   for(const entry of none.split('<tbody class="sy-row">').slice(1)){
     assert(/data-label="Ancillas"><div>0<[/]div>/.test(entry.split('</tr>')[0]));
   }
@@ -352,10 +364,11 @@ assert(el.innerHTML.includes('href="'+graphFocusURL('qubit')+'"'));
   assert(timeCells.every(s=>!s.includes('sy-dash')));
   for(const [kind,count] of [['worst',28],['expected',10],['average',0],['high',1]]){
     const matches=timeCells.filter(cell=>cell.includes('data-time="'+kind+'"'));
-    assert.equal(matches.length,count,kind);
+    assert(matches.length>=count,kind);
+    assert.equal(matches.length,withTime.filter(c=>c.time.kind===kind).length,kind);
     for(const cell of matches)assert.equal(cell.includes('<sup aria-hidden="true">*</sup>'),kind!=='worst');
   }
-  assert.equal(timed.split('<small>Derived</small>').length-1,7);
+  assert.equal(timed.split('<small>Derived</small>').length-1,withTime.filter(c=>c.time.derived).length);
   assert.equal(glossary.split('class="sy-help sy-bound"').length-1,timeCells.length);
   assert.equal(size(navigate('#synthesis?time=1&q=with%20high%20probability')),1);
   assert(navigate('#synthesis?time=1&q=2510.05816').includes('data-time="high"'));
@@ -402,7 +415,7 @@ assert(el.innerHTML.includes('href="'+graphFocusURL('qubit')+'"'));
   $('#sy-filters').onchange({target:{value:'clifford',checked:false}});
   assert.equal(location.hash,'#synthesis/exact?family=clifford-t&target=isometry');
   assert.equal(size($('#sy-list').innerHTML),size(iso));
-  assert.equal(size(navigate('#synthesis')),185);
+  assert.equal(size(navigate('#synthesis')),inventory.length);
 
   // Every offered gate set, target and precision must lead to a nonempty result.
   const input=(html,key)=>html.split('value="'+key+'"')[1]?.split('>')[0];
@@ -411,7 +424,7 @@ assert(el.innerHTML.includes('href="'+graphFocusURL('qubit')+'"'));
     assert.equal(section.split('<dl class="sy-defs">').length,2);
     assert(section.indexOf('<dl class="sy-defs">')<section.indexOf('<table '));
     const examples=section.startsWith(' id="sy-clifford"')||section.startsWith(' id="sy-clifford-t"');
-    assert.equal(section.split('<dt>').length-1,examples?5:2);
+    assert.equal(section.split('<dt>').length-1,examples?5:section.startsWith(' id="sy-pik"')?3:2);
     if(examples)assert(section.includes('<dt>Example</dt>'));
     assert.equal(section.split('<dt>').length,section.split('<dd>').length);
     assert(section.includes('class="sy-guide" hidden>'));
@@ -448,7 +461,8 @@ assert(el.innerHTML.includes('href="'+graphFocusURL('qubit')+'"'));
 
   assert(!home.includes('<select')&&!home.includes('id="sy-target"'));
   const families=[...home.matchAll(/name="sy-family" value="([^"]+)"/g)].map(m=>m[1]);
-  assert.equal(families.length,19);
+  assert(families.length>=20&&families.includes('pik'));
+  assert.equal(new Set(families).size,families.length);
   const targetKeys=['all','unitary','oracle','beyond','isometry','state','channel','measurement','block'];
   const query=(m,f,t)=>'#synthesis'+m+'?'+new URLSearchParams([...(f?[['family',f]]:[]),...(t==='all'?[]:[['target',t]])]);
   for(const mode of ['','/exact','/approximate']){
@@ -491,9 +505,14 @@ assert(el.innerHTML.includes('href="'+graphFocusURL('qubit')+'"'));
 
   // Local dimension is independent of the target, precision and family.
   assert(home.includes('<legend>Dimension</legend>'));
-  const dimensions={qubit:[155,107,48,98,57],qutrit:[36,26,10,25,11],qudit:[28,21,7,19,9],optical:[1,1,0,1,0]};
+  const dimensions={qubit:[158,109,49,101,57],qutrit:[36,26,10,25,11],qudit:[28,21,7,19,9],optical:[1,1,0,1,0]};
   const dimensionKey=(url,d)=>url+(url.includes('?')?'&':'?')+'dim='+d;
-  for(const [d,counts] of Object.entries(dimensions)){
+  for(const [d,minima] of Object.entries(dimensions)){
+    const rows=inventory.filter(c=>c.dims.includes(d));
+    const exact=rows.filter(c=>c.mode==='exact').length;
+    const unitaries=rows.filter(c=>['unitary','oracle'].includes(c.kind)).length;
+    const counts=[rows.length,exact,rows.length-exact,unitaries,rows.length-unitaries];
+    assert(counts.every((n,i)=>n>=minima[i]),'Reconcile removed results in '+d);
     const views=['#synthesis','#synthesis/exact','#synthesis/approximate','#synthesis?target=unitary','#synthesis?target=beyond'];
     assert.deepEqual(views.map(url=>size(navigate(dimensionKey(url,d)))),counts);
   }
@@ -571,7 +590,9 @@ assert(el.innerHTML.includes('href="'+graphFocusURL('qubit')+'"'));
   // Filter on target wires, independently of local dimension and workspace.
   assert(home.includes('<legend>Target size</legend>'));
   assert(home.includes('name="sy-size" value="m"'));
-  assert(!navigate('#synthesis?dim=qubit').includes('name="sy-size" value="m"'));
+  assert(navigate('#synthesis?dim=qubit').includes('name="sy-size" value="m"'));
+  assert.equal(size(navigate('#synthesis?dim=qubit&family=pik&size=m&q=2602.16927')),1);
+  assert(!navigate('#synthesis?dim=qubit&family=clifford').includes('name="sy-size" value="m"'));
   assert.equal(navigate('#synthesis?size=constructor'),home);
   const sized=(f,s,d='qubit')=>navigate('#synthesis/exact?family='+f+'&target=unitary&dim='+d+'&size='+s);
   const threeWireView=sized('toffoli-hadamard','3');

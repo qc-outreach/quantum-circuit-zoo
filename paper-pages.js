@@ -210,7 +210,16 @@ const paperPages=(()=>{
     universal:'cvlov',
   };
   const reviewedSources=new Set('acr affine affinechannels blake bscs bst ch clement19 cnotcat comfort control cpbs cutoff cvfock cvgauss cvgsa cvheurtel cvlofi cvlov cvnaga cvpath cvzw discardconstruction dyadic dyadicorthogonal dyadicunitary eqcd equa extensions feng fengrefined freequantum generalized greylyn hadamardpi imprimitive iwama iwamaDAC lafont li linearzx makary minimal monomial nf261140581 pbs pbschannels poly prime prop qif qml rig rotations selinger sqrtpi stabilizer staton thesis tofcat tofhad universal'.split(' '));
+  const rollingSources={
+  };
   function citationHistory(key){
+    const later=rollingSources[key];
+    if(later){
+      const ids=new Set([...(citedWorks[key]?.split(' ')||[]),...later.references]);
+      const links=[...ids].map(k=>'<a href="#papers/'+k+'">'+esc(PAPERS[k].short+' ('+citationYear(PAPERS[k])+')')+'</a>');
+      const notes=reviewedSources.has(key)?ext(REPO+'/blob/main/COMPLETENESS-AUDIT.md#paper-'+key.toLowerCase(),'Citation notes ↗'):'';
+      return '<details class="record-more"><summary>Proof sources and context</summary><p>'+esc(later.note)+'</p><div class="refs">'+links.join('')+notes+'</div></details>';
+    }
     if(!reviewedSources.has(key))return '';
     const keys=citedWorks[key]?.split(' ')||[];
     const links=keys.map(k=>'<a href="#papers/'+k+'">'+esc(PAPERS[k].short+' ('+citationYear(PAPERS[k])+')')+'</a>');

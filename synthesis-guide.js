@@ -133,6 +133,12 @@ const synthesisGuide=(()=>{
           (ternary||higher)&&['Modulo $d$',['', 'X|j⟩=|j+1⟩', 'Z|j⟩=e^{2πij/d}|j⟩', 'SUM|a,b⟩=|a,a+b⟩']],
           ['Clifford test','Conjugate each single-wire $X$ and $Z$ by the target. It is Clifford exactly when every image is a Pauli product up to phase.'],
           binary&&['Example','Hadamard swaps the two Pauli generators, $HXH=Z$ and $HZH=X$.']);
+      // Carette et al., 2602.16927, Theorem 2, Definition 15 and p. 32.
+      case 'pik':
+        return facts(
+          ['Program model','Πₖ permits direct sums, tensor products and permutations. Its generators include a scalar of order $2^k$ and a fixed square root of $X$.'],
+          ['Cost','The Fourier transform estimates count Πₖ terms with the indicated phases available at level $k$. They do not measure T-count.'],
+          ['Precision','For the QFT, $k≥3$ provides a Hadamard. A controlled phase of angle $2π/2^d$ is native for $2≤d≤k$.']);
       // Giles & Selinger, 1212.0506, Theorem 1 and Corollary 2.
       case 'clifford-t':
         return facts(

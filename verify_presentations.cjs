@@ -257,7 +257,12 @@ assert.deepEqual(grouped,new Set(circuitById.keys()));
 assert.equal(diagramTotal,circuitRowCount);
 for(const [id,ids] of Object.entries({qubit:'selinger qubit makqubit orderedQ',real:'stabilizer real makreal orderedR',
   qutrit:'li qutrit',prime:'prime',cxr:'dyadic',cnot:'acr cnot dyadicx'})){
-  assert.deepEqual(ruleFamilies.byId.get(id).sets.filter(s=>!s.role).map(s=>s.id),ids.split(' '));
+  const original=ids.split(' ');
+  const actual=ruleFamilies.byId.get(id).sets.filter(s=>!s.role).map(s=>s.id);
+  assert.deepEqual(actual.filter(k=>original.includes(k)),original);
+  for(const key of actual.filter(k=>!original.includes(k))){
+    assert(circuitFamilies.get(id).items.includes(key)&&theories.some(t=>t.id===key&&t.status==='complete'),key);
+  }
 }
 location.hash='#rules/qutrit';route();
 assert(el.innerHTML.includes('Complete at all widths')&&el.innerHTML.includes('one and two qutrits'));

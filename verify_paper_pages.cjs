@@ -722,6 +722,19 @@ function checkHistory({PAPERS,problems,LANDSCAPE,matrixLibrary,theories,catalogu
     }
   }
   assert(papers.size&&audited.size);
+  // Subsequent reviews live next to their coverage decisions. Keep the
+  // dated source audit and every original page link intact.
+  for(const [key,{audit}] of Object.entries(require('./paper-coverage.cjs').tracked)){
+    if(!audit)continue;
+    papers.add(key);
+    const page=links(navigate('#papers/'+key));
+    for(const ref of audit.references)assert(page.has('#papers/'+ref),key+' → '+ref);
+    for(const id of audit.records){
+      const pair=key+'/'+id;
+      assert(current.has(pair),pair);
+      audited.add(pair);
+    }
+  }
   if(process.argv.includes('--audit'))assert.deepEqual(audited,current);
   console.log('Citation notes:',papers.size,'papers,',audited.size,'paper/record pairs.');
   assert.equal(PAPERS.sqrtpi.id,'2310.14056');
@@ -817,3 +830,6 @@ for(const base of ['','preview/']){
   assert(radios.every(f=>f.checked===!f.value));
   assert.doesNotMatch(navigate('#papers'),/problem-filters|open-index|type="radio"/);
 }
+
+const covered=require('./scripts/update-paper.cjs').check();
+console.log('Cross-section checks passed for',covered.size,'papers in both entry points.');

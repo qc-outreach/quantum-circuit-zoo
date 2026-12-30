@@ -87,13 +87,14 @@ for(const [family,rows] of grouped){
 const dimension=value=>{$('#nf-dim').value=value;$('#nf-dim').onchange()};
 const nonBinary='qutrit qutrit-t qudit symplectic qudit-t pbs triangle photon rectangular bloch'.split(' ');
 const settings={
-  qubit:forms.filter(f=>!nonBinary.includes(f.id)).map(f=>f.id),
+  qubit:forms.filter(f=>!f.filters&&!nonBinary.includes(f.id)).map(f=>f.id),
   qutrit:['qutrit','qutrit-t','qudit','qudit-gadgets','phase-affine','hierarchy','qif','alt-n','sym-n','symplectic'],
   qudit:['qudit','qudit-t','qudit-gadgets','phase-affine','hierarchy','qif','alt-n','sym-n','symplectic'],
   optical:['pbs','triangle','photon','rectangular','bloch']
 };
 assert.match(el.innerHTML,/aria-label="Dimension" id="nf-dim"/);
 for(const [key,expected] of Object.entries(settings)){
+  expected.push(...forms.filter(f=>f.filters?.dims.includes(key)).map(f=>f.id));
   show();dimension(key);
   assert.deepEqual(ids().sort(),expected.sort(),key);
   assert.equal(location.hash,'#normal-forms?dim='+key);
@@ -188,6 +189,11 @@ const uniqueIds='qubit real real-one qutrit qudit symplectic alt-n sym-n affine 
 const optimalIds='ma qutrit-t cyclotomic cs-two pauli-v v-count global-four cx-classes parity-network t-count parity-layers t-depth internal-h three-cx matchgate'.split(' ');
 const boundIds='qudit-gadgets bruhat gs-lc shallow linear rectangular tableau genpzx qudit-t bloch sample global-four cx-classes three-cx matchgate'.split(' ').sort();
 const blankIds='cs-many clausal pauli-standard cs-three channel instrument fermion kak shannon qif'.split(' ');
+for(const f of forms.filter(f=>f.filters)){
+  if(!f.filters.kinds.length)blankIds.push(f.id);
+  for(const kind of f.filters.kinds)({uniqueness:uniqueIds,optimality:optimalIds,bounds:boundIds})[kind].push(f.id);
+}
+boundIds.sort();
 const bar=$('#nf-guarantees');
 const filters=Array.from(el.innerHTML.split('id="nf-guarantees"')[1].split('</div>')[0].matchAll(/value="([^"]*)" aria-pressed/g),
   m=>({value:m[1],setAttribute(name,state){this[name]=state}}));
@@ -206,7 +212,7 @@ for(const {value} of filters.slice(1)){
   show(location.hash);assert.deepEqual(ids(),hits);
 }
 guarantee('bounds');assert.deepEqual(ids().sort(),boundIds);
-query('optimality');assert.deepEqual(ids().sort(),['cx-classes','global-four','matchgate','three-cx']);
+query('optimality');assert.deepEqual(ids().sort(),boundIds.filter(id=>optimalIds.includes(id)));
 query('');
 guarantee('uniqueness');assert.deepEqual(ids().sort(),uniqueIds.sort());
 guarantee('optimality');assert.deepEqual(ids().sort(),optimalIds.sort());
@@ -222,7 +228,7 @@ $('#nf-clear').onclick();
 query('Resource bounds');assert.deepEqual(ids().sort(),boundIds);
 query('Optimality');assert.deepEqual(ids().sort(),optimalIds);
 query('Uniqueness');assert.deepEqual(ids().sort(),uniqueIds);
-query('Uniqueness Optimality');assert.deepEqual(ids().sort(),['cs-two','cyclotomic','ma','pauli-v','qutrit-t']);
+query('Uniqueness Optimality');assert.deepEqual(ids().sort(),uniqueIds.filter(id=>optimalIds.includes(id)));
 show('#normal-forms?guarantee=unknown');assert.equal(location.hash,'#normal-forms');
 guarantee('optimality');guarantee('');assert.equal(list.innerHTML,all);
 for(const row of all.split('<article ').slice(1)){
@@ -293,7 +299,8 @@ for(const {value} of methods.slice(1)){
   show(location.hash);assert.deepEqual(ids(),hits);
 }
 const untagged=forms.filter(f=>!classified.has(f.id)).map(f=>f.id).sort();
-assert.deepEqual(untagged,['dyadic','parity-layers','poly','rectangular']);
+assert.deepEqual(untagged,['dyadic','parity-layers','poly','rectangular',
+  ...forms.filter(f=>f.filters&&!f.filters.methods.length).map(f=>f.id)].sort());
 construct('stages');assert(ids().includes('bruhat')&&ids().includes('dihedral')&&!ids().includes('ma'));
 construct('sequences');assert(ids().includes('ma')&&ids().includes('clausal')&&!ids().includes('bruhat'));
 construct('');expected(forms);
