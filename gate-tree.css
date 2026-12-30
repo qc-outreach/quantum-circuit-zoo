@@ -55,9 +55,12 @@ circuit-tree{
 .ce-gates{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px;max-width:100%}
 .ce-chip{display:inline-flex;align-items:center;justify-content:center;min-height:36px;min-width:36px;max-width:100%;background:#fff;padding:4px 8px;border:1px solid #a8c1b6;border-radius:6px;position:relative;font-size:.9rem;font-weight:520;line-height:1.2}
 .ce-chip math{font-size:1.26rem;color:inherit}
-.ce-chip:hover,.ce-chip[aria-pressed=true]{color:white;background:var(--ce-active);border-color:var(--ce-active)}
-.ce-chip.ce-change{background:#fff3dc;border-color:#c28236;color:#713d12;box-shadow:inset 0 0 0 1px #c28236}
-.ce-chip.ce-change:hover{background:#f8dfaf}
+.ce-card[data-root=false] .ce-gates{gap:4px;margin-top:8px}
+.ce-card[data-root=false] .ce-chip{font-size:.84rem;min-height:30px;min-width:30px;padding:3px 6px;background:#f3f8f6;border-color:transparent;color:#27574f}
+.ce-card[data-root=false] .ce-chip math{font-size:1.12rem}
+.ce-wrap .ce-chip:is(:hover,[aria-pressed=true]){color:white;background:var(--ce-active);border-color:var(--ce-active)}
+.ce-wrap .ce-chip.ce-change{background:#fff3dc;border-color:#c28236;color:#713d12;box-shadow:inset 0 0 0 1px #c28236}
+.ce-wrap .ce-chip.ce-change:hover{background:#f8dfaf}
 .ce-card small{margin-top:7px;color:#516960;font-size:.84rem;text-align:center}
 .ce-lines{position:absolute;inset:0;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;overflow:visible}
 .ce-lines g{stroke-width:1.75}
@@ -69,16 +72,20 @@ circuit-tree{
   font-size:clamp(.82rem,1.13vw,.94rem);line-height:1.2;font-weight:550;
 }
 .ce-edge span{display:inline-block;background:white;border-radius:5px;padding:3px 4px;max-width:100%}
+.ce-edge.ce-hit{width:32px;min-width:0;min-height:32px;border-radius:6px}
+.ce-hit span{display:none}
+.ce-hit:is(:hover,:focus-visible){background:#28716819}
 .ce-edge:hover span,.ce-edge[aria-pressed=true] span,.ce-selected .ce-edge span{background:var(--ce-warm);color:var(--ce-gold)}
 .ce-edge:hover span,.ce-edge[aria-pressed=true] span{text-decoration:underline;text-underline-offset:3px}
 .ce-board[data-compact=true] .ce-card{padding:7px 3px;border-radius:10px}
 .ce-board[data-compact=true] .ce-name{font-size:clamp(.78rem,2.4vw,.94rem);min-height:32px}
 .ce-board[data-compact=true] .ce-card[data-root=true] .ce-name{font-size:clamp(.86rem,2.6vw,1.08rem)}
 .ce-board[data-compact=true] .ce-card small{margin-top:2px;font-size:.74rem;line-height:1.2}
-.ce-board[data-compact=true] .ce-edge{position:relative;transform:none;width:100%;font-size:clamp(.75rem,2vw,.875rem);min-height:28px}
-.ce-board[data-compact=true] .ce-edge span{background:none;padding:2px}
-.ce-board[data-compact=true] .ce-gates{gap:4px;margin-top:6px}
-.ce-board[data-compact=true] .ce-chip{min-width:29px;min-height:32px;font-size:.8rem;padding:3px 5px}
+.ce-board[data-compact=true] .ce-edge{font-size:clamp(.75rem,2vw,.875rem);min-height:28px}
+.ce-board[data-compact=true] .ce-edge span{padding:2px}
+.ce-board[data-compact=true] .ce-gates{gap:3px;margin-top:5px}
+.ce-board[data-compact=true] .ce-chip{min-width:25px;min-height:28px;font-size:.77rem;padding:2px 3px;overflow-wrap:anywhere}
+.ce-board[data-compact=true] .ce-chip math{font-size:1.025rem}
 .ce-about,.ce-group,.ce-links button{color:var(--ce-active);font-size:.96rem;font-weight:550;text-underline-offset:4px;min-height:38px}
 .ce-reader{gap:16px 42px}
 .ce-reader{margin:0;padding:20px 2px 22px;min-height:136px;border-block:1px solid var(--ce-line);scroll-margin-block:25px}
@@ -146,8 +153,7 @@ circuit-tree{
 @media(pointer:coarse){
   .ce-chip{min-height:42px}
   .ce-board[data-compact=true] .ce-name{min-height:40px}
-  .ce-board[data-compact=true] .ce-edge{min-height:36px}
-  .ce-board[data-compact=true] .ce-chip{min-height:38px}
+  .ce-board[data-compact=true] .ce-edge,.ce-board[data-compact=true] .ce-chip{min-height:32px}
   .ce-name{min-height:30px}
 }
 .ce-glyph text{font:17px 'Libertinus Math',serif;stroke:none;fill:currentColor;text-anchor:middle}

@@ -151,7 +151,7 @@ const familyForest=(()=>{
     pathModel:['optics','path',3],qpathModel:['optics','qpath',4]
   };
   const brief={
-    affine0:'Prime p',affine:'S for odd p · T for p ≥ 5',phase1:'Prime p',
+    affine0:'Prime p',affine:'Prime p · S for odd p · T for p ≥ 5',phase1:'Prime p',
     phase2:'Odd prime p',phase3:'Prime p ≥ 5',prime:'Odd prime p',
     polycontrol:'d ≥ 2',bitAffine:'p = 2',cnot:'k = 3',cxr:'k ≥ 2'
   };
@@ -169,10 +169,32 @@ const familyForest=(()=>{
   const name=id=>id==='bitAffine'?'Affine bits':scoped.get(id)?.n.name||familyName(id);
   function entry(id){
     const special=scoped.get(id),n=familyGlossary.get(keyFor(id));
-    if(special)return {gates:n.gates.slice(0,special.count),intro:esc(special.n.info)};
+    if(special)return {gates:n.gates.slice(0,special.count),intro:esc(special.n.info)+
+      (id==='linearBits'?' Three CX gates with alternating control wires implement SWAP.':'')};
     if(id==='bitAffine')return {gates:familyGlossary.get('rev').gates.slice(0,2),
       intro:synthesisGuide.line('The $X$ and $CX$ gates generate the invertible affine maps $x↦Ax⊕b$ on bits.')};
     return n;
+  }
+
+  // Keep the original operation numbers for bookmarks and search results.
+  // Only the diagram expands shorthand or chooses an equivalent generating set.
+  const presentations=new Map();
+  function presentation(id){
+    if(presentations.has(id))return presentations.get(id);
+    const original=entry(id).gates;
+    let visible=original;
+    if(id==='linearBits')visible=original.filter(g=>g.key!=='SWAP');
+    if(id==='tofhad')visible=[...entry('integral').gates.filter(g=>['X','CX','CCX'].includes(g.key)),
+      original.find(g=>g.key==='H')];
+    if(original[0].key==='Affine')visible=[...entry('affine0').gates,...original.slice(1)];
+    if(original[0].key==='U')visible=[...entry('exactqc').gates,...original.slice(1)];
+    // Both extensions retain the generators of graphical symplectic algebra.
+    if(id==='cvgaussian'||id==='cvdiscard')visible=[...entry('cvlagrangian').gates,
+      original.find(g=>g.key===(id==='cvgaussian'?'Vacuum':'Discard'))];
+    const operations=[...new Set([...original,...visible])];
+    const result={operations,visible};
+    presentations.set(id,result);
+    return result;
   }
 
   const typesByName={extension:'inclusion',encoding:'translation',quotient:'quotient'};
@@ -182,12 +204,12 @@ const familyForest=(()=>{
   // Highlight the operations illustrated by an inclusion. Differing generator
   // lists alone do not tell us what was added. A pair marks a substitution.
   const gateChanges={
-    'real-qubit':{from:['Z'],to:['S']},'tofhad-superg':{from:['Z'],to:['S']},
+    'real-qubit':{from:['Z'],to:['S']},'tofhad-superg':{to:['S']},
     'gaussian-superg':{from:['ωH'],to:['H']},
     'qubit-ct':{from:['S'],to:['T']},'superg-ct':{from:['S'],to:['T']},
     'integral-tofhad':{from:['K'],to:['H']},'integral-gaussian':{from:['K'],to:['ωH']},
     'integral-imaginary':{to:['F']},'ct-exactqc':{from:['T'],to:['P(θ)']},
-    'real-tofhad':{to:['CCZ']},'qubit-superg':{to:['CCZ']},'realch-fullreal':{to:['CCZ']},
+    'real-tofhad':{to:['CCX']},'qubit-superg':{to:['CCZ']},'realch-fullreal':{to:['CCZ']},
     'real-realch':{to:['CH']},'tofhad-fullreal':{to:['CH']},'rev-integral':{to:['K']},
     'rev-tofhad':{to:['H']},'rev-mixedtoffoli':{to:['Controls']},
     'linearBits-rev':{to:['X','CCX']},'linearBits-cnotcat':{to:['Prepare','Test']},
@@ -263,38 +285,34 @@ const familyForest=(()=>{
     quotient:'Circuits that differ only by a global phase become equal.',
     comparison:'The families share operations or laws. This line makes no inclusion claim.'
   };
+  // Label only the relationships that the two gate lists cannot express.
   const labels={
-    'iwama-rev':'CX & SWAP','rev-tofcat':'Fix controls to 1','rev-mixedtoffoli':'+ controls',
-    'linearBits-cnotcat':'Prepare & test 1','phase1-phase2':'+ S · odd p','phase2-phase3':'+ T · p ≥ 5',
+    'rev-tofcat':'Fix controls to 1','cxr-cnot':'k = 3','qubit-ct':'S = T²',
+    'affine-polycontrol':'d = p','prime-polycontrol':'d = p','phase3-polycontrol':'d = p',
+    'exactqc-polycontrol':'d = 2','pathModel-qpathModel':'Number states',
     'polycontrol-cvpassiveminimal':'One photon · dⁿ modes',
     'exactqc-cvpassiveminimal':'One photon · 2ⁿ modes',
-    'cvpassiveminimal-cvvacuum':'+ vacuum & polarisation',
-    'cvvacuum-cvgaussian':'2 modes per port','exactqc-projectiveqc':'Global phase',
-    'qubit-ct':'S = T²','cs-ct':'Build CS','superg-ct':'Build CCZ',
-    'realch-ct':'Build CH','fullreal-ct':'CH & CCZ','superg-cs':'Build CCZ'
+    'cvvacuum-cvgaussian':'2 modes per port','exactqc-projectiveqc':'Global phase'
   };
-  function edgeLabel(e,root){
-    // Use the short extension label unless several incoming paths would
-    // otherwise have the very same caption.
-    const distinct=(root==='ct'||root==='cs')&&root===e.b;
-    if(distinct||!['ct','cs'].includes(e.b)){
-      if(labels[e.id])return labels[e.id];
-    }
-    return e.label.replace(/^Add /,'+ ');
+  function arrowButton(e){
+    const label=labels[e.id]??(e.type==='inclusion'?'':e.label);
+    const title=titles[e.type]+' · '+edgeName(e)+(label?', '+label:'');
+    return '<button type="button" class="ce-edge" data-arrow="'+e.id+'" aria-pressed="false" aria-label="'+esc(title)+'" title="'+esc(title)+'">'+
+      (label?'<span>'+esc(label)+'</span>':'')+'</button>';
   }
   const chip=(g,i,id,changed=false)=>`<button type="button" class="ce-chip${changed?' ce-change':''}" data-gate="${i}" data-owner="${id}" aria-pressed="false" aria-label="${esc(g.key+' · '+g.name+' in '+name(id))}">${g.label}</button>`;
   function gates(id,changes=[],only=false){
-    const n=entry(id);
-    return '<div class="ce-gates" role="group" aria-label="Operations in '+esc(name(id))+'">'+n.gates.map((g,i)=>!only||changes.includes(g.key)?chip(g,i,id,changes.includes(g.key)):'').join('')+'</div>';
+    const {visible,operations}=presentation(id);
+    const items=visible.filter(g=>!only||changes.includes(g.key));
+    return '<div class="ce-gates" role="group" aria-label="Operations in '+esc(name(id))+'">'+items.map(g=>chip(g,operations.indexOf(g),id,changes.includes(g.key))).join('')+'</div>';
   }
   function node(id,root,e){
     const current=id===root;
-    const arrow=current?'':`<button type="button" class="ce-edge" data-arrow="${e.id}" aria-pressed="false" aria-label="${esc(titles[e.type]+' · '+edgeName(e)+', '+e.label)}"><span>${esc(edgeLabel(e,root))}</span></button>`;
     return `<div class="ce-card" data-node="${id}" data-root="${current}">
       <button type="button" class="ce-name" data-define="${id}" aria-pressed="${current}">${esc(name(id))}</button>
-      ${current?gates(id):''}
+      ${gates(id)}
       ${brief[id]?'<small>'+esc(brief[id])+'</small>':''}
-      ${arrow}
+      ${current?'':arrowButton(e)}
     </div>`;
   }
   function legend(all){
@@ -424,7 +442,7 @@ const familyForest=(()=>{
     if(selection.legacy)return '<div>'+details(k,'node',selection.legacy,true)[1]+'</div>';
     if(selection.edge){
       const e=selection.edge;
-      const why=e.id==='rev-tofhad'?'Conjugate the target by a Hadamard. This turns Z, CZ and CCZ into X, CX and CCX, respectively.':e.why?esc(e.why):e.construction[1];
+      const why=e.why?esc(e.why):e.construction[1];
       const neighbour=other(e,root),changes=highlightedGates(e,neighbour);
       const chips=changes.length?gates(neighbour,changes,true):'';
       const circuit=example(e);
@@ -433,7 +451,7 @@ const familyForest=(()=>{
         <div class="ce-links">${picture}${jump(neighbour,root)}</div>`;
     }
     const {id,gate}=selection,n=entry(id),key=keyFor(id),scope=scoped.get(id);
-    const target=gate==='group'?n.group:n.gates[gate];
+    const target=gate==='group'?n.group:presentation(id).operations[gate];
     if(target){
       const source=target.source?familySources.external(target.source):'';
       const glyphOK=Object.hasOwn(glyph,target.key)&&model(id)!=='qudits'&&id!=='rigmodal';
@@ -451,7 +469,9 @@ const familyForest=(()=>{
     const relation=id!==root&&connections().find(e=>connects(e,id)&&connects(e,root));
     const operations=relation?gates(id,highlightedGates(relation,id)):'';
     const sample=root==='rev'&&relation?classicalSample(id):'';
-    return `<div><h2>${esc(name(id))}</h2>${operations}<p>${n.intro}</p>${group}</div>${sample}
+    const intro=id==='tofhad'?synthesisGuide.line('Conjugating the target of $X,$ $CX$ or $CCX$ by $H$ gives $Z,$ $CZ$ or $CCZ,$ respectively. Both generating sets include $H.$'):
+      id==='cvgaussian'?esc(opticsTree.nodes.gaussian.info):n.intro;
+    return `<div><h2>${esc(name(id))}</h2>${operations}<p>${intro}</p>${group}</div>${sample}
       <div class="ce-links">${jump(id,root)}${more}
         <a href="${esc(url)}&amp;show=references">${familySources.referenceLabel(key)} →</a><a href="${esc(complete)}">Completeness →</a>
       </div>`;
@@ -473,12 +493,10 @@ const familyForest=(()=>{
     const {left,right,above,below}=banks;
     const alone=(!left.length||!right.length)&&!above.length&&!below.length;
     const most=Math.max(left.length,right.length);
-    // At tablet widths keep room for labels between the cards and the bend.
-    const crowded=most>2&&!alone,minCard=145,gutter=116;
-    const centreWidth=crowded?Math.min(w*.30,Math.max(w*.26,w-2*(minCard+gutter))):w*.30;
-    const core=compact?Math.min(235,w*(alone||!left.length&&!right.length ? .49 : .29)):Math.min(310,centreWidth);
-    const leafWidth=crowded?Math.max(minCard,(w-core)/2-gutter):w*.232;
-    const flap=compact?Math.min(165,w*(alone ? .34 : .277)):Math.min(most>5?188:231,leafWidth);
+    // Distribute room between the gate lists. A one-sided diagram can
+    // use two wider columns, including on a phone.
+    const core=compact?Math.min(235,w*(alone||!most ? .49 : .29)):Math.min(310,w*.30);
+    const flap=compact?Math.min(165,w*(alone ? .36 : .277)):Math.min(260,w*.26);
     const room=(w-core)/2-flap-3;
     const gap=alone?Math.min(w-core-flap-12,compact?w*.16:208):room;
     const cx=w/2+(alone?(left.length?1:-1)*(flap+gap)/2:0);
@@ -487,7 +505,8 @@ const familyForest=(()=>{
     root.style.width=core+'px';
     for(const bank of [left,right])for(const item of bank){
       item.el.style.width=flap+'px';
-      item.btn.style.maxWidth=compact?'':Math.floor(gap*(bank.length>2 ? .60 : .75))+'px';
+      item.btn.classList.toggle('ce-hit',!item.btn.firstElementChild||gap<74);
+      item.btn.style.maxWidth=Math.floor(gap-2)+'px';
     }
     for(const bank of [above,below]){
       if(!bank.length)continue;
@@ -496,7 +515,7 @@ const familyForest=(()=>{
       const limit=bank.length===1&&(left.length||right.length)?core:(compact?200:250);
       for(const item of bank){
         item.el.style.width=Math.min(limit,cell-(compact?7:14))+'px';
-        item.btn.style.maxWidth=compact?'':Math.floor(bank.length===1?core/2-13:cell-20)+'px';
+        item.btn.style.maxWidth=Math.floor(bank.length===1?Math.max(core-10,80):cell-12)+'px';
       }
     }
     // Batch measurements before writing coordinates. Math fonts and wrapped
@@ -515,7 +534,7 @@ const familyForest=(()=>{
     const space=bank=>compact?10:bank.length>5?9:bank.length>3?22:34;
     const total=bank=>bank.reduce((v,n)=>v+n.h,0)+Math.max(0,bank.length-1)*space(bank);
     const middle=Math.max(ch,total(left),total(right));
-    const air=bank=>compact?42:Math.max(76,...bank.map(n=>n.bh+44));
+    const air=bank=>Math.max(...bank.map(n=>n.bh+(compact?28:40)));
     // A single axial neighbour fits between the two side columns.
     const rise=bank=>bank.length?(bank.length>1?middle:ch)/2+air(bank)+maxHeight(bank):0;
     const pad=compact?13:18;
@@ -536,8 +555,8 @@ const familyForest=(()=>{
         '<path d="'+path+'" stroke="transparent" stroke-width="20" data-line="'+e.id+'"/></g>';
     }
     function label(n,x,y){
-      n.btn.style.left=compact?'':(x-n.x+n.w/2-1)+'px';
-      n.btn.style.top=compact?'':(y-n.y+n.h/2-1)+'px';
+      n.btn.style.left=(x-n.x+n.w/2-1)+'px';
+      n.btn.style.top=(y-n.y+n.h/2-1)+'px';
     }
     // Spread the ports on the centre card so even eight incoming inclusions
     // have distinct endpoints. Keep text on the outer side of each curve.
@@ -554,14 +573,15 @@ const familyForest=(()=>{
         const start=left===bank;
         const sx=start?n.x+flap/2+2:cx+core/2+2,ex=start?cx-core/2-3:n.x-flap/2-3;
         const sy=start?n.y:port,ey=start?port:n.y,dx=ex-sx;
-        // On crowded branches reserve a straight section for each label.
-        const bend=compact ? .08 : bank.length>2 ? .59 : .36;
+        // Keep a clickable straight segment next to the outer card.
+        const hit=n.btn.classList.contains('ce-hit');
+        const bend=hit ? .24 : .54;
         const x1=sx+dx*(start?bend:0),x2=ex-dx*(start?0:bend);
         const path='M'+sx+' '+sy+'H'+x1+'C'+(x1+(x2-x1)*.52)+' '+sy+' '+(x2-(x2-x1)*.52)+' '+ey+' '+x2+' '+ey+'H'+ex;
         wire(n.e,path,sx,sy,ex,ey,false);
-        const offset=bank.length>2?Math.min(gap*.4,n.bw/2+5):gap*.43;
+        const offset=hit?Math.min(gap/2,n.bw/2+2):gap/2;
         const tx=n.x-sign*(flap/2+offset);
-        label(n,tx,n.y+(index>0?1:-1)*(n.bh/2+(n.bh>38?1:-2)));
+        label(n,tx,n.y+(hit?0:(index>0?1:-1)*n.bh/2));
       });
     }
     for(const bank of [above,below]){
@@ -578,26 +598,36 @@ const familyForest=(()=>{
         const sy=start?n.y+n.h/2+2:cy+ch/2+2,ey=start?cy-ch/2-3:n.y-n.h/2-3;
         // Keep the bend outside the taller of the two side columns.
         const clearance=bank.length>1?(middle-ch)/2:0;
-        const labelRoom=bank.length>1&&!compact?air(bank)*.48:0;
+        const labelRoom=bank.length>1?n.bh+6:0;
         const y1=sy+(start?labelRoom:clearance),y2=ey-(start?clearance:labelRoom);
         const path='M'+sx+' '+sy+'V'+y1+'C'+sx+' '+(y1+(y2-y1)*.56)+' '+ex+' '+(y2-(y2-y1)*.56)+' '+ex+' '+y2+'V'+ey;
         wire(n.e,path,sx,sy,ex,ey,true);
-        if(bank.length===1)label(n,cx+n.bw/2+7,(sy+ey)/2);
-        else label(n,n.x,n.y-sign*(n.h/2+n.bh/2+5));
+        if(bank.length===1)label(n,cx,(sy+ey)/2);
+        else label(n,n.x,n.y-sign*(n.h/2+n.bh/2+8));
       });
     }
     board.querySelector('.ce-lines').innerHTML=ink;
     return geometry;
   }
   function search(text){
-    const q=norm(text.trim());
-    const rows=familySearchMatches(text.replace(/controlled-not/ig,'controlled NOT'),'all').map(({key,rank,gate})=>({key,rank,gate}));
+    const query=text.replace(/controlled-not/ig,'controlled NOT'),q=norm(query.trim());
+    const rows=familySearchMatches(query,'all').map(({key,rank,gate})=>({key,rank,gate}));
     for(const key of [...scoped.keys(),'bitAffine']){
       const label=norm(name(key));
       if(label.includes(q))rows.push({key,rank:label===q?0:2,gate:-1});
     }
+    // Include explicit generators of scoped and expanded presentations.
+    for(const key of [...circuitFamilies.keys(),...scoped.keys(),'bitAffine']){
+      const {visible,operations}=presentation(key);
+      const match=visible.find(g=>[g.key,g.name,...g.aliases].some(s=>norm(s)===q));
+      if(!match)continue;
+      const prior=rows.find(row=>row.key===key);
+      const hit={key,rank:1,gate:operations.indexOf(match)};
+      if(!prior)rows.push(hit);
+      else if(prior.rank>1)Object.assign(prior,hit);
+    }
     return rows.sort((a,b)=>a.rank-b.rank).map(({key,gate})=>{
-      const g=gate<0?null:entry(key).gates[gate];
+      const g=gate<0?null:presentation(key).operations[gate];
       return '<button type="button" class="ce-row" data-pick="'+key+'" data-index="'+gate+'"><span>'+esc(name(key))+'</span>'+
         (g?'<span>'+g.label+' · '+esc(g.name)+'</span>':'<span>Explore →</span>')+'</button>';
     }).join('')||'<p>No matching family or gate.</p>';
@@ -622,13 +652,11 @@ const familyForest=(()=>{
         const key=card.dataset.node,on=selected===key;
         card.classList.toggle('ce-selected',on||!!active&&key===other(active,id));
         card.querySelector('.ce-name').setAttribute('aria-pressed',String(on&&selection.gate==null));
-        if(key===id){
-          const changes=highlightedGates(active,key);
-          const operations=entry(key).gates;
-          for(const b of card.querySelectorAll('[data-gate]')){
-            b.classList.toggle('ce-change',selection.gate==null&&changes.includes(operations[b.dataset.gate].key));
-            b.setAttribute('aria-pressed',String(on&&Number(b.dataset.gate)===selection.gate));
-          }
+        const changes=highlightedGates(active,key);
+        const {operations}=presentation(key);
+        for(const b of card.querySelectorAll('[data-gate]')){
+          b.classList.toggle('ce-change',selection.gate==null&&changes.includes(operations[b.dataset.gate].key));
+          b.setAttribute('aria-pressed',String(on&&Number(b.dataset.gate)===selection.gate));
         }
       }
       for(const btn of board.querySelectorAll('[data-arrow]'))btn.setAttribute('aria-pressed',String(selection.edge?.id===btn.dataset.arrow));
@@ -683,7 +711,7 @@ const familyForest=(()=>{
     const gate=p.has('gate')?Number(p.get('gate')):-1;
     requestAnimationFrame(()=>{
       if(!host.isConnected)return;
-      if(entry(id).gates[gate])select({id,gate});
+      if(presentation(id).operations[gate])select({id,gate});
       else if(chosen)select({edge:chosen});
       redraw();
       const current=$('.ff-index [aria-current]');

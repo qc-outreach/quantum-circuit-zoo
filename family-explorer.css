@@ -22,9 +22,9 @@
 .fx-frame .fm-port{height:var(--fx-height);border-radius:0 0 10px 10px;scrollbar-color:#b9c9c7 transparent;overflow:auto;background:var(--wash)}
 .fx-frame .fm-board{width:max(100%,74rem)}
 .fx-active .fm-board{width:max(100%,82rem)}
-.fx-frame .fm-node{height:4.920635cqw;grid-template-rows:1fr 1fr;border-radius:.43cqw}
+.fx-frame .fm-node{height:4.920635cqw;grid-template-rows:auto auto;align-content:center;border-radius:.43cqw}
 .fx-frame .fm-node .fg-name{font-size:1.105cqw;line-height:1.18}
-.fx-frame .fm-node .fg-gates{font-size:1cqw;line-height:1.22}
+.fx-frame .fm-node .fg-gates{font-size:1cqw;line-height:1.16;white-space:normal;text-wrap:balance}
 .fx-frame .fm-node .fg-formula{font-size:1.125cqw}
 .fm-panel .fm-node[aria-current]{outline:2px solid var(--deep);outline-offset:3px;opacity:1!important}
 .fm-panel .fm-node[aria-current]:not(.is-hot){border-color:var(--deep)}
@@ -120,6 +120,7 @@
   .fx-legend small{font-size:.77rem;margin-top:2px}
   .fm-page .fm-panel{margin-top:14px}
   .fx-frame .fm-node .fg-name{font-size:1.16cqw}
+  .fx-frame .fm-node[data-key="polycontrol"] .fg-name{font-size:1.07cqw}
   .fx-pair>a{margin-left:32px}
   .fx-pair:has(small)>a{margin-left:78px}
   .fx-term{min-height:39px}

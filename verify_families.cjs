@@ -296,7 +296,32 @@ function checkLocalView(page,focus,edge){
   assert.deepEqual(nodes.sort(),[focus,...incident.map(other)].sort(),focus+' neighbours');
   assert.deepEqual(arrows.sort(),incident.map(e=>e.a+'-'+e.b).sort(),focus+' arrows');
   assert.deepEqual(kinds,new Set(incident.map(e=>e.type)),focus+' legend');
-  for(const id of nodes)assert(page.includes('data-define="'+id+'"'),focus+' definition '+id);
+  for(const id of nodes){
+    const card=page.split('data-node="'+id+'"')[1].split('data-node=')[0].split('<section class="ce-reader"')[0];
+    assert(card.includes('data-define="'+id+'"'),focus+' definition '+id);
+    const original=familyGlossary.get(id==='bitAffine'?'rev':fullKey.get(id)).gates.slice(0,scopedGateCount[id]);
+    // Alternate generating sets must also work when this is a neighbour.
+    let expected=original.flatMap(g=>{
+      if(g.key==='Affine')return familyGlossary.get('affine0').gates;
+      if(g.key==='U')return familyGlossary.get('exactqc').gates;
+      return [g];
+    });
+    if(id==='linearBits')expected=original.slice(0,1);
+    if(id==='tofhad')expected=[...familyGlossary.get('integral').gates.slice(0,3),original[0]];
+    if(id==='cvgaussian'||id==='cvdiscard')
+      expected=[...familyGlossary.get('cvlagrangian').gates,original[id==='cvgaussian'?0:1]];
+    const buttons=card.split('data-gate="').slice(1).map(s=>s.split('</button>')[0]);
+    assert.equal(buttons.length,expected.length,focus+' / '+id+' gate count');
+    const indices=new Set();
+    for(const [i,g] of expected.entries()){
+      const b=buttons[i],index=Number(b.split('"')[0]);
+      assert(Number.isInteger(index)&&index>=0&&!indices.has(index),id+' / '+g.key);
+      indices.add(index);
+      assert(b.includes('data-owner="'+id+'"')&&b.includes(g.label),focus+' / '+id+' / '+g.key);
+      if(original.includes(g))assert.equal(index,original.indexOf(g),id+' gate bookmark '+g.key);
+    }
+    assert.doesNotMatch(card,/<span> *(?:[+]|Add )/,focus+' / '+id+' relative gate label');
+  }
   if(edge){
     const target=other(localLinks.get(edge));
     assert(page.includes('?family='+target+'&amp;via='+focus+'"'),focus+' selected '+edge);
@@ -305,16 +330,7 @@ function checkLocalView(page,focus,edge){
   assert.doesNotMatch(page.replace('undefined at p = 3',''),/data-plate=|class="plate"|Read upwards|undefined|NaN|<script/,focus);
 }
 const scopedGateCount={bitAffine:2,linearBits:2,phase1:3,phase2:4,phase3:5,pathModel:3,qpathModel:4};
-for(const [id,key] of fullKey){
-  const page=localView({family:id});
-  checkLocalView(page,id);
-  const card=page.split('data-node="'+id+'"')[1].split('data-node=')[0];
-  const gates=familyGlossary.get(id==='bitAffine'?'rev':key).gates.slice(0,scopedGateCount[id]);
-  assert.equal(card.split('data-gate="').length-1,gates.length,id+' gate count');
-  for(const [i,gate] of gates.entries()){
-    assert(card.includes('data-gate="'+i+'"')&&card.includes(gate.label),id+' / '+gate.key);
-  }
-}
+for(const id of fullKey.keys())checkLocalView(localView({family:id}),id);
 for(const [edge,{a,b}] of localLinks){
   for(const family of [a,b])checkLocalView(localView({family,edge}),family,edge);
 }
@@ -496,6 +512,7 @@ for(const [chapter,view] of Object.entries(allFamilyViews)){
     const box=drawing.split('data-key="'+id+'"')[1].split('</a>')[0];
     assert(box.includes('aria-label="'+label+'"'),chapter+' '+id);
     assert(box.includes(esc(graphCard(id).gates)));
+    assert.doesNotMatch(graphCard(id).gates,/(?:^| )[+] /,chapter+' / '+id+' relative gate label');
     if(chapter!=='all')assert(box.includes(esc(graphCard(id).status)));
     else assert(!box.includes('class="fg-foot"'));
     assert(!box.includes(familyCount(id))||graphCard(id).status==='Partial results');
