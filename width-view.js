@@ -17,7 +17,8 @@ function widthGroups(rows){
       if(!papers.has(m.paper))papers.set(m.paper,[]);
       papers.get(m.paper).push(m);
     }
-    families.set(key,[...papers.values()]);
+    // Keep all presentations sharing a citation together, in their variant order.
+    families.set(key,[...papers.keys()].sort(comparePaperKeys).map(paper=>papers.get(paper)));
   }
   return families;
 }

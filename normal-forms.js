@@ -271,13 +271,15 @@ const normalForms=(()=>{
   // The same family can occur in more than one topic, e.g. Clifford+T.
   const familyKey=name=>name.toLowerCase().replaceAll('+',' plus ').replace(/[^a-z0-9]+/g,'-');
   const families=new Map();
-  const opening=['qubit','bruhat','sample'];
+  const byPaper=(a,b)=>comparePaperKeys(a.key,b.key);
+  const mainRefs=new Map();
   for(const f of forms){
+    mainRefs.set(f,f.refs.slice().sort(byPaper));
     if(!families.has(f.family))families.set(f.family,[]);
     families.get(f.family).push(f);
   }
-  const first=f=>opening.includes(f.id)?opening.indexOf(f.id):opening.length;
-  for(const group of families.values())group.sort((a,b)=>first(a)-first(b));
+  const first=f=>mainRefs.get(f)[0].key;
+  for(const group of families.values())group.sort((a,b)=>comparePaperKeys(first(a),first(b)));
   const options=[...families.keys()].sort((a,b)=>a.localeCompare(b,'en'));
   const keys=new Set(options.map(familyKey));
   const fold=s=>norm(s).replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -303,11 +305,11 @@ const normalForms=(()=>{
   function sources(f){
     const r=f.related?.length===1?f.related[0]:null;
     const note=r?`<div class="nf-related">Related · ${cite(r)}<span>${esc(r.note)}</span></div>`:'';
-    return `<div class="nf-refs">${f.refs.map(cite).join('')}${note}</div>`;
+    return `<div class="nf-refs">${mainRefs.get(f).map(cite).join('')}${note}</div>`;
   }
   function more(f,expanded=false){
     if(!f.related||f.related.length<2)return '';
-    const items=f.related.map(r=>'<li>'+cite(r)+'<span>'+esc(r.note)+'</span></li>').join('');
+    const items=f.related.slice().sort(byPaper).map(r=>'<li>'+cite(r)+'<span>'+esc(r.note)+'</span></li>').join('');
     return '<details class="nf-reading"'+(expanded?' open':'')+'><summary>Related results ('+f.related.length+')</summary><ul>'+items+'</ul></details>';
   }
   function diagram(f,large){
@@ -364,11 +366,10 @@ const normalForms=(()=>{
     const sections=new Map();
     const intro=hits.size?proofStatus.legend('Formal checks')+heading:
       '<p class="nf-empty">No matches. <button data-nf-reset>Clear filters</button></p>';
-    // Put exact-width matches first, keeping each circuit family together.
+    // Prioritise families with exact-width matches without reordering their papers.
     const groups=Array.from(families,([name,group])=>[name,group.filter(f=>hits.has(f))]);
     if(size&&size!=='n'){
       const fixed=f=>widthById.get(f.id)!=='n';
-      for(const [,rows] of groups)rows.sort((a,b)=>fixed(b)-fixed(a));
       groups.sort((a,b)=>b[1].some(fixed)-a[1].some(fixed));
     }
     for(const [name,rows] of groups){

@@ -17,7 +17,7 @@ function load(base){
   for(const [,file] of shell.matchAll(/<script defer src="(.+?)\?/g)){
     vm.runInContext(fs.readFileSync(base+file,'utf8'),ctx,{filename:file});
   }
-  return vm.runInContext('({circuitFamilies,familyEntry,paperMath,matrixLibrary,proofStatus,sourceNotes,PAPERS,citationYear,problems,LANDSCAPE,widthFamily,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,'+
+  return vm.runInContext('({circuitFamilies,familyEntry,paperMath,matrixLibrary,proofStatus,sourceNotes,PAPERS,citationYear,comparePaperKeys,problems,LANDSCAPE,widthFamily,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,'+
     'catalogueLink,discreteSource,sourceForLaw,pageURL,esc,$,location,navigate(hash){location.hash=hash;route();return el.innerHTML}})',ctx);
 }
 
@@ -25,7 +25,7 @@ const visible=html=>html.replace(/<details\b[^>]*>[\s\S]*?<\/details>/g,'');
 const links=html=>new Set(Array.from(html.matchAll(/\shref="([^"]+)"/g),m=>m[1]));
 const citations=html=>Array.from(html.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g),m=>[m[1],m[2]]);
 for(const base of ['','preview/']){
-  const {paperMath,matrixLibrary,proofStatus,sourceNotes,PAPERS,citationYear,problems,LANDSCAPE,widthFamily,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,
+  const {paperMath,matrixLibrary,proofStatus,sourceNotes,PAPERS,citationYear,comparePaperKeys,problems,LANDSCAPE,widthFamily,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,
     catalogueLink,discreteSource,sourceForLaw,pageURL,esc,$,location,navigate}=load(base);
 
   // Explicit levels survive Unicode normalisation. Plain C2 remains a rule ID.
@@ -49,6 +49,8 @@ for(const base of ['','preview/']){
   // Theory entries also present in the rule catalogue are a single result.
   const entries=[...catalogueEntries.filter(s=>s.kind!=='topic'),...theories];
   const index=links(visible(navigate('#map/papers')+$('.paper-list').innerHTML));
+  const browseKeys=Array.from($('.paper-list').innerHTML.matchAll(/class="paper-item" href="#papers[/]([^"]+)"/g),m=>m[1]);
+  assert.deepEqual(browseKeys,browseKeys.slice().sort(comparePaperKeys));
   assert($('.paper-list').innerHTML.includes(PAPERS.prime.short),'Qudit Clifford credit in the paper list');
   assert($('.paper-list').innerHTML.includes('Bian, Li, van de Wetering et al.'),'EquaCert credit in the paper list');
   assert(index.has('#map'),'Width matrix unavailable from Completeness');
@@ -79,10 +81,10 @@ for(const base of ['','preview/']){
     const groups=new Map([...matrix.matchAll(/<tbody data-family="([^"]+)">([\s\S]*?)<\/tbody>/g)].map(([,id,html])=>[id,html]));
     assert.equal(groups.size,(matrix.match(/class="width-name"/g)||[]).length);
     const expected={
-      qubit:['selinger','qubit','orderedQ','makqubit','sqrtpiqubit'],real:['stabilizer','real','orderedR','makreal'],
-      qutrit:['li','qutrit'],ct:['bst','ct','sqrtpict','pik'],cs:['bscs','cs'],cnot:['acr','cnot','dyadic'],
-      gaussian:['sqrtpigaussian','pikgaussian'],cyclotomic:['cyclotomic'],channelk:['pikchannels'],
-      minimal:['qcoriginal','qcsimplified','minimal','alternativeqc']
+      qubit:['qubit','orderedQ','makqubit','sqrtpiqubit','selinger'],real:['real','orderedR','makreal','stabilizer'],
+      qutrit:['qutrit','li'],ct:['ct','pik','sqrtpict','bst'],cs:['cs','bscs'],cnot:['cnot','dyadic','acr'],
+      gaussian:['pikgaussian','sqrtpigaussian'],cyclotomic:['cyclotomic'],channelk:['pikchannels'],
+      minimal:['qcsimplified','minimal','alternativeqc','qcoriginal']
     };
     for(const [id,order] of Object.entries(expected)){
       const html=groups.get(id);
@@ -539,6 +541,7 @@ for(const base of ['','preview/']){
   const ids=Array.from(tables.matchAll(/\sid="([^"]+)"/g),m=>m[1]);
   assert.equal(new Set(ids).size,ids.length,'Duplicate HTML IDs in matrix rules');
   assert.deepEqual(sections.map(m=>m[1]).sort(),Array.from(matrixLibrary.all,s=>s.id).sort());
+  const ruleTerms=new Map();
   for(const [i,start] of sections.entries()){
     const id=start[1],s=matrixLibrary.all.find(entry=>entry.id===id);
     // Closed by default, with no exclusive group. Leave correction notes collapsed.
@@ -552,6 +555,7 @@ for(const base of ['','preview/']){
     assert.deepEqual(Array.from(body.matchAll(/<th scope="col">([^<]+)<[/]th>/g),m=>m[1]),['Rule Index','Relation'],id);
     const paper=PAPERS[s.paper],year=citationYear(paper);
     const buttons=terms(body);
+    ruleTerms.set(id,buttons);
     assert.deepEqual(buttons.map(([label])=>label),s.gates.split(', ').map(g=>g.split(' if ')[0]),id);
     if(id==='mlorth')assert.match(buttons[0][1],/sign of coordinate a/);
     if(id==='mlwreath')assert.match(buttons[0][1],/exp\(2πi\/r\)/);
@@ -646,7 +650,15 @@ for(const base of ['','preview/']){
     for(const word of words)assert(page.includes(word),id+' '+word);
   }
   navigate('#map/matrix');
-  assert.deepEqual(terms(presentationList),terms(tables));
+  // The rules catalogue keeps its own reading order. Match tooltips by row.
+  const matrixRows=presentationList.split('<div class="ml-line"').slice(1);
+  const matrixIds=matrixRows.map(row=>row.match(/href="#papers[/][^/]+[/]([^"]+)"/)[1]);
+  for(const [i,id] of matrixIds.entries())assert.deepEqual(terms(matrixRows[i]),ruleTerms.get(id),id);
+  for(const group of new Set(matrixLibrary.all.map(s=>s.group))){
+    const sets=matrixLibrary.all.filter(s=>s.group===group).sort((a,b)=>comparePaperKeys(a.paper,b.paper));
+    const start=matrixIds.indexOf(sets[0].id);
+    assert.deepEqual(matrixIds.slice(start,start+sets.length),Array.from(sets,s=>s.id),group);
+  }
   for(const [a] of presentationList.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/g))assert.doesNotMatch(a,/mn-term/);
   assert.match(all,/href="#map\/matrix" aria-current="page"/);
   assert.doesNotMatch(all+$('#ml-list').innerHTML,/<details\b[^>]*\bml-set\b/);

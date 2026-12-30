@@ -397,7 +397,9 @@ function familyCompletenessURL(g,selected){
 }
 
 function familyItems(g,selected){
-  return g.items.includes(selected)?[selected,...g.items.filter(k=>k!==selected)]:g.items;
+  // A scoped bookmark can prioritise a variant of the same publication.
+  const items=g.items.includes(selected)?[selected,...g.items.filter(k=>k!==selected)]:g.items.slice();
+  return items.sort((a,b)=>comparePaperKeys(familyEntry(g,a).paper,familyEntry(g,b).paper));
 }
 
 function familyLanding(id,directory=''){
@@ -439,7 +441,9 @@ function familyStatements(g,group,selected,withDefinition=false){
   const survey=id==='gaussian'?familyRow(g,id,group):'';
   const rows=items.filter(key=>!survey||key!==id).map(key=>familyRow(g,key,group)).join('');
   const showCompare=g.compare&&g.items.length>1&&(showTheoryComparisonLinks||!g.compare.startsWith('#contrast/'));
-  const notes=!rows&&g.notes.length?'<ul class="fr-notes">'+g.notes.map(familyNote).join('')+'</ul>':'';
+  const noteSource=k=>theoryById(k)?.paper||k;
+  const noteKeys=g.notes.slice().sort((a,b)=>comparePaperKeys(noteSource(a),noteSource(b)));
+  const notes=!rows&&noteKeys.length?'<ul class="fr-notes">'+noteKeys.map(familyNote).join('')+'</ul>':'';
   const table=g.items.length>1?`<table class="fr-table" aria-label="${esc(g.name)} completeness results">
       <thead><tr><th scope="col">Presentation</th><th scope="col">Completeness and scope</th><th scope="col">Source</th></tr></thead>
       <tbody>${rows}</tbody></table>`:rows||'<h2>Partial results</h2>'+notes;

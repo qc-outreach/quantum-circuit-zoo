@@ -202,11 +202,26 @@ assert(el.innerHTML.includes('href="'+graphFocusURL('qubit')+'"'));
 {
   const ids=new Set(),size=markup=>markup.split('<tbody class="sy-row">').length-1;
   const inventory=[...synthesisData.claims()];
+  function checkSourceOrder(markup){
+    for(const table of markup.split('<table class="sy-table ').slice(1)){
+      const keys=[];
+      for(const row of table.split('</table>')[0].split('<tbody class="sy-row">').slice(1)){
+        const id=Number(row.match(/aria-controls="sy-more-([0-9]+)"/)[1]);
+        const [main,...extra]=inventory[id].sources;
+        const cell=row.split('<div class="sy-sources">')[1].split('</div>')[0];
+        const urls=Array.from(cell.matchAll(/href="([^"]+)"/g),m=>m[1]);
+        assert.deepEqual(urls,[main,...extra.sort((a,b)=>comparePaperKeys(a.key,b.key))].map(s=>esc(pageURL(s.key,s.page))));
+        keys.push(main.key);
+      }
+      assert.deepEqual(keys,keys.slice().sort(comparePaperKeys));
+    }
+  }
   for(const [mode,minimum] of [['',188],['/exact',127],['/approximate',61]]){
     const expected=inventory.filter(c=>!mode||'/'+c.mode===mode);
     const count=expected.length;
     assert(count>=minimum,'Reconcile removed synthesis results');
     const base='#synthesis'+mode,all=navigate(base);
+    checkSourceOrder(all);
     assert.equal(size(all),count);
     assert.equal(all.split('role="tablist" aria-labelledby="sy-check-title"').length,2);
     assert.equal(all.split('aria-controls="sy-list" aria-selected="true"').length,2);
@@ -264,6 +279,7 @@ assert(el.innerHTML.includes('href="'+graphFocusURL('qubit')+'"'));
       $('#sy-filters').onchange({target:{value:slug,checked:true}});
       assert.equal(location.hash,base+'?family='+slug);
       const group=navigate(location.hash);
+      checkSourceOrder(group);
       assert.equal(group.split('class="sy-family"').length,2);
       assert(group.includes('id="sy-'+slug+'"'));
       for(const m of ['exact','approximate']){

@@ -37,15 +37,16 @@ assert.equal(familySubtitle('integral'),'Amy');
 familyCompleteness('integral');
 const integralRows=el.innerHTML.split('<tbody>')[1].split('</tbody>')[0].split('<tr>').slice(1);
 assert.equal(integralRows.length,2);
-assert(integralRows[0].includes('W(E₈)'));
-assert(integralRows[0].includes('Theorem 4.1')&&integralRows[0].includes('2407.11152#page=7'));
-assert(!integralRows[0].includes('data-proof-id="integral"')&&!integralRows[0].includes('r_K'));
-assert(integralRows[1].includes('CCZ, NK')&&integralRows[1].includes('O₈(ℤ[1/2])'));
-assert(integralRows[1].includes('r_K')&&integralRows[1].includes('data-proof-id="integral"'));
+const [repaired,original]=integralRows;
+assert(original.includes('W(E₈)'));
+assert(original.includes('Theorem 4.1')&&original.includes('2407.11152#page=7'));
+assert(!original.includes('data-proof-id="integral"')&&!original.includes('r_K'));
+assert(repaired.includes('CCZ, NK')&&repaired.includes('O₈(ℤ[1/2])'));
+assert(repaired.includes('r_K')&&repaired.includes('data-proof-id="integral"'));
 assert.equal(el.innerHTML.split('data-proof-id="integral"').length,2);
-assert.match(integralRows[0],/Σ_D.*\\(33\\)/);
-assert.match(integralRows[1],/\\(97\\).*\\(100\\).*r_K/);
-assert.match(integralRows[1],/wires 1 and 2 when wire 0 is 0/);
+assert.match(original,/Σ_D.*\\(33\\)/);
+assert.match(repaired,/\\(97\\).*\\(100\\).*r_K/);
+assert.match(repaired,/wires 1 and 2 when wire 0 is 0/);
 for(const [id,expect] of Object.entries({
   rigv:/incomplete for these matrices/,cnot:/ω₈, X, T, CX/,qutrit:/corrected Euler scalar in \\(E\\) is ω₁₂/,
   cvvacuum:/19 equations/,cvzwlifting:/threshold may depend on n/,
@@ -113,6 +114,8 @@ for(const id of circuitFamilies.keys()){
   familyCompleteness(id);
   const details=el.innerHTML;
   assert(details.includes('id="fr-results"')&&details.includes('class="completeness-head"'),id);
+  const tableKeys=Array.from(details.matchAll(/<td class="fr-source"><a href="#papers[/]([^"/]+)/g),m=>m[1]);
+  assert.deepEqual(tableKeys,tableKeys.slice().sort(comparePaperKeys),id);
   const disclosure='<details class="fr-cite"><summary>'+label+'</summary>';
   assert(overview.indexOf(disclosure)>overview.indexOf(definition),id);
   assert.equal(overview.split('class="fr-cite"').length,2,id);

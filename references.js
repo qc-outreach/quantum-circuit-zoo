@@ -421,6 +421,20 @@ PAPERS.iwamaDAC={
 PAPERS.lafont.pdf='https://www.i2m.univ-amu.fr/perso/yves.lafont/pub/circuits.pdf';
 PAPERS.ding.pdf='https://yuantianding.github.io/uploads/CAV2026.pdf';
 
+// Compare publication keys without finalising citationYear during catalogue setup.
+// The title tie-break matches the a/b/c suffixes for an identical byline and year.
+const comparePaperKeys=(()=>{
+  const authors=new Intl.Collator('en',{sensitivity:'base'});
+  // Split at a coauthor separator so multiword surnames stay intact.
+  const surname=p=>p.short.split(/,| (?:and |& |et al\.)/,1)[0];
+  return (a,b)=>{
+    if(a===b)return 0;
+    const x=PAPERS[a],y=PAPERS[b];
+    return y.year-x.year||authors.compare(surname(x),surname(y))||
+      x.short.localeCompare(y.short,'en')||x.title.localeCompare(y.title,'en');
+  };
+})();
+
 // Resolve after every bibliography module has loaded. Keep numeric publication
 // years intact for ordering and metadata. Break ties deterministically by title.
 const citationYear=(()=>{

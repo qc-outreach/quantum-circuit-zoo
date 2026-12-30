@@ -68,7 +68,15 @@ const matrixPages=(()=>{
     }).join('');
   }
   function presentations(hits,search){
-    return grouped(hits,(list,group)=>`
+    // Keep each matrix group together in its original category, even when
+    // a reduced presentation appears later in the source catalogue.
+    const groups=new Map();
+    for(const s of hits){
+      if(!groups.has(s.group))groups.set(s.group,[]);
+      groups.get(s.group).push(s);
+    }
+    const ordered=[...groups.values()].flatMap(rows=>rows.sort((a,b)=>comparePaperKeys(a.paper,b.paper)));
+    return grouped(ordered,(list,group)=>`
       <div role="table" aria-label="${esc(group)}">
         <div class="ml-grid ml-head" role="row">
           <span role="columnheader">Matrix group</span><span role="columnheader">Dimension</span>

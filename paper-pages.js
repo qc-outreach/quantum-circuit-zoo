@@ -30,7 +30,7 @@ const paperPages=(()=>{
   // Rule examples used for optimisation do not create completeness results.
   const resultsFor=key=>[...entries(key).filter(s=>!s.role),...matrixLibrary.forPaper(key)];
   const researchKeys=()=>Object.keys(PAPERS).filter(key=>resultsFor(key).length)
-    .sort((a,b)=>PAPERS[b].year-PAPERS[a].year||PAPERS[a].short.localeCompare(PAPERS[b].short));
+    .sort(comparePaperKeys);
   const hasEvidence=key=>resultsFor(key).some(proofStatus.hasEvidence);
   function hasCorrections(key){
     // Website corrections and general source notes are distinct from paper corrections.

@@ -615,6 +615,10 @@ const synthesisData=(()=>{
   const keywords=key=>(uses.get(key)?.terms||[]).join(' ').replace(/<\/?su[bp]>/g,'');
   const forPaper=key=>[...(uses.get(key)?.links||[])].map(([href,label])=>
     '<a href="'+esc(href)+'">'+esc(label)+'</a>').join('');
+  // A general tool cited alongside a construction need not apply to this gate
+  // set on its own. Keep the primary source first, as in familyPapers().
+  const bySource=(a,b)=>comparePaperKeys(keys.get(a[0]),keys.get(b[0]));
+  const displayedSources=row=>[row[4],...row.slice(5).sort(bySource)];
   function citation([source,page,where]){
     const p=PAPERS[keys.get(source)],title=p.title+' · '+where;
     return `<a href="${esc(pageURL(keys.get(source),page))}" title="${esc(title)}" aria-label="${esc(title)}" target="_blank" rel="noopener noreferrer">${esc(p.short)} (${citationYear(p)})</a>`;
@@ -631,7 +635,8 @@ const synthesisData=(()=>{
   // Each panel opens with the task and its input and output. A compact citation
   // identifies the exact location in each paper linked from the row.
   function detailHTML({row,label}){
-    const [,,lead,detail,...sources]=row;
+    const [,,lead,detail]=row;
+    const sources=displayedSources(row);
     const line=synthesisGuide.line;
     const stages=label.stages
       ?'<ol class="sy-stages" aria-label="Gate types in circuit order">'+label.stages.map(g=>'<li>'+esc(g)+'</li>').join('')+'</ol>'
@@ -823,7 +828,11 @@ const synthesisData=(()=>{
           const check=proofStatus.mark(item.claim,'synthesis',0,true,family+' · '+label.problem.replace(/[$~{}]/g,' '));
           return `<td class="sy-verification" data-label="${title}">${check}</td>`;
         }
-        if(key==='sources')return `<td class="sy-references" data-label="${title}"><div class="sy-sources">${row.slice(4).map(citation).join('')}</div></td>`;
+        if(key==='sources'){
+          const [main,...extra]=displayedSources(row);
+          const also=extra.some(ref=>ref[0]!==main[0])?'<small>Also cited</small>':'';
+          return `<td class="sy-references" data-label="${title}"><div class="sy-sources">${citation(main)+also+extra.map(citation).join('')}</div></td>`;
+        }
         if(key==='time')return `<td class="sy-time" data-label="${title}">${columnHelp(key,title,true)}<div>${timeValue(item)}</div></td>`;
         const cell=field(label[key]);
         if(key==='ancillas'){
@@ -866,7 +875,7 @@ const synthesisData=(()=>{
         if(!rows.length)return;
         tables.push((label?'<h4>'+label+'</h4>':'')+comparison(rows,kind,name,m));
       };
-      const sorted=relevant.slice().sort((a,b)=>rank(a)-rank(b));
+      const sorted=relevant.sort((a,b)=>bySource(a.row[4],b.row[4])||rank(a)-rank(b));
       const algorithms=sorted.filter(i=>!i.label.type&&i.primary===slug);
       if(algorithms.length>6&&algorithms.some(i=>i.kind==='unitary')){
         emit(algorithms.filter(i=>i.kind==='unitary'),'algorithm');

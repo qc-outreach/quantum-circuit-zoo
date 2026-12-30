@@ -59,7 +59,17 @@ show();
 expected(forms);
 assert(el.innerHTML.includes('The same circuit family can admit several normal forms, each suited to a different purpose.'));
 assert.doesNotMatch(el.innerHTML,/nf-tabs|Read blocks from left|Search this category/);
-assert.deepEqual(ids().slice(0,3),['qubit','bruhat','sample']);
+assert.deepEqual(ids().slice(0,3),['shallow','global-four','genpzx']);
+function checkFormOrder(){
+  const first=new Map();
+  for(const id of ids()){
+    const f=formById(id);
+    const key=f.refs.map(r=>r.key).sort(comparePaperKeys)[0];
+    if(first.has(f.family))assert(comparePaperKeys(first.get(f.family),key)<=0,f.family+' / '+id);
+    first.set(f.family,key);
+  }
+}
+checkFormOrder();
 const grouped=new Map();
 for(const f of forms){
   if(!grouped.has(f.family))grouped.set(f.family,[]);
@@ -120,6 +130,7 @@ for(const value of ['1','2','3','4','n']){
   expected([...valid,...fixed.map(formById)]);
   assert.equal(location.hash,'#normal-forms?size='+value);
   const filtered=ids();show(location.hash);
+  checkFormOrder();
   assert.equal($('#nf-size').value,value);assert.deepEqual(ids(),filtered);
   if(fixed.length)assert(fixed.includes(filtered[0]));
 }
@@ -332,6 +343,11 @@ show();
 const readingOpen='<details class="nf-reading" open>';
 function checkRelated(f,markup){
   const refs=f.related||[];
+  for(const group of [f.refs,refs]){
+    const positions=group.slice().sort((a,b)=>comparePaperKeys(a.key,b.key))
+      .map(r=>markup.indexOf('href="'+esc(pageURL(r.key,r.page))+'"'));
+    assert(positions.every((p,i)=>p>=0&&(!i||positions[i-1]<=p)),f.id);
+  }
   const inline='<div class="nf-related">';
   assert.equal(markup.split(inline).length-1,Number(refs.length===1),f.id);
   assert.equal(markup.includes('<details class="nf-reading"'),refs.length>1,f.id);
@@ -376,9 +392,9 @@ assert.equal(covered.size,forms.length);
 show();choose('qubit-clifford');
 expected(forms.filter(f=>f.family==='Qubit Clifford'));
 purpose('completeness');assert.deepEqual(ids(),['qubit']);
-purpose('sampling');assert.deepEqual(ids(),['qubit','sample']);
+purpose('sampling');assert.deepEqual(ids(),['sample','qubit']);
 assert.equal($('#nf-choice').textContent,'2 purposes');
-const share=location.hash;show(share);assert.deepEqual(ids(),['qubit','sample']);
+const share=location.hash;show(share);assert.deepEqual(ids(),['sample','qubit']);
 query('Selinger');assert.deepEqual(ids(),['qubit']);
 query('');purpose('completeness',false);assert.deepEqual(ids(),['sample']);
 $('#nf-clear').onclick();

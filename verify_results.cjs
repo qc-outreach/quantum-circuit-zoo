@@ -162,7 +162,8 @@ for(const [id,original,n,minimum] of [['qubit','selinger',15,8],['real','stabili
   const destination=el.innerHTML.match(/class="fr-completeness" href="([^"]+)"/)[1];
   assert.equal(destination,'#map/family/'+id);
   location.hash=destination;route();
-  assert(el.innerHTML.split('<tbody>')[1].split('</tr>')[0].includes('#presentation/'+original),id);
+  const presentations=el.innerHTML.split('<tbody>')[1].split('</tbody>')[0].split('<tr>').slice(1);
+  assert(presentations[0].includes('#set/'+id)&&presentations.at(-1).includes('#presentation/'+original),id);
   location.hash='#compare/'+id+'?wires=ordered';comparePage(id);
   const rows=$('#cmp-detail').innerHTML.split('<tbody>')[1].split('</tr>');
   assert(rows[0].includes('#presentation/'+original)&&rows[0].includes('<strong>'+n+'</strong>'),id);
