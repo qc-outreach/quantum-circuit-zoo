@@ -1112,15 +1112,22 @@ const synthesisData=(()=>{
     }
     const initial=plain&&overview?overview.view:view(),previous=synthesisGuide.priorSections?.();
     if(plain&&!overview)overview={view:initial,panels:new Map(pending)};
+    // Ross, arXiv:1409.4355 §1.1. The error measure depends on the result.
     el.innerHTML=`<article class="sy-page">
       <div class="zoo-banner zoo-dome"><div class="wrap">
         <h1>Synthesis</h1>
       </div></div>
       <div class="wrap">
-        <p class="sy-intro">
-          <span><strong>Exact synthesis</strong> requires equality with the target.</span>
-          <span><strong>Approximate synthesis</strong> allows an error up to the chosen tolerance&nbsp;${synthesisGuide.line('$ε$.')}</span>
-        </p>
+        <div class="sy-intro">
+          <div>
+            <strong>Exact synthesis</strong>
+            <p>${synthesisGuide.line('Given a target unitary $U$ and a gate set $G$, decide whether a circuit over $G$ can implement $U$ exactly')} (the <em>membership problem</em>). ${synthesisGuide.line('If so, find a decomposition of $U$ into gates from $G$.')}</p>
+          </div>
+          <div>
+            <strong>Approximate synthesis</strong>
+            <p>${synthesisGuide.line('Given a target unitary $U$, a gate set $G$ and an error tolerance $ε > 0$, decide whether a circuit over $G$ can implement a unitary $V$ within distance $ε$ of $U$. If so, construct such a circuit.')}</p>
+          </div>
+        </div>
         <div class="sy-top">
           <div class="paper-views" id="sy-tabs" role="navigation" aria-label="Precision">${initial.tabs}</div>
           <div id="sy-summary" role="status">${initial.summary}</div>

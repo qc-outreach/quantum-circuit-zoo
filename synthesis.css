@@ -21,10 +21,12 @@
   font:400 1rem/1.48 var(--sans);padding-bottom:44px
 }
 .sy-intro{
-  display:flex;flex-wrap:wrap;gap:.35em 1.25em;text-wrap:pretty;
-  padding:11px 0;border-bottom:1px solid var(--line)
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 4%;text-wrap:pretty;
+  padding:15px 0;border-bottom:1px solid var(--line)
 }
 .sy-intro strong{font-weight:600;color:var(--accent)}
+.sy-intro p{margin:4px 0 0}
+@media(max-width:48rem){.sy-intro{grid-template-columns:1fr}}
 .sy-heading,.sy-top,#sy-summary,.sy-links,.sy-search,.sy-family-head,.sy-definition-toggle{display:flex;align-items:center}
 .sy-heading{justify-content:space-between;gap:14px;padding-top:38px;margin-bottom:6px}
 .sy-heading h1{font-size:clamp(2rem,4vw,2.7rem);font-weight:570;line-height:1.16;letter-spacing:-.03em}

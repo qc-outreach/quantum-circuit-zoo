@@ -323,8 +323,17 @@ assert(el.innerHTML.includes('href="'+graphFocusURL('qubit')+'"'));
   const glossary=navigate('#synthesis');
   const synthesisIntro=glossary.split('<div class="sy-top">')[0];
   assert.doesNotMatch(synthesisIntro,/<details|Unitary group|How can you implement/);
-  assert(synthesisIntro.includes('<strong>Exact synthesis</strong> requires equality with the target.'));
-  assert(synthesisIntro.includes('<strong>Approximate synthesis</strong>')&&synthesisIntro.includes('chosen tolerance&nbsp;'+synthesisGuide.line('$ε$.')));
+  const [exactIntro,approxIntro]=synthesisIntro.split('<strong>Approximate synthesis</strong>');
+  assert(exactIntro.includes('<strong>Exact synthesis</strong>'));
+  for(const definition of [exactIntro,approxIntro]){
+    const prose=definition.replace(/<[^>]+>/g,'');
+    assert(prose.includes('target unitary U')&&prose.includes('gate set G'));
+    assert(definition.includes('decide whether a circuit')&&definition.includes('If so,'));
+  }
+  assert(exactIntro.includes('membership problem')&&exactIntro.includes('find a decomposition'));
+  assert(approxIntro.includes(synthesisGuide.line('error tolerance $ε > 0$,')));
+  assert(approxIntro.includes(synthesisGuide.line('within distance $ε$ of $U$.')));
+  assert(approxIntro.includes('construct such a circuit'));
   assert(!glossary.includes('general block encoding constructions'));
   assert.equal(glossary.split('class="sy-lead"').length-1,inventory.length);
   assert(!glossary.includes('Also indexed under')&&!glossary.includes('class="sy-scope"'));
