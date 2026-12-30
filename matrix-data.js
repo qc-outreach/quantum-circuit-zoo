@@ -84,6 +84,16 @@ const matrixLibrary=(()=>{
       'On the same two coordinates, i[j] i[k] K[j,k] = (ωH)[j,k]. Changing the generating set also changes how the relations are written.',
       [[pdf('2105.14047',8),'Original relations'],[eq(4),'EquaCert · Figure 2']]]
   });
+  // Figure 12 reproduces Bian–Selinger. Use one transcription of the
+  // relations, with the original D labels and a separate proof status.
+  const gaussianBasis=rows.find(s=>s.id==='mlgauss');
+  rows.push({
+    id:'mlsqrtpi',paper:'sqrtpi',group:gaussian,name:'Gaussian dyadic unitaries in √Π',range:all,
+    gates:gaussianBasis.gates,blocks:'XG',where:'Theorem 21',page:24,table:'Figure 12',at:21,
+    claim:'For √Π representations of Gaussian dyadic unitaries, matrix equality implies derivable equality. Section 6.4 derives Bian and Selinger’s nineteen relations in √Π.',
+    defs:[...gaussianBasis.defs.map(s=>s.replace('In (19)','In (D19)')),'The labels D1–D19 follow Figure 12. The indices here use the same zero-based convention as the Bian and Selinger entry.'],
+    rules:gaussianBasis.rules.map(([tag,...rest])=>['D'+tag,...rest])
+  });
   const K='K[a,b,c,d]',E='K[e,f,g,h]';
   const liRules=[
     ['1a','X[a,b]² = I'],['1b','D[a]² = I'],['1c',K+'² = I'],

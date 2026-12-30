@@ -17,7 +17,7 @@ function load(base){
   for(const [,file] of shell.matchAll(/<script defer src="(.+?)\?/g)){
     vm.runInContext(fs.readFileSync(base+file,'utf8'),ctx,{filename:file});
   }
-  return vm.runInContext('({paperMath,matrixLibrary,proofStatus,sourceNotes,PAPERS,citationYear,problems,LANDSCAPE,widthFamily,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,'+
+  return vm.runInContext('({circuitFamilies,familyEntry,paperMath,matrixLibrary,proofStatus,sourceNotes,PAPERS,citationYear,problems,LANDSCAPE,widthFamily,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,'+
     'catalogueLink,discreteSource,sourceForLaw,pageURL,esc,$,location,navigate(hash){location.hash=hash;route();return el.innerHTML}})',ctx);
 }
 
@@ -641,3 +641,59 @@ for(const base of ['','preview/']){
   assert.deepEqual(browse(),paperRows);
   console.log(base+'index.html:',Object.keys(PAPERS).length,'papers,',total,'results,',drawings,'illustrations,',items.size,'matrix presentations and width matrix passed.');
 }
+
+// The dated report counts paper/record pairs once across all views. Run
+// node verify_paper_pages.cjs --audit to check for subsequent additions.
+function checkHistory({PAPERS,LANDSCAPE,matrixLibrary,theories,catalogueEntries,circuitFamilies,familyEntry,navigate}){
+  const report=fs.readFileSync('COMPLETENESS-AUDIT.md','utf8');
+  const families=[...circuitFamilies.values()].flatMap(g=>g.items.map(id=>({id,paper:familyEntry(g,id).paper})));
+  const records=[...families,...LANDSCAPE,...matrixLibrary.all,...theories,...catalogueEntries];
+  const current=new Set(records.filter(r=>r.role!=='Selected rewrites').map(r=>r.paper+'/'+r.id));
+  const audited=new Set(),papers=new Set();
+  for(const [,key,ids] of report.matchAll(/<!-- coverage (\w+) (.+?) -->/g)){
+    assert(PAPERS[key]&&!papers.has(key),key);
+    papers.add(key);
+    const anchor='paper-'+key.toLowerCase();
+    assert.equal(report.split('<a id="'+anchor+'"></a>').length,2,key);
+    const html=navigate('#papers/'+key);
+    assert(html.includes('COMPLETENESS-AUDIT.md#'+anchor+'"'),key);
+    const note=report.split('<a id="'+anchor+'"></a>')[1].split('<!-- coverage')[0];
+    for(const [,target] of note.matchAll(/#papers\/(\w+)\)/g)){
+      assert(PAPERS[target],target);
+      if(target!==key)assert(links(html).has('#papers/'+target),key+' → '+target);
+    }
+    for(const id of ids.split(' ')){
+      const pair=key+'/'+id;
+      assert(current.has(pair)&&!audited.has(pair),pair);
+      audited.add(pair);
+    }
+  }
+  assert(papers.size&&audited.size);
+  if(process.argv.includes('--audit'))assert.deepEqual(audited,current);
+  console.log('Citation notes:',papers.size,'papers,',audited.size,'paper/record pairs.');
+  assert.equal(PAPERS.sqrtpi.id,'2310.14056');
+  assert.equal(PAPERS.freequantum.id,'2602.16927');
+  const ct=circuitFamilies.get('ct');
+  assert.match(familyEntry(ct,'sqrtpifragments').claim,/at most two qubits/i);
+  assert.match(familyEntry(ct,'pik').claim,/auxiliary qubits/);
+  assert(!LANDSCAPE.some(r=>['sqrtpi','freequantum'].includes(r.paper)));
+  assert(links(navigate('#papers/freequantum')).has('#open/pik-cancellation'));
+  const gaussian=matrixLibrary.all.find(r=>r.id==='mlsqrtpi');
+  assert.equal(gaussian.rules.length,19);
+  assert.equal(gaussian.rules[18][0],'D19');
+  // Compute V = H diag(a,i) H over exact dyadic complex pairs. A change
+  // of square root affects the braid by i, even though V² stays fixed.
+  const plus=([a,b],[c,d])=>[a+c,b+d],times=([a,b],[c,d])=>[a*c-b*d,a*d+b*c];
+  const mul=(A,B)=>A.map(row=>[0,1].map(j=>plus(times(row[0],B[0][j]),times(row[1],B[1][j]))));
+  const zero=[0,0],one=[1,0],i=[0,1],S=[[one,zero],[zero,i]],X=[[zero,one],[one,zero]];
+  const equal=(A,B)=>A.forEach((row,j)=>row.forEach((z,k)=>assert(z.every((v,n)=>v===B[j][k][n]))));
+  for(const [id,a,phase,rhs] of [['sqrtpifragments',-1,i,'ω² · S V S'],['pik',1,one,'S V S']]){
+    const rules=theories.find(t=>t.id===id).rules;
+    assert.equal(rules.length,3);
+    assert.equal(rules.find(r=>r[1]==='V S V')[2],rhs);
+    const u=[a/2,0.5],v=[a/2,-0.5],V=[[u,v],[v,u]];
+    equal(mul(V,V),X);
+    equal(mul(mul(V,S),V),mul(mul(S,V),S).map(row=>row.map(z=>times(phase,z))));
+  }
+}
+checkHistory(load(''));

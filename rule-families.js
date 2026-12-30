@@ -11,7 +11,7 @@ const ruleFamilies=(()=>{
   ];
   // Graph identifiers for the dyadic signatures differ from the catalogue.
   // Keep the larger language for discrete control separate from Clifford.
-  const owner={dyadic:'cxr',dyadicx:'cnot',affcore:'affine0',afflinear:'affine',rigdiscrete:'rigdiscrete',bscs:'cs',
+  const owner={sqrtpifragments:'sumtypes',pik:'sumtypes',dyadic:'cxr',dyadicx:'cnot',affcore:'affine0',afflinear:'affine',rigdiscrete:'rigdiscrete',bscs:'cs',
     fengancilla:'mixedtoffoli',iwamaDAC:'iwama',channeluniversal:'channelk',
     qcwidth:'exactqc',signaturewidth:'exactqc',qceulerlimit:'exactqc',controlbases:'cqc',rigv:'rigcontrol',
     cvfockapplications:'cvzwlifting',moves160308788:'cvpassiveminimal',moves0307177:'synthesis',moves0701194:'cnotcat',moves250107939:'pauli',
@@ -39,6 +39,7 @@ const ruleFamilies=(()=>{
   const wiring={orderedQ:'Adjacent CZ',orderedR:'Adjacent CZ',selinger:'Adjacent CZ',stabilizer:'Adjacent CZ',qubit:'Structural swaps',makqubit:'Structural swaps',
     real:'Structural swaps',makreal:'Structural swaps',li:'Signed swap',qutrit:'Structural swaps'};
   const introductions={
+    sumtypes:'In √Π, V = H diag(−1,i) H. In Πₖ, V = HSH. The choice of square root changes the phase in the braid equation.',
     qubit:'Complete for any number of qubits, including global phase.',
     real:'Complete for any number of qubits, including the overall sign.',
     qutrit:'Complete for any number of qutrits. The two presentations use different phase conventions.',

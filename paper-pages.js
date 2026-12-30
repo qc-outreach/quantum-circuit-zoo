@@ -128,6 +128,16 @@ const paperPages=(()=>{
 
   // Some papers also have results indexed by the family graph.
   function sourceScopes(key){
+    if(key==='rig'){
+      return '<p>Theorem 29 uses <a href="#papers/sqrtpi">the √Π equations</a> and <a href="#papers/freequantum">Free Quantum Computing</a> to recover three discrete fragments using binary control.</p>';
+    }
+    if(key==='sqrtpi'){
+      return '<div class="refs">'+refLink(key,18,'Clifford · Theorem 16 ↗')+refLink(key,21,'Clifford+T · Theorem 19 ↗')+
+        refLink(key,25,'Gaussian Clifford+T · Theorem 25 ↗')+'<a href="#open/sqrt-pi">Full √Π completeness →</a></div>';
+    }
+    if(key==='freequantum'){
+      return '<div class="refs">'+refLink(key,8,'Gaussian dyadics · Theorem 2 ↗')+refLink(key,9,'Measurement · Theorem 5 ↗')+'<a href="#open/pik-cancellation">Removing auxiliary qubits →</a></div>';
+    }
     if(key==='fengrefined'){
       return '<p>Rule 5 in the refined system is Rule 8 in the <a href="#papers/feng">original presentation</a>.</p>';
     }
@@ -155,6 +165,60 @@ const paperPages=(()=>{
     return '<details class="record-more"><summary>Proof reduction</summary><p>'+esc(note)+' '+refLink(key,page,where+' ↗')+'</p></details>';
   }
 
+  // The audit distinguishes proof dependencies, methods and later corrections.
+  const citedWorks={
+    acr:'lafont',
+    affine:'lafont',
+    blake:'selinger stabilizer li bst bscs acr',
+    bscs:'dyadicunitary',
+    bst:'greylyn syn12120506',
+    ch:'hadamardpi bst equa',
+    clement19:'greylyn equa',
+    comfort:'cnotcat thtriangle duncanreal',
+    control:'minimal extensions',
+    cvfock:'cvgauss cvgsa',
+    cvgauss:'cvgsa',
+    cvgsa:'coisotropic discardconstruction',
+    cvheurtel:'cvlov cvlofi clementoptics',
+    cvlofi:'cvlov',
+    cvlov:'reck',
+    cvzw:'cvpath',
+    discardconstruction:'linearzx affinechannels',
+    dyadic:'acr lafont',
+    dyadicorthogonal:'greylyn syn190806076 equa',
+    dyadicunitary:'syn12120506 syn190806076 greylyn',
+    equa:'lafont tofhad clement19 hadamardpi nf200105997',
+    extensions:'universal discardconstruction',
+    fengrefined:'feng',
+    freequantum:'sqrtpi staton syn0205115',
+    generalized:'control',
+    greylyn:'syn12120506 equa',
+    hadamardpi:'greylyn dyadicunitary dyadicorthogonal syn190806076 clement19 equa sqrtpi',
+    li:'stabilizer selinger',
+    makary:'stabilizer selinger blake',
+    minimal:'extensions universal',
+    nf261140581:'normal nf180305047 syn190806076 dyadicunitary',
+    poly:'cvlov cvlofi universal',
+    prime:'li',
+    prop:'minimal extensions',
+    rig:'lafont control sqrtpi freequantum selinger dyadicunitary bst',
+    sqrtpi:'selinger bst dyadicunitary syn190806076',
+    stabilizer:'selinger',
+    thesis:'universal discardconstruction',
+    tofcat:'cnotcat iwamaDAC',
+    tofhad:'dyadicorthogonal equa',
+    universal:'cvlov',
+  };
+  const reviewedSources=new Set('acr affine affinechannels blake bscs bst ch clement19 cnotcat comfort control cpbs cutoff cvfock cvgauss cvgsa cvheurtel cvlofi cvlov cvnaga cvpath cvzw discardconstruction dyadic dyadicorthogonal dyadicunitary eqcd equa extensions feng fengrefined freequantum generalized greylyn hadamardpi imprimitive iwama iwamaDAC lafont li linearzx makary minimal monomial nf261140581 pbs pbschannels poly prime prop qif qml rig rotations selinger sqrtpi stabilizer staton thesis tofcat tofhad universal'.split(' '));
+  function citationHistory(key){
+    if(!reviewedSources.has(key))return '';
+    const keys=citedWorks[key]?.split(' ')||[];
+    const links=keys.map(k=>'<a href="#papers/'+k+'">'+esc(PAPERS[k].short+' ('+citationYear(PAPERS[k])+')')+'</a>');
+    const notes=ext(REPO+'/blob/main/COMPLETENESS-AUDIT.md#paper-'+key.toLowerCase(),'Citation notes ↗');
+    if(!links.length)return '<div class="refs">'+notes+'</div>';
+    return '<details class="record-more"><summary>Proof sources and context</summary><div class="refs">'+links.join('')+notes+'</div></details>';
+  }
+
   function render(key,target){
     const p=PAPERS[key],list=entries(key),matrices=matrixLibrary.forPaper(key);
     const all=[...list,...matrices],many=all.length>1;
@@ -180,7 +244,7 @@ const paperPages=(()=>{
       <p class="authors">${citation} ${source}</p>
       ${jumps}
       ${list.length>1||(!list.length&&!matrices.length)?`<div class="paper-context"><p>${esc(p.note)}</p><p>${esc(p.scope)}</p></div>`:''}
-      ${proof}${proofStep(key)}
+      ${proof}${proofStep(key)}${citationHistory(key)}
       ${list.map(s=>section(s,many)).join('')}
       ${sourceScopes(key)}${companionLinks(key)}${key==='cvheurtel'?sourceDisclosure(key):''}
       ${matrices.map(s=>matrixPages.section(s,many)).join('')}

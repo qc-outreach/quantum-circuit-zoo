@@ -8,11 +8,11 @@ function groupFamily(id,name,topic,results=id,related='',intro='',compare=''){
   for(const key of [...items,...notes])if(!familyForRecord.has(key))familyForRecord.set(key,id);
   familyForRecord.set(id,id);
 }
-groupFamily('qubit','Qubit Clifford','qubit','selinger qubit makqubit orderedQ','rigdiscrete signaturewidth',
+groupFamily('qubit','Qubit Clifford','qubit','selinger qubit makqubit orderedQ sqrtpifragments','rigdiscrete signaturewidth',
   'Ordered wires require a circuit for each SWAP. Structural swaps let you cross wires directly. The crossing laws do not count towards the rule total.');
 groupFamily('real','Real Clifford','qubit','stabilizer real makreal orderedR','',
   'Ordered wires require a circuit for each SWAP. Structural swaps let you cross wires directly. The crossing laws do not count towards the rule total.');
-groupFamily('ct','Clifford+T','qubit','bst ct','normal rigdiscrete signaturewidth',
+groupFamily('ct','Clifford+T','qubit','bst ct sqrtpifragments pik','normal rigdiscrete signaturewidth',
   'Bian, Li, van de Wetering et al. list completeness for three or more qubits as open for this fixed gate set.');
 groupFamily('cnot','CNOT-dihedral','qubit','acr cnot dyadic','',
   'The arrow into Clifford+T uses the level k = 3.');
@@ -28,7 +28,7 @@ groupFamily('integral','Integral','qubit','integralBase integral','',
   'The relation r_K splits K into two copies controlled on opposite values of the third qubit.');
 groupFamily('fullreal','Real','qubit');
 groupFamily('imaginary','Imaginary','qubit');
-groupFamily('gaussian','Gaussian qubits','qubit','gaussian','rigdiscrete');
+groupFamily('gaussian','Gaussian qubits','qubit','gaussian','rigdiscrete sqrtpifragments');
 groupFamily('superg','Super-Gaussian','qubit');
 groupFamily('comfort','Real stabilizer maps','qubit');
 
@@ -51,7 +51,7 @@ groupFamily('projectiveqc','QC up to phase','angles','projectiveqc','qcwidth');
 groupFamily('isometries','Isometries','angles','isometries thesisextensions','channeluniversal');
 groupFamily('ancillak','Clean ancillas','angles','ancillak ancillabounded thesisextensions','',
   '','#contrast/ancillak/ancillabounded');
-groupFamily('channelk','Quantum channels','angles','channelk channelbounded thesisextensions','channeluniversal mixedtransfer measuredterms channelcontrol',
+groupFamily('channelk','Quantum channels','angles','channelk channelbounded thesisextensions pikchannels','channeluniversal mixedtransfer measuredterms channelcontrol',
   '','#contrast/channelk/channelbounded');
 groupFamily('allzx','Qubit ZX','angles','linearzx allzx','cutoff');
 
@@ -160,6 +160,16 @@ function familyEdition(key){
 }
 function familyEntry(group,key){
   const id=group.id;
+  if(['sqrtpifragments','pik','pikchannels'].includes(key)){
+    const t=theoryById(key);
+    const [label,claim,theorem,page]=({
+      qubit:['√Π · direct sums','All widths. Proofs may use the full rig language.','Theorem 16',18],
+      ct:key==='pik'?['Π₃ · auxiliary qubits','At all widths, proofs may use auxiliary qubits and cancel direct summands.','Theorem 20',21]:
+        ['√Π · direct sums','At most two qubits. Proofs may use the full rig language.','Theorem 19',21],
+      channelk:['Πₖ · measurement','Complete for equality of channels expressible in the measurement extension. Embedded unitaries are compared up to global phase and auxiliary qubits.','Corollary 34 and Theorem 35',30]
+    })[id];
+    return {paper:t.paper,href:theoryURL(t),label,claim,theorem,page};
+  }
   if(key==='fengrefined')return {paper:key,href:'#papers/'+key,label:'Mixed-polarity Toffoli · refined rules',
     claim:'Without ancillas or garbage, five rules are complete at every width. Refined Rule 5 is the original Rule 8. It applies X to each negative control before and after the positive-control gate.',theorem:'Theorem 1',page:6};
   if(key==='fengancilla')return {paper:'fengrefined',href:'#presentation/fengancilla',label:'Fixed inputs and discarded outputs',
@@ -425,6 +435,8 @@ function familyStatements(g,group,selected,withDefinition=false){
     ${['integral','qutrit','rigv','iwama'].includes(id)?sourceDisclosure(id):''}
     ${id==='cvvacuum'||id==='cvgaussian'?graphOpticalNote():''}
     ${showCompare?`<div class="refs"><a href="${g.compare}">Compare presentations →</a></div>`: ''}
+    ${id==='gaussian'?'<p><a href="#theory/sqrtpifragments">√Π · Theorem 25</a> proves completeness at all widths when derivations can use direct sums and tensor products.</p>':''}
+    ${id==='ct'?'<p><a href="#open/pik-cancellation">Can the auxiliary qubits be removed in Πₖ?</a></p>':''}
     ${presentationObservation(id)}
     ${group?ruleFamilies.independence(group,true):''}
     ${familyReading(id)}

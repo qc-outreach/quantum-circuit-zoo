@@ -383,7 +383,7 @@ const familySources=(()=>{
       syn261018589 syn12126253 syn211010292 syn261134740 syn181200954 syn260817846 syn260420033
       syn13052783 syn14045320 nf200105997`,
     'Equational theory':`
-      acr affine afflag blake bscs bst cnotcat comfort control cpbs cvfock cvgauss cvgsa cvheurtel
+      acr affine afflag blake bscs bst sqrtpi freequantum cnotcat comfort control cpbs cvfock cvgauss cvgsa cvheurtel
       cvlofi cvlov cvpath cvzw ding discardconstruction duncanreal dyadic eqcd extensions feng
       fengrefined generalized iwama iwamaDAC lafont li linearzx makary minimal pbs poly prime prop qif
       qml rig selinger stabilizer staton thesis thpaths thtriangle tofcat tofhad universal whitedots

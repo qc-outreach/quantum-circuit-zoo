@@ -18,6 +18,7 @@ const catalogueEntries=(()=>{
   // A full list includes a drawing for each source schema. A finite instance
   // can illustrate a schema. Supplementary laws alone never qualify.
   const fullSources={
+    sqrtpifragments:3,pik:3,
     channeluniversal:1,
     exactqc:10,alternativeqc:10,projectiveqc:8,qcoriginal:18,qcsimplified:11,
     cqc:13,ccqc:5,polycontrol:25,hqc:27,rigcontrol:8,mixedtoffoli:5,pbscontrol:10,
@@ -42,6 +43,7 @@ const catalogueEntries=(()=>{
   const allWidths=new Set(['exactqc','alternativeqc','projectiveqc','qcoriginal','qcsimplified','cqc','ccqc',
     'rigperm','rigmodal','mixedtoffoli','realch','polycontrol','rigunitary','cvpassiveminimal']);
   const scopes={
+    sqrtpifragments:'Three fragments',pik:'Auxiliary qubits',
     qcwidth:'Controlled phases',signaturewidth:'Dyadic phases',qceulerlimit:'Euler angles',
     controlbases:'Basis tests',rigv:'Controlled √X',cvfockapplications:'Fock-space amplitudes',
     channeluniversal:'Dilation example',mixedtransfer:'Discard an isometry',cvzwlifting:'Finite-support inputs',

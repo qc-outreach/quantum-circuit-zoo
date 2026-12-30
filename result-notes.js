@@ -153,6 +153,20 @@ const resultNotes = {
     'Five additional equations extend the eight binary control laws to a complete theory of qubit unitaries with exact phases.',
     'Use H, s(α) = exp(iα), Z(α) = diag(1, exp(iα)) and both control polarities, with x = H Z(π) H. Require C₁(s(α)) = Z(α).'
   ],
+  sqrtpifragments: [
+    'The √Π equations are complete for Clifford and Gaussian Clifford+T at every width, and for ordinary Clifford+T on at most two qubits.',
+    'Proofs can use direct sums and tensor products. The three equations below extend the laws of a rig category.',
+    'Here ω = exp(iπ/4), S = diag(1,i) and V = H diag(−1,i) H. In particular the braid equation retains a scalar factor.'
+  ],
+  pik: [
+    'For every k ≥ 2, equal unitaries in Πₖ have a derivation with auxiliary qubits. This includes Clifford+T on any number of qubits at k = 3.',
+    'Here f ≈ₖ g means that f ⊕ a = g ⊕ b is derivable for auxiliary blocks a and b. Whether f = g always follows in Πₖ alone is open for k ≥ 3.',
+    'The three equations extend reversible classical computation. Here ζₖ = exp(2πi/2ᵏ), S = diag(1,i) and V = HSH.'
+  ],
+  pikchannels: [
+    'Two programs in the measurement extension of Πₖ are provably equal exactly when they denote the same quantum channel.',
+    'For reversible programs inside this extension, Theorem 35 identifies f and g exactly when f ≈ₖ s · g for a global phase s. The relation ≈ₖ allows auxiliary qubits.'
+  ],
   rigdiscrete: [
     'Four additional relations suffice for Clifford circuits and Gaussian Clifford+T at all widths, and ordinary Clifford+T through two qubits.',
     'Equality is exact. In the larger proof language use binary controls, ω = exp(iπ/4), S = diag(1,i), V = HSH, X = V² and T = C₁(ω).',

@@ -15,7 +15,7 @@ const matrixPages=(()=>{
       '</p><div class="ml-blocks">'+block('B')+'</div>':'';
   }
   const forFamily=id=>{
-    const ids={ct:['mlgrey'],integral:['mlorth'],tofhad:['mlscaled'],fullreal:['mlpi','mlclem'],gaussian:['mlgauss']}[id];
+    const ids={ct:['mlgrey'],integral:['mlorth'],tofhad:['mlscaled'],fullreal:['mlpi','mlclem'],gaussian:['mlgauss','mlsqrtpi']}[id];
     return ids?rows.filter(s=>ids.includes(s.id)):[];
   };
   const family=id=>{

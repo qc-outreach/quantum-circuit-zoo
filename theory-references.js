@@ -4,6 +4,20 @@
 // circuit rules themselves out of Normal forms, Open problems and Synthesis.
 
 Object.assign(PAPERS, {
+  sqrtpi: {
+    title: 'With a Few Square Roots, Quantum Computing Is as Easy as Π',
+    authors: 'Jacques Carette, Chris Heunen, Robin Kaarsgaard and Amr Sabry', short: 'Carette et al.',
+    year: 2024, id: '2310.14056', venue: 'POPL 2024', topic: 'Controlled circuits',
+    note: 'The language √Π (sqrt-Pi) adds a scalar and a square root of NOT to reversible programs. Direct sums let a phase act on just one branch.',
+    scope: 'Theorems 16, 19 and 25 cover three circuit fragments. Theorem 21 treats representations of Gaussian dyadic unitaries.'
+  },
+  freequantum: {
+    title: 'Free Quantum Computing',
+    authors: 'Jacques Carette, Chris Heunen, Robin Kaarsgaard, Neil J. Ross and Amr Sabry', short: 'Carette et al.',
+    year: 2026, id: '2602.16927', venue: 'PNAS 123(8)', topic: 'Controlled circuits',
+    note: 'In Πₖ, increasing k allows finer phase rotations. The proof reduces k one step at a time by a catalytic embedding.',
+    scope: 'Theorem 20 allows auxiliary qubits in derivations. Theorem 5, Corollary 34 and Theorem 35 describe what changes with measurement.'
+  },
   staton: {
     title: 'Algebraic Effects, Linearity, and Quantum Programming Languages',
     authors: 'Sam Staton', short: 'Staton', year: 2015, venue: 'POPL 2015',

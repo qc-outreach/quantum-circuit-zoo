@@ -187,6 +187,43 @@ const CONTROL_THEORIES = [
     ]
   },
   {
+    id: 'sqrtpifragments', name: '√Π for Clifford, Clifford+T and Gaussian Clifford+T', paper: 'sqrtpi',
+    theorem: 'Theorems 16, 19 and 25', page: 18, status: 'complete',
+    model: 'In the standard model ω = exp(iπ/4), S = I ⊕ ω² and V = H diag(−1,i) H. The operation ⊕ forms a block diagonal matrix.',
+    semantics: 'Equality includes global phase. A derivation may use direct sums, tensor products and the equations of a rig category.',
+    result: 'Section 6 derives Selinger’s Clifford relations and Bian and Selinger’s Clifford+T and Gaussian dyadic relations in √Π.',
+    limits: 'The two-qubit bound applies only to ordinary Clifford+T. Completeness for the full language is a separate question.',
+    related: ['selinger','bst','dyadicunitary','freequantum'],
+    rules: [
+      ['Scalar period','ω⁸','1','The scalar acts on the tensor unit.','Def. 5 (E1)',11],
+      ['Square root of NOT','V²','X','X exchanges the two summands of 1 ⊕ 1.','Def. 5 (E2)',11],
+      ['Braid with phase','V S V','ω² · S V S','The scalar ω² = i multiplies the whole right-hand side.','Def. 5 (E3)',11]
+    ]
+  },
+  {
+    id: 'pik', name: 'Πₖ with auxiliary qubits', paper: 'freequantum',
+    theorem: 'Theorem 20', page: 21, status: 'complete',
+    model: 'For k ≥ 2, take ζₖ = exp(2πi/2ᵏ), X the exchange of two summands, S = I ⊕ i and V = HSH. The scalar i is the fourth root obtained by raising ζₖ to the power 2ᵏ⁻².',
+    semantics: 'An equality f ≈ₖ g means that f ⊕ a = g ⊕ b is derivable for suitable auxiliary maps a and b. The two auxiliary maps may differ.',
+    result: 'Theorem 2 identifies Π₂ with the unitaries over ℤ[1/2,i]. Definition 17 and Lemmas 18–19 reduce the next level to the preceding one.',
+    limits: 'The three equations supplement the laws of reversible classical computation in a bipermutative category. It is open whether the equations alone suffice for k ≥ 3.',
+    related: ['sqrtpi','rig'],
+    rules: [
+      ['Square root of NOT','V²','X','Here V = HSH, with S = diag(1,i).','Eq. (1)',4],
+      ['Braid','V S V','S V S','This choice of V gives exact equality including phase.','Eq. (2)',4],
+      ['Scalar period','ζₖ^(2ᵏ)','1','The diagram shows k = 3. The scalar is then exp(iπ/4).','Eq. (3)',4]
+    ]
+  },
+  {
+    id: 'pikchannels', name: 'Πₖ with preparation and measurement', paper: 'freequantum',
+    theorem: 'Corollary 34 and Theorem 35', page: 30, status: 'complete',
+    model: 'Split(LR(Πₖ)) extends the reversible language with preparation, discard and measurement.',
+    semantics: 'Compare the quantum channels denoted by programs of the same type.',
+    result: 'Theorem 33 verifies Staton’s axioms for quantum computation. Corollary 34 gives faithfulness for channel semantics.',
+    limits: 'Theorem 35 concerns the embedded reversible programs. It allows a global phase as well as auxiliary qubits.',
+    related: ['staton'], rules: []
+  },
+  {
     id: 'rigdiscrete', name: 'Clifford and discrete extensions under control', paper: 'rig',
     theorem: 'Section 5.5 · Theorem 29', page: 16, status: 'complete',
     model: 'A larger language uses ω = exp(iπ/4), V = HSH, S = diag(1,i), and binary controls. Choose V² = X as the distinguished involution.',

@@ -101,6 +101,14 @@
   unitary(1, 1, 'C₁(s(α))@0', 'Z(α)@0');
   unitary(2, 2, 'h⁻¹@01 f@01 h@01', 'h⁻¹@1 f@01 h@1', target);
   unitary(3, 1, 'Z(b)@0 Z(a)@0', 'Z(a+b)@0');
+  const sqrtPi = panel('sqrtpifragments');
+  sqrtPi(1, 0, '#ω⁸', '');
+  sqrtPi(2, 1, 'V0 V0', 'X0');
+  sqrtPi(3, 1, 'V0 S0 V0', '#ω² S0 V0 S0');
+  const pik = panel('pik');
+  pik(1, 1, 'V0 V0', 'X0');
+  pik(2, 1, 'V0 S0 V0', 'S0 V0 S0');
+  pik(3, 0, '#ζ₃⁸', '', 'Here ζ₃ = exp(iπ/4).');
   const discrete = panel('rigdiscrete');
   discrete(1, 0, '#ω⁸', '');
   discrete(2, 1, 'V0 V0 V0 V0', '');

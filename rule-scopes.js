@@ -54,6 +54,8 @@ const ruleScopes = {
   hqc: 'Exact unitaries with real powers and generalised controls',
   rigcontrol: 'Rig completion with x swapping the summands of 1 ⊕ 1',
   rigunitary: 'Exact qubit unitaries at all widths with binary control',
+  sqrtpifragments: 'Clifford and Gaussian Clifford+T at all widths, ordinary Clifford+T through two qubits',
+  pik: 'All widths with auxiliary qubits, including Clifford+T at k = 3',
   rigdiscrete: 'All widths for Clifford and Gaussian Clifford+T, up to 2 qubits for Clifford+T',
   rigperm: 'All bit permutations with nested binary controls',
   rigmodal: 'Invertible matrices over 𝔽₂ on any number of wires',
