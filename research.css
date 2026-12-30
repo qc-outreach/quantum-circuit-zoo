@@ -200,7 +200,8 @@ main:has(.zoo-contact) + footer a[href="#contribute"]{display:none}
 .research .problem-paper{padding:13px 0 10px}
 .research .problem-paper+.problem-paper{border-top:1px solid var(--line)}
 .research .problem-source,.research .problem-locator{font-size:.95rem;line-height:1.5}
-.research .problem-source{font-weight:500}
+.research .problem-source{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 1em;font-weight:500}
+.research .problem-topics{font-size:.9rem;white-space:nowrap}
 .research .problem-list{margin:4px 0 0;padding-inline-start:1.2rem}
 .research .problem-list li{padding:5px 0;line-height:1.5}
 .research .problem-list li::marker{color:var(--accent);font-size:.85em}

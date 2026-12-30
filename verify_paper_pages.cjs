@@ -237,6 +237,11 @@ for(const base of ['','preview/']){
       const heading=block.match(/<p class="problem-source">(.*?)<\/p>/)[1];
       if(paper)assert(heading.includes(esc(paper.short+' ('+citationYear(paper)+')')),group[0].id);
       else assert.equal(heading,'Compiled by the Zoo');
+      const key=origin(group[0]),target='#open?paper='+key;
+      const crossTopic=paper&&problems.some(p=>origin(p)===key&&p.kind!==group[0].kind);
+      const shortcuts=[...links(heading)].filter(url=>url.startsWith('#open?'));
+      assert.deepEqual(shortcuts,crossTopic&&location.hash!==target?[target]:[],group[0].id);
+      assert.equal(heading.includes('>All topics for this paper →</a>'),shortcuts.length>0,group[0].id);
       const rows=[...block.matchAll(/<li>(.*?)<\/li>/g)];
       assert.equal(rows.length,group.length);
       for(const [j,{id,type,sources}] of group.entries()){
@@ -800,9 +805,20 @@ for(const base of ['','preview/']){
   }
   const questions=()=>Array.from($('.records').innerHTML.matchAll(/href="#open\/([^"?]+)/g),m=>m[1]);
   // One paper spans topics. Each question keeps its own topic and unique URL.
-  navigate('#open?paper=bscs');
+  const allTopics='#open?paper=bscs';
+  const hasShortcut=()=>links($('.records').innerHTML).has(allTopics);
+  navigate('#open?topic=Normal+forms&type=Open+question');
+  assert(hasShortcut());
+  navigate(allTopics);
+  assert(!hasShortcut());
   assert.deepEqual(questions(),['bscs','cs-normal','cs-amalgam']);
+  // The type filter leaves these three hits unchanged, but enables the shortcut.
+  choose('type','Open question');
+  assert(hasShortcut());
+  choose('type','');
+  assert(!hasShortcut());
   choose('topic','Normal forms');
+  assert(hasShortcut());
   assert.deepEqual(questions(),['cs-normal','cs-amalgam']);
   assert(location.hash.includes('paper=bscs'));
   choose('topic','Completeness');

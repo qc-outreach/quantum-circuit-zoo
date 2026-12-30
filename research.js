@@ -79,8 +79,15 @@ function problemGroups(items,key){
   }
   return [...groups.values()];
 }
+// Count topics across the full index, including research directions. Only
+// the byline counts, even when other papers are cited in the same record.
+const crossTopicPapers=new Set();
+for(const group of problemGroups(problems,problemOrigin)){
+  const key=problemOrigin(group[0]);
+  if(key&&group.some(item=>item.kind!==group[0].kind))crossTopicPapers.add(key);
+}
 function problemPaper(items,query){
-  const paper=PAPERS[problemOrigin(items[0])];
+  const key=problemOrigin(items[0]),paper=PAPERS[key];
   const refs=items.map(({sources})=>{
     if(!paper)return {parts:[]};
     const [key,page,where,url]=sources[0];
@@ -91,6 +98,8 @@ function problemPaper(items,query){
   const common=refs[0].parts.filter(part=>refs.every(ref=>ref.parts.includes(part)));
   const heading=paper&&[paper.short+' ('+citationYear(paper)+')',...common].join(' · ');
   const source=paper?ext(sameTarget?refs[0].href:articleURL(paper),esc(heading)+' ↗'):compiledCredit;
+  const allTopics=crossTopicPapers.has(key)&&query!=='?paper='+key
+    ?`<a class="problem-topics" href="#open?paper=${key}" aria-label="All topics for this paper → ${esc(paper.short)} (${citationYear(paper)})">All topics for this paper →</a>`:'';
   const questions=items.map((item,i)=>{
     const {parts,href}=refs[i];
     const unique=parts.filter(part=>!common.includes(part));
@@ -101,7 +110,7 @@ function problemPaper(items,query){
     return `<li>${mark}<a class="problem-title" href="#open/${item.id}${query}">${esc(item.title)}</a>${ref}</li>`;
   });
   return `<div class="problem-paper">
-    <p class="problem-source">${source}</p>
+    <p class="problem-source">${source}${allTopics}</p>
     <ul class="problem-list">${questions.join('')}</ul>
   </div>`;
 }
@@ -302,9 +311,10 @@ function libraryPage(page,id) {
     }).filter(Boolean).join(' · ');
     $('.index-count').textContent=papers?context+(searching?hits.length+' of '+total:total):counts;
     if(papers)return drawPapers(hits);
-    // Same results, new return links. Preserve the typeset rows.
+    // In a paper view the all-topics link can change even with identical hits.
+    // Elsewhere we can preserve typeset rows and just update return links.
     const records=$('.records');
-    if(hits.length===priorQuestions?.length&&hits.every((x,i)=>x===priorQuestions[i])){
+    if(!paper&&hits.length===priorQuestions?.length&&hits.every((x,i)=>x===priorQuestions[i])){
       const suffix=query.size?'?'+query.toString():'';
       for(const a of records.querySelectorAll('.problem-title'))a.setAttribute('href',a.hash.split('?')[0]+suffix);
     }else{
