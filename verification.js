@@ -98,9 +98,9 @@ const proofStatus=(()=>{
     ).join('')+'</dl>';
   }
   const normalForm=id=>typeof normalData!=='undefined'&&normalData.forms.find(f=>f.id===id);
-  function mark(id,kind='complete',w=0,compact=false,subject=''){
+  function mark(id,kind='complete',w=0,compact=false,subject='',limit=''){
     const status=state(id,kind,w);
-    const label=w?terms[kind]:scope(id,kind);
+    const label=limit?terms[kind]+' · '+limit:w?terms[kind]:scope(id,kind);
     const form=kind==='normal'&&normalForm(id);
     const what=[record(id,kind)?.title||form?.name||subject,w?(w===5?'5+':w)+' '+(w===1?'wire':'wires'):''].filter(Boolean).join(' · ');
     const title=[what,label,labels[status],meanings[status]].filter(Boolean).join(' · ');
@@ -118,9 +118,10 @@ const proofStatus=(()=>{
     const end=at+tail.length;
     return html.slice(0,end)+badge+html.slice(end);
   }
-  function byWidth(m,w,mode,compact=false){
-    if(mapStatus(m,w,mode)!=='yes')return '';
-    return mark(matrix(m.id),mode,w,compact);
+  // Width zero looks up the published claim at its recorded scope. The
+  // selected cell can concern a different theorem or an open question.
+  function byResult(m,result,compact=true){
+    return mark(matrix(m.id),result.kind,0,compact,m.name+' · '+PAPERS[m.paper].short+' ('+citationYear(PAPERS[m.paper])+')',result.limit);
   }
   // Share the claim and its edition across badges, counts and evidence filters.
   function completenessId(id,topic=theoryById(id)){
@@ -246,5 +247,5 @@ const proofStatus=(()=>{
       view.showModal();
     });
   }
-  return {icon,legend,aboutKey,mark,after,forEntry,byWidth,summary,hasEvidence,partial,details,state,edition};
+  return {icon,legend,aboutKey,mark,after,forEntry,byResult,summary,hasEvidence,partial,details,state,edition};
 })();

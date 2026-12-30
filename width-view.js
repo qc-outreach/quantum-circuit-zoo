@@ -54,7 +54,12 @@ function widthSubtitle(m,entry){
 // A paper's contribution stays fixed when the selected width or claim changes.
 // Later work can establish new facts about an earlier presentation.
 function widthContribution(m,entry){
-  if(!widthFamily[m.id])return null;
+  if(!widthFamily[m.id]){
+    if(m.id==='projective')return {kind:'minimal',label:'Minimality'};
+    // The lower widths for Toffoli–Hadamard come from a different source.
+    const limit=m.id==='tofhad'?'3 wires':m.complete===Infinity?'':'≤ '+m.complete+' wires';
+    return {kind:'complete',label:'Completeness',limit};
+  }
   if(widthQcNames[m.id])return {kind:'complete',label:'Completeness',
     note:m.id==='qcoriginal'?'The original 18 rules prove all exact unitary equalities via a translation to linear optics.':
       'The 11 rules derive the earlier equations. The last decomposition uses eight output angles instead of nine.'};
@@ -150,7 +155,12 @@ function mapInfo(m,w,mode) {
   const evidence=formal[m.paper]&&!(m.id==='bscs'&&w<3)?
     '<div class="map-proof"><b>Formal evidence for the source</b><p>'+esc(formal[m.paper])+'</p><div class="refs">'+proofLinks(m.paper)+'</div></div>':'';
   // The unrestricted completeness badge already states the full scope.
-  const note=mode==='complete'&&result?.kind==='complete'&&m.complete===Infinity?'':mapNote(m,w,mode);
+  const note=mode==='complete'&&result.note&&result.kind==='complete'&&m.complete===Infinity?'':mapNote(m,w,mode);
+  // A minimum-size or independence result does not inherit the check of
+  // completeness. Keep that separate proof available under source details.
+  const completeness=result.kind==='complete'?'':proofStatus.byResult(m,{
+    kind:'complete',limit:m.complete===Infinity?'':'≤ '+m.complete+' wires'
+  },false);
   const selectedClaim=`<div class="map-cap">${label} · ${w===5?'5+':w} ${w===1?'wire':'wires'}</div>`;
   const facts=m.generators?[
     [m.id==='pikchannels'?'Operations':'Circuit gates',gates],
@@ -160,16 +170,15 @@ function mapInfo(m,w,mode) {
     ['Equality',m.sem]
   ]:[...Object.entries(mapFields).map(([k,label])=>[label,m[k]]),['Gates',gates],
     ...(variant?[[wiring?'Wiring':'Variant',variant]]:[])];
-  return `${result?'':selectedClaim}
-    <h2>${esc(m.name)}</h2>
+  return `<h2>${esc(m.name)}</h2>
     <a class="map-paper authors" href="#papers/${m.paper}">${esc(author)} · Results and rules →</a>
     ${subtitle&&!m.theory?'<div class="width-subtitle">'+esc(subtitle)+'</div>':''}
-    ${result?`<div class="paper-contribution">
-      <div>Paper result ${contributionTag(result)}</div>
-      <p>${esc(result.note)}</p>
-    </div>${selectedClaim}`:''}
+    <div class="paper-contribution">
+      <div>Paper result ${contributionTag(result)}${proofStatus.byResult(m,result)}</div>
+      ${result.note?'<p>'+esc(result.note)+'</p>':''}
+    </div>
+    ${selectedClaim}
     <p class="map-decision ${status}">${mapSigns[status]}  ${mapLabels[status]}</p>
-    ${proofStatus.byWidth(m,w,mode)}
     ${note?'<p>'+note+'</p>':''}
     ${status==='partial'?proofStatus.partial(m.id):''}
     <div class="map-facts">${facts.map(([name,value])=>'<div><span>'+name+'</span><b>'+esc(value)+'</b></div>').join('')}</div>
@@ -178,7 +187,8 @@ function mapInfo(m,w,mode) {
     ${m.id==='poly'?'<p><a href="#theory/polycontrol/5">See all three qutrit controls →</a></p>':''}
     ${m.id==='feng'&&mode==='complete'?'<p><a href="#papers/fengrefined">Theorem 1 of Feng, Xiong and Li</a> proves that the original Rule 8 can replace Rule 5.</p>':''}
     <div class="refs">${source}${rules}${compare}${m.generators?'<a href="#families/results/cyclotomic">Compare Πₖ gate sets →</a>':''}${listed?'<a href="#open/'+question+'">Open problem</a>':''}</div>
-    ${s||detailSource||evidence?`<details class="record-more"><summary>Sources and proof details</summary>
+    ${s||detailSource||evidence||completeness?`<details class="record-more"><summary>Sources and proof details</summary>
+      ${completeness}
       ${s?'<p>'+esc(proofMethod(s))+'</p>':''}
       ${detailSource?'<div class="refs">'+detailSource+'</div>':''}
       ${evidence}</details>`:''}
@@ -241,7 +251,7 @@ function mapPage(id,width) {
       const sourceId='source-'+(widthFamily[m.id]||m.id)+'-'+m.paper;
       const selectName=[name,resultName].filter(Boolean).join(', ');
       const select=(label,cls)=>`<button class="${cls}" data-presenter="${m.id}" aria-label="Show ${esc(selectName)}">${label}</button>`;
-      const tag=result?contributionTag(result):'';
+      const tag=widthFamily[m.id]?contributionTag(result):'';
       const caption=subtitle?'<span class="width-subtitle">'+esc(subtitle)+'</span>':'';
       const citation=shared?`<a class="authors" href="#papers/${m.paper}">${esc(author)}</a>${tag}`:select(esc(author)+caption+tag,'authors');
       const count=showCounts?'<small class="width-count">'+entry.rows.length+' rules</small>':'';
@@ -258,7 +268,7 @@ function mapPage(id,width) {
       return `<tr class="${classes.filter(Boolean).join(' ')}">
         ${familySpan?'<th class="width-family" scope="rowgroup" rowspan="'+familySpan+'"><span class="width-name">'+esc(m.name)+'</span></th>':''}
         ${sourceSpan?`<th class="width-author" id="${sourceId}" rowspan="${sourceSpan}" scope="row">${citation}${commonGates?'<span class="shared-gates">'+esc(gates)+'</span>':''}</th>`:''}
-        <td class="width-gates" headers="${sourceId}"><div class="pv-row">${presentation}${proofStatus.byWidth(m,w,mode,true)}</div></td>
+        <td class="width-gates" headers="${sourceId}"><div class="pv-row">${presentation}${proofStatus.byResult(m,result)}</div></td>
         ${mapChoices.map(cell).join('')}</tr>`;
     }
     const tables=mapGroups.map(group=>{
@@ -270,7 +280,7 @@ function mapPage(id,width) {
       .map(([v,n])=>'<span><b class="'+v+'">'+mapSigns[v]+'</b>'+n+'</span>').join('');
     $('#matrix').innerHTML=!active?'<div class="empty"><h3>No matching languages</h3><p>Try changing a filter.</p><button class="btn" data-clear>Reset filters</button></div>':
       (rows.some(m=>widthWiring[m.id])?'<div class="wiring-key"><span><strong>Ordered wires</strong> Build SWAP from gates.</span><span><strong>Structural swaps</strong> Cross wires directly.</span></div>':'')+
-      '<div class="width-legend">'+proofStatus.legend('Formal checks')+'<span>Wires</span></div>'+
+      '<div class="width-legend">'+proofStatus.legend('Formal checks on paper results')+'<span>Wires</span></div>'+
       `<table class="width-map" aria-label="Circuit presentations by number of wires">
       <thead><tr><th class="width-family" scope="col">Circuit family</th><th class="width-author" scope="col">Presentation</th><th class="width-gates" scope="col">Gates</th>${mapChoices.map(i=>'<th scope="col"><button data-col="'+i+'" aria-pressed="'+(w===i)+'" aria-label="Select width '+(i===5?'5 or more':i)+'" title="Number of wires">'+(i===5?'5+':i)+'</button></th>').join('')}</tr></thead>${tables}</table>`;
     $('#mapInfo').hidden=!active;

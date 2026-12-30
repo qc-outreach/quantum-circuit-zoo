@@ -41,7 +41,7 @@ function load(base,includeSync=true){
     if(!includeSync&&file.endsWith('verification-sync.js'))continue;
     vm.runInContext(read(base+file),ctx,{filename:file});
   }
-  return vm.runInContext('({proofStatus,proofRecords,LANDSCAPE,mapStatus,catalogueEntries,theories,esc,$,circuitFamilies,familyResultsURL,'+
+  return vm.runInContext('({proofStatus,proofRecords,LANDSCAPE,mapStatus,mapInfo,catalogueEntries,theories,esc,$,circuitFamilies,familyResultsURL,'+
     'navigate(hash){location.hash=hash;route();return el.innerHTML}})',ctx);
 }
 
@@ -240,7 +240,7 @@ function checkMark(html,id,kind,w,state){
   assert.doesNotMatch(html,/undefined|NaN|\[object Object\]/,key);
 }
 
-function checkWidths({proofStatus:pv,proofRecords:{results},LANDSCAPE,mapStatus}){
+function checkWidths({proofStatus:pv,proofRecords:{results},LANDSCAPE,mapStatus,mapInfo,navigate,$}){
   for(const w of [-1,1.5,NaN])assert.equal(pv.state('qubit','complete',w),'none');
   const fixed={bst:2,bscs:3,tofhad:3,integral:3};
   const through={ct:2,cs:3,rev:4};
@@ -260,11 +260,37 @@ function checkWidths({proofStatus:pv,proofRecords:{results},LANDSCAPE,mapStatus}
       }
     }
   }
-  for(const m of LANDSCAPE)for(const kind of ['complete','minimal'])for(const w of [1,2,3,4,5]){
-    const html=pv.byWidth(m,w,kind,true);
-    const id=({ch:'realch',affine:phases})[m.id]||m.id;
-    if(mapStatus(m,w,kind)==='yes')checkMark(html,id,kind,w,pv.state(id,kind,w));
-    else assert.equal(html,'',[id,kind,w].join('/'));
+  // Compare rendered buttons including their tooltips and proof targets, not
+  // just their colours. Some rows have a separate proof of completeness.
+  const minimum=new Set(['makqubit','makreal','orderedQ','orderedR','dyadic']);
+  const minimal=new Set([...Object.keys(independence),'minimal','alternativeqc','projective']);
+  const limits={bst:'2 wires',bscs:'3 wires',tofhad:'3 wires',rev:'≤ 4 wires',
+    sqrtpict:'≤ 2 wires',ct:'1 wire',cs:'≤ 2 wires',qutrit:'≤ 2 wires'};
+  const buttons=html=>html.match(/<button [^>]*data-proof-id="[^"]+"[^>]*>.*?<\/button>/g)||[];
+  const seen=new Map();
+  for(const mode of ['complete','minimal'])for(const w of [1,2,3,4,5]){
+    navigate('#map/ct/'+w+'?claim='+mode);
+    const table=$('#matrix').innerHTML;
+    assert.equal(buttons(table).length,LANDSCAPE.length);
+    const rows=new Map(table.split('</tr>').map(row=>[row.match(/data-row="([^"]+)"/)?.[1],row]));
+    for(const m of LANDSCAPE){
+      const id=({ch:'realch',affine:phases})[m.id]||m.id;
+      const kind=minimum.has(m.id)?'minimum':minimal.has(m.id)?'minimal':'complete';
+      const row=rows.get(m.id),[badge]=buttons(row);
+      checkMark(row,id,kind,0,pv.state(id,kind));
+      if(limits[m.id])assert(badge.includes(limits[m.id]),m.id);
+      if(!seen.has(m.id))seen.set(m.id,badge);
+      assert.equal(badge,seen.get(m.id),m.id+' '+mode+' '+w);
+      const info=mapInfo(m,w,mode);
+      const [paper,selection]=info.split('class="map-cap"');
+      assert.deepEqual(buttons(paper),[badge],m.id);
+      assert(selection.includes('map-decision '+mapStatus(m,w,mode)),m.id);
+      assert.equal(buttons(selection.split('<details')[0]).length,0,m.id);
+      if(kind!=='complete'){
+        const [other]=buttons(selection);
+        checkMark(other,id,'complete',0,pv.state(id,'complete'));
+      }
+    }
   }
   // The combined phase-affine row must include each of the three proofs.
   const aggregate=links(pv.details(phases,'complete',3));
@@ -420,8 +446,10 @@ function checkRoutes({catalogueEntries,navigate,proofStatus:pv,proofRecords,$,ci
   for(const [path,line] of [['ct/2',244],['cs/3',250]]){
     navigate('#map/'+path+'?claim=minimal');
     const info=$('#mapInfo').innerHTML;
-    assert.equal(marks(info).length,0);
-    assert(info.includes('Theorems.lean#L'+line),path);
+    const [paper,selected]=info.split('class="map-cap"');
+    checkMark(paper,path.split('/')[0],'minimal',0,'human');
+    assert.equal(marks(selected.split('<details')[0]).length,0);
+    assert(selected.includes('Theorems.lean#L'+line),path);
   }
   // Only the main site has the by-family Rules directory.
   if(!base)for(const id of Object.keys(independence)){

@@ -103,7 +103,8 @@ for(const base of ['','preview/']){
       assert(group.includes('<span class="width-name">'+esc(m.name)+'</span>'),m.id);
       const row=group.split('</tr>').find(row=>row.includes('data-presenter="'+m.id+'"'));
       const author=PAPERS[m.paper].short+' ('+citationYear(PAPERS[m.paper])+')';
-      const badge=proofStatus.byWidth(m,2,mode,true);
+      const badge=row.match(/<button [^>]*data-proof-id="[^"]+"[^>]*>.*?<\/button>/)?.[0];
+      assert(badge&&badge.includes('data-proof-width="0"'),m.id);
       const source='source-'+id+'-'+m.paper;
       const ids=expected[id]||[m.id];
       const size=LANDSCAPE.filter(r=>ids.includes(r.id)&&r.paper===m.paper).length;
@@ -145,7 +146,7 @@ for(const base of ['','preview/']){
       }
       if(m.id==='ct'&&mode==='complete')assert.equal((row.match(/tile open/g)||[]).length,3);
     }
-    // One paper badge per citation, independent of the width-specific evidence.
+    // A shared citation has one contribution label but each row has its own check.
     for(const [key,body] of groups){
       const ids=expected[key];
       const papers=new Set(LANDSCAPE.filter(m=>ids?.includes(m.id)).map(m=>m.paper));

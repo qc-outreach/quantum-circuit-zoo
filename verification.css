@@ -37,7 +37,8 @@
 .width-map .pv-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
 .width-map .pv-mark.pv-small{margin:0 0 0 1px;flex-shrink:0}
 #matrix .pv-key{margin:0 0 9px 5px;gap:5px 13px}
-#mapInfo .pv-mark{margin:6px 0 0;display:flex}
+#mapInfo .pv-mark:not(.pv-small){margin:6px 0 0;display:flex}
+#mapInfo .paper-contribution .pv-mark{margin:0}
 .fr-page .pv-key{margin-bottom:13px}
 .fr-table .pv-mark.pv-small,.fr-single .pv-mark.pv-small{vertical-align:middle}
 .pv-count{font-variant-numeric:tabular-nums;gap:4px;margin-left:10px}
