@@ -398,7 +398,7 @@ const familySources=(()=>{
         if(!byPaper.has(key))byPaper.set(key,[]);
         byPaper.get(key).push(id);
       }
-      // Definitions first, then direct results and finally cross-references.
+      // Keep source priority in the index. The displayed topics have their own order.
       const primary=new Set(sources[id].map(([key])=>key));
       const extra=[...papers.keys()].filter(k=>!primary.has(k))
         .sort((a,b)=>Number(papers.get(b))-Number(papers.get(a))||
@@ -475,6 +475,14 @@ const familySources=(()=>{
       subjectsByPaper.get(key).add(name);
     }
   }
+  // Split at a coauthor separator so multiword surnames stay intact.
+  const surname=p=>p.short.split(/,| (?:and |& |et al\.)/,1)[0];
+  const authorOrder=new Intl.Collator('en',{sensitivity:'base'});
+  function referenceOrder(a,b){
+    const x=PAPERS[a.key],y=PAPERS[b.key];
+    return y.year-x.year||authorOrder.compare(surname(x),surname(y))||
+      a.label.localeCompare(b.label,'en');
+  }
   function grouped(id,selected){
     const family=familyKey(id),local=bibliography().contributions.get(family);
     const groups=new Map(Object.keys(subjects).map(name=>[name,[]]));
@@ -500,6 +508,7 @@ const familySources=(()=>{
         groups.get(name).push(entry);
       }
     }
+    for(const papers of groups.values())papers.sort(referenceOrder);
     return [...groups].filter(([,papers])=>papers.length);
   }
   function referenceLabel(id){

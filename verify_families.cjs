@@ -83,6 +83,7 @@ const primary={
 };
 assert.deepEqual(Object.keys(primary).sort(),[...circuitFamilies.keys()].sort());
 const widthTargets={cs:'cs/3',bscs:'bscs/3',tofhad:'tofhad/3',rev:'rev/4'};
+const firstSurname=p=>p.short.split(/,| (?:&|and|et) /,1)[0];
 for(const id of circuitFamilies.keys()){
   familyLanding(id);
   const definition=familyDefinitions.render(id),page=el.innerHTML;
@@ -130,6 +131,15 @@ for(const id of circuitFamilies.keys()){
     const entries=[...block.matchAll(/href="#papers[/]([a-z0-9]+)"/gi)].map(m=>m[1]);
     assert.deepEqual(entries,papers.map(p=>p.key),id);
     assert.equal(new Set(entries).size,entries.length,id+' / '+name);
+    for(let i=1;i<entries.length;i++){
+      const prev=PAPERS[entries[i-1]],next=PAPERS[entries[i]];
+      const pair=id+' / '+name+' / '+entries[i-1]+' then '+entries[i];
+      assert(prev.year>=next.year,pair);
+      if(prev.year===next.year){
+        assert(firstSurname(prev).localeCompare(firstSurname(next),'en',{sensitivity:'base'})<=0,pair);
+        if(prev.short===next.short)assert(citationYear(prev)<=citationYear(next),pair);
+      }
+    }
   }
   assert.doesNotMatch(overview,/data-proof-id|pv-mark|pv-key|Machine-checked|Formal verification|Proof link pending|id="fr-rules"|id="fr-jump"|class="fr-(?:single|survey|table|notes)"/i,id);
   assert(!familySources.get(id).some(p=>p.key==='equa'),id);
