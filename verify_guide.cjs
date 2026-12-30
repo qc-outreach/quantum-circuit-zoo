@@ -1414,6 +1414,25 @@ async function checkBundles(){
     }
     return {ctx,styles,queue,seen,visit,run};
   }
+  // The comparison tables and optical correction notes work without
+  // loading graph rendering code. Entering the graph loads it once.
+  const widths=setup();
+  widths.styles.forEach(s=>s.onload());
+  await widths.visit('#map/qcoriginal/2',8);
+  assert(widths.run("$('#matrix').innerHTML.includes('Original QC · 18 rules')"));
+  await widths.visit('#map/family/cvvacuum',0);
+  assert(widths.run("el.innerHTML.includes('19 numbered rules')"));
+  await widths.visit('#map/family/cvgaussian',0);
+  await widths.visit('#map/family/exactqc',0);
+  await widths.visit('#map/matrix',0);
+  await widths.visit('#map/papers',0);
+  await widths.visit('#explore/search',2);
+  assert.equal(widths.run("typeof familyPage"),'undefined');
+  await widths.visit('#families/all',2);
+  assert.equal(widths.run("typeof familyPage"),'function');
+  await widths.visit('#families/results/exactqc',0);
+  await widths.visit('#map/qcsimplified/2',0);
+  assert(widths.run("$('#mapInfo').innerHTML.includes('Simplified QC · 11 rules')"));
   // A direct Normal forms visit must not depend on the rules catalogue.
   // Check every link in the lightweight view against its full proof entry.
   const cold=setup();

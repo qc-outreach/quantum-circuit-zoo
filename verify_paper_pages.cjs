@@ -63,6 +63,11 @@ for(const base of ['','preview/']){
   assert(filtered.has('#papers/makary')&&!filtered.has('#papers/minimal'));
   $('#paper-clear').onclick();
   assert(links($('.paper-list').innerHTML).has('#papers/minimal'));
+  for(const [text,key] of [['Original QC','universal'],['Simplified QC','extensions'],['reversed pairs','ch']]){
+    navigate('#map/papers?q='+encodeURIComponent(text));
+    const hits=$('.paper-list').innerHTML;
+    assert(links(hits).has('#papers/'+key)&&hits.toLowerCase().includes(text.toLowerCase()),text);
+  }
   for(const path of ['#map','#map/ct/2','#map/ct/2?claim=minimal']){
     $('#matrix').innerHTML='';
     const page=navigate(path);
@@ -86,6 +91,9 @@ for(const base of ['','preview/']){
     }
     assert.doesNotMatch(matrix,/(?:Qubit|Real|Qutrit) Clifford · (?:C[XZ]|Blake|Li)/);
     assert.equal((matrix.match(/data-presenter=/g)||[]).length,LANDSCAPE.length);
+    // Compare what a reader sees, without the authors, gate symbols or badges.
+    // Identical counts can describe distinct proofs or wiring conventions.
+    const labels=new Map();
     for(const m of LANDSCAPE){
       const id=Object.keys(expected).find(key=>expected[key].includes(m.id))||m.id;
       const group=groups.get(id);
@@ -105,7 +113,19 @@ for(const base of ['','preview/']){
         assert.equal(group.split('>'+esc(author)+'</a>').length,2,source);
         assert(group.includes('href="#papers/'+m.paper+'"'));
         assert(row.includes('class="width-variant"'),m.id);
-      }else assert(row.includes('>'+esc(author)+(expected[id]?'<span class="width-result-badge ':'</button>')),m.id);
+      }else{
+        const caption=row.match(/<span class="width-subtitle">([^<]+)<\/span>/)?.[0]||'';
+        assert(row.includes('>'+esc(author)+caption+(expected[id]?'<span class="width-result-badge ':'</button>')),m.id);
+      }
+      const parts=Array.from(row.matchAll(/<(?:span class="width-subtitle"|small(?: class="width-count")?)>([^<]+)</g),match=>match[1]);
+      if(ids.length>1||m.id==='prime'){
+        assert(parts.length,m.id);
+        const description=parts.join(' ');
+        const signature=(m.id==='prime'?'qutrit':id)+'/'+description;
+        assert(!labels.has(signature),'Indistinguishable from '+labels.get(signature)+': '+m.id);
+        labels.set(signature,m.id);
+        for(const text of parts)assert(row.includes('aria-label="Show ')&&row.split('aria-label="Show ')[1].split('"')[0].includes(text.split(' · ')[0]),m.id);
+      }
       assert.equal(row.split('data-row="'+m.id+'"').length,6);
       if(m.id==='selinger'||m.id==='stabilizer'){
         assert(row.includes('CZ</span><small>Ordered wires'));
@@ -116,7 +136,8 @@ for(const base of ['','preview/']){
         const n=mode==='minimal'?0:m.id==='sqrtpict'?2:5;
         assert.equal((row.match(/tile yes/g)||[]).length,n,m.id);
         assert.equal((row.match(/tile unknown/g)||[]).length,5-n,m.id);
-        assert(row.includes('<small>'+m.variant+'</small>'),m.id);
+        if(m.id==='pikgaussian')assert(parts.includes('Π₂ · strong cancellation')&&parts.includes('Direct sums'));
+        else assert(parts.includes(m.variant),m.id);
         assert.doesNotMatch(row,/pv-(human|machine)/);
       }
       if(m.id==='ct'&&mode==='complete')assert.equal((row.match(/tile open/g)||[]).length,3);
@@ -131,11 +152,22 @@ for(const base of ['','preview/']){
     for(const [id,variant,n] of [
       ['orderedQ','Ordered wires',8],['makqubit','Structural swaps',7],
       ['orderedR','Ordered wires',10],['makreal','Structural swaps',7],
-      ['minimal','QC'],['alternativeqc','QC′']
+      ['minimal','QC · 3-angle Euler',10],['alternativeqc','QC′ · 2-angle Euler',10]
     ]){
       const row=matrix.split('</tr>').find(row=>row.includes('data-presenter="'+id+'"'));
       assert(row.includes('<small>'+variant+'</small>'),id);
       if(n)assert(row.includes('>'+n+' rules</small>'),id);
+    }
+    for(const [id,title] of Object.entries({
+      qcoriginal:'Original QC · 18 rules',qcsimplified:'Simplified QC · 11 rules',
+      selinger:'Normal form · 15 rules',stabilizer:'Normal form · 16 rules',
+      li:'Qutrit CZ · 18 rules',prime:'Odd primes · 16 rules',qutrit:'SUM · 10 rules',
+      bst:'20 laws · 2 structural',ct:'CX · 11 rules',bscs:'17 relation families',cs:'Explicit ω₈ · 14 rules',
+      acr:'Normal form · 13 rules',cnot:'Independent · 11 rules',dyadic:'Dyadic · 11 rules'
+    })){
+      const row=matrix.split('</tr>').find(row=>row.includes('data-presenter="'+id+'"'));
+      assert(row.includes('<span class="width-subtitle">'+title+'</span>'),id);
+      if(id==='dyadic')assert(!row.includes('9 rules'));
     }
     assert.match($('#mapInfo').innerHTML,/Clifford\+T/);
   }
@@ -584,6 +616,28 @@ for(const base of ['','preview/']){
   const all=navigate('#map/matrix');
   assert.deepEqual(notation(all),guide);
   const presentationList=$('#ml-list').innerHTML;
+  const matrixLabels=new Map();
+  for(const s of matrixLibrary.all){
+    const row=presentationList.split('href="#papers/'+s.paper+'/'+s.id+'"')[1].split('</a>')[0];
+    const subtitle=row.match(/<small>(.*?)<\/small>/)[1];
+    const key=[s.group,s.range,s.gates,subtitle].join('|');
+    assert(!matrixLabels.has(key),s.id+' overlaps '+matrixLabels.get(key));
+    matrixLabels.set(key,s.id);
+    if(s.id==='mlclem')assert(subtitle.includes('(22) only for n = 2'));
+    if(s.id==='mlsqrtpi')assert(subtitle.includes('19')&&subtitle.includes('√Π'));
+  }
+  for(const [id,words] of Object.entries({
+    exactqc:['Original QC · 18 rules','Simplified QC · 11 rules','three-angle Euler','two-angle Euler'],
+    ancillak:['14 rules','12 rules each','AQC · 13 rules'],
+    channelk:['15 rules','QC · 14 rules / QC′ · 13 rules','DQC · 14 rules'],
+    isometries:['13 rules','IQC · 12 rules'],
+    mixedtoffoli:['Original · 5 rules','Rule 8 replaces Rule 5'],
+    cvvacuum:['18 rules','19 numbered rules'],cvfinitephoton:['15 rules','16 rules']
+  })){
+    const page=navigate('#map/family/'+id);
+    for(const word of words)assert(page.includes(word),id+' '+word);
+  }
+  navigate('#map/matrix');
   assert.deepEqual(terms(presentationList),terms(tables));
   for(const [a] of presentationList.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/g))assert.doesNotMatch(a,/mn-term/);
   assert.match(all,/href="#map\/matrix" aria-current="page"/);

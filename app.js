@@ -800,7 +800,7 @@ function route(){
   else if(page==='equacert')equaCert.page(id,label,bits[3]);
   else atTarget=aboutPage(id);
   document.title=lastTitle=(titles[page]?titles[page]+' | ':'')+'Quantum Circuit Zoo';
-  if(!atTarget&&(landing||!familyReturn(previousHash,page)))window.scrollTo(0,returnY);
+  if(!atTarget&&(landing||typeof familyReturn!=='function'||!familyReturn(previousHash,page)))window.scrollTo(0,returnY);
 }
 let lastList='sets',listHash='';
 modal.addEventListener('cancel',e=>{e.preventDefault();closeRule()});

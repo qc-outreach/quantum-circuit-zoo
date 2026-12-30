@@ -33,10 +33,30 @@ const widthGates={ch:'H, Z, CZ, CH',affine:'ω, X, CX, M(x), Z, S, T',feng:'G(P,
   minimal:'S(t), H, P(t), CX',projective:'H, P(t), CX',ancilla:'QC, prepare, release',
   iso:'QC, prepare',discard:'H, P(t), CX, prepare, discard',control:'s(α), H, C',poly:'s(θ), Hᵣ,ᵣ₊₁, Cₖ',
   dyadic:'ω₈, X, T, CX'};
+// A presentation is identified independently of the selected cell. Count
+// published rules only for full lists with one catalogue row per rule.
+const widthQcNames={qcoriginal:'Original QC',qcsimplified:'Simplified QC'};
+function widthSubtitle(m,entry){
+  if(m.id==='pikgaussian')return 'Π₂ · strong cancellation';
+  if(m.theory)return m.variant;
+  if(m.id==='dyadic')return 'Dyadic · '+lowerBounds.cnot+' rules';
+  if(m.id==='bst')return '20 laws · 2 structural';
+  if(m.id==='bscs')return '17 relation families';
+  const lead=widthQcNames[m.id]||({
+    selinger:'Normal form',stabilizer:'Normal form',acr:'Normal form',
+    cnot:'Independent',prime:'Odd primes',li:'Qutrit CZ',qutrit:'SUM',
+    ct:'CX',cs:'Explicit ω₈'
+  })[m.id];
+  if(!lead&&!['qubit','real'].includes(m.id))return '';
+  return (lead?lead+' · ':'')+entry.rows.length+' rules';
+}
 // A paper's contribution stays fixed when the selected width or claim changes.
 // Later work can establish new facts about an earlier presentation.
 function widthContribution(m,entry){
   if(!widthFamily[m.id])return null;
+  if(widthQcNames[m.id])return {kind:'complete',label:'Completeness',
+    note:m.id==='qcoriginal'?'The original 18 rules prove all exact unitary equalities via a translation to linear optics.':
+      'The 11 rules derive the earlier equations. The last decomposition uses eight output angles instead of nine.'};
   if(m.theory)return {kind:'complete',label:'Completeness',limit:m.complete===Infinity?'':'≤ '+m.complete+' wires',note:m.claim};
   if(m.paper==='makary'||m.paper==='dyadic'){
     // The dyadic catalogue counts schemata. At k = 3 these expand to 11 rules.
@@ -45,7 +65,9 @@ function widthContribution(m,entry){
       note:'With these gates and wiring conventions, '+count+' rules suffice and no smaller set is complete.'};
   }
   if(m.minimal===Infinity)return {kind:'minimal',label:'Minimality',
-    note:'These rules are complete. Removing any one of them breaks completeness.'};
+    note:m.id==='minimal'?'QC uses a three-angle Euler rule. All ten rules are necessary for this presentation.':
+      m.id==='alternativeqc'?'QC′ uses phase addition and a two-angle Euler rule. All ten rules are necessary for this presentation.':
+      'These rules are complete. Removing any one of them breaks completeness.'};
   if(m.minimal){
     const limit=m.minimal===1?'1 wire':'≤ '+m.minimal+' wires';
     const coverage=m.complete===Infinity?'at every width':'on up to '+m.complete+' wires';
@@ -63,12 +85,12 @@ function contributionTag(result){
   return '<span class="width-result-badge '+result.kind+'">'+result.label+limit+'</span>';
 }
 function widthRecord(m){
-  const entry=byPresentation.get(m.edition||m.id);
+  const entry=byPresentation.get(m.edition||(m.id==='minimal'?'exactqc':m.id));
   const gates=m.gates||m.set?.gates||widthGates[m.id]||widthGates[widthFamily[m.id]]||entry.gates.replace('adjacent CZ','CZ');
   const paper=PAPERS[m.paper],author=paper.short+' ('+citationYear(paper)+')';
   const wiring=widthWiring[m.id]||'';
   const variant=m.variant||wiring||({minimal:'QC',alternativeqc:'QC′',dyadic:'k = 3',affine:'By degree'})[m.id]||'';
-  return {entry,gates,author,variant,wiring,result:widthContribution(m,entry)};
+  return {entry,gates,author,variant,wiring,subtitle:widthSubtitle(m,entry),result:widthContribution(m,entry)};
 }
 const mapGroups=['Discrete qubits','Qutrits and qudits','Reversible','Universal languages'];
 const mapFields={dim:'Dimension',sem:'Equality',aux:'Ancillas & discard',syntax:'Allowed operations'};
@@ -101,7 +123,7 @@ function mapNote(m,w,mode) {
 }
 function mapInfo(m,w,mode) {
   const status=mapStatus(m,w,mode),s=m.set;
-  const {entry,gates,author,variant,wiring,result}=widthRecord(m);
+  const {entry,gates,author,variant,wiring,result,subtitle}=widthRecord(m);
   const question=m.id;
   const listed=mode==='complete'&&status==='open'&&problems.find(p=>p.id===question&&p.width<=w);
   const label=mode==='complete'?'Completeness':'Minimality';
@@ -132,6 +154,7 @@ function mapInfo(m,w,mode) {
   return `${result?'':selectedClaim}
     <h2>${esc(m.name)}</h2>
     <a class="map-paper authors" href="#papers/${m.paper}">${esc(author)} · Results and rules →</a>
+    ${subtitle&&!m.theory?'<div class="width-subtitle">'+esc(subtitle)+'</div>':''}
     ${result?`<div class="paper-contribution">
       <div>Paper result ${contributionTag(result)}</div>
       <p>${esc(result.note)}</p>
@@ -195,24 +218,27 @@ function mapPage(id,width) {
       const html=papers.map((paper,p)=>{
         const records=paper.map(widthRecord);
         const commonGates=paper.length>1&&records.every(r=>r.gates===records[0].gates);
-        const showCounts=paper.length>1&&records.every(r=>r.entry?.full)&&
-          records.some(r=>r.entry.rows.length!==records[0].entry.rows.length);
+        const showCounts=paper.length>1&&records.every(r=>r.entry?.full);
         return paper.map((m,i)=>row(m,records[i],{
           familySpan:!p&&!i?size:0,sourceSpan:!i?paper.length:0,shared:paper.length>1,commonGates,showCounts
         })).join('');
       }).join('');
       return '<tbody data-family="'+key+'">'+html+'</tbody>';
     }
-    function row(m,{gates,variant,author,entry,result},{familySpan,sourceSpan,shared,commonGates,showCounts}){
+    function row(m,{gates,variant,author,entry,result,subtitle},{familySpan,sourceSpan,shared,commonGates,showCounts}){
       const resultName=result?[result.label,result.limit].filter(Boolean).join(' '):'';
-      const name=[m.name,author,variant,showCounts?entry.rows.length+' rules':''].filter(Boolean).join(', ');
+      const euler=({minimal:'3-angle Euler',alternativeqc:'2-angle Euler'})[m.id];
+      const qualifier=m.id==='pikgaussian'?'Direct sums':variant===subtitle?'':variant;
+      const name=[m.name,author,subtitle,qualifier,euler,showCounts?entry.rows.length+' rules':''].filter(Boolean).join(', ');
       const sourceId='source-'+(widthFamily[m.id]||m.id)+'-'+m.paper;
       const selectName=[name,resultName].filter(Boolean).join(', ');
       const select=(label,cls)=>`<button class="${cls}" data-presenter="${m.id}" aria-label="Show ${esc(selectName)}">${label}</button>`;
       const tag=result?contributionTag(result):'';
-      const citation=shared?`<a class="authors" href="#papers/${m.paper}">${esc(author)}</a>${tag}`:select(esc(author)+tag,'authors');
+      const caption=subtitle?'<span class="width-subtitle">'+esc(subtitle)+'</span>':'';
+      const citation=shared?`<a class="authors" href="#papers/${m.paper}">${esc(author)}</a>${tag}`:select(esc(author)+caption+tag,'authors');
       const count=showCounts?'<small class="width-count">'+entry.rows.length+' rules</small>':'';
-      const label='<span>'+esc(gates)+'</span>'+(variant?'<small>'+esc(variant)+'</small>':'')+count;
+      const detail=[qualifier,euler].filter(Boolean).join(' · ');
+      const label='<span>'+esc(gates)+'</span>'+(detail?'<small>'+esc(detail)+'</small>':'')+count;
       const presentation=shared?select(label,'width-variant'):'<div>'+label+'</div>';
       const cell=i=>{
         const state=mapStatus(m,i,mode);

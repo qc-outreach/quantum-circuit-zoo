@@ -43,17 +43,41 @@ const paperPages=(()=>{
   // Keep the renderer stable so paperList can reuse typeset links even
   // though each visit gets new controls.
   const paperRow=item=>item.row;
+  // Summarise the comparison, not every theorem in a multi-result paper.
+  const highlights={
+    universal:'Original QC · 18 rules',extensions:'Simplified QC · 11 rules, plus extensions',
+    minimal:'QC and QC′ · 10 independent rules each',
+    selinger:'Ordered Clifford · 15 rules',stabilizer:'Ordered real Clifford · 16 rules',
+    makary:'Minimum sizes with ordered wires and structural swaps',
+    blake:'Six gate sets with separate independence bounds',
+    li:'Qutrit CZ · 18 rules',prime:'Odd-prime CZ · 16 rules',
+    bst:'Two-qubit Clifford+T · 20 relations including 2 structural laws',
+    bscs:'Three-qubit Clifford+CS · 17 relation families',
+    acr:'CNOT-dihedral · 13 rules and a unique normal form',
+    dyadic:'Minimum sizes at each dyadic phase level',
+    sqrtpi:'Direct sums in √Π and the 19 Gaussian relations',
+    freequantum:'Πₖ with auxiliary blocks and a measurement extension',
+    feng:'Five rules for mixed controls',fengrefined:'Rule 8 replaces Rule 5 · fixed inputs and discarded outputs',
+    thesis:'Initialisation, clean release and discard · 12, 13 and 14 rules',
+    cvlov:'Ordered modes and 18 vacuum rules',cvlofi:'5 passive rules and 15 finite-source rules',
+    cvheurtel:'Thesis · 19 numbered vacuum rules and 16 finite-source rules',
+    hadamardpi:'18 real matrix relations with increasing indices',
+    clement19:'Both index orders, with an extra law in dimension two',
+    ch:'Reversed pairs and a reduction to 12 relation families',
+    dyadicunitary:'19 relation families for Gaussian dyadic matrices',
+    dyadicorthogonal:'All four-level K gates',tofhad:'One four-level K in the reduced matrix presentation'
+  };
   let items;
   function index(){
     items??=researchKeys().map(key=>{
       const p=PAPERS[key],list=resultsFor(key),n=list.length;
       const related=n===1&&list[0].topic&&list[0].topic.status!=='complete';
-      const keywords=[p.title,p.authors,citationYear(p),p.id,p.topic,p.note,p.scope,matrixPages.keywords(key),
+      const keywords=[highlights[key],p.title,p.authors,citationYear(p),p.id,p.topic,p.note,p.scope,matrixPages.keywords(key),
         ...list.flatMap(s=>[s.name,s.family,s.gates,s.group,s.where,s.range,s.topic?.theorem,s.topic?.model,
           ...(resultNotes[s.id]||editionNotes[s.id]||[discreteResults[s.id]])])];
       const row=`<a class="paper-item" href="${link(key)}">
         <span class="paper-year">${citationYear(p)}</span>
-        <span class="paper-info"><strong>${esc(p.title)}</strong><span>${esc(p.short)} · ${esc(p.topic)}</span></span>
+        <span class="paper-info"><strong>${esc(p.title)}</strong><span>${esc(p.short)} · ${esc(p.topic)}</span>${highlights[key]?'<span class="paper-highlight">'+esc(highlights[key])+'</span>':''}</span>
         <span class="paper-total">${related?esc(theoryStatus[list[0].topic.status]):n+' '+(n===1?'result':'results')}${proofStatus.summary(list)} <span aria-hidden="true">→</span></span>
       </a>`;
       return {topic:p.topic,hay:norm(keywords.join(' ')),row};

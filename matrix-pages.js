@@ -39,9 +39,23 @@ const matrixPages=(()=>{
   function matches(s,n){
     return !n||(s.only?n===s.only:n>=(s.min||1)&&(!s.max||n<=s.max)&&(!s.even||n%2===0));
   }
+  // The same generators can carry different index conventions. Some
+  // presentations derive an existing list in another proof language.
+  const distinction={
+    mlgauss:'19 relation families',
+    mlsqrtpi:'19 relations derived in √Π',
+    mlpi:'18 families · increasing indices',
+    mlclem:'Both orders · (1)–(21), plus (22) only for n = 2',
+    mlreverse:'18 families + 2 laws for reversed pairs',
+    mlshortreal:'Reduced to 12 families',
+    mlorth:'21 families · all four-level K gates',
+    mlreduced:'21 families by substitution · one four-level K',
+    cvpprs:'Ordered modes · triangular normal form',
+    cvpassiveminimal:'Structural swaps · 5 independent rules'
+  };
   function indexed(s){
     const p=PAPERS[s.paper];
-    return [s.group,s.group.replace('ₙ','(n)'),s.name,s.gates,s.where,s.range,p.title,p.short,p.authors,citationYear(p),p.id,s.category,
+    return [s.group,s.group.replace('ₙ','(n)'),s.name,distinction[s.id],s.gates,s.where,s.range,p.title,p.short,p.authors,citationYear(p),p.id,s.category,
       'm-level multi-level operators matrix matrices',s.existing?'single photon optics':''].join(' ');
   }
   const keywords=key=>all.filter(s=>s.paper===key).map(indexed).join(' ');
@@ -65,7 +79,7 @@ const matrixPages=(()=>{
           const ref=citation(PAPERS[s.paper]);
           return `<div class="ml-line" role="row">
             <div class="ml-grid" role="presentation">
-              <span role="rowheader"><a class="ml-group-name" href="${href(s)+search}"><strong>${esc(s.group)}</strong><small>${esc(s.name)}</small></a></span>
+              <span role="rowheader"><a class="ml-group-name" href="${href(s)+search}"><strong>${esc(s.group)}</strong><small>${esc(distinction[s.id]||s.name)}</small></a></span>
               <span class="ml-range" role="cell">${esc(s.range)}${s.restriction?'<small>'+esc(s.restriction)+'</small>':''}</span>
               <span class="ml-letters" role="cell">${generators(s)}</span>
               <span class="ml-verification" role="cell">${proofStatus.mark(s.id,'complete',0,true,s.name)}</span>

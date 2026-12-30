@@ -6,11 +6,6 @@ const graphName=id=>familyNodes.get(id).label||familyNodes.get(id).name;
 const graphRelation={inclusion:'Inclusion',translation:'Translation',quotient:'Quotient',comparison:'Shared structure'};
 const graphSymbol={inclusion:'→',translation:'↦',quotient:'↠',comparison:'–'};
 const graphLabel=(edge,names=graphName)=>names(edge.a)+' '+graphSymbol[edge.type]+' '+names(edge.b)+(edge.scope?' ('+edge.scope+')':'');
-function graphOpticalNote(){
-  return sourceDisclosure('cvvacuum-cvgaussian',{
-    summary:'Correction notes · Vacuum optics ↦ Gaussian optics',entries:[opticalPhaseNote]
-  });
-}
 function graphNotes(view){
   return view.edges.some(e=>e.a==='cvvacuum'&&e.b==='cvgaussian')?graphOpticalNote():'';
 }

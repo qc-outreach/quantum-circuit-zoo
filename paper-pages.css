@@ -47,6 +47,7 @@
 .paper-info strong{display:block;font-weight:590;font-size:1.14rem;letter-spacing:-.014em;line-height:1.32}
 .paper-item .paper-year,.paper-info>span{color:var(--muted);font-size:.94rem}
 .paper-info>span{display:block;margin-top:5px}
+.paper-info>.paper-highlight{color:var(--body);font-weight:500;margin-top:2px}
 .paper-total{font-size:.92rem;white-space:nowrap;font-weight:530;color:var(--accent)}
 .paper-total span{margin-left:7px}
 .sub.paper-page{max-width:920px}

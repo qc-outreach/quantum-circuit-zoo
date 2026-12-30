@@ -100,20 +100,20 @@ const familyScope={
   comfort:['CNOT, H, √2 and computational ancillas','Inverse translations with angle-free ZX give completeness for pure real stabilizer maps.','Theorem 5.10'],
   selinger:['Adjacent CZ · 15 relations','Complete at all widths, including scalar equations.','Propositions 6.3 and 7.1'],
   stabilizer:['Adjacent CZ · 16 relations','Complete at all widths. Appendix A gives an alternative list.','Proposition 5.7'],
-  bst:['Two-qubit CZ · 20 relations','Complete on two qubits with H, S, T, CZ and the scalar ω₈.','Theorem 2.1'],
+  bst:['Two-qubit CZ · 20 relations','Complete on two qubits with H, S, T, CZ and the scalar ω₈. The 20 relations include two structural laws.','Theorem 2.1'],
   acr:['ω₈, X, T, CX · 13 rules','Complete at all widths with structural permutations. The normal form is unique.','Propositions 5.5 and 6.4'],
   dyadic:['Dyadic extension · CX, Rₖ, X, ζ','For k ≥ 2, set ζ = exp(2πi/2ᵏ) and Rₖ = diag(1,ζ). With X and scalar ζ, the rules are complete at all widths with structural permutations and no ancillas.','Theorem 1.1'],
-  exactqc:['QC · 10 schemata','H, CX, P(θ) and the scalar exp(iθ), θ ∈ ℝ. Ten independent schemata are complete at every width. One schema has unbounded width.'],
-  alternativeqc:['QC′ · Euler variant','QC′ has the same gates. Phase addition and a two-angle, one-qubit Euler rule replace two QC axioms. The list is independent and gives completeness at every width.'],
-  qcsimplified:['Simplified unitary QC','Eleven schemata suffice at all widths.'],
-  qcoriginal:['Original unitary QC','Complete at all widths via a single-photon encoding.'],
+  exactqc:['QC · 10 rules · three-angle Euler','H, CX, P(θ) and the scalar exp(iθ), θ ∈ ℝ. Ten independent schemata are complete at every width. One schema has unbounded width.'],
+  alternativeqc:['QC′ · 10 rules · two-angle Euler','QC′ has the same gates. Phase addition and a two-angle, one-qubit Euler rule replace two QC axioms. The list is independent and gives completeness at every width.'],
+  qcsimplified:['Simplified QC · 11 rules','The 11 rules derive the original 18 at all widths and use eight output angles in the final decomposition.'],
+  qcoriginal:['Original QC · 18 rules','Complete at all widths via a single-photon encoding.'],
   controlledonewire:['Common controls','Complete for one target under n shared controls for every n ≥ 0.'],
   projectiveqc:['Phase-free QC','Eight independent schemata are complete at all widths up to global phase. Axiom width remains unbounded.'],
-  isometries:['Initialisation only','Complete for isometries, allowing more outputs than inputs. The language adds preparation of |0⟩.'],
-  ancillak:['Clean release · K²','The controlled-rotation rule K∗ allows any width of at least two. Its two-wire instance K² suffices here. The isometry presentation uses at most three wires per equation.'],
-  ancillabounded:['Clean release · QC and QC′','Both extensions are complete with at most three wires per equation.'],
-  channelbounded:['Discard · QC and QC′','Both presentations are complete for channels. Each equation uses at most three wires.'],
-  channelk:['Discard · K²','The controlled-rotation rule K∗ allows any width of at least two. Its two-wire instance K² suffices here. The equations are complete for equality of the resulting qubit channels.'],
+  isometries:['Initialisation · 13 rules','Complete for isometries, allowing more outputs than inputs. The language adds preparation of |0⟩.'],
+  ancillak:['Clean release · K² · 14 rules','The controlled-rotation rule K∗ allows any width of at least two. Its two-wire instance K² suffices here. The isometry presentation uses at most three wires per equation.'],
+  ancillabounded:['QC and QC′ · 12 rules each','Both extensions are complete with at most three wires per equation.'],
+  channelbounded:['QC · 14 rules / QC′ · 13 rules','Both presentations are complete for channels. Each equation uses at most three wires.'],
+  channelk:['Discard · K² · 15 rules','The controlled-rotation rule K∗ allows any width of at least two. Its two-wire instance K² suffices here. The equations are complete for equality of the resulting qubit channels.'],
   linearzx:['Linear symbolic angles','Complete for universally valid identities with integer-linear combinations of variables and constants in multiples of π/4.'],
   allzx:['Arbitrary fixed angles','The extra trigonometric axiom gives completeness for pure qubit ZX diagrams at arbitrary angles.'],
   cqc:['CQC · structural control','P(θ) and CX are derived. Nine local equations on at most three wires give completeness at every width.'],
@@ -123,7 +123,7 @@ const familyScope={
   rigcontrol:['Control of an involution-based theory','Eight laws describe binary control on objects of size 2ⁿ in the rig completion where x swaps the summands of 1 ⊕ 1.'],
   polycontrol:['Controls on a chosen basis value','Complete for exact unitary equality at all widths in each fixed dimension d ≥ 2.'],
   rigmodal:['X and J over 𝔽₂','Complete for GL(2ⁿ, 𝔽₂). Three single-wire relations and one two-wire relation supplement the eight control laws.'],
-  mixedtoffoli:['Mixed-polarity Toffoli','Five schemata are complete at all widths for mixed-polarity Toffoli circuits. A fixed Hamiltonian path determines the canonical form. Rule 5 changes control polarities and has unbounded length.'],
+  mixedtoffoli:['Original · 5 rules','Five schemata are complete at all widths for mixed-polarity Toffoli circuits. A fixed Hamiltonian path determines the canonical form. Rule 5 changes control polarities and has unbounded length.'],
   rigperm:['Nested controls on X','All widths. The binary control laws and involutivity of X present all bit permutations.'],
   realch:['H, Z, CZ, CH','With the corrected controls and distinct indices, the equations are complete at all widths with structural wire permutations and no ancillas. One family is indexed by n ≥ 5.'],
   hqc:['Powers and control products','Complete for exact unitary equality with real powers and generalised control at every width.'],
@@ -133,24 +133,24 @@ const familyScope={
   cvgaussian:['Gaussian relations · GSA⁺','Complete for positive complex affine Lagrangian relations, including ideal quadrature states.'],
   cvzxgaussian:['Multimode Gaussian ZX','Complete for any finite number of modes in the Gaussian fragment.'],
   cvonemode:['One-mode ZX chains','Complete up to phase for unary Gaussian unitary chains. After moving displacements to the edge, the quadratic core has at most four spiders.'],
-  cvpassiveminimal:['Structural swaps · LOₚₚ','Five independent schemata are complete for passive single-photon interferometers.'],
+  cvpassiveminimal:['Structural swaps · LOₚₚ · 5 rules','Five independent schemata are complete for passive single-photon interferometers.'],
   cvpprs:['Ordered modes · LOₚₚ','Adjacent beam splitters and phase shifters reduce to a unique triangular form for each transfer matrix.'],
-  cvvacuum:['Vacuum boundaries · LOᵥ','Eighteen schemata suffice for equality of polarised single-photon maps with vacuum boundaries.'],
-  cvfinitephoton:['Finite sources and effects · LO𝒻ᵢ','Complete for exact Fock-space maps with finite-support sources and effects.'],
+  cvvacuum:['LOᵥ · 18 rules','Eighteen schemata suffice for equality of polarised single-photon maps with vacuum boundaries.'],
+  cvfinitephoton:['LO𝒻ᵢ · 15 rules','Complete for exact Fock-space maps with finite-support sources and effects.'],
   cvlagrangian:['Symplectic algebra','Complete for affine Lagrangian relations, including the empty relation.'],
   cvdiscard:['Symplectic algebra with discard','Complete for affine coisotropic relations. In the linear fragment set affine labels to zero and omit the empty-relation scalar.'],
   cvpaths:['Path · Mode matrices','Complete for equality of arbitrary complex matrices. Parallel composition is direct sum.','Proposition 2.4'],
   cvqpath:['QPath · Closed experiments','Complete for exact complex amplitudes of closed number-state experiments. Equality of probabilities alone is weaker.']
 };
 const scopedFamilySource={
-  isometries:['IQC','IQC adds |0⟩ preparation and two laws. It is complete for exact isometries and retains an unbounded schema.','Theorem 4.13 · Figure 10'],
-  ancillak:['AQC','Clean temporary wires give a bounded presentation for the isometric fragment.','Theorem 4.25 · Figure 12'],
-  channelk:['DQC','Adding discard gives a complete theory of quantum channels.','Theorem 4.36 · Figure 13'],
+  isometries:['IQC · 12 rules','IQC adds |0⟩ preparation and two laws. It is complete for exact isometries and retains an unbounded schema.','Theorem 4.13 · Figure 10'],
+  ancillak:['AQC · 13 rules','Clean temporary wires give a bounded presentation for the isometric fragment.','Theorem 4.25 · Figure 12'],
+  channelk:['DQC · 14 rules','Adding discard gives a complete theory of quantum channels.','Theorem 4.36 · Figure 13'],
   cqc:['Controlled PROPs · CQC and CCQC','Nine relations suffice with structural control. With structural conjugation, five suffice on at most two wires.','Theorem 6.14 · Corollary 6.15'],
   aqcclean:['Controlled PROPs · ACQC and ACCQC','For isometries, ACQC has 13 schemata including (ca) of unbounded width. With structural conjugation, ACCQC is complete with eight schemata on at most two wires.','Theorem 7.7 · Corollary 7.8'],
-  cvpassiveminimal:['Passive normal forms','Complete for passive single-photon networks.','Theorems III.8–9'],
-  cvvacuum:['Vacuum normal forms','The thesis gives 19 equations complete for polarised single-photon maps with vacuum boundaries. It separates the final decomposition into (A.18) and (A.19).','Theorem III.56'],
-  cvfinitephoton:['Finite photon normal forms','Complete with finite-support sources and detectors.','Theorem III.82']
+  cvpassiveminimal:['Thesis · 5 rules','Complete for passive single-photon networks.','Theorems III.8–9'],
+  cvvacuum:['Thesis · 19 numbered rules','The thesis gives 19 equations complete for polarised single-photon maps with vacuum boundaries. It separates the final decomposition into (A.18) and (A.19).','Theorem III.56'],
+  cvfinitephoton:['Thesis · 16 rules','The thesis uses separate zero-phase and zero-angle beam splitter rules for finite-support sources and detectors.','Theorem III.82']
 };
 // The illustrated catalogue names the two phase signatures separately.
 // Preserve the older links to the width map, source or fragment as well.
@@ -176,7 +176,7 @@ function familyEntry(group,key){
     }[program.id];
     return {paper,href:theoryURL(theoryById(theory)),label,claim,theorem,page};
   }
-  if(key==='fengrefined')return {paper:key,href:'#papers/'+key,label:'Mixed-polarity Toffoli · refined rules',
+  if(key==='fengrefined')return {paper:key,href:'#papers/'+key,label:'Refined · 5 rules · Rule 8 replaces Rule 5',
     claim:'Without ancillas or garbage, five rules are complete at every width. Refined Rule 5 is the original Rule 8. It applies X to each negative control before and after the positive-control gate.',theorem:'Theorem 1',page:6};
   if(key==='fengancilla')return {paper:'fengrefined',href:'#presentation/fengancilla',label:'Fixed inputs and discarded outputs',
     claim:'With ancillary inputs fixed and garbage outputs ignored, the extended system RC⁺ is complete for equality of the Boolean function on primary outputs.',theorem:'Theorem 2',page:11};
@@ -231,21 +231,21 @@ function familyEntry(group,key){
   if(scoped||Object.hasOwn(familyScope,key)){
     const [label,claim,theorem]=scoped?scopedFamilySource[id]:familyScope[key];
     return {...base,paper:t?.paper||key,label,claim,note:key==='rigmodal'?modalBits.group:'',
-      minimum:key==='dyadic'?'The minimum is k + 8 equations.':'',theorem:theorem||t?.theorem,action:t?'Theorem':'Source record'};
+      minimum:key==='dyadic'?'The minimum is k + 8 equations. At k = 3 this is 11, attained by Blake’s rules.':'',theorem:theorem||t?.theorem,action:t?'Theorem':'Source record'};
   }
   if(key==='affine0')return {...base,paper:'affine',theorem:'Theorem 1 · Figure 1',label:'Affine · 8 schemata',claim:'Eight schemata are complete for reversible affine maps at every width and every prime p.'};
   if(key==='tofhad'||key==='bscs'){
     const claim=key==='tofhad'?
       'On three qubits, seven further laws extend the corrected paired-Hadamard presentation, including r_K, to a complete presentation for Toffoli+H. Figure 6 treats widths 1–2 separately and marks larger widths open.':
       'K = ω₈⁻¹H, so iK = ω₈H. The 17 relation families for i, K, S and adjacent CS are complete on three qubits. Figure 6 lists widths one and two separately and marks larger widths open.';
-    return {...base,paper:key,label:familyEdition(key).gates,claim,theorem:key==='tofhad'?'Theorem 6.3':'Theorem 3.1',action:'By width'};
+    return {...base,paper:key,label:familyEdition(key).gates+(key==='bscs'?' · 17 schemata':''),claim,theorem:key==='tofhad'?'Theorem 6.3':'Theorem 3.1',action:'By width'};
   }
   if(f.href.startsWith('#map/')){
     const m=LANDSCAPE.find(m=>m.id===key);
     return {...base,paper:m.paper,theorem:m.theorem,label:f.gates,claim:f.circuit||m.detail,action:'By width'};
   }
-  if(key==='cxr'||key==='cxt')return {...base,paper:f.paper,theorem:f.theorem,label:f.gates,
-    minimum:key==='cxr'?'The minimum is k + 4 equations.':'',
+  if(key==='cxr'||key==='cxt')return {...base,paper:f.paper,theorem:f.theorem,label:f.gates+(key==='cxt'?' · 8 rules':''),
+    minimum:key==='cxr'?'The minimum is k + 4 equations. For CX and T this gives 7.':'',
     claim:key==='cxr'?'Complete at all widths for each integer k ≥ 2.':'Eight equations suffice for CX and T (k = 3).'};
   if(f.paper)return {...base,paper:f.paper,theorem:f.theorem,label:f.gates,claim:f.result};
   if(f.kind==='paper')return {...base,paper:key,label:f.gates,claim:PAPERS[key].scope,action:'Source record'};
@@ -419,6 +419,12 @@ function familyLanding(id,directory=''){
     ${familyDefinitions.render(id)}
     ${familyReferences(id,selected,params.get('show')==='references')}
   </article>`;
+}
+
+function graphOpticalNote(){
+  return sourceDisclosure('cvvacuum-cvgaussian',{
+    summary:'Correction notes · Vacuum optics ↦ Gaussian optics',entries:[opticalPhaseNote]
+  });
 }
 
 // Share the mathematical statements with the illustrated rules directory.
