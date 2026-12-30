@@ -9,20 +9,16 @@ function selectField(name,label,options,value,all='All'){
   return `<label class="choice">${esc(label)}<select name="${esc(name)}">
     <option value="">${esc(all)}</option>${options.map(v=>'<option '+(value===v?'selected ':'')+'value="'+esc(v)+'">'+esc(v)+'</option>').join('')}</select></label>`;
 }
-// Source records live for the lifetime of the tab. Build search text only
-// for records that pass the current filters, once per paper or problem.
+// Cache the search text of each matching record once per tab.
 const paperCards=new Map(),libraryText=new Map();
-// Each list has a stable renderer and its own formatted rows. The browser
-// can discard detached catalogues between visits. Filtering a mounted list
-// preserves its surviving rows, including open disclosures and math.
+// Reuse rendered rows while allowing detached catalogues to be collected.
 const recentPapers=new WeakMap();
 function paperList(root,markup,empty){
   const reusable=root.insertBefore&&typeof WeakRef==='function';
   const rows=(reusable&&recentPapers.get(markup)?.deref())||new Map();
   if(reusable){
     recentPapers.set(markup,new WeakRef(rows));
-    // Transfer only the formatted records. Release the old list and
-    // restore the initial disclosure state before applying new filters.
+    // Close disclosures between visits, but keep them open while filtering.
     for(const card of rows.values()){
       card.remove();
       if(markup===paperCard)for(const item of card.querySelectorAll('details[open]'))item.open=false;
@@ -222,16 +218,22 @@ function libraryPage(page,id) {
   const topics=papers?(libraryTopics??=paperTopicIndex()):null;
   const scopes=papers?paperScopes(params,topics):[];
   const options=papers?[...topics.keys()]:[...new Set(items.map(x=>x.kind))];
-  const selected=new Set(params.getAll('topic'));
-  const showFilters=papers||options.length>1;
   const paper=!papers&&paperKey(params.get('paper'));
-  const active=papers?options.some(t=>selected.has(t)):params.get('topic')||params.get('type');
+  const selected=new Set(params.getAll('topic'));
+  const label=papers?'Topic':'Filters';
+  const types=['Open question','Conjecture','Research direction'];
+  function filterGroup(name,title,values){
+    const value=values.includes(params.get(name))?params.get(name):'';
+    return '<fieldset><legend>'+title+'</legend>'+['',...values].map(v=>
+      '<label><input type="radio" name="'+name+'" value="'+esc(v)+'"'+(value===v?' checked':'')+'>'+esc(v||'All')+'</label>'
+    ).join('')+'</fieldset>';
+  }
+  const active=papers?options.some(t=>selected.has(t)):window.innerWidth>800;
   const fields=papers?options.map(t=>
     '<label><input type="checkbox" name="topic" value="'+esc(t)+'"'+(selected.has(t)?' checked':'')+'>'+esc(t)+'</label>'
-  ).join(''):selectField('topic','Topic',options,params.get('topic'))+
-    selectField('type','Type',['Open question','Conjecture','Research direction'],params.get('type'));
+  ).join(''):filterGroup('type','Type',types)+filterGroup('topic','Topic',options);
   const sourceFilter=paper?`<p class="authors">From <a href="#papers/${paper}">${esc(PAPERS[paper].title)}</a></p>`:'';
-  el.innerHTML=`<article class="sub research bibliography">
+  el.innerHTML=`<article class="sub research bibliography${papers?'':' open-index'}">
     <div class="zoo-banner ${papers?'zoo-mill':'zoo-lookout'}"><div class="wrap">
       <h1>${heading}</h1>
       <p>${papers?'Find the original papers behind the Zoo’s results.':'Explore unsolved questions and conjectures about quantum circuits.'}</p>
@@ -239,12 +241,12 @@ function libraryPage(page,id) {
     <div class="collection">
       <a class="zoo-suggest" href="#contribute/${papers?'paper':'problem'}">Suggest ${papers?'a paper':'a question'}</a>
       <div class="search">${icon('search')}<input type="search" aria-label="Search ${heading.toLowerCase()}" placeholder="${papers?'Title, author, gate or theorem…':'Gate, author, width or keyword…'}" value="${esc(params.get('q')||'')}"></div>
-      ${showFilters?`<details class="filter-options"${active?' open':''}><summary>${papers?'Topic':'Filters'}</summary>
+      ${papers?'':'<div class="problem-filters">'}<details class="filter-options"${active?' open':''}><summary>${label}</summary>
         ${papers?'<div class="muted" id="paper-topic-hint">Match all selected topics</div>':''}
         <div class="research-filters${papers?' paper-topics':''}"${papers?' role="group" aria-labelledby="paper-topic-hint"':''}>${fields}</div>
-      </details>`:''}<button class="textbtn" data-clear>Clear</button>
+      </details><button class="textbtn" data-clear>Clear</button>${papers?'':'</div>'}
     </div><div class="index-count" aria-live="polite"></div><div class="records"></div>${papers?'':review}</article>`;
-  const search=el.querySelector('input'),filters=[...el.querySelectorAll(papers?'input[name="topic"]':'select')];
+  const search=el.querySelector('input'),filters=[...el.querySelectorAll(papers?'input[name="topic"]':'input[type="radio"]')];
   const nothing='<div class="empty"><h2>No matches</h2><p>Change your search or clear the filters.</p></div>';
   const drawPapers=papers&&paperList($('.records'),paperCard,nothing);
   let priorQuestions;
@@ -253,7 +255,7 @@ function libraryPage(page,id) {
     if(paper)query.set('paper',paper);
     if(search.value)query.set('q',search.value);
     for(const s of scopes)query.append(s.name,s.label);
-    const chosen=filters.filter(f=>papers?f.checked:f.value);
+    const chosen=filters.filter(f=>f.checked&&f.value);
     for(const f of chosen)query.append(f.name,f.value);
     saveHash(page,query);
     const words=norm(search.value.trim()).split(/\s+/);
@@ -263,8 +265,7 @@ function libraryPage(page,id) {
         if(!chosen.every(f=>topics.get(f.value).has(x)))return false;
       }else{
         if(paper&&!citesPaper(x,paper))return false;
-        if(filters[0]?.value&&filters[0].value!==x.kind)return false;
-        if(filters[1]?.value&&filters[1].value!==questionType(x))return false;
+        if(chosen.some(f=>f.value!==(f.name==='topic'?x.kind:questionType(x))))return false;
       }
       if(!words[0])return true;
       if(!libraryText.has(x)){
@@ -277,18 +278,16 @@ function libraryPage(page,id) {
     });
     const searching=!!search.value||chosen.length>0||!!paper||scopes.length>0;
     $('[data-clear]').hidden=!searching;
-    const label=papers?'Topic':'Filters';
-    if(showFilters)$('.filter-options summary').textContent=label+(chosen.length?' ('+chosen.length+')':'');
+    $('.filter-options summary').textContent=label+(chosen.length?' ('+chosen.length+')':'');
     const context=scopes.map(s=>s.label+' · ').join('');
     const total=items.length+' '+heading.toLowerCase();
-    const counts=papers?null:['Open question','Conjecture','Research direction'].map(label=>{
+    const counts=papers?null:types.map(label=>{
       const n=hits.filter(x=>questionType(x)===label).length;
       return n?n+' '+label.toLowerCase()+(n===1?'':'s'):'';
     }).filter(Boolean).join(' · ');
     $('.index-count').textContent=papers?context+(searching?hits.length+' of '+total:total):counts;
     if(papers)return drawPapers(hits);
-    // A longer prefix can match exactly the same questions. Only the return
-    // query changes, so keep the existing topic groups, citations and math.
+    // Same results, new return links. Preserve the typeset rows.
     const records=$('.records');
     if(hits.length===priorQuestions?.length&&hits.every((x,i)=>x===priorQuestions[i])){
       const suffix=query.size?'?'+query.toString():'';
@@ -298,11 +297,15 @@ function libraryPage(page,id) {
       priorQuestions=hits;
     }
   }
-  search.oninput=draw;filters.forEach(f=>f.onchange=draw);
+  search.oninput=draw;
+  for(const f of filters)f.onchange=()=>{
+    draw();
+    if(!papers&&window.innerWidth>800&&search.getBoundingClientRect().bottom<0)search.scrollIntoView();
+  };
   $('[data-clear]').onclick=()=>{
     if(paper){location.hash='#open';return}
     search.value='';scopes.length=0;
-    for(const f of filters){if(papers)f.checked=false;else f.value=''}
+    for(const f of filters)f.checked=!f.value;
     draw();search.focus();
   };
   draw();

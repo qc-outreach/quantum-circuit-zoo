@@ -733,3 +733,42 @@ function checkHistory({PAPERS,LANDSCAPE,matrixLibrary,theories,catalogueEntries,
   }
 }
 checkHistory(load(''));
+
+// Exercise both entry points with real checked values. A paper can have
+// multiple topics, but a question has one topic and one type.
+for(const base of ['','preview/']){
+  const {navigate,problems,$,location}=load(base);
+  const page=$('#page');
+  let radios;
+  page.querySelectorAll=selector=>{
+    if(selector!=='input[type="radio"]')return [];
+    radios=Array.from(page.innerHTML.matchAll(/<input type="radio" name="(\w+)" value="([^"]*)"( checked)?>/g),
+      ([,name,value,checked])=>({name,value,checked:!!checked}));
+    return radios;
+  };
+  function choose(name,value){
+    for(const f of radios.filter(f=>f.name===name))f.checked=f.value===value;
+    radios.find(f=>f.name===name&&f.checked).onchange();
+  }
+  const questions=()=>Array.from($('.records').innerHTML.matchAll(/href="#open\/([^"?]+)/g),m=>m[1]);
+  const html=navigate('#open?topic=Optimisation&type=Conjecture');
+  assert.match(html,/class="problem-filters"/);
+  assert.equal(radios.length,new Set(problems.map(p=>p.kind)).size+5);
+  assert.equal(radios.filter(f=>f.checked).length,2);
+  assert.deepEqual(questions(),Array.from(problems.filter(p=>p.kind==='Optimisation'&&p.type==='conjecture'),p=>p.id));
+  choose('topic','Minimality');
+  assert.match($('.records').innerHTML,/No matches/);
+  choose('type','Research direction');
+  assert(questions().length&&questions().every(id=>problems.some(p=>p.id===id&&p.type==='direction'&&p.kind==='Minimality')));
+  assert(location.hash.includes('topic=Minimality')&&location.hash.includes('type=Research+direction'));
+  choose('type','');
+  assert.deepEqual(questions(),Array.from(problems.filter(p=>p.kind==='Minimality'),p=>p.id));
+  $('input').value='abelian';
+  $('input').oninput();
+  assert(questions().includes('abelian-bounds'));
+  $('[data-clear]').onclick();
+  assert.equal(location.hash,'#open');
+  assert.equal(questions().length,problems.length);
+  assert(radios.every(f=>f.checked===!f.value));
+  assert.doesNotMatch(navigate('#papers'),/problem-filters|open-index|type="radio"/);
+}

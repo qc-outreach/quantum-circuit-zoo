@@ -320,3 +320,54 @@ main:has(.zoo-contact) + footer a[href="#contribute"]{display:none}
   .width-map .width-gates{padding-bottom:3px}
   .width-map tr{grid-template-columns:minmax(0,43%) repeat(5,minmax(0,1fr))}
 }
+
+/* Only the open question index has a filter rail. Keep the two lists
+   independently usable when text zoom or a small screen limits space. */
+.problem-filters{position:relative;min-width:0}
+.problem-filters .textbtn{position:absolute;top:0;right:0}
+.problem-filters .filter-options summary{font-size:1.04rem;color:var(--deep);font-weight:620}
+.open-index .problem-filters .research-filters{display:block;margin:10px 0 0}
+.problem-filters legend{margin-bottom:5px}
+.problem-filters label{
+  position:relative;min-height:34px;padding:5px 12px;border-radius:7px;
+  color:var(--body);font-size:.955rem;overflow-wrap:anywhere;line-height:1.35
+}
+.problem-filters label:hover{background:var(--paper);color:var(--accent)}
+.problem-filters input{position:absolute;width:1px;height:1px;opacity:0}
+.problem-filters label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:1px}
+.problem-filters label:has(:checked){background:var(--wash);color:var(--accent-hover);font-weight:600}
+.problem-filters label:has(:checked)::after{
+  content:"";margin-inline-start:auto;width:9px;height:5px;flex-shrink:0;
+  border:solid currentColor;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)
+}
+.problem-filters fieldset+fieldset{margin-top:19px}
+@media screen and (min-width:801px){
+  .bibliography.open-index{
+    max-width:none;display:grid;align-items:start;grid-template-columns:clamp(208px,19vw,252px) minmax(0,1fr) auto;
+    grid-template-areas:"banner banner banner" "source source source" "filters search suggest"
+      "filters count count" "filters questions questions" "filters note note";
+    grid-template-rows:auto auto auto auto 1fr auto
+  }
+  .open-index>.zoo-banner{grid-area:banner}
+  .open-index>.authors{grid-area:source}
+  .open-index .collection{display:contents}
+  .open-index.bibliography .collection .search{grid-area:search;margin-top:24px}
+  .open-index.bibliography .collection .zoo-suggest{grid-area:suggest;margin:24px 0 0 20px}
+  .open-index .search input{scroll-margin-top:16px}
+  .open-index .index-count{grid-area:count;margin:14px 0 0}
+  .open-index .records{grid-area:questions}
+  .open-index>.footnote{grid-area:note}
+  .open-index .problem-filters{
+    grid-area:filters;position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow-y:auto;
+    margin:24px clamp(22px,2.4vw,36px) 0 0;padding:0 18px 4px 2px;border-right:1px solid var(--line)
+  }
+  .open-index .problem-filters .textbtn{right:18px}
+  .open-index .problem-topic:first-child{margin-top:20px}
+}
+@media(max-width:800px){
+  .open-index .problem-filters{grid-column:1/-1}
+  .open-index .problem-filters .research-filters{margin-bottom:14px}
+  .problem-filters fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:2px 6px}
+  .problem-filters label{min-height:42px;padding:6px 9px}
+}
+@media print{.problem-filters{display:none}}
