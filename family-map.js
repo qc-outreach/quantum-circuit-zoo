@@ -12,6 +12,8 @@ const mapOfFamilies = (() => {
   };
   for(const [id,f] of Object.entries(subfamilies))familyNodes.set(id,{...f,href:'#fragment/'+id,kind:'paper'});
   Object.assign(familyNodes.get('dyadic'),{name:'Dyadic CNOT-dihedral+X',gates:'CX, Rₖ, X, ζ'});
+  familyNodes.set('cyclotomic',{name:'Clifford-cyclotomic',gates:'H, Rₖ, CZ',status:'k ≥ 3',kind:'fixed',
+    paper:'freequantum',href:'#theory/pik',result:'At every dyadic precision k ≥ 3, the Πₖ proof allows auxiliary blocks.'});
   const extra=[
     ['affine0>affine','Adding the allowed diagonal phases preserves all prime-dimensional affine circuits.'],
     ['cxt>acr','Adjoin X to CNOT and T. The source also gives the restriction without X.'],
@@ -59,13 +61,15 @@ const mapOfFamilies = (() => {
     'integral>imaginary integral>tofhad integral>gaussian real>qubit tofhad>fullreal tofhad>superg gaussian>superg realch>fullreal real>tofhad gaussian>bscs superg>cs bscs>cs cs>ct qubit>superg imaginary>ct fullreal>ct cnot>ct',
     'cxr>cnot rev>integral real>realch rev>mixedtoffoli',
     'cnotcat:comfort real:comfort cnotcat>tofcat iwama~cnotcat iwama~rev rev:tofcat',
-    'ct>exactqc ct:allzx exactqc↠projectiveqc exactqc:cqc exactqc>polycontrol exactqc>ancillak projectiveqc>channelk isometries>ancillak isometries:channelk',
+    'ct>cyclotomic cyclotomic>exactqc ct>exactqc ct:allzx exactqc↠projectiveqc exactqc:cqc exactqc>polycontrol exactqc>ancillak projectiveqc>channelk isometries>ancillak isometries:channelk',
     'cqc>aqcclean aqcclean~isometries cqc:hqc cqc~rigcontrol rigcontrol~mixedtoffoli rigcontrol~rigmodal rigmodal~rigv mixedtoffoli~pureqml pureqml~pbscontrol pbscontrol~colouredpbs cqc:polycontrol',
     'affine0>affine affine>polycontrol prime>polycontrol prime~qutrit prime~affine',
     'polycontrol:cvpassiveminimal exactqc:cvpassiveminimal cvpassiveminimal:cvfinitephoton cvpassiveminimal>cvvacuum cvvacuum:cvgaussian cvvacuum:cvqpath cvlagrangian>cvgaussian cvlagrangian>cvdiscard cvzwlifting~cvfinitephoton'
   ];
   const scopes={'cxr>cnot':'k = 3','cnot>ct':'k = 3','exactqc>polycontrol':'d = 2','cqc:polycontrol':'d = 2','prime~qutrit':'p = 3'};
   const explanations={
+    'ct>cyclotomic':'At k = 3 the phase gate is T. For every higher k, squaring Rₖ gives Rₖ₋₁. In particular two √T gates give T.',
+    'cyclotomic>exactqc':'Choose the angle 2π / 2ᵏ for Rₖ. Conjugate the target of CX by H to obtain CZ.',
     'integral>imaginary':'Use the base Integral gates. F² = iH converts Z-type gates to X-type gates by conjugation. Two copies give −H⊗H, and F⁴ supplies the minus sign.',
     'integral>tofhad':'Implement K = H⊗H with two single Hadamards. On three qubits the base group W(E₈) precedes the repaired extension with CCZ and negatively controlled K.',
     'integral>gaussian':'Let W = ωH. Conjugation by W exchanges X and Z on the target. For the base Integral gate K, use −i(W⊗W) = H⊗H since W² = iI.',
@@ -128,6 +132,8 @@ const mapOfFamilies = (() => {
   const edges=chosen.join(' ').split(' ').map(lookup);
   const positions={},dx=210,dy=124;
   grid.forEach((row,j)=>row.split(' ').forEach((id,i)=>{positions[id]=[dx*(i+.5),dy*(j+.5)]}));
+  // Fit the dyadic family between Clifford+T and arbitrary rotations.
+  for(const [j,key] of ['allzx','cyclotomic','channelk'].entries())positions[key]=[315,310+93*(j+1)];
   const view={
     title:'All families',headline:'Full map',positions,edges,topic,labels:familyName,subfamilies,
     records:[...pairs.values()],lookup,width:dx*6,height:dy*grid.length,box:[80,31],
@@ -140,7 +146,9 @@ const mapOfFamilies = (() => {
     'superg:cs':[[480,dy],[150,dy]],
     'rev:integral':[[887,12],[420,12],[420,147]],
     'rev:mixedtoffoli':[[1032,15],[1246,15],[1246,250],[1155,250]],
-    'ct:exactqc':[[420,2.7*dy],[420,5.25*dy]],
+    'ct:cyclotomic':[[207,357],[207,496]],
+    'cyclotomic:exactqc':[[405,496],[405,735]],
+    'ct:exactqc':[[426,2.7*dy],[426,5.25*dy]],
     'rigcontrol:mixedtoffoli':[[1050,4.24*dy],[1050,2.8*dy]]
   };
   for(const e of edges)e.bends=bends[e.a+':'+e.b];
@@ -179,8 +187,8 @@ function groupedDiagrams(){
     });
   chapter('qudits',['qutrit prime affine affine0','cqc polycontrol cvpassiveminimal -'],
     'prime~qutrit prime~affine affine0>affine prime>polycontrol affine>polycontrol cqc:polycontrol polycontrol:cvpassiveminimal');
-  chapter('angles',['allzx ct exactqc projectiveqc','- isometries ancillak channelk','- aqcclean cqc -'],
-    'ct:allzx ct>exactqc exactqc↠projectiveqc exactqc>ancillak projectiveqc>channelk isometries>ancillak cqc>aqcclean aqcclean~isometries');
+  chapter('angles',['ct cyclotomic exactqc projectiveqc','allzx isometries ancillak channelk','- aqcclean cqc -'],
+    'ct:allzx ct>cyclotomic cyclotomic>exactqc exactqc↠projectiveqc exactqc>ancillak projectiveqc>channelk isometries>ancillak cqc>aqcclean aqcclean~isometries');
   chapter('control',['realch mixedtoffoli pureqml pbscontrol','rigmodal rigcontrol cqc colouredpbs','rigv polycontrol hqc aqcclean'],
     'realch~mixedtoffoli rigcontrol~mixedtoffoli mixedtoffoli~pureqml pureqml~pbscontrol pbscontrol~colouredpbs cqc~rigcontrol rigcontrol~rigmodal rigmodal~rigv cqc:hqc cqc:polycontrol cqc>aqcclean');
   chapter('cv',['exactqc cvpassiveminimal polycontrol -','cvqpath cvvacuum cvfinitephoton cvzwlifting','cvdiscard cvlagrangian cvgaussian -'],

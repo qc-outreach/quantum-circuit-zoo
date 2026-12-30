@@ -15,7 +15,7 @@ The [fixed-gate Clifford+T question](https://qc-outreach.github.io/quantum-circu
 
 ## Coverage and limits
 
-Starting from [the catalogue before this update](https://github.com/qc-outreach/quantum-circuit-zoo/tree/9bfd50a22029d96ee5c86ffb19c4bc1dc680f84f), the audit follows the proofs behind the circuit families, width table, illustrated editions, theory records and matrix presentations. Including the two additions, **54 papers** have entries classified as complete, and **8 further papers** provide context, partial results or tests. The 145 paper and record ID pairs include aliases, shared rules, survey cells and multiple results from one source. Counting those pairs as distinct theorems would inflate the total.
+Starting from [the catalogue before this update](https://github.com/qc-outreach/quantum-circuit-zoo/tree/9bfd50a22029d96ee5c86ffb19c4bc1dc680f84f), the audit follows the proofs behind the circuit families, width table, illustrated editions, theory records and matrix presentations. Including the two additions, **54 papers** have entries classified as complete, and **8 further papers** provide context, partial results or tests. The original 145 paper and record ID pairs and five additional aliases for the Π results give 150 pairs. They include shared rules, survey cells and multiple results from one source. Counting those pairs as distinct theorems would inflate the total.
 
 **One proof remains unverified.** The abstract of the Iwama–Yamashita journal article is available. The separate DAC paper has its own proof and assumptions. All other primary records were checked at the relevant proof or presentation passages. These are citation checks. They do not certify the proofs or change the Zoo’s machine-verification labels.
 
@@ -53,7 +53,7 @@ Theorem 3 uses classical Π completeness from Choudhury et al. (2022). Theorems 
 
 - [Choudhury, Karwowski and Sabry, Symmetries in Reversible Programming](https://arxiv.org/abs/2110.05404). Theorem 3 imports completeness for the classical language Π. This also supplies the classical identities used in the Clifford derivation.
 
-<!-- coverage sqrtpi mlsqrtpi sqrtpifragments -->
+<!-- coverage sqrtpi mlsqrtpi sqrtpifragments sqrtpiqubit sqrtpict sqrtpigaussian -->
 
 <a id="paper-freequantum"></a>
 
@@ -69,7 +69,7 @@ Theorem 2 identifies Π₂ with Gaussian dyadic unitaries. Theorem 4 generalises
 
 - [Heunen and Kaarsgaard, Quantum Information Effects](https://arxiv.org/abs/2107.12144). The paragraph before Theorem 5 credits \[23\] for the construction extending reversible programs to measurements.
 
-<!-- coverage freequantum pik pikchannels -->
+<!-- coverage freequantum pik pikchannels pikgaussian cyclotomic -->
 
 <a id="paper-rig"></a>
 

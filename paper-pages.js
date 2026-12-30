@@ -136,7 +136,7 @@ const paperPages=(()=>{
         refLink(key,25,'Gaussian Clifford+T · Theorem 25 ↗')+'<a href="#open/sqrt-pi">Full √Π completeness →</a></div>';
     }
     if(key==='freequantum'){
-      return '<div class="refs">'+refLink(key,8,'Gaussian dyadics · Theorem 2 ↗')+refLink(key,9,'Measurement · Theorem 5 ↗')+'<a href="#open/pik-cancellation">Removing auxiliary qubits →</a></div>';
+      return '<div class="refs"><a href="#families/results/cyclotomic">Clifford-cyclotomic hierarchy →</a>'+refLink(key,8,'Gaussian dyadics · Theorem 2 ↗')+refLink(key,9,'Measurement · Theorem 5 ↗')+'<a href="#open/pik-cancellation">Removing auxiliary qubits →</a></div>';
     }
     if(key==='fengrefined'){
       return '<p>Rule 5 in the refined system is Rule 8 in the <a href="#papers/feng">original presentation</a>.</p>';

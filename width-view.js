@@ -37,6 +37,7 @@ const widthGates={ch:'H, Z, CZ, CH',affine:'ω, X, CX, M(x), Z, S, T',feng:'G(P,
 // Later work can establish new facts about an earlier presentation.
 function widthContribution(m,entry){
   if(!widthFamily[m.id])return null;
+  if(m.theory)return {kind:'complete',label:'Completeness',limit:m.complete===Infinity?'':'≤ '+m.complete+' wires',note:m.claim};
   if(m.paper==='makary'||m.paper==='dyadic'){
     // The dyadic catalogue counts schemata. At k = 3 these expand to 11 rules.
     const count=m.id==='dyadic'?lowerBounds.cnot:entry.rows.length;
@@ -63,10 +64,10 @@ function contributionTag(result){
 }
 function widthRecord(m){
   const entry=byPresentation.get(m.edition||m.id);
-  const gates=m.set?.gates||widthGates[m.id]||widthGates[widthFamily[m.id]]||entry.gates.replace('adjacent CZ','CZ');
+  const gates=m.gates||m.set?.gates||widthGates[m.id]||widthGates[widthFamily[m.id]]||entry.gates.replace('adjacent CZ','CZ');
   const paper=PAPERS[m.paper],author=paper.short+' ('+citationYear(paper)+')';
   const wiring=widthWiring[m.id]||'';
-  const variant=wiring||({minimal:'QC',alternativeqc:'QC′',dyadic:'k = 3',affine:'By degree'})[m.id]||'';
+  const variant=m.variant||wiring||({minimal:'QC',alternativeqc:'QC′',dyadic:'k = 3',affine:'By degree'})[m.id]||'';
   return {entry,gates,author,variant,wiring,result:widthContribution(m,entry)};
 }
 const mapGroups=['Discrete qubits','Qutrits and qudits','Reversible','Universal languages'];
@@ -77,6 +78,7 @@ function mapNote(m,w,mode) {
   const status=mapStatus(m,w,mode);
   if(m.only&&w!==m.only)return 'This result concerns exactly two qubits.';
   if(mode==='complete'){
+    if(m.id==='sqrtpict')return 'Theorem 19 covers Clifford+T on one and two qubits only.';
     if(m.id==='bst')return 'The 20 relations present the two-qubit Clifford+T group.';
     if(m.id==='dyadic')return 'At k = 3 the affine presentation has R₃ = T and scalar ω₈. It is complete at every width.';
     if(status==='open')return 'The cited result covers up to '+m.complete+' wires.';
@@ -110,8 +112,12 @@ function mapInfo(m,w,mode) {
     if(m.id==='orderedQ'||m.id==='orderedR')scope=refLink('makary',10,'Theorem 5.3');
     if(m.id==='selinger'||m.id==='stabilizer')scope=w===1?refLink('makary',10,'Makary · Theorem 5.3'):refLink('makary',3,'Makary · §3.2');
   }
-  const rules=s?'<a href="#set/'+s.id+'">'+RULES[s.id].length+' rules</a>':
+  const rules=m.theory?'<a href="#theory/'+m.theory+'">Proof language</a>':
+    s?'<a href="#set/'+s.id+'">'+RULES[s.id].length+' rules</a>':
     m.edition?'<a href="'+entry.href+'">'+(entry.kind==='topic'||m.id==='dyadic'?'View rules':entry.rows.length+' rules')+'</a>':'';
+  const family=widthFamily[m.id];
+  const compare=m.theory||family==='ct'||family==='qubit'?
+    '<a href="#map/family/'+family+'">Family results</a>':'';
   const splitWidths=m.id==='tofhad'||m.id==='bscs';
   const widthSource=m.id==='rev'?refLink('equa',13,PAPERS.equa.short+' · §6'):refLink('equa',12,PAPERS.equa.short+' · Figure 6');
   const useWidthSource=status==='open'||(splitWidths&&w<3&&mode==='complete');
@@ -141,7 +147,7 @@ function mapInfo(m,w,mode) {
     ${!s&&m.detail?'<p>'+esc(m.detail)+'</p>':''}
     ${m.id==='poly'?'<p><a href="#theory/polycontrol/5">See all three qutrit controls →</a></p>':''}
     ${m.id==='feng'&&mode==='complete'?'<p><a href="#papers/fengrefined">Theorem 1 of Feng, Xiong and Li</a> proves that the original Rule 8 can replace Rule 5.</p>':''}
-    <div class="refs">${source}${rules}${listed?'<a href="#open/'+question+'">Open problem</a>':''}</div>
+    <div class="refs">${source}${rules}${compare}${listed?'<a href="#open/'+question+'">Open problem</a>':''}</div>
     ${s||detailSource||evidence?`<details class="record-more"><summary>Sources and proof details</summary>
       ${s?'<p>'+esc(proofMethod(s))+'</p>':''}
       ${detailSource?'<div class="refs">'+detailSource+'</div>':''}

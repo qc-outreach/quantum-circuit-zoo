@@ -43,7 +43,7 @@ familyPage('forest');
 const landing=el.innerHTML;
 const entrances=[
   ['classical','Classical circuits','#families/forest/classical',5],
-  ['qubits','Qubit circuits','#families/tree',28],
+  ['qubits','Qubit circuits','#families/tree',29],
   ['qudits','Qudit circuits','#families/forest/qudits',5],
   ['optics','Optical & CV circuits','#families/forest/optics',10]
 ];
@@ -101,7 +101,7 @@ const startingPoints={
   qudits:['affine','affine0-affine','affine-polycontrol','prime-affine'],
   optics:['cvpassiveminimal','cvpassiveminimal-cvvacuum','polycontrol-cvpassiveminimal','exactqc-cvpassiveminimal',
     'cvpassiveminimal-cvfinitephoton','cvpassiveminimal-pathModel'],
-  angles:['exactqc','ct-exactqc','exactqc-isometries','exactqc-ancillak','exactqc-projectiveqc',
+  angles:['exactqc','ct-exactqc','cyclotomic-exactqc','exactqc-isometries','exactqc-ancillak','exactqc-projectiveqc',
     'exactqc-cqc','exactqc-polycontrol','exactqc-cvpassiveminimal']
 };
 const scopedNames={
@@ -116,7 +116,7 @@ function primaryModel(id){
   assert(['qubit','angles','control'].includes(topic),id);
   return 'qubits';
 }
-for(const [k,name,url,count] of [...entrances,['angles','Qubit circuits',anglesURL,28]]){
+for(const [k,name,url,count] of [...entrances,['angles','Qubit circuits',anglesURL,29]]){
   const page=showFamily(url);
   const [focus,...arrows]=startingPoints[k];
   assert(page.includes('data-focus="'+focus+'"')&&page.includes('data-node="'+focus+'"'),url);
@@ -168,13 +168,13 @@ for(const [k,name,url,count] of [...entrances,['angles','Qubit circuits',anglesU
   if(k==='qubits')qubitIDs.push(...ids);
   if(k==='angles')assert.deepEqual(ids,qubitIDs);
 }
-assert.equal(seenFamilies.size,48);
+assert.equal(seenFamilies.size,49);
 assert.deepEqual([...seenFamilies].sort(),[...circuitFamilies.keys()].sort());
 assert(!familyForest.returnLink('qubit',new URLSearchParams('from=forest&index=optics')));
 assert(!familyForest.returnLink('prime',new URLSearchParams('from=forest&index=constructor')));
 assert(!familyForest.returnLink('qubit',new URLSearchParams('from=forest&explore=constructor&focus=qubit')));
 assert(!familyForest.returnLink('qubit',new URLSearchParams('from=forest&explore=qubits&focus=__proto__')));
-console.log('48 family directory links and all 28 alternate qubit tab links returned to the correct selection.');
+console.log('49 family directory links and all 29 alternate qubit tab links returned to the correct selection.');
 
 for(const [k,t,N,E] of [['classical',classicalTree,5,5],['qudits',quditTree,6,6],['angles',anglesTree,7,7],['optics',opticsTree,6,5]]){
   const ids=Object.keys(t.nodes),rank=id=>t.rows.findIndex(row=>row.includes(id));

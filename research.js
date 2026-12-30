@@ -107,8 +107,17 @@ function problemPaper(items,query){
     <ul class="problem-list">${questions.join('')}</ul>
   </div>`;
 }
+// A paper can advance a question without having posed it. Keep progress
+// searchable, but only use sources for the byline and "From" filter.
+function problemProgress({paper,theorems,text}){
+  const p=PAPERS[paper];
+  const links=theorems.map(([n,page])=>refLink(paper,page,'Theorem '+n+' ↗'));
+  return `<p>${esc(text)}</p><div class="question-sources"><p>
+    <a href="#papers/${paper}">${esc(p.short+' ('+citationYear(p)+')')}</a> · ${links.join(' · ')}</p></div>`;
+}
 function problemDetail(item){
   const {id,kind,width,title,detail,sources,context=[],followUp}=item;
+  const next=item.relatedQuestion&&problems.find(p=>p.id===item.relatedQuestion);
   const m=width&&LANDSCAPE.find(x=>x.id===id);
   const related=item.synthesis?`<a href="#synthesis/${esc(item.synthesis)}">Browse synthesis results</a>`:
     m?`<a href="#map/${id}/${width}">Width map</a>${m.set?'<a href="#set/'+id+'">Equations</a>':'<a href="#papers/'+m.paper+'">Presentation</a>'}`:
@@ -118,7 +127,8 @@ function problemDetail(item){
     <h1>${esc(title)}</h1><p>${esc(detail)}</p>
     <div class="question-sources">${[...sources,...context].map(source=>`<p>${problemSource(source)} <a href="#papers/${source[0]}">Paper entry</a></p>`).join('')}
       ${followUp?`<p>${ext(followUp[1],esc(followUp[0])+' ↗')}</p>`:''}</div>
-    <div class="refs record-actions">${related}<a href="#contribute/update/${id}">Report progress</a></div>
+    ${item.progress?'<h2>Known progress</h2>'+item.progress.map(problemProgress).join(''):''}
+    <div class="refs record-actions">${related}${next?`<a href="#open/${next.id}">${esc(next.title)} →</a>`:''}<a href="#contribute/update/${id}">Report progress</a></div>
   </section>`;
 }
 const citesPaper=(item,key)=>item.sources.some(([source])=>source===key);
@@ -127,6 +137,10 @@ function problemKeywords(item){
   if(!problemOrigin(item))words.push(compiledCredit);
   if(item.synthesis)words.push(item.synthesis.split('?')[0]+' synthesis');
   if(item.followUp)words.push(item.followUp[0]);
+  for(const {text,paper,theorems} of item.progress||[]){
+    const p=PAPERS[paper];
+    words.push(text,p.title,p.authors,p.short,citationYear(p),p.id,...theorems.map(([n])=>'Theorem '+n));
+  }
   if(item.width)words.push(item.width+' wires',item.width+' qubits',item.width+(item.id==='fullreal'?'':'+'));
   for(const [key,,where] of item.sources){
     const p=PAPERS[key];

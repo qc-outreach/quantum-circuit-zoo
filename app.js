@@ -229,7 +229,7 @@ function controls(resume){
   }
 }
 function norm(x){
-  return x.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[‐‑‒–—−]/g,'-').replace(/cnot/g,'cx').replace(/([a-z])iz(?=[ae])/g,'$1is').replace(/\s*\+\s*/g,'+');
+  return x.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[‐‑‒–—−]/g,'-').replace(/√\s*π|\bsqrt[ _-]*pi\b/g,'sqrtpi').replace(/\bpi[ _-]?([234k])\b/g,'π$1').replace(/cnot/g,'cx').replace(/([a-z])iz(?=[ae])/g,'$1is').replace(/\s*\+\s*/g,'+');
 }
 // Distinguish the control C₂ from the rule index C2 before Unicode folding.
 function controlQuery(text){

@@ -66,6 +66,8 @@ const familyForest=(()=>{
     "real-realch": "Add CH",
     "rev-mixedtoffoli": "More controls",
     "cnotcat-tofcat": "Add Toffoli",
+    "ct-cyclotomic": "Finer phases",
+    "cyclotomic-exactqc": "Any angle",
     "ct-exactqc": "Any angle",
     "exactqc-polycontrol": "At d = 2",
     "exactqc-ancillak": "Clean wires",
@@ -90,7 +92,7 @@ const familyForest=(()=>{
     qubit:'real-qubit qubit-ct qubit-superg',
     gaussian:'integral-gaussian gaussian-superg gaussian-bscs',
     superg:'gaussian-superg qubit-superg superg-cs superg-ct tofhad-superg',
-    ct:'qubit-ct superg-ct ct-exactqc',
+    ct:'qubit-ct superg-ct ct-cyclotomic ct-exactqc',
     rev:'rev-mixedtoffoli rev-tofhad rev-integral linearBits-rev bitAffine-rev',
     real:'real-qubit real-realch real-tofhad',
     exactqc:'ct-exactqc exactqc-isometries exactqc-ancillak',
@@ -153,7 +155,7 @@ const familyForest=(()=>{
   const brief={
     affine0:'Prime p',affine:'Prime p · S for odd p · T for p ≥ 5',phase1:'Prime p',
     phase2:'Odd prime p',phase3:'Prime p ≥ 5',prime:'Odd prime p',
-    polycontrol:'d ≥ 2',bitAffine:'p = 2',cnot:'k = 3',cxr:'k ≥ 2'
+    polycontrol:'d ≥ 2',bitAffine:'p = 2',cyclotomic:'k ≥ 3',cnot:'k = 3',cxr:'k ≥ 2'
   };
   const scoped=new Map();
   for(const [id,[k,node,count]] of Object.entries(special)){
@@ -204,6 +206,7 @@ const familyForest=(()=>{
   // Highlight the operations illustrated by an inclusion. Differing generator
   // lists alone do not tell us what was added. A pair marks a substitution.
   const gateChanges={
+    'ct-cyclotomic':{from:['T'],to:['Rk']},'cyclotomic-exactqc':{from:['Rk'],to:['P(θ)']},
     'real-qubit':{from:['Z'],to:['S']},'tofhad-superg':{to:['S']},
     'gaussian-superg':{from:['ωH'],to:['H']},
     'qubit-ct':{from:['S'],to:['T']},'superg-ct':{from:['S'],to:['T']},
@@ -287,6 +290,7 @@ const familyForest=(()=>{
   };
   // Label only the relationships that the two gate lists cannot express.
   const labels={
+    'ct-cyclotomic':'R₃ = T',
     'rev-tofcat':'Fix controls to 1','cxr-cnot':'k = 3','qubit-ct':'S = T²',
     'affine-polycontrol':'d = p','prime-polycontrol':'d = p','phase3-polycontrol':'d = p',
     'exactqc-polycontrol':'d = 2','pathModel-qpathModel':'Number states',
@@ -414,6 +418,7 @@ const familyForest=(()=>{
   function example(e){
     if(['real-qubit','tofhad-superg'].includes(e.id))return equation('Z',['S','S']);
     if(['qubit-ct','superg-ct'].includes(e.id))return equation('S',['T','T']);
+    if(e.id==='ct-cyclotomic')return equation('T',['√T','√T']);
     if(e.id==='rev-tofhad')return equation('X',['H','Z','H']);
     return '';
   }

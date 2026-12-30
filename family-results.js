@@ -13,7 +13,8 @@ groupFamily('qubit','Qubit Clifford','qubit','selinger qubit makqubit orderedQ s
 groupFamily('real','Real Clifford','qubit','stabilizer real makreal orderedR','',
   'Ordered wires require a circuit for each SWAP. Structural swaps let you cross wires directly. The crossing laws do not count towards the rule total.');
 groupFamily('ct','Clifford+T','qubit','bst ct sqrtpifragments pik','normal rigdiscrete signaturewidth',
-  'Bian and Selinger ask for a complete presentation on three or more qubits.');
+  'Bian and Selinger ask for a complete presentation on three or more qubits using only the fixed circuit gates.');
+groupFamily('cyclotomic','Clifford-cyclotomic','qubit');
 groupFamily('cnot','CNOT-dihedral','qubit','acr cnot dyadic','',
   'The arrow into Clifford+T uses the level k = 3.');
 groupFamily('cxr','CNOT+Rₖ','qubit','cxt cxr','',
@@ -28,7 +29,7 @@ groupFamily('integral','Integral','qubit','integralBase integral','',
   'The relation r_K splits K into two copies controlled on opposite values of the third qubit.');
 groupFamily('fullreal','Real','qubit');
 groupFamily('imaginary','Imaginary','qubit');
-groupFamily('gaussian','Gaussian qubits','qubit','gaussian','rigdiscrete sqrtpifragments');
+groupFamily('gaussian','Gaussian qubits','qubit','gaussian sqrtpifragments pikgaussian','rigdiscrete');
 groupFamily('superg','Super-Gaussian','qubit');
 groupFamily('comfort','Real stabilizer maps','qubit');
 
@@ -160,15 +161,20 @@ function familyEdition(key){
 }
 function familyEntry(group,key){
   const id=group.id;
-  if(['sqrtpifragments','pik','pikchannels'].includes(key)){
-    const t=theoryById(key);
-    const [label,claim,theorem,page]=({
-      qubit:['√Π · direct sums','All widths. Proofs may use the full rig language.','Theorem 16',18],
-      ct:key==='pik'?['Π₃ · auxiliary qubits','At all widths, proofs may use auxiliary qubits and cancel direct summands.','Theorem 20',21]:
-        ['√Π · direct sums','At most two qubits. Proofs may use the full rig language.','Theorem 19',21],
-      channelk:['Πₖ · measurement','Complete for equality of channels expressible in the measurement extension. Embedded unitaries are compared up to global phase and auxiliary qubits.','Corollary 34 and Theorem 35',30]
-    })[id];
-    return {paper:t.paper,href:theoryURL(t),label,claim,theorem,page};
+  // The same proof language can apply to several distinct gate sets.
+  const program=widthPrograms.find(m=>m.id===(key==='sqrtpifragments'?'sqrtpi'+id:key));
+  if(program){
+    const {paper,theory,variant:label,theorem,page}=program;
+    const claim={
+      sqrtpiqubit:'All widths. Proofs may use direct sums and tensor products.',
+      sqrtpict:'At most two qubits. Proofs may use direct sums and tensor products.',
+      sqrtpigaussian:'Gaussian Clifford+T at all widths. Proofs may use direct sums and tensor products.',
+      pikgaussian:program.detail,
+      pik:'At all widths, proofs may use auxiliary qubits and cancel direct summands.',
+      cyclotomic:'At every width and precision k ≥ 3, equal circuits translate to programs with a proof of f ⊕ a = g ⊕ b. The auxiliary blocks may differ.',
+      pikchannels:'Complete for channels expressible in the measurement extension. Embedded unitaries are compared up to global phase and auxiliary qubits.'
+    }[program.id];
+    return {paper,href:theoryURL(theoryById(theory)),label,claim,theorem,page};
   }
   if(key==='fengrefined')return {paper:key,href:'#papers/'+key,label:'Mixed-polarity Toffoli · refined rules',
     claim:'Without ancillas or garbage, five rules are complete at every width. Refined Rule 5 is the original Rule 8. It applies X to each negative control before and after the positive-control gate.',theorem:'Theorem 1',page:6};
@@ -420,7 +426,9 @@ function familyStatements(g,group,selected,withDefinition=false){
   const id=g.id,items=familyItems(g,selected);
   const introSource=id==='exactqc'?refLink('minimal',8,'Theorem 4.5 ↗'):
     id==='ct'?refLink('bst',15,'§7 ↗'):id==='cs'?refLink('blake',12,'Theorem 22(5) ↗'):'';
-  const rows=items.map(key=>familyRow(g,key,group)).join('');
+  // Keep the fixed-gate survey separate from direct-sum derivations.
+  const survey=id==='gaussian'?familyRow(g,id,group):'';
+  const rows=items.filter(key=>!survey||key!==id).map(key=>familyRow(g,key,group)).join('');
   const showCompare=g.compare&&g.items.length>1&&(showTheoryComparisonLinks||!g.compare.startsWith('#contrast/'));
   const notes=!rows&&g.notes.length?'<ul class="fr-notes">'+g.notes.map(familyNote).join('')+'</ul>':'';
   const table=g.items.length>1?`<table class="fr-table" aria-label="${esc(g.name)} completeness results">
@@ -430,13 +438,14 @@ function familyStatements(g,group,selected,withDefinition=false){
     ${withDefinition?familyDefinitions.render(id):''}
     ${withDefinition?'<h2>Completeness</h2>':''}
     ${g.intro?'<p class="fr-lede">'+esc(g.intro)+(introSource?' '+introSource:'')+'</p>':''}
+    ${survey?survey+'<h2>Proofs with direct sums</h2><p>These proofs may leave the fixed gate set. In the Gaussian Clifford+T convention, K = ω⁻¹H and ωH = iK.</p>':''}
     ${g.items.length>1?proofStatus.legend('Formal verification'):''}
     ${id==='affine'?'<div class="phase-layout">'+phaseHierarchy()+table+'</div>':table}
     ${['integral','qutrit','rigv','iwama'].includes(id)?sourceDisclosure(id):''}
     ${id==='cvvacuum'||id==='cvgaussian'?graphOpticalNote():''}
     ${showCompare?`<div class="refs"><a href="${g.compare}">Compare presentations →</a></div>`: ''}
-    ${id==='gaussian'?'<p><a href="#theory/sqrtpifragments">√Π · Theorem 25</a> proves completeness at all widths when derivations can use direct sums and tensor products.</p>':''}
-    ${id==='ct'?'<p><a href="#open/pik-cancellation">Can the auxiliary qubits be removed in Πₖ?</a></p>':''}
+    ${id==='ct'||id==='cyclotomic'?'<div class="refs">'+(id==='ct'||!withDefinition?'<a href="#families/results/cyclotomic">Clifford-cyclotomic hierarchy →</a>':'')+'<a href="#open/pik-cancellation">Can Πₖ proofs dispense with auxiliary qubits?</a></div>':''}
+    ${id==='gaussian'?'<div class="refs"><a href="#open/sqrt-pi">Full √Π completeness →</a><a href="#families/results/cyclotomic">Higher phase precision →</a></div>':''}
     ${presentationObservation(id)}
     ${group?ruleFamilies.independence(group,true):''}
     ${familyReading(id)}

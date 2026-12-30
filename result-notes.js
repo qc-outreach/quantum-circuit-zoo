@@ -160,6 +160,7 @@ const resultNotes = {
   ],
   pik: [
     'For every k ≥ 2, equal unitaries in Πₖ have a derivation with auxiliary qubits. This includes Clifford+T on any number of qubits at k = 3.',
+    'At k = 2, Theorem 2 gives completeness for Gaussian dyadic unitaries without auxiliary blocks.',
     'Here f ≈ₖ g means that f ⊕ a = g ⊕ b is derivable for auxiliary blocks a and b. Whether f = g always follows in Πₖ alone is open for k ≥ 3.',
     'The three equations extend reversible classical computation. Here ζₖ = exp(2πi/2ᵏ), S = diag(1,i) and V = HSH.'
   ],

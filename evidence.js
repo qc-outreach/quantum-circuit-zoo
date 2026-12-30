@@ -44,7 +44,9 @@ function refLink(key, num, text){return ext(pageURL(key,num),esc(text))}
 // Teaching notation alone provides no evidence about completeness.
 function proofRecord(id){
   const rec=EC_EVIDENCE.byId[id];
-  return rec&&rec.kind!=='paper'&&Object.hasOwn(EC_CODE,id)?rec:null;
+  // The EquaCert page loads the excerpts on demand. verify_equacert checks
+  // the correspondence between these records and archived declarations.
+  return rec&&rec.kind!=='paper'?rec:null;
 }
 function verificationLink(s,r){
   const rec=proofRecord(s.id);

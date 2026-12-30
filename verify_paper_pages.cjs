@@ -74,8 +74,9 @@ for(const base of ['','preview/']){
     const groups=new Map([...matrix.matchAll(/<tbody data-family="([^"]+)">([\s\S]*?)<\/tbody>/g)].map(([,id,html])=>[id,html]));
     assert.equal(groups.size,(matrix.match(/class="width-name"/g)||[]).length);
     const expected={
-      qubit:['selinger','qubit','orderedQ','makqubit'],real:['stabilizer','real','orderedR','makreal'],
-      qutrit:['li','qutrit'],ct:['bst','ct'],cs:['bscs','cs'],cnot:['acr','cnot','dyadic'],
+      qubit:['selinger','qubit','orderedQ','makqubit','sqrtpiqubit'],real:['stabilizer','real','orderedR','makreal'],
+      qutrit:['li','qutrit'],ct:['bst','ct','sqrtpict','pik'],cs:['bscs','cs'],cnot:['acr','cnot','dyadic'],
+      gaussian:['sqrtpigaussian','pikgaussian'],cyclotomic:['cyclotomic'],channelk:['pikchannels'],
       minimal:['qcoriginal','qcsimplified','minimal','alternativeqc']
     };
     for(const [id,order] of Object.entries(expected)){
@@ -111,6 +112,14 @@ for(const base of ['','preview/']){
         assert.equal((row.match(/tile redundant/g)||[]).length,mode==='minimal'?4:0);
       }
       if(m.id==='bst'&&mode==='complete')assert.equal((row.match(/tile yes/g)||[]).length,1);
+      if(m.theory){
+        const n=mode==='minimal'?0:m.id==='sqrtpict'?2:5;
+        assert.equal((row.match(/tile yes/g)||[]).length,n,m.id);
+        assert.equal((row.match(/tile unknown/g)||[]).length,5-n,m.id);
+        assert(row.includes('<small>'+m.variant+'</small>'),m.id);
+        assert.doesNotMatch(row,/pv-(human|machine)/);
+      }
+      if(m.id==='ct'&&mode==='complete')assert.equal((row.match(/tile open/g)||[]).length,3);
     }
     // One paper badge per citation, independent of the width-specific evidence.
     for(const [key,body] of groups){
@@ -138,7 +147,12 @@ for(const base of ['','preview/']){
     const examples=[...links(info)].filter(href=>/^#(?:theory|presentation)\//.test(href));
     const target=m.edition?catalogueEntries.find(s=>s.id===m.edition):null;
     if(m.edition)assert.equal(target.paper,m.paper,m.id);
-    assert.deepEqual(examples,target?[target.href]:m.id==='poly'?['#theory/polycontrol/5']:[],m.id);
+    assert.deepEqual(examples,m.theory?['#theory/'+m.theory]:target?[target.href]:m.id==='poly'?['#theory/polycontrol/5']:[],m.id);
+    if(m.theory){
+      assert.equal(theories.find(t=>t.id===m.theory).paper,m.paper);
+      assert(links(info).has('#map/family/'+widthFamily[m.id]),m.id);
+      assert(links(info).has(pageURL(m.paper,m.page)),m.id);
+    }
     assert(info.includes('<h2>'+esc(m.name)+'</h2>')&&info.includes('<span>Gates</span>'),m.id);
     if(['selinger','stabilizer','orderedQ','orderedR'].includes(m.id))assert(info.includes('build SWAP from the listed gates.'),m.id);
     if(['qubit','real','makqubit','makreal'].includes(m.id))assert(info.includes('A crossing implements SWAP directly.'),m.id);
@@ -680,7 +694,7 @@ for(const base of ['','preview/']){
 
 // The dated report counts paper/record pairs once across all views. Run
 // node verify_paper_pages.cjs --audit to check for subsequent additions.
-function checkHistory({PAPERS,LANDSCAPE,matrixLibrary,theories,catalogueEntries,circuitFamilies,familyEntry,navigate}){
+function checkHistory({PAPERS,problems,LANDSCAPE,matrixLibrary,theories,catalogueEntries,circuitFamilies,familyEntry,navigate}){
   const report=fs.readFileSync('COMPLETENESS-AUDIT.md','utf8');
   const families=[...circuitFamilies.values()].flatMap(g=>g.items.map(id=>({id,paper:familyEntry(g,id).paper})));
   const records=[...families,...LANDSCAPE,...matrixLibrary.all,...theories,...catalogueEntries];
@@ -712,8 +726,26 @@ function checkHistory({PAPERS,LANDSCAPE,matrixLibrary,theories,catalogueEntries,
   const ct=circuitFamilies.get('ct');
   assert.match(familyEntry(ct,'sqrtpifragments').claim,/at most two qubits/i);
   assert.match(familyEntry(ct,'pik').claim,/auxiliary qubits/);
-  assert(!LANDSCAPE.some(r=>['sqrtpi','freequantum'].includes(r.paper)));
+  for(const [id,paper,page,syntax,aux] of [
+    ['sqrtpiqubit','sqrtpi',18,'Direct sums','None'],
+    ['sqrtpict','sqrtpi',21,'Direct sums','None'],
+    ['sqrtpigaussian','sqrtpi',25,'Direct sums','None'],
+    ['pikgaussian','freequantum',8,'Direct sums','None'],
+    ['pik','freequantum',21,'Direct sums','Auxiliary blocks'],
+    ['cyclotomic','freequantum',21,'Direct sums','Auxiliary blocks'],
+    ['pikchannels','freequantum',30,'Measurement','Discard']
+  ]){
+    const m=LANDSCAPE.find(r=>r.id===id);
+    assert.deepEqual([m.paper,m.page,m.syntax,m.aux],[paper,page,syntax,aux],id);
+  }
   assert(links(navigate('#papers/freequantum')).has('#open/pik-cancellation'));
+  const progress=navigate('#open/sqrt-pi');
+  assert(progress.includes('Known progress')&&links(progress).has('#open/pik-cancellation'));
+  for(const key of ['sqrtpi','freequantum'])assert(links(progress).has('#papers/'+key));
+  assert(links(navigate('#open/pik-cancellation')).has('#open/sqrt-pi'));
+  for(const [id,key] of [['sqrt-pi','hadamardpi'],['pik-cancellation','freequantum']]){
+    assert.deepEqual(Array.from(problems.find(p=>p.id===id).sources,row=>row[0]),[key]);
+  }
   const gaussian=matrixLibrary.all.find(r=>r.id==='mlsqrtpi');
   assert.equal(gaussian.rules.length,19);
   assert.equal(gaussian.rules[18][0],'D19');

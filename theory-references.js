@@ -15,7 +15,7 @@ Object.assign(PAPERS, {
     title: 'Free Quantum Computing',
     authors: 'Jacques Carette, Chris Heunen, Robin Kaarsgaard, Neil J. Ross and Amr Sabry', short: 'Carette et al.',
     year: 2026, id: '2602.16927', venue: 'PNAS 123(8)', topic: 'Controlled circuits',
-    note: 'In Πₖ, increasing k allows finer phase rotations. The proof reduces k one step at a time by a catalytic embedding.',
+    note: 'In the Πₖ hierarchy, Π₂ covers Gaussian dyadic unitaries, Π₃ covers Clifford+T and Π₄ adds √T. The proof reduces the precision k one step at a time by a catalytic embedding.',
     scope: 'Theorem 20 allows auxiliary qubits in derivations. Theorem 5, Corollary 34 and Theorem 35 describe what changes with measurement.'
   },
   staton: {

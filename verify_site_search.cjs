@@ -77,6 +77,13 @@ for(const [term,href] of [['Unitary group','#synthesis'],['Circuit rules','#rule
 assert.equal(rows(search('Circuit family graph'))[0],'#families/all');
 assert.equal(rows(search('Recursive Clifford form'))[0],'#normal-forms/completeness/qubit');
 assert.equal(rows(search(problems[0].title))[0],'#open/'+problems[0].id);
+for(const term of ['√Π','sqrt-Pi','sqrt Pi']){
+  assert.deepEqual(rows(search(term,'family')).sort(),['ct','gaussian','qubit'].map(k=>'#families/results/'+k));
+  assert(rows(search(term,'problem')).includes('#open/sqrt-pi'));
+}
+for(const term of ['Π₂','Π₃','Π₄','Πₖ'])assert(rows(search(term,'paper')).includes('#papers/freequantum'),term);
+assert(rows(search('Π₂','result')).some(h=>h.startsWith('#explore/pik?')));
+assert.equal(rows(search('Clifford-cyclotomic','family'))[0],'#families/results/cyclotomic');
 const compiled=search('Compiled by the Zoo','problem');
 assert.deepEqual(rows(compiled).sort(),problems.filter(p=>!p.sources.length).map(p=>'#open/'+p.id).sort());
 assert(compiled.includes('Completeness · Compiled by the Zoo'));

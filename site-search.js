@@ -56,7 +56,7 @@ const siteSearch=(()=>{
       const paper=PAPERS[d.presentation?.paper||theory.paper];
       const qualifier=theory&&theory.status!=='complete'?theoryStatus[theory.status]+' · ':'';
       add('result',d.title,qualifier+d.src[0],'#explore/'+d.id,
-        [d.tokens,d.short,d.scope,d.note,theory?.theorem,paper.id],d.title,[d.aliases,controlTerms(d.id)].join(' ').trim());
+        [d.tokens,d.short,d.scope,d.note,theory?.theorem,paper.id,theory?.result],d.title,[d.aliases,controlTerms(d.id)].join(' ').trim());
     }
     for(const s of circuitRuleEntries){
       const p=PAPERS[s.paper],citation=cite(s.paper);

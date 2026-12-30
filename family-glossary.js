@@ -20,6 +20,7 @@ const familyGlossary=(()=>{
     "T":["$T$","Eighth turn","Multiply the amplitude of $|1⟩$ by $e^{iπ/4}.$ Two of these gates give $S.$","$T=diag(1,e^{iπ/4})$",["pi/8","T gate"]],
     "cnot_X":["$X$","Bit flip","Exchange $|0⟩$ and $|1⟩$.","$X=[matrix]$",["NOT","flip","Pauli X"]],
     "cnot_CX":["$CX$","Controlled NOT","Flip the target on control $|1⟩$. The control is the first qubit.","$CX=[matrix]$",["CNOT","controlled NOT","controlled X"]],
+    "cyclotomic_Rk":["$R_k$","Dyadic phase gate","Choose $k≥3$. The third level gives $T$ and the fourth gives $√T$.","$R_k=diag(1,e^{2πi/2^{k}})$",["Rₖ","dyadic","√T"]],
     "Rk":["$R_{k}$","Adjustable phase level","The integer $k≥2$ picks a power of two. At level two this is $S$ and at level three it is $T.$","$R_{k}=diag(1,e^{2πi/2^{k}})$",["Rk","dyadic"]],
     "CS":["$CS$","Controlled quarter turn","Multiply the amplitude of $|11⟩$ by $i.$ Doing this twice gives $CZ.$","$CS=diag(1,1,1,i)$",["controlled S"]],
     "ω":["$ω$","Overall phase","Multiply the whole state by the same complex number. Here the exact phase is part of the circuit.","$ω=e^{iπ/4}$",["omega","scalar"]],
@@ -118,6 +119,7 @@ const familyGlossary=(()=>{
     tofcat:["CCX SWAP Prepare Test","Use Toffoli with extra bits prepared and tested at one."],
     qubit:["H S CZ","Clifford circuits map Pauli operators to Pauli operators by conjugation."],
     real:["H Z CZ","Use $H,$ $Z$ and $CZ.$ Every matrix entry is real."],
+    cyclotomic:["H cyclotomic_Rk CZ","At $k=3$ this is Clifford+T. At $k=4$ the phase gate is $√T$. The $Π_k$ proof uses auxiliary blocks."],
     ct:["H T CZ","Build circuits from $H,$ $T$ and $CZ.$ Two $T$ gates give $S.$"],
     cnot:["cnot_X T cnot_CX","Use $X,$ $CX$ and $T$ to permute bit strings and change their phases."],
     cxr:["cnot_CX Rk","Use $CX$ and a phase rotation $R_{k}$ at a fixed level $k≥2.$"],
@@ -215,6 +217,7 @@ const familyGlossary=(()=>{
   // asserted here. Do not silently add phases or a topological closure.
   const generated={
     qubit:['Cliff_m','H,S,CZ'],real:['“Real Cliff”_m','H,Z,CZ'],
+    cyclotomic:['⟨H,R_k,CZ⟩','H,R_k,CZ'],
     cnot:['⟨X,T,CX⟩','X,T,CX'],cxr:['⟨CX,R_k⟩','CX,R_k'],
     cs:['⟨H,S,CS,ω⟩','H,S,CS,ω'],bscs:['⟨ωH,S,CS,i⟩','ωH,S,CS,i'],
     realch:['⟨H,Z,CZ,CH⟩','H,Z,CZ,CH'],
@@ -226,6 +229,7 @@ const familyGlossary=(()=>{
     qubit:'On any wire $(HS)^3=ωI$ with $ω=e^{iπ/4}$.',
     real:'With $X=HZH$, the sign comes from $(XZ)^2=−I$.',
     cnot:'The product $XTXT$ gives $ωI$ with $ω=e^{iπ/4}$.',
+    cyclotomic:'Fix $k≥3$. Each step halves the phase angle.',
     cxr:'Fix $k≥2$. The gate set has no independent bit flip.',
     cs:'Here $ω=e^{iπ/4}$ is a separate scalar.',
     bscs:'Here $ω=e^{iπ/4}$ is attached to $H$. Only $i$ is supplied separately.',

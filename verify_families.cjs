@@ -56,13 +56,13 @@ for(const [id,expect] of Object.entries({
 }
 for(const id of ['fullreal','superg','imaginary','gaussian']){
   familyCompleteness(id);
-  assert(!el.innerHTML.includes('pv-none'),id);
+  assert(!el.innerHTML.split('Proofs with direct sums')[0].includes('pv-none'),id);
 }
 // Family visits link to completeness without rendering any result or proof UI.
 // Independent checks of the primary source and PDF location, including
 // model variants. The DOI-only article has no PDF page fragment.
 const primary={
-  qubit:'crss:8 selinger:1',real:'crss:8 duncanreal:11',ct:'boykin:3 syn12120506:1',
+  qubit:'crss:8 selinger:1',real:'crss:8 duncanreal:11',ct:'boykin:3 syn12120506:1',cyclotomic:'syn231107741:2 freequantum:4',
   cnot:'syn151002720:1 acr:3 dyadic:2',cxr:'nf160107363:9 dyadic:2',
   cs:'nf200105997:3 blake:7',bscs:'bscs:2',realch:'ch:2',
   tofhad:'syn190806076:12',integral:'syn190806076:10 tofhad:12',
@@ -213,6 +213,14 @@ for(const id of circuitFamilies.keys()){
     assert(matrix.includes('<mo>=</mo>')&&matrix.includes('<mtable'),id);
   }
 }
+familyCompleteness('gaussian');
+const directSums=el.innerHTML.split('<h2>Proofs with direct sums</h2>')[1];
+assert(directSums.includes('Theorem 25 ↗')&&directSums.includes('Theorem 2 ↗'));
+assert(directSums.includes('2310.14056#page=25')&&directSums.includes('2602.16927#page=8'));
+assert.equal(directSums.split('<tr><th scope="row">').length,3);
+familyLanding('cyclotomic');
+for(const part of ['Π₂','Π₃','Π₄','Πₖ','R₄ = √T','2311.07741#page=6','2602.16927#page=21','href="#theory/pik"'])
+  assert(el.innerHTML.includes(part),part);
 // Controlled gates are single identifiers, unlike a product such as HS.
 for(const [id,symbol] of [['realch','CH'],['cs','CS'],['integral','NK']]){
   const gate='<mi>'+symbol+'</mi>';
@@ -261,7 +269,7 @@ assert.match(repair,/Case 3[.]4.*four entries are odd.*different residues modulo
 const localView=params=>familyForest.markup('qubits',new URLSearchParams(params));
 const crown=localView({});
 const leaves=[...circuitFamilies.keys()];
-assert.equal(leaves.length,48);
+assert.equal(leaves.length,49);
 assert(crown.includes('id="fg-find"')&&crown.includes('data-focus="qubit"'));
 const fullKey=new Map(leaves.map(id=>[id,id]));
 fullKey.set('bitAffine','affine0');
@@ -277,7 +285,7 @@ function addLocal(a,b,type){
   localLinks.set(id,{a,b,type});
 }
 for(const {a,b,type} of familyExplorer.catalogue())addLocal(a,b,type);
-assert.equal(localLinks.size,67);
+assert.equal(localLinks.size,69);
 for(const [k,t] of Object.entries({classical:classicalTree,qudits:quditTree,angles:anglesTree,optics:opticsTree})){
   const key=id=>scopedNames[k+'.'+id]||familyKey(t.nodes[id].family);
   for(const [id,n] of Object.entries(t.nodes))fullKey.set(key(id),familyKey(n.family));
@@ -286,8 +294,8 @@ for(const [k,t] of Object.entries({classical:classicalTree,qudits:quditTree,angl
 }
 for(const pair of Object.keys(gateTree.arrows))
   addLocal(...pair.replace(/^affine0-/,'bitAffine-').split('-'),'inclusion');
-assert.equal(fullKey.size,55);
-assert.equal(localLinks.size,82);
+assert.equal(fullKey.size,56);
+assert.equal(localLinks.size,84);
 function checkLocalView(page,focus,edge){
   const incident=[...localLinks.values()].filter(e=>e.a===focus||e.b===focus);
   assert(incident.length,focus);
@@ -570,11 +578,11 @@ for(const [chapter,view] of Object.entries(allFamilyViews)){
 }
 const every=mapOfFamilies,allKeys=Object.keys(every.positions);
 assert.deepEqual(allKeys.sort(),[...circuitFamilies.keys()].sort());
-assert.equal(allKeys.length,48);
-assert.equal(every.edges.length,61);
-assert.equal(shared.size,67);
-assert.equal(total,166);
-for(const [type,count] of Object.entries({inclusion:34,translation:13,quotient:1,comparison:13}))
+assert.equal(allKeys.length,49);
+assert.equal(every.edges.length,63);
+assert.equal(shared.size,69);
+assert.equal(total,169);
+for(const [type,count] of Object.entries({inclusion:36,translation:13,quotient:1,comparison:13}))
   assert.equal(every.edges.filter(e=>e.type===type).length,count,type);
 for(const [id,name] of Object.entries({ct:'Clifford+T',bscs:'Clifford+CS (ωH)',cs:'Clifford+CS+ω',
   cxr:'CNOT+Rₖ',tofhad:'Toffoli+H',cnotcat:'CNOT+ancillas',tofcat:'Toffoli+ancillas'}))
@@ -665,7 +673,7 @@ for(const e of every.edges){
     ports.push([x,y,e.a+'-'+e.b]);
   }
 }
-const aliases={ch:'realch',feng:'mixedtoffoli',minimal:'exactqc',projective:'projectiveqc',ancilla:'ancillak',iso:'isometries',discard:'channelk',control:'cqc',poly:'polycontrol'};
+const aliases={sqrtpiqubit:'qubit',sqrtpict:'ct',sqrtpigaussian:'gaussian',ch:'realch',feng:'mixedtoffoli',minimal:'exactqc',projective:'projectiveqc',ancilla:'ancillak',iso:'isometries',discard:'channelk',control:'cqc',poly:'polycontrol'};
 for(const m of LANDSCAPE)assert(allKeys.includes(familyKey(aliases[m.id]||m.id)),m.id);
 for(const {id,width} of problems)if(width)assert(allKeys.includes(id),id);
 for(const chapter of Object.values(familyViews)){

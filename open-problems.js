@@ -88,12 +88,24 @@ const problems = [
     sources:[["greylyn",59,"Ch. 4 · p. 52"]], context:[["dyadicunitary",11,"Related ring extension · §4"]]},
   {id:'sqrt-pi', kind:'Completeness',
     title:"Are the equations of √Π complete?",
-    detail:"For any two √Π programs of the same type, does equality of their unitary matrices imply a derivation between them in √Π? The original paper proves this for Clifford and Gaussian Clifford+T at every width, and for ordinary Clifford+T through two qubits. The question concerns unrestricted √Π terms.",
-    sources:[["hadamardpi",6,"§2 · p. 6"],["sqrtpi",18,"Theorem 16"],["sqrtpi",21,"Theorem 19"],["sqrtpi",25,"Theorem 25"]]},
+    detail:"For any two √Π programs of the same type, does equality of their unitary matrices imply a derivation between them in √Π?",
+    sources:[["hadamardpi",6,"§2 · p. 6"]],
+    progress:[
+      {paper:"sqrtpi", theorems:[[16,18],[19,21],[25,25]],
+        text:"The √Π equations are complete for Clifford and Gaussian Clifford+T at every width, and for ordinary Clifford+T on at most two qubits."},
+      {paper:"freequantum", theorems:[[20,21]],
+        text:"In Π₃, proofs may use auxiliary qubits to cover Clifford+T at every width. This leaves completeness for unrestricted √Π terms open."}
+    ],
+    relatedQuestion:"pik-cancellation"},
   {id:'pik-cancellation', kind:'Completeness',
     title:"Can Πₖ proofs dispense with auxiliary qubits?",
-    detail:"For k ≥ 3, does a derivation of f ⊕ a = g ⊕ b already imply a derivation of f = g in Πₖ? This strong cancellation property holds at k = 2. At k = 3 the language includes Clifford+T, but still allows direct sums.",
-    sources:[["freequantum",17,"After Definition 11"],["freequantum",21,"Theorem 20"]]},
+    detail:"For k ≥ 3, does a derivation of f ⊕ a = g ⊕ b imply a derivation of f = g in Πₖ? This strong cancellation property holds at k = 2.",
+    sources:[["freequantum",17,"After Definition 11"]],
+    progress:[
+      {paper:"freequantum", theorems:[[20,21]],
+        text:"For every k ≥ 2, equal unitaries in Πₖ admit a proof with auxiliary blocks. At k = 3 this includes Clifford+T. Even without auxiliary blocks, Π₃ proofs could still use direct sums beyond ordinary Clifford+T circuit syntax."}
+    ],
+    relatedQuestion:"sqrt-pi"},
   {id:'mixed-zx', kind:'Completeness',
     title:"How can mixed-state Clifford+T ZX be made complete?",
     detail:"Find equations that capture equality of quantum operations in ZX with angles in multiples of π/4. The Clifford+T fragment lacks enough isometries for the paper’s discard construction to give the required completeness.",

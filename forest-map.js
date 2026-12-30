@@ -7,7 +7,7 @@ const forestMap=(()=>{
       ['Bit circuits','iwama rev mixedtoffoli cnotcat tofcat']
     ]},
     qubits:{name:'Qubit circuits',path:'tree',groups:[
-      ['Discrete gate sets','qubit real ct cnot cxr cs bscs realch tofhad integral fullreal imaginary gaussian superg'],
+      ['Discrete gate sets','qubit real ct cyclotomic cnot cxr cs bscs realch tofhad integral fullreal imaginary gaussian superg'],
       ['Arbitrary angles','exactqc projectiveqc cqc hqc'],
       ['Preparation, ancillas and discard','isometries ancillak aqcclean channelk'],
       ['Diagrams and control','comfort allzx rigv pureqml'],

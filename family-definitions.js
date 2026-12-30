@@ -12,6 +12,8 @@ const familyDefinitions=(()=>{
     qubit:fragment('makqubit','Here $S=diag(1,i)$. Conjugating the target of $CZ$ by $H$ gives $CX$. Some presentations include the scalar $ω_8=e^{iπ/4}$ explicitly.'),
     real:fragment('makreal','Use $Z=diag(1,−1)$ in place of the quarter-turn phase gate. Equality keeps the overall sign.'),
     ct:fragment('ct','Here $T=diag(1,e^{iπ/4})$ and $S=T^2$. Conjugating the target by $H$ exchanges $CZ$ and $CX$.'),
+    cyclotomic:gate('H, R_k, CZ','For $k≥3$, let $R_k=diag(1,e^{2πi/2^k})$. Each level contains the previous one because $R_{k+1}^2=R_k$.',
+      'With clean workspace, an $m$-qubit unitary is exactly realisable iff its entries lie in $ℤ[1/2,e^{2πi/2^k}]$. The synthesis theorem uses $ωH$ and $CX$. Here $S=R_k^{2^{k−2}}$ and $(HS)^3=ωI$ with $ω=e^{iπ/4}$. Conversely, $ωH$ and $Z$ give $X$ by conjugation, and $XTXT=ωI$. Conjugating the target by $H$ exchanges $CZ$ and $CX$.'),
     cnot:fragment('cnot','The graph uses $T=R_3$. The dyadic extension uses $R_k=diag(1,ζ)$ and the scalar $ζ=e^{2πi/2^k}$ for integers $k≥2$.'),
     cxr:gate('CX, R_k','For integers $k≥2$, let $R_k=diag(1,e^{2πi/2^k})$. At $k=3$ this gives $T$. The gate set has no independent bit flip $X$.'),
     cs:gate('ω, '+FRAGMENTS.cs.gates,'The scalar $ω=ω_8=e^{iπ/4}$ is available separately. The gate $CS$ applies $S$ when the control is $1$.'),
@@ -85,7 +87,7 @@ const familyDefinitions=(()=>{
   }
 
   const symbols={
-    qubit:'H S CZ',real:'H Z CZ',ct:'H T CZ',cnot:'X CX T',cxr:'CX',cs:'H S CS',
+    qubit:'H S CZ',real:'H Z CZ',ct:'H T CZ',cyclotomic:'H CZ',cnot:'X CX T',cxr:'CX',cs:'H S CS',
     bscs:'H S CS',realch:'H Z CZ CH',tofhad:'H Z CZ CCZ',integral:'H X CX CCX CCZ',
     imaginary:'H Z CZ CCZ',fullreal:'H Z CZ CCZ CH',gaussian:'H S CZ CCZ',superg:'H S CZ CCZ',
     comfort:'H CX',rev:'X CX CCX',rigv:'H S',exactqc:'H CX',projectiveqc:'H CX'
@@ -111,7 +113,17 @@ const familyDefinitions=(()=>{
     const matrixGroup=more&&gates;
     const label=matrixGroup?'Gate definitions and matrix characterisation':foldLabels[id]||'Gate definitions';
     return '<details class="fr-math-details"><summary>'+label+'</summary>'+
-      (gates?gateList(gates):'')+(more?'<p>'+synthesisGuide.line(more)+'</p>':'')+'</details>';
+      (gates?gateList(gates):'')+(more?'<p>'+synthesisGuide.line(more)+
+      (id==='cyclotomic'?' '+refLink('syn231107741',6,'Amy et al. · Theorem 1 ↗'):'')+'</p>':'')+'</details>';
+  }
+  function precisionLevels(){
+    return '<p>Each circuit translates into a <a href="#theory/pik">Πₖ program</a>. Proofs may use direct sums. For k ≥ 3, '+refLink('freequantum',21,'Theorem 20 ↗')+' allows auxiliary blocks.</p>'+
+      '<table class="fr-table fr-precision" aria-label="Dyadic phase precision"><thead><tr><th>Model</th><th>Circuit family</th><th>Phase gate</th></tr></thead><tbody>'+
+      '<tr><th scope="row">Π₂</th><td><a href="#families/results/gaussian">Gaussian qubits</a> · scaled Hadamard</td><td>R₂ = S</td></tr>'+
+      '<tr><th scope="row">Π₃</th><td><a href="#families/results/ct">Clifford+T</a></td><td>R₃ = T</td></tr>'+
+      '<tr><th scope="row">Π₄</th><td>Clifford+T+√T</td><td>R₄ = √T</td></tr>'+
+      '<tr><th scope="row">Πₖ, k ≥ 5</th><td>Clifford with finer dyadic phases</td><td>Rₖ</td></tr></tbody></table>'+
+      '<p>In Π₂, '+refLink('freequantum',8,'Theorem 2 ↗')+' gives completeness without auxiliary blocks. This model contains Clifford+Toffoli up to global phase ('+refLink('freequantum',9,'proof of Theorem 3 ↗')+').</p>';
   }
   function render(id){
     const {label,symbols,operations,description,more}=entries[id];
@@ -119,7 +131,7 @@ const familyDefinitions=(()=>{
     const signature=symbols?'<math class="sy-formula"><mo>{</mo>'+row(symbols)+'<mo>}</mo></math>':line(operations);
     const explanation=id==='rigmodal'?zooMath.html(description):line(description);
     return '<div class="fr-definition"><div class="fr-signature"><strong>'+label+'</strong><span>'+signature+'</span></div>'+
-      '<p>'+explanation+'</p>'+disclosure(id,more)+'</div>';
+      '<p>'+explanation+'</p>'+disclosure(id,more)+(id==='cyclotomic'?precisionLevels():'')+'</div>';
   }
   // Fig. 6 distinguishes a dash (not treated) from a cross (open).
   // Machine checking reported there does not grant a Zoo review badge.
@@ -137,7 +149,7 @@ const familyDefinitions=(()=>{
         ' <small class="fr-proof-link">Proof link pending</small>':proofStatus.mark(id,'complete',0,true);
       return '<tr><th scope="row">'+esc(width)+'</th><td>'+status+evidence+'</td></tr>';
     }).join('');
-    return '<section class="fr-survey"><h2>Circuit completeness</h2>'+
+    return '<section class="fr-survey"><h2>'+(id==='gaussian'?'Fixed-gate circuits':'Circuit completeness')+'</h2>'+
       '<table aria-label="Circuit completeness by qubit count in EquaCert Figure 6"><thead><tr><th scope="col">Qubits</th><th scope="col">Status in EquaCert</th></tr></thead><tbody>'+rows+'</tbody></table>'+
       '<div class="fr-source"><a href="#papers/equa">'+esc(PAPERS.equa.short)+' · '+esc(citationYear(PAPERS.equa))+'</a> · '+
       refLink('equa',12,'Figure 6 ↗')+'</div><a class="fr-matrix-link" href="'+href+'">Circuit and matrix results →</a></section>';
@@ -157,6 +169,7 @@ const familySources=(()=>{
     qubit:[['crss',8,'§2','Clifford groups'],['selinger',1,'Eq. (1.1)','Generators']],
     real:[['crss',8,'§2','Real normaliser'],['duncanreal',11,'§4.1','Generators']],
     ct:[['boykin',3,'Eq. (2)','Gate set'],['syn12120506',1,'Thm. 1','Exact synthesis']],
+    cyclotomic:[['syn231107741',2,'§1.1','Gate set'],['freequantum',4,'Figure 2','Models']],
     cnot:[['syn151002720',1,'Eq. (1)','Up to phase'],['acr',3,'Def. 3.1','Exact phases'],['dyadic',2,'§2','Dyadic extension']],
     cxr:[['nf160107363',9,'§5','Finite order'],['dyadic',2,'§2','Dyadic rotations']],
     cs:[['nf200105997',3,'§2','Two qubits'],['blake',7,'Def. 16','Explicit ω']],
@@ -223,6 +236,7 @@ const familySources=(()=>{
     tofhad:'gajewski thalgebra thtriangle thpaths',
     // Amy et al. (2311.07741) use H ⊗ H for G₂ and ωH for G₄.
     integral:'syn230511305 syn231107741',gaussian:'syn231107741',
+    cyclotomic:'syn250814674 syn261211384',
     qubit:'nf171201557 nf230908676 nf240112017',
     real:'comfort',
     ct:'ding thtriangle syn190806076 nf13032042 nf12100974 nf171201557 syn150404350 syn160607413 syn251007627 syn251007223 syn250814674 syn190309497',
@@ -485,9 +499,13 @@ const familySources=(()=>{
     }
     return byTitle.get(norm(query.trim()));
   }
+  const names={
+    qubit:'√Π',ct:'√Π Π₃ Πₖ',gaussian:'Gaussian Clifford+T √Π Π₂ Πₖ',
+    cyclotomic:'dyadic phase hierarchy Π₃ Π₄ Πₖ Clifford+T+√T',channelk:'Πₖ'
+  };
   const searchText=new Map();
   function keywords(id){
-    if(!searchText.has(id))searchText.set(id,all(id).map(({key,label,title})=>
+    if(!searchText.has(id))searchText.set(id,(names[id]||'')+' '+all(id).map(({key,label,title})=>
       [label,title,PAPERS[key].authors,PAPERS[key].id].join(' ')).join(' '));
     return searchText.get(id);
   }

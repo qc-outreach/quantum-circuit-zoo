@@ -28,15 +28,25 @@ for(const view of Object.values(views))for(const e of view.edges){
   if(expected.has(pair))assert.equal(signature(e),expected.get(pair),pair);
   expected.set(pair,signature(e));
 }
-assert.equal(ids.length,48);
-assert.equal(expected.size,67);
+assert.equal(ids.length,49);
+assert.equal(expected.size,69);
 assert.equal(fx.catalogue().length,expected.size);
 const complete=fx.focusView(null).edges;
-assert.equal(complete.filter(e=>!e.supplementary).length,61);
-for(const [kind,count] of Object.entries({inclusion:39,translation:13,quotient:1,comparison:14})){
+assert.equal(complete.filter(e=>!e.supplementary).length,63);
+for(const [kind,count] of Object.entries({inclusion:41,translation:13,quotient:1,comparison:14})){
   assert.equal(complete.filter(e=>e.type===kind).length,count,kind);
 }
 
+for(const [term,expectedIds] of [
+  ['√Π',['ct','gaussian','qubit']],['sqrt-Pi',['ct','gaussian','qubit']],
+  ['Π₂',['gaussian']],['Pi_3',['ct','cyclotomic']],['Π₄',['cyclotomic']],
+  ['Πₖ',['channelk','ct','cyclotomic','gaussian']],
+  ['Free Quantum Computing',['channelk','ct','cyclotomic','gaussian']]
+]){
+  assert.deepEqual(Array.from(familySearchMatches(term,'all'),hit=>hit.key).sort(),expectedIds,term);
+}
+assert(fx.near('cyclotomic').some(e=>e.a==='ct'&&e.b==='cyclotomic'));
+assert(fx.near('cyclotomic').some(e=>e.a==='cyclotomic'&&e.b==='exactqc'));
 // Clip every segment in graph coordinates to each unrelated card. This
 // includes the extra connections which only appear after selecting a node.
 function crosses(from,to,centre,box){
@@ -156,7 +166,7 @@ for(const id of ids){
     assert(opened.details.innerHTML?.includes(t.detail),trace+' direct gate URL');
   }
 }
-assert.equal(groups,25);
+assert.equal(groups,26);
 assert(matrices>=31);
 console.log('Verified '+ids.length+' readers, '+total+' operations, '+groups+' group labels and '+matrices+' matrix tables.');
 
@@ -256,5 +266,5 @@ console.log('Verified family and gate search with Enter and Escape.');
   familyPage('all');
   assert(!reader&&!frame.classList.values.has('fx-active'));
   assert.equal(mounts,1);
-  console.log('Verified a single graph mount across all 48 selections and a return from details.');
+  console.log('Verified a single graph mount across all 49 selections and a return from details.');
 }

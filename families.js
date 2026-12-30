@@ -36,6 +36,7 @@ function familyDetail(id){
     <div class="fr-source"><a href="#papers/equa">${esc(PAPERS.equa.short)} (2026)</a> · ${refLink('equa',12,'Figure 6 ↗')}</div>
     <p>${proofStatus.after(esc(f.circuit),Object.hasOwn(proofRecords.results,id)?proofStatus.mark(id,'complete',0,true):'',fragmentClaimEnds[id])}</p><p>${esc(f.note)}</p>
     ${id==='integral'?sourceDisclosure(id):''}
+    ${id==='gaussian'||id==='ct'?'<a href="#map/family/'+id+'">Compare proofs with direct sums →</a>':''}
     ${result?'<div class="refs">'+result+'</div>':''}
     ${f.group?`<h2>Matrix presentation</h2>
       <p><strong>${esc(f.group)}</strong> ${inlineNotation(f.matrix)}</p>
@@ -101,6 +102,7 @@ function fragmentRecord(id){
 // stay on the linked results page. For the EquaCert fragment use its own
 // signature and width data everywhere, including the overview.
 const graphModels={
+  cyclotomic:['H, Rₖ, CZ (k ≥ 3)','Πₖ · auxiliary blocks'],
   cxr:['CX, Rₖ (k ≥ 2)','All widths'],
   comfort:['CX, H, √2, prep, test','All input/output sizes'],
   iwama:['CX, SWAP, Oracle','Linear maps & oracles'],
@@ -153,7 +155,7 @@ function graphBox(id,view,mode){
   const kind=f?f.kind:({angles:'angles',control:'control',cv:'cv',bits:'paper'})[topic]||'fixed';
   const label=esc([name,card.gates,foot].filter(Boolean).join(' · '));
   const tag=full?'fm-node':'fg-'+kind;
-  const formula=fragmentRecord(id)||['prime','qutrit','rev','cxr','affine0','polycontrol','exactqc','projectiveqc','cqc'].includes(id);
+  const formula=fragmentRecord(id)||['prime','qutrit','rev','cxr','cyclotomic','affine0','polycontrol','exactqc','projectiveqc','cqc'].includes(id);
   return `<a class="fg-node ${tag}" data-key="${id}" data-topic="${topic}" href="${full?graphFocusURL(id):familyResultsURL(id,chapter,mode)}"
     style="left:${x/(view.width||1120)*100}%;top:${y/view.height*100}%"
     title="${label}" aria-label="${label}">
