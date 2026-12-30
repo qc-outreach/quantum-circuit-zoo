@@ -1,7 +1,7 @@
 'use strict';
 // A theorem's range is a property of the presentation, not just of the gates.
 // Page numbers refer to the PDF, including front matter.
-const ZOO_REVIEW = '25 December 2026';
+const ZOO_REVIEW = '30 December 2026';
 const EQUACERT_AGDA = 'https://github.com/qc-outreach/EquaCert/blob/3e47983c4cf53e3f85b8d48f6071206b7d050ea1/Agda/';
 const AGDA = EQUACERT_AGDA + 'Examples/Groups/ProjectiveClifford/Qupit/Paper-V0/Presentation.agda#L133-L139';
 const SIMPLIFIED_AGDA = EQUACERT_AGDA + 'Examples/Groups/ProjectiveClifford/Qupit/Simplified-V1/Presentation.agda#L153-L161';
