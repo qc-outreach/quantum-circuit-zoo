@@ -103,23 +103,20 @@ for(const base of ['','preview/']){
       assert(group.includes('<span class="width-name">'+esc(m.name)+'</span>'),m.id);
       const row=group.split('</tr>').find(row=>row.includes('data-presenter="'+m.id+'"'));
       const author=PAPERS[m.paper].short+' ('+citationYear(PAPERS[m.paper])+')';
-      const badge=row.match(/<button [^>]*data-proof-id="[^"]+"[^>]*>.*?<\/button>/)?.[0];
-      assert(badge&&badge.includes('data-proof-width="0"'),m.id);
-      const source='source-'+id+'-'+m.paper;
+      const source='source-'+m.id;
       const ids=expected[id]||[m.id];
       const size=LANDSCAPE.filter(r=>ids.includes(r.id)&&r.paper===m.paper).length;
       assert.equal(group.split('id="'+source+'"').length,2,source);
-      assert(group.includes('id="'+source+'" rowspan="'+size+'"'),source);
-      assert(row.includes('class="width-gates" headers="'+source+'"'),m.id);
-      assert(row.includes(badge+'</div></td>'),mode+' '+m.id);
+      const header=row.split('id="'+source+'" scope="row">')[1].split('</th>')[0];
+      const gates=row.split('class="width-gates" headers="'+source+'">')[1].split('</td>')[0];
+      assert(header.includes('data-proof-kind="complete"')&&header.includes('data-proof-width="0"'),m.id);
+      assert(gates.trim().length>0,m.id);
+      assert.doesNotMatch(gates,/<|data-proof|Proof generators/,m.id);
       if(size>1){
         assert.equal(group.split('>'+esc(author)+'</a>').length,2,source);
         assert(group.includes('href="#papers/'+m.paper+'"'));
-        assert(row.includes('class="width-variant"'),m.id);
-      }else{
-        const caption=row.match(/<span class="width-subtitle">([^<]+)<\/span>/)?.[0]||'';
-        assert(row.includes('>'+esc(author)+caption+(expected[id]?'<span class="width-result-badge ':'</button>')),m.id);
-      }
+        assert(header.includes('class="width-variant"'),m.id);
+      }else assert(header.includes('>'+esc(author)),m.id);
       const parts=Array.from(row.matchAll(/<(?:span class="width-subtitle"|small(?: class="width-count")?)>([^<]+)</g),match=>match[1]);
       if(ids.length>1||m.id==='prime'){
         assert(parts.length,m.id);
@@ -131,7 +128,7 @@ for(const base of ['','preview/']){
       }
       assert.equal(row.split('data-row="'+m.id+'"').length,6);
       if(m.id==='selinger'||m.id==='stabilizer'){
-        assert(row.includes('CZ</span><small>Ordered wires'));
+        assert(header.includes('<small>Ordered wires</small>')&&gates.includes('CZ'));
         assert.equal((row.match(/tile redundant/g)||[]).length,mode==='minimal'?4:0);
       }
       if(m.id==='bst'&&mode==='complete')assert.equal((row.match(/tile yes/g)||[]).length,1);
@@ -139,18 +136,18 @@ for(const base of ['','preview/']){
         const n=mode==='minimal'?0:m.id==='sqrtpict'?2:5;
         assert.equal((row.match(/tile yes/g)||[]).length,n,m.id);
         assert.equal((row.match(/tile unknown/g)||[]).length,5-n,m.id);
-        if(m.paper==='freequantum')assert(row.includes('Proof generators · ζ')&&row.includes(', V</small>'),m.id);
+        if(m.paper==='freequantum')assert(header.includes('Proof generators · ζ')&&header.includes(', V</small>'),m.id);
         if(m.id==='pikgaussian')assert(parts.includes('Π₂ · strong cancellation')&&parts.includes('Direct sums'));
         else assert(parts.includes(m.variant),m.id);
         assert.doesNotMatch(row,/pv-(human|machine)/);
       }
       if(m.id==='ct'&&mode==='complete')assert.equal((row.match(/tile open/g)||[]).length,3);
     }
-    // A shared citation has one contribution label but each row has its own check.
+    // Each distinct presentation has its own claim buttons, even under a shared citation.
     for(const [key,body] of groups){
-      const ids=expected[key];
-      const papers=new Set(LANDSCAPE.filter(m=>ids?.includes(m.id)).map(m=>m.paper));
-      assert.equal((body.match(/class="width-result-badge /g)||[]).length,papers.size,key);
+      const ids=expected[key]||[key];
+      const count=ids.reduce((n,id)=>n+1+Number(!!LANDSCAPE.find(m=>m.id===id).minimal),0);
+      assert.equal((body.match(/class="width-result-badge /g)||[]).length,count,key);
     }
     assert(matrix.includes('Build SWAP from gates.')&&matrix.includes('Cross wires directly.'));
     for(const [id,variant,n] of [
@@ -216,11 +213,10 @@ for(const base of ['','preview/']){
     for(const query of ['1','2?claim=minimal','5?claim=minimal']){
       navigate('#map/'+id+'/'+query);
       const panel=$('#mapInfo').innerHTML;
-      const paper=LANDSCAPE.find(m=>m.id===id).paper;
-      const source='source-'+widthFamily[id]+'-'+paper;
+      const source='source-'+id;
       const heading=$('#matrix').innerHTML.split('id="'+source+'"')[1].split('</th>')[0];
       assert(heading.includes(tag),id+' row');
-      assert(panel.includes('Paper result '+tag)&&panel.indexOf(tag)<panel.indexOf('class="map-cap"'),id+' panel');
+      assert(panel.split('class="map-cap"')[0].includes(tag),id+' panel');
       assert(!panel.includes('class="paper-result'), 'Keep the paper page layout out of the width panel');
       if(id==='acr'&&query==='1')assert(!panel.includes('The rules are complete at every circuit width.'));
       if(id==='dyadic')assert(panel.includes('11 rules suffice'));

@@ -98,15 +98,18 @@ const proofStatus=(()=>{
     ).join('')+'</dl>';
   }
   const normalForm=id=>typeof normalData!=='undefined'&&normalData.forms.find(f=>f.id===id);
-  function mark(id,kind='complete',w=0,compact=false,subject='',limit=''){
+  function mark(id,kind='complete',w=0,compact=false,subject='',claim=null){
     const status=state(id,kind,w);
-    const label=limit?terms[kind]+' · '+limit:w?terms[kind]:scope(id,kind);
+    const label=claim?[claim.label,claim.limit].filter(Boolean).join(' · '):w?terms[kind]:scope(id,kind);
+    const caption=claim?'<span class="width-result-badge '+kind+'">'+esc(claim.label)+
+      (claim.limit?'<span>'+esc(claim.limit)+'</span>':'')+'</span>':
+      compact?'':'<span>'+(kind==='normal'?'':esc(label)+' · ')+labels[status]+'</span>';
     const form=kind==='normal'&&normalForm(id);
     const what=[record(id,kind)?.title||form?.name||subject,w?(w===5?'5+':w)+' '+(w===1?'wire':'wires'):''].filter(Boolean).join(' · ');
     const title=[what,label,labels[status],meanings[status]].filter(Boolean).join(' · ');
     return '<button type="button" class="pv-mark pv-'+status+(compact?' pv-small':'')+'" data-proof-id="'+esc(id)+'" data-proof-kind="'+kind+
       '" data-proof-width="'+w+'" aria-haspopup="dialog" aria-label="'+esc(title)+'" title="'+esc(title)+'">'+
-      icon(status)+(compact?'':'<span>'+(kind==='normal'?'':esc(label)+' · ')+labels[status]+'</span>')+'</button>';
+      icon(status)+caption+'</button>';
   }
   // For a multi-claim paragraph, the caller supplies the exact last words
   // of the statement. Never guess a boundary from punctuation or an author.
@@ -120,8 +123,9 @@ const proofStatus=(()=>{
   }
   // Width zero looks up the published claim at its recorded scope. The
   // selected cell can concern a different theorem or an open question.
-  function byResult(m,result,compact=true){
-    return mark(matrix(m.id),result.kind,0,compact,m.name+' · '+PAPERS[m.paper].short+' ('+citationYear(PAPERS[m.paper])+')',result.limit);
+  function byResult(m,claim){
+    const paper=PAPERS[m.paper];
+    return mark(matrix(m.id),claim.kind,0,true,m.name+' · '+paper.short+' ('+citationYear(paper)+')',claim);
   }
   // Share the claim and its edition across badges, counts and evidence filters.
   function completenessId(id,topic=theoryById(id)){

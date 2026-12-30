@@ -260,36 +260,55 @@ function checkWidths({proofStatus:pv,proofRecords:{results},LANDSCAPE,mapStatus,
       }
     }
   }
-  // Compare rendered buttons including their tooltips and proof targets, not
-  // just their colours. Some rows have a separate proof of completeness.
+  // Compare the rendered labels, tooltips and proof targets. A single
+  // presentation can have a different scope and formalisation for each claim.
   const minimum=new Set(['makqubit','makreal','orderedQ','orderedR','dyadic']);
   const minimal=new Set([...Object.keys(independence),'minimal','alternativeqc','projective']);
-  const limits={bst:'2 wires',bscs:'3 wires',tofhad:'3 wires',rev:'≤ 4 wires',
-    sqrtpict:'≤ 2 wires',ct:'1 wire',cs:'≤ 2 wires',qutrit:'≤ 2 wires'};
+  const limits={
+    complete:{bst:'2 wires',bscs:'3 wires',tofhad:'3 wires',rev:'≤ 4 wires',
+      sqrtpict:'≤ 2 wires',ct:'≤ 2 wires',cs:'≤ 3 wires'},
+    minimal:{ct:'1 wire',cs:'≤ 2 wires',qutrit:'≤ 2 wires'}
+  };
+  const labels={complete:'Completeness',minimal:'Minimality',minimum:'Minimum size'};
   const buttons=html=>html.match(/<button [^>]*data-proof-id="[^"]+"[^>]*>.*?<\/button>/g)||[];
   const seen=new Map();
   for(const mode of ['complete','minimal'])for(const w of [1,2,3,4,5]){
     navigate('#map/ct/'+w+'?claim='+mode);
     const table=$('#matrix').innerHTML;
-    assert.equal(buttons(table).length,LANDSCAPE.length);
+    assert.equal(buttons(table).length,LANDSCAPE.length+minimal.size+minimum.size);
     const rows=new Map(table.split('</tr>').map(row=>[row.match(/data-row="([^"]+)"/)?.[1],row]));
     for(const m of LANDSCAPE){
       const id=({ch:'realch',affine:phases})[m.id]||m.id;
-      const kind=minimum.has(m.id)?'minimum':minimal.has(m.id)?'minimal':'complete';
-      const row=rows.get(m.id),[badge]=buttons(row);
-      checkMark(row,id,kind,0,pv.state(id,kind));
-      if(limits[m.id])assert(badge.includes(limits[m.id]),m.id);
-      if(!seen.has(m.id))seen.set(m.id,badge);
-      assert.equal(badge,seen.get(m.id),m.id+' '+mode+' '+w);
+      const kinds=['complete'];
+      if(minimal.has(m.id))kinds.push('minimal');
+      if(minimum.has(m.id))kinds.push('minimum');
+      const row=rows.get(m.id);
+      const presentation=row.match(/<th [^>]*class="width-author"[^>]*>[\s\S]*?<\/th>/)?.[0];
+      assert(presentation,m.id+' presentation');
+      const badges=buttons(presentation);
+      assert.equal(badges.length,kinds.length,m.id);
+      assert.deepEqual(buttons(row),badges,m.id+' checks belong in Presentation');
+      assert.doesNotMatch(presentation,/<button [^>]*>(?:(?!<\/button>)[\s\S])*?<button /,m.id);
+      kinds.forEach((kind,i)=>{
+        const badge=badges[i],limit=limits[kind]?.[m.id];
+        checkMark(badge,id,kind,0,pv.state(id,kind));
+        const text=labels[kind]+(limit?'<span>'+limit+'</span>':'');
+        assert(badge.includes('<span class="width-result-badge '+kind+'">'+text+'</span>'),m.id+' '+kind);
+        assert.match(badge,/<svg\b/,m.id+' '+kind);
+      });
+      if(minimum.has(m.id)){
+        // The constructive upper bound has a checked proof. This does not
+        // verify the lower bound, even for the same author and gate set.
+        assert.match(badges[0],/pv-(machine|human)\b/,m.id);
+        assert.match(badges[1],/pv-none\b/,m.id);
+      }
+      if(!seen.has(m.id))seen.set(m.id,badges);
+      assert.deepEqual(badges,seen.get(m.id),m.id+' '+mode+' '+w);
       const info=mapInfo(m,w,mode);
       const [paper,selection]=info.split('class="map-cap"');
-      assert.deepEqual(buttons(paper),[badge],m.id);
+      assert.deepEqual(buttons(paper),badges,m.id);
       assert(selection.includes('map-decision '+mapStatus(m,w,mode)),m.id);
-      assert.equal(buttons(selection.split('<details')[0]).length,0,m.id);
-      if(kind!=='complete'){
-        const [other]=buttons(selection);
-        checkMark(other,id,'complete',0,pv.state(id,'complete'));
-      }
+      assert.doesNotMatch(selection,/data-proof-id=/,m.id);
     }
   }
   // The combined phase-affine row must include each of the three proofs.
@@ -447,8 +466,11 @@ function checkRoutes({catalogueEntries,navigate,proofStatus:pv,proofRecords,$,ci
     navigate('#map/'+path+'?claim=minimal');
     const info=$('#mapInfo').innerHTML;
     const [paper,selected]=info.split('class="map-cap"');
-    checkMark(paper,path.split('/')[0],'minimal',0,'human');
-    assert.equal(marks(selected.split('<details')[0]).length,0);
+    const checks=marks(paper);
+    assert.equal(checks.length,2,path);
+    checkMark(checks[0],path.split('/')[0],'complete',0,'human');
+    checkMark(checks[1],path.split('/')[0],'minimal',0,'human');
+    assert.equal(marks(selected).length,0);
     assert(selected.includes('Theorems.lean#L'+line),path);
   }
   // Only the main site has the by-family Rules directory.
