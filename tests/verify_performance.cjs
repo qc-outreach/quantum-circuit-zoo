@@ -27,10 +27,14 @@ for(const {url} of [...scripts,...styles,...startup])sizes.set(source(url),gzip(
 function budget(label,actual,limit){
   assert(actual<=limit,label+' exceeds budget ('+actual+' > '+limit+')');
 }
-for(const file of fs.readdirSync('.').filter(f=>/^zoo-.*\.(js|css)\.liquid$/.test(f))){
-  const template=read(file),key=template.match(/^zoo_group: (\S+)$/m)?.[1];
+const entries=fs.readdirSync('bundles').filter(f=>/^zoo-.*\.(js|css)\.liquid$/.test(f));
+assert.equal(entries.length,11,'Expected nine script bundles and two stylesheets');
+for(const file of entries){
+  const template=read('bundles/'+file),key=template.match(/^zoo_group: (\S+)$/m)?.[1];
   const fileName=file.split('.liquid')[0],css=fileName.endsWith('.css');
   assert(key&&template.includes('permalink: /'+fileName),file);
+  const helper=css?'zoo-sheet':'zoo-pack';
+  assert(template.includes('{% include _includes/'+helper+'.liquid %}'),file);
   const items=(css?styles:scripts).filter(s=>(s.dataset.group||(css?'styles':'core'))===key);
   assert(items.length,file+' empty');
   const bytes=gzip(items.map(s=>'/* '+source(s.url)+' */\n'+read(source(s.url))).join(css?'\n':'\n;\n'));

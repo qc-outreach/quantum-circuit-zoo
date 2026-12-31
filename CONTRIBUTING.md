@@ -64,7 +64,7 @@ For a new circuit family, matrix presentation, width-table entry or unsupported 
 
 ## Checking a change
 
-Keep the script and stylesheet lists in both `index.html` and `preview/index.html` up to date. GitHub Pages builds the root bundles from the first list, in order. The small `.liquid` files next to individual sources keep earlier URLs available to visitors who already have the Zoo open. Edit the source itself.
+Keep the script and stylesheet lists in both `index.html` and `preview/index.html` up to date. GitHub Pages uses the [bundle templates](bundles/) to combine files in the order listed in `index.html`. Keep each template’s `permalink` at the site root so existing links still work. The small `.liquid` files next to individual sources keep earlier URLs available to visitors who already have the Zoo open. Edit the source itself.
 
 Open `index.html` in a browser. Check the affected page and its links, then run the relevant checks from the repository root with Python 3.10+ and Node.js 20+.
 

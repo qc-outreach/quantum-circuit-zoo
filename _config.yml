@@ -1,0 +1,2 @@
+# Bundles read the root index.html and its ordered src/ and preview/ files.
+includes_dir: .

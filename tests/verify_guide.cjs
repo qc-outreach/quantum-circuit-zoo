@@ -1490,7 +1490,7 @@ async function checkBundles(){
   assert(fs.readFileSync('_includes/zoo-sheet.liquid','utf8').includes('--zoo-{{ page.zoo_group }}-ready'));
   const packs=new Map();
   for(const key of ['about','sources','forms','core','directory','editions','families','equacert','explore']){
-    const template=fs.readFileSync('zoo-'+key+'.js.liquid','utf8');
+    const template=fs.readFileSync('bundles/zoo-'+key+'.js.liquid','utf8');
     assert(template.includes('permalink: /zoo-'+key+'.js'));
     assert(template.includes('zoo_group: '+key));
     const code=files.filter(f=>(f.dataset.group||'core')===key)
