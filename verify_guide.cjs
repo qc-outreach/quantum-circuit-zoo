@@ -130,9 +130,10 @@ assert(!$('#hero').hidden);
   const headerLink=(hash,main)=>({hash,closest:()=>main,
     setAttribute(name,value){this[name]=value},removeAttribute(name){delete this[name]}});
   const tab=headerLink('#map',true),papers=headerLink('#papers',true);
+  const families=headerLink('#families/forest',true),rules=headerLink('#rules/all',true);
   const zoo=headerLink('#zoo-map',false);
   const queryAll=document.querySelectorAll;
-  document.querySelectorAll=sel=>sel==='#sections a, .zg-links a, .zg-map-link'?[tab,papers,zoo]:queryAll(sel);
+  document.querySelectorAll=sel=>sel==='#sections a, .zg-links a, .zg-map-link'?[tab,papers,zoo,families,rules]:queryAll(sel);
   // The visitor map and the completeness landscape have distinct URLs and active links.
   const visitorMap=navigate('#zoo-map');
   assert.equal(document.title,'Zoo map | Quantum Circuit Zoo');
@@ -168,6 +169,12 @@ assert(!$('#hero').hidden);
   }
   navigate('#rules/all');
   assert(!tab['aria-current']);
+  for(const hash of ['#sets','#set/prime','#presentation/selinger','#theory/exactqc',
+      '#families/all','#families/results/qubit']){
+    navigate(hash);
+    assert.deepEqual([tab,papers,zoo,families,rules].filter(a=>a['aria-current']),
+      [hash.startsWith('#families')?families:rules],hash);
+  }
   document.querySelectorAll=queryAll;
 }
 // Old links go to published results while the notes await review.
@@ -294,8 +301,11 @@ assert(el.innerHTML.includes('href="'+graphFocusURL('qubit')+'"'));
         });
         for(const key of custom)assert(synthesisData.forPaper(key).includes('family='+slug+'&amp;target='));
         assert(links.length+custom.length>0,slug);
-        for(const [,id] of links){
+        for(const [,versioned] of links){
+          const id=versioned.replace(/v[0-9]+$/,'');
           const keys=Object.keys(PAPERS).filter(key=>PAPERS[key].id===id);
+          const expected={'1606.01904':'v5','2610.01024':'v3','2608.17846':'v2','2504.12710':'v2'};
+          if(expected[id])assert.equal(versioned,id+expected[id]);
           assert.equal(keys.length,1,id);
           assert(synthesisData.forPaper(keys[0]).includes('family='+slug+'&amp;target='));
           ids.add(id);
@@ -1264,8 +1274,12 @@ async function checkNavigation(){
   const loader=after.split('<script>')[1].split('</script>')[0];
   const ctx=loadSite(''),get=ctx.document.querySelector;
   const queue=[],listeners=[],loaded=new Set(),hints=[],images=[],idle=[];
-  let onLoad,onVisibility;
-  ctx.document.addEventListener=(type,fn)=>{if(type==='visibilitychange')onVisibility=fn};
+  let onLoad,onVisibility,onClick;
+  ctx.document.addEventListener=(type,fn)=>{
+    if(type==='visibilitychange')onVisibility=fn;
+    if(type==='click')onClick??=fn;
+  };
+  Object.defineProperty(ctx.location,'href',{get(){return 'https://example.test/'+this.hash}});
   ctx.navigator={connection:{saveData:false}};
   ctx.Image=class{
     set src(value){this.url=value;images.push(this)}
@@ -1369,6 +1383,31 @@ async function checkNavigation(){
     assert.equal(ctx.document.title,title+' | Quantum Circuit Zoo',hash);
   }
   console.log('On-demand scripts, repeated landing visits and interrupted navigation passed.');
+  // Header tabs should update immediately. Replaying a queued hashchange
+  // must not render twice or replace the latest page with a stale one.
+  const tabClick=(hash,options={})=>{
+    const link={hash,getAttribute:()=>hash,closest:s=>s==='a'||s==='header.zg, #sections'?link:null};
+    let intercepted=false;
+    onClick({target:link,button:0,preventDefault(){intercepted=true},...options});
+    return intercepted;
+  };
+  const notify=url=>listeners.forEach(fn=>fn({newURL:url}));
+  assert(!tabClick('#open',{ctrlKey:true}));
+  assert(tabClick('#normal-forms'));
+  const normal=ctx.location.href;
+  assert.equal(ctx.document.title,'Normal forms | Quantum Circuit Zoo');
+  assert(tabClick('#open'));
+  const questions=ctx.location.href;
+  assert(tabClick('#papers'));
+  const version=run('routeVersion');
+  notify(normal);notify(questions);notify(ctx.location.href);
+  assert.equal(version,run('routeVersion'));
+  assert.equal(ctx.document.title,'Papers | Quantum Circuit Zoo');
+  ctx.location.hash='#open';notify(questions);
+  assert.equal(ctx.document.title,'Open problems | Quantum Circuit Zoo');
+  ctx.location.hash='#papers';notify(ctx.location.href);
+  assert.equal(ctx.document.title,'Papers | Quantum Circuit Zoo');
+  console.log('Immediate navigation, rapid tab clicks and history traversal passed.');
 }
 // Exercise the Pages bundles using the same ordered sources as the Liquid
 // templates. Also assert the number of blocking requests and the fallback
@@ -1386,7 +1425,7 @@ async function checkBundles(){
   assert(packTemplate.includes('document.currentScript.dataset.ready'));
   assert(fs.readFileSync('_includes/zoo-sheet.liquid','utf8').includes('--zoo-{{ page.zoo_group }}-ready'));
   const packs=new Map();
-  for(const key of ['about','sources','forms','core','directory','editions','families']){
+  for(const key of ['about','sources','forms','core','directory','editions','families','equacert','explore']){
     const template=fs.readFileSync('zoo-'+key+'.js.liquid','utf8');
     assert(template.includes('permalink: /zoo-'+key+'.js'));
     assert(template.includes('zoo_group: '+key));
@@ -1452,7 +1491,13 @@ async function checkBundles(){
   await widths.visit('#map/family/exactqc',0);
   await widths.visit('#map/matrix',0);
   await widths.visit('#map/papers',0);
+  assert(!widths.seen.has('ec-evidence.js'));
   await widths.visit('#explore/search',2);
+  assert(widths.seen.has('ec-evidence.js'));
+  await widths.visit('#explore/prime',0);
+  assert(widths.run("el.innerHTML.includes('#equacert/verify/prime')"));
+  await widths.visit('#equacert/verify/prime',1);
+  await widths.visit('#explore/search',0);
   assert.equal(widths.run("typeof familyPage"),'undefined');
   await widths.visit('#families/all',2);
   assert.equal(widths.run("typeof familyPage"),'function');
@@ -1487,9 +1532,12 @@ async function checkBundles(){
   const main=setup();
   main.styles.forEach(s=>s.onload());
   await main.visit('#synthesis',5);
-  assert(!main.seen.has('zoo-core.js'));
+  assert(!main.seen.has('zoo-core.js')&&main.seen.has('zoo-forms.js'));
+  assert.equal(main.run('Object.keys(PAPERS).length'),cold.run('Object.keys(PAPERS).length'));
   await main.visit('#open',0);
+  await main.visit('#normal-forms',0);
   await main.visit('#papers',3);
+  assert(main.seen.has('zoo-forms.js'));
   await main.visit('#families/results/qubit',2);
   await main.visit('#rules/all',0);
   await main.visit('#normal-forms',0);
@@ -1501,6 +1549,7 @@ async function checkBundles(){
   assert.deepEqual(direct.styles.slice(3).map(s=>s.href),links.map(l=>l.getAttribute('href')));
   direct.styles.slice(3).forEach(s=>s.onload());
   await direct.visit('#open',5);
+  assert(direct.seen.has('zoo-forms.js'));
   await direct.visit('#open/mixed-replacement',3);
   assert.equal(direct.ctx.location.hash,'#papers/fengrefined');
   const interrupted=setup();

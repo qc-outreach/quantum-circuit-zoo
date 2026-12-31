@@ -335,6 +335,45 @@ module.exports = {
           "pikgaussian"
         ]
       }
+    },
+    "arxiv160601904": {
+      "source": "1606.01904",
+      "locator": "arXiv:1606.01904v5 · Def. 1 (p. 3), Thms. 5–6 (pp. 14–15), Cor. 1 (p. 16), Eq. (126) and discussion (p. 18).",
+      "sections": {
+        "families": [
+          "cnot",
+          "cxr"
+        ],
+        "rules": "The T-count construction does not propose a rule set in the circuit catalogue.",
+        "completeness": "The gate-synthesis matrices optimise phase polynomials. They give no complete circuit equational theory.",
+        "synthesis": [
+          "exact-cnot-dihedral-unitary-1606.01904-Joint-synthesis-of-two-diagonal-blocks",
+          "support:exact-cnot-dihedral-unitary-2610.01024-CCZ-gates-with-a-shared-control",
+          "support:exact-cnot-dihedral-unitary-2610.01024-Disjoint-CCZ-gates-·-no-Hadamards"
+        ],
+        "normalForms": [
+          "related:t-count"
+        ],
+        "openProblems": [
+          "context:parity-isotropy"
+        ]
+      },
+      "input": "4947ee273b972bcc1b9550b091fcf1be4c716bbd0469ef01393dc28cfcc0f3e6"
+    },
+    "arxiv260211035": {
+      "source": "2602.11035",
+      "locator": "arXiv:2602.11035v2 · §§3–4, Theorem 23 and §5 (p. 15). Delorme also discusses the direction in his thesis (p. 170).",
+      "sections": {
+        "families": "The two term systems describe structural coherence and permutations rather than a particular gate family in the Zoo.",
+        "rules": "The source rewrites syntax trees for coherence. The gallery presents circuit and matrix equations.",
+        "completeness": "The two decidability results concern diagrammatic equality, not semantic equality of gates in a circuit family.",
+        "synthesis": "The normalisation of diagram terms has no target unitary or synthesis guarantee.",
+        "normalForms": "The normal forms are for coherence of term representations, not semantic normal forms for a catalogued gate family.",
+        "openProblems": [
+          "diagram-equivalence"
+        ]
+      },
+      "input": "a4ec9f9823a7b6062df7b705eb2ec217f3f6d6a4dbac3cd96936e4ab8142270d"
     }
   }
 };

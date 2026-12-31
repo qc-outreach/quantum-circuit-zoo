@@ -24,22 +24,37 @@ const siteSearch=(()=>{
   ];
   const clean=text=>ruleSuggestions.clean(text.replace(/controlled[ -]not/gi,'CNOT'));
   const queryText=text=>clean(controlQuery(text).replace(/\bcno?\b/gi,'CX'));
-  const tokens=text=>clean(text).replace(/\++/g,' ').replace(/ +/g,' ').trim();
+  const splitPlus=s=>s.includes('+')?s.replace(/[ +]+/g,' ').trim():s;
+  const tokens=text=>splitPlus(clean(text));
   const cite=key=>PAPERS[key].short+' · '+citationYear(PAPERS[key]);
-  let records,choices,examples;
-  function build(data){
+  // The empty search page only needs five prompts. Index the rest in short
+  // slices, stopping when the visitor switches away. Never show a partial
+  // result or force an early keystroke to finish the entire index.
+  const examples=[['family','Clifford+T'],['rule','CNOT cancellation'],['form','Recursive Clifford form'],
+    ['paper',PAPERS.dyadic.short+' '+citationYear(PAPERS.dyadic)],['set','Reversible circuits']]
+    .map(([kind,label])=>({kind,label}));
+  let records,choices,indexer;
+  function* build(data){
     const unique=new Map();
+    // Many rules share their set title and citation. Discard these
+    // temporary lookup keys as soon as the index is complete.
+    const labels=new Map([['','']]);
+    function normal(text){
+      if(!labels.has(text))labels.set(text,clean(text));
+      return labels.get(text);
+    }
     records=[];
     function add(kind,title,sub,href,keywords=[],label=title,aliases=''){
       if(!title)return;
-      const name=tokens(title),alias=tokens(aliases),subtitle=tokens(sub);
+      const name=splitPlus(normal(title)),alias=splitPlus(normal(aliases)),subtitle=splitPlus(normal(sub));
       const text=tokens([groups[kind],...keywords].join(' '));
       records.push({kind,title,sub,href,name,alias,subtitle,hay:' '+name+' '+alias+' '+subtitle+' '+text+' '});
-      if(label.length<2||!tokens(label))return;
+      if(label.length<2||!splitPlus(normal(label)))return;
       const key=kind+'|'+label;
-      if(!unique.has(key))unique.set(key,{kind,label,text:clean(label),other:clean(aliases)});
+      if(!unique.has(key))unique.set(key,{kind,label,text:normal(label),other:normal(aliases)});
     }
     for(const [key,g] of circuitFamilies){
+      yield;
       const members=[...g.items,...g.notes].flatMap(id=>{
         const d=data[id];
         return [d?.tokens,d?.short,d?.note];
@@ -49,6 +64,7 @@ const siteSearch=(()=>{
     // Guide IDs account for editions whose presentation and family IDs differ.
     // Selected optimisation rewrites belong to the rules catalogue only.
     for(const d of Object.values(data)){
+      yield;
       if(d.presentation?.role)continue;
       // Family overviews without a theorem are already indexed with their family.
       const theory=theoryById(d.id);
@@ -59,32 +75,38 @@ const siteSearch=(()=>{
         [d.tokens,d.short,d.scope,d.note,theory?.theorem,paper.id,theory?.result],d.title,[d.aliases,controlTerms(d.id)].join(' ').trim());
     }
     for(const s of circuitRuleEntries){
+      yield;
       const p=PAPERS[s.paper],citation=cite(s.paper);
       const fields=[s.family,s.gates,s.dim,s.coverage,s.scope,s.role,p.title,p.authors,p.id];
       add('set',s.name,citation,s.href,[...fields,s.note,s.topic?.theorem],s.name,controlTerms(s.id));
       for(const row of s.rows){
+        yield;
         const [code,title,,left,right,note]=row;
         add('rule',title,s.name+' · '+citation,catalogueLink(s,row),
           [s.family,p.authors,p.id,code,left,right,note],title,controlTerms(s.id,row));
       }
     }
     for(const {title,sub,href,words} of synthesisData.searchIndex.values()){
+      yield;
       add('synthesis',title,sub,href,words);
     }
     for(const f of normalData.forms){
-      add('form',f.name,f.family+' · '+cite(f.refs[0].key),normalForms.permanent(f),
+      yield;
+      add('form',f.name,f.family+' · '+cite(f.refs.map(r=>r.key).sort(comparePaperKeys)[0]),normalForms.permanent(f),
         [normalForms.searchText(f).full]);
     }
     for(const item of problems){
-      const type=item.type==='conjecture'?'Conjecture · ':'';
+      yield;
+      const type=item.type?questionType(item)+' · ':'';
       add('problem',item.title,type+item.kind+' · '+(problemOrigin(item)?cite(problemOrigin(item)):compiledCredit),
         '#open/'+item.id,problemKeywords(item));
     }
     for(const [key,p] of Object.entries(PAPERS)){
+      yield;
       const citation=p.short+' '+citationYear(p);
-      add('paper',p.title,cite(key),'#papers/'+key,[p.topic,p.note,p.scope,p.venue,matrixPages.keywords(key)],
+      add('paper',p.title,cite(key),'#papers/'+key,[p.topic,p.note,p.scope,p.venue,paperTerms(key),matrixPages.keywords(key)],
         citation,[citation,p.authors,p.id].join(' '));
-      unique.set('paper|'+p.title,{kind:'paper',label:p.title,text:clean(p.title),other:''});
+      unique.set('paper|'+p.title,{kind:'paper',label:p.title,text:normal(p.title),other:''});
       for(const m of matrixLibrary.forPaper(key)){
         add('result',m.name,cite(key)+' · '+m.where,'#papers/'+key+'/'+m.id,
           [m.claim,m.group,m.range,m.gates,m.defs,p.title,p.authors,p.id]);
@@ -93,11 +115,28 @@ const siteSearch=(()=>{
     for(const [href,title,sub,alias=''] of pages)add('page',title,sub,href,[],title,sub+' '+alias);
     // A shared name searches across categories, so offer it only once.
     choices=[...new Map([...unique.values()].map(item=>[item.label,item])).values()];
-    examples=['family|Clifford+T','rule|CNOT cancellation','form|Recursive Clifford form',
-      'paper|Makary 2026a','set|Reversible circuits'].map(key=>unique.get(key)).filter(Boolean);
+  }
+  function advance(until=Infinity){
+    while(indexer){
+      if(indexer.next().done)indexer=null;
+      if(until!==Infinity&&performance.now()>=until)break;
+    }
+  }
+  function warm(input,ready){
+    if(!indexer||!input.isConnected)return;
+    const slice=deadline=>{
+      if(!input.isConnected||!indexer)return;
+      const budget=deadline&&!deadline.didTimeout?Math.min(5,deadline.timeRemaining()):5;
+      if(budget>1)advance(performance.now()+budget);
+      if(indexer)warm(input,ready);
+      else ready();
+    };
+    if(window.requestIdleCallback&&!input.value.trim())window.requestIdleCallback(slice,{timeout:80});
+    else window.setTimeout(slice,input.value.trim()?0:16);
   }
   function suggest(text){
     if(!text.trim())return examples;
+    if(indexer)return [];
     const query=text.replace(/\bclifford\s+(t|cs|ch)\b/gi,'Clifford+$1');
     const options=ruleSuggestions.suggest(choices,query);
     // A single, already-complete suggestion would cover the first result.
@@ -144,6 +183,7 @@ const siteSearch=(()=>{
     if(!term)return '<div class="zs-starters"><h2>Try a search</h2>'+
       examples.map(x=>line(address(x.label),x.label,labels[x.kind])).join('')+
       '<div class="zg-more"><a href="#explore/topics">All topics</a><a href="#families/all">Circuit family graph</a></div></div>';
+    if(indexer)return '<p role="status">Searching…</p>';
     const found=find(term);
     if(!found.length)return '<p role="status">No matches for “'+esc(term)+'”. Try a shorter keyword, a gate or an author.</p>';
     const total=found.reduce((n,[,rows])=>n+rows.length,0);
@@ -170,7 +210,8 @@ const siteSearch=(()=>{
     }).join('');
   }
   function view(data,params,line){
-    if(!records)build(data);
+    if(!choices)indexer??=build(data);
+    if(!window.setTimeout)advance();
     const term=(params.get('q')||'').trim();
     const page=Math.max(1,parseInt(params.get('page'),10)||1);
     const html=`<h1>Search the Zoo</h1>
@@ -187,16 +228,29 @@ const siteSearch=(()=>{
     function bind(focus){
       const input=$('#zg-query'),hits=$('#zg-hits');
       if(input.clientWidth<240)input.placeholder='Search the Zoo…';
+      let latest=term,edited=false,offer=false;
       function draw(){
+        edited=true;
         const q=input.value.trim();
+        latest=q;
         hits.innerHTML=results(q,'',1,line);
         saveHash('explore',q?new URLSearchParams({q}):new URLSearchParams());
       }
       const close=ruleSuggestions.combobox(input,$('#zs-choices'),draw,suggest,labels);
-      input.oninput=e=>{if(!e?.isComposing)draw()};
-      input.addEventListener('compositionend',draw);
+      const edit=()=>{offer=true;draw()};
+      input.oninput=e=>{if(!e?.isComposing)edit()};
+      input.addEventListener('compositionstart',()=>{offer=false});
+      input.addEventListener('compositionend',edit);
+      input.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Enter')offer=false});
       $('.zs-form').onsubmit=e=>{e.preventDefault();close();draw();input.blur()};
       if(focus)input.focus({preventScroll:true});
+      warm(input,()=>{
+        // A pending navigation can keep this input attached briefly. Never
+        // write the URL from the asynchronous completion callback.
+        if(input.closest?.('[inert]'))return;
+        if(latest)hits.innerHTML=results(latest,edited?'':params.get('category'),edited?1:page,line);
+        if(offer&&document.activeElement===input)input.onfocus();
+      });
     }
     return {html,bind};
   }

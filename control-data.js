@@ -220,7 +220,7 @@ const CONTROL_THEORIES = [
     model: 'Split(LR(Πₖ)) extends the reversible language with preparation, discard and measurement.',
     semantics: 'Compare the quantum channels denoted by programs of the same type.',
     result: 'Theorem 33 verifies Staton’s axioms for quantum computation. Corollary 34 gives faithfulness for channel semantics.',
-    limits: 'Theorem 35 concerns the embedded reversible programs. It allows a global phase as well as auxiliary qubits.',
+    limits: 'For embedded reversible programs, Theorem 35 allows a global phase and auxiliary direct-sum blocks, which may differ on the two sides.',
     related: ['staton'], rules: []
   },
   {

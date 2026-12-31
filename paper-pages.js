@@ -72,7 +72,7 @@ const paperPages=(()=>{
     items??=researchKeys().map(key=>{
       const p=PAPERS[key],list=resultsFor(key),n=list.length;
       const related=n===1&&list[0].topic&&list[0].topic.status!=='complete';
-      const keywords=[highlights[key],p.title,p.authors,citationYear(p),p.id,p.topic,p.note,p.scope,matrixPages.keywords(key),
+      const keywords=[highlights[key],p.title,p.authors,paperTerms(key),citationYear(p),p.id,p.topic,p.note,p.scope,matrixPages.keywords(key),
         ...list.flatMap(s=>[s.name,s.family,s.gates,s.group,s.where,s.range,s.topic?.theorem,s.topic?.model,
           ...(resultNotes[s.id]||editionNotes[s.id]||[discreteResults[s.id]])])];
       const row=`<a class="paper-item" href="${link(key)}">
@@ -240,13 +240,13 @@ const paperPages=(()=>{
     const later=rollingSources[key];
     if(later){
       const ids=new Set([...(citedWorks[key]?.split(' ')||[]),...later.references]);
-      const links=[...ids].map(k=>'<a href="#papers/'+k+'">'+esc(PAPERS[k].short+' ('+citationYear(PAPERS[k])+')')+'</a>');
+      const links=[...ids].sort(comparePaperKeys).map(k=>'<a href="#papers/'+k+'">'+esc(PAPERS[k].short+' ('+citationYear(PAPERS[k])+')')+'</a>');
       const notes=reviewedSources.has(key)?ext(REPO+'/blob/main/COMPLETENESS-AUDIT.md#paper-'+key.toLowerCase(),'Citation notes ↗'):'';
       return '<details class="record-more"><summary>Proof sources and context</summary><p>'+esc(later.note)+'</p><div class="refs">'+links.join('')+notes+'</div></details>';
     }
     if(!reviewedSources.has(key))return '';
     const keys=citedWorks[key]?.split(' ')||[];
-    const links=keys.map(k=>'<a href="#papers/'+k+'">'+esc(PAPERS[k].short+' ('+citationYear(PAPERS[k])+')')+'</a>');
+    const links=keys.sort(comparePaperKeys).map(k=>'<a href="#papers/'+k+'">'+esc(PAPERS[k].short+' ('+citationYear(PAPERS[k])+')')+'</a>');
     const notes=ext(REPO+'/blob/main/COMPLETENESS-AUDIT.md#paper-'+key.toLowerCase(),'Citation notes ↗');
     if(!links.length)return '<div class="refs">'+notes+'</div>';
     return '<details class="record-more"><summary>Proof sources and context</summary><div class="refs">'+links.join('')+notes+'</div></details>';
@@ -263,8 +263,13 @@ const paperPages=(()=>{
       el.querySelector('.paper-jumps a')?.focus({preventScroll:true});
       return false;
     }
-    const citation=esc(p.authors)+(p.venue?.includes(citationYear(p))?'':' ('+citationYear(p)+')')+(p.venue?' · '+esc(p.venue):'');
+    const venue=p.id&&p.venue==='arXiv'?'':p.venue;
+    const citation=esc(p.authors)+(venue?.includes(citationYear(p))?'':' ('+citationYear(p)+')')+(venue?' · '+esc(venue):'');
+    const [version,journal,doi,byline]=sourceEditions[key]||[];
     const source=ext(articleURL(p),p.id?'arXiv '+esc(p.id)+' ↗':'Source ↗');
+    const edition=version?ext('https://arxiv.org/abs/'+p.id+version,'arXiv '+esc(version)+' ↗'):'';
+    const publication=doi?ext('https://doi.org/'+doi,(journal?esc(journal):'Related DOI')+' ↗'):esc(journal||'');
+    const history=[edition,byline?'Published as '+esc(byline)+' · '+publication:publication].filter(Boolean).join(' · ');
     const jumps=many?`<div class="paper-jumps" role="navigation" aria-label="Results in this paper">
       <strong>${all.length} results</strong>
       ${all.map(s=>`<a href="${link(key)}/${s.id}">${esc(s.name)}</a>`).join('')}
@@ -275,6 +280,7 @@ const paperPages=(()=>{
       <div class="crumb">${back}${matrixPages.back(key)}<a href="#papers">${back?'All papers':'← All papers'}</a></div>
       <h1>${esc(p.title)}</h1>
       <p class="authors">${citation} ${source}</p>
+      ${history?'<p class="authors">'+history+'</p>':''}
       ${jumps}
       ${list.length>1||(!list.length&&!matrices.length)?`<div class="paper-context"><p>${esc(p.note)}</p><p>${esc(p.scope)}</p></div>`:''}
       ${proof}${proofStep(key)}${citationHistory(key)}

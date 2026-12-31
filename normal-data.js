@@ -386,7 +386,7 @@ const normalData=(()=>{
     'List nonzero vectors s modulo d in lexicographic order. The gadget for s multiplies |x⟩ by exp(iαₛ) when s·x = 1 modulo d and acts trivially otherwise.',
     'Synthesise any diagonal unitary up to a global phase.',
     'At most dⁿ−1 phase gadgets suffice. A gadget can require several elementary gates.',
-    ['2504.12710','§3.2, Lemma 1',5]);
+    ['2504.12710','v2 · §III.A, Lemma 1',3]);
   add('tableau','cliff','Qubit Clifford','n qubits','Eleven-stage tableau form',3,
     'H C S C S C H S C S C',
     'C is a CNOT network. The first H acts on a subset, the second on all wires. S stages allow powers, including S² for signs.',
@@ -478,6 +478,7 @@ const normalData=(()=>{
     'Every such transformation needs at most one parallel squeezing stage.',
     ['1803.11534','App. A, Eq. A8',6]);
 
+  related("t-count","arxiv160601904","v5 · Thm. 6 & Cor. 1",16,"Combining disjoint CCZ gates saves one T gate per additional copy, giving an ancilla-free upper bound of 6m + 1 for m copies.");
   // Supporting results have their own scope. Only the main references support
   // the guarantee in the table. Reuse an existing paper record when possible.
   related('global-four','2611.19671','Eq. (26) & Lemma 11',23,

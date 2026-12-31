@@ -1,16 +1,18 @@
 'use strict';
 // A theorem's range is a property of the presentation, not just of the gates.
 // Page numbers refer to the PDF, including front matter.
-const ZOO_REVIEW = '30 December 2026';
+const ZOO_REVIEW = '31 December 2026';
 const EQUACERT_AGDA = 'https://github.com/qc-outreach/EquaCert/blob/3e47983c4cf53e3f85b8d48f6071206b7d050ea1/Agda/';
 const AGDA = EQUACERT_AGDA + 'Examples/Groups/ProjectiveClifford/Qupit/Paper-V0/Presentation.agda#L133-L139';
 const SIMPLIFIED_AGDA = EQUACERT_AGDA + 'Examples/Groups/ProjectiveClifford/Qupit/Simplified-V1/Presentation.agda#L153-L161';
 const PROJECTIVE_ISO = EQUACERT_AGDA + 'Examples/Groups/ProjectiveClifford/Qupit/Paper-V1/Iso.agda#L365-L375';
 const LEAN = 'https://github.com/SarahMMMLi/QuditCliffordLean/blob/main/QuditClifford/AdjacentCompleteness.lean#L66';
 const articleURL = p => p.url || 'https://arxiv.org/abs/'+p.id;
+// Keep references that name a specific revision on that revision.
+const citedRevisions={nf250412710:'v2',nf261001024:'v3',syn260817846:'v2'};
 const pageURL = (key,num) => {
   const p=PAPERS[key];
-  const pdf=p.pdf||(p.id?'https://arxiv.org/pdf/'+p.id:/\.pdf$/i.test(p.url)?p.url:null);
+  const pdf=p.pdf||(p.id?'https://arxiv.org/pdf/'+p.id+(citedRevisions[key]||''):/\.pdf$/i.test(p.url)?p.url:null);
   return pdf&&num?pdf+'#page='+num:articleURL(p);
 };
 const paperKey = id => Object.hasOwn(PAPERS,id) ? id : null;
@@ -49,10 +51,11 @@ function proofRecord(id){
   return rec&&rec.kind!=='paper'?rec:null;
 }
 function verificationLink(s,r){
-  const rec=proofRecord(s.id);
-  if(!rec)return '';
+  // Other catalogue pages only need the link. Search and EquaCert load
+  // the full proof records. verify_equacert checks every link against them.
+  if(!['qubit','real','qutrit','ct','cs','cnot','rev','li','prime'].includes(s.id))return '';
   const dest='#equacert/verify/'+s.id+(r?'/'+encodeURIComponent(r[0]):'');
-  const label=r?'Agda rule declaration':rec.kind==='model'?'Algebraic model':'Formal verification';
+  const label=r?'Agda rule declaration':s.id==='prime'?'Algebraic model':'Formal verification';
   return '<a href="'+esc(dest)+'">'+label+'</a>';
 }
 function proofLinks(key){

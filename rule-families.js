@@ -96,7 +96,8 @@ const ruleFamilies=(()=>{
     group.diagrams+=s.rows.length;
   }
   for(const g of byId.values()){
-    g.sets.sort((a,b)=>Number(mainResult(b))-Number(mainResult(a))||PAPERS[a.paper].year-PAPERS[b.paper].year);
+    // Keep complete presentations ahead of selected examples. Preserve the order within each paper.
+    g.sets.sort((a,b)=>Number(mainResult(b))-Number(mainResult(a))||comparePaperKeys(a.paper,b.paper));
   }
   const label=s=>labels[s.id]||(s.topic||s.paper==='lafont'?s.name:s.gates);
   const cite=s=>PAPERS[s.paper].short+' ('+citationYear(PAPERS[s.paper])+')';
@@ -246,8 +247,8 @@ const ruleFamilies=(()=>{
     const seen=new Set();
     const groups=rendered.map(s=>{
       const caption=mainResult(s)?label(s):ruleScopes[s.id];
-      // A later presentation may inherit an entire block of earlier equations.
-      // Prefer new drawings. Keep at least one example for each source.
+      // Several presentations can share an entire block of equations.
+      // Prefer distinct drawings. Keep at least one example for each source.
       const ids=[],preferred=examples[s.id]||[s.example];
       for(const row of [...preferred.map(code=>s.rows.find(r=>r[0]===code)).filter(Boolean),...s.rows]){
         const drawing=catalogueDrawing(s,row).split('</title>').at(-1);

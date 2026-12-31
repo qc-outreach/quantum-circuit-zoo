@@ -40,6 +40,12 @@ vm.runInContext(`
   let declarations=0,images=0;
   for(const s of SETS){
     const src=EC_CODE[s.id];
+    const record=proofRecord(s.id),href=verificationLink(s);
+    assert.equal(!!href,!!record,s.id);
+    if(record){
+      assert(href.includes('#equacert/verify/'+s.id+'"'),s.id);
+      assert(href.includes(record.kind==='model'?'Algebraic model':'Formal verification'),s.id);
+    }
     assert.equal(!src, EC_EVIDENCE.byId[s.id].kind==='paper');
     if(src) assert.deepEqual(Object.keys(src.rows),RULES[s.id].map(r=>r[0]));
     safe(ec.starter(s.id));safe(ec.reproduce(s.id));

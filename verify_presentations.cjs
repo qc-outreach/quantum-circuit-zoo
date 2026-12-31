@@ -205,6 +205,11 @@ for(const g of ruleFamilies.byId.values()){
   route();
   const shared=ruleFamilies.sharedGroup(g.id);
   const page=el.innerHTML, primary=(page.split(shared?'id="fr-results"':'class="rf-complete"')[1]||'').split('</table>')[0];
+  const main=s=>!s.role&&(!s.topic||s.topic.status==='complete');
+  const ids=[...page.matchAll(/<div class="grid" id="rules-([^"]+)"/g)].map(m=>m[1]);
+  const expected=[true,false].flatMap(flag=>g.sets.filter(s=>s.rows.length&&main(s)===flag)
+    .sort((a,b)=>comparePaperKeys(a.paper,b.paper)).map(s=>s.id));
+  assert.deepEqual(ids,expected,g.id+' illustrated source order');
   valid(page,g.id);
   assert.doesNotMatch(page,/rf-related|Related results/,g.id);
   assert(page.includes('<h1>'+esc(shared?circuitFamilies.get(g.id).name:g.name)+'</h1>')&&page.includes('href="#rules/all"'),g.id);
@@ -255,8 +260,8 @@ for(const g of ruleFamilies.byId.values()){
 // All editions, including the seven Lafont presentations, have a family.
 assert.deepEqual(grouped,new Set(circuitById.keys()));
 assert.equal(diagramTotal,circuitRowCount);
-for(const [id,ids] of Object.entries({qubit:'selinger qubit makqubit orderedQ',real:'stabilizer real makreal orderedR',
-  qutrit:'li qutrit',prime:'prime',cxr:'dyadic',cnot:'acr cnot dyadicx'})){
+for(const [id,ids] of Object.entries({qubit:'qubit makqubit orderedQ selinger',real:'real makreal orderedR stabilizer',
+  qutrit:'qutrit li',prime:'prime',cxr:'dyadic',cnot:'cnot dyadicx acr'})){
   const original=ids.split(' ');
   const actual=ruleFamilies.byId.get(id).sets.filter(s=>!s.role).map(s=>s.id);
   assert.deepEqual(actual.filter(k=>original.includes(k)),original);
@@ -299,8 +304,9 @@ for(const c of coverageLabels)console.log(c,catalogueEntries.filter(s=>s.coverag
       ()=>'<div class="drawing">'+boxes[i++].innerHTML+'</div>');
   };
   root.querySelectorAll=selector=>{
-    assert.equal(selector,'.group');
-    groups=collect(root.innerHTML);
+    assert(['.group','.catalogue-entry'].includes(selector));
+    groups=collect(selector==='.group'?root.innerHTML:
+      root.innerHTML.replaceAll('<a class="card catalogue-entry ','<section class="group">'));
     return groups;
   };
   root.addEventListener=window.addEventListener=(name,fn)=>{
@@ -317,9 +323,19 @@ for(const c of coverageLabels)console.log(c,catalogueEntries.filter(s=>s.coverag
     unobserve(group){this.targets.delete(group)}
     disconnect(){this.targets.clear()}
   }
+  location.hash='#sets';route();
+  const cards=root.innerHTML;
   location.hash='#rules/all?q=CNOT';route();
   const cnot=root.innerHTML;
   globalThis.IntersectionObserver=Observer;
+  location.hash='#sets';route();
+  const drawings=groups.flatMap(g=>g.boxes);
+  assert(drawings.length>12&&drawings.filter(b=>b.innerHTML).length<=12);
+  const last=groups.slice().reverse().find(g=>g.boxes.length);
+  listeners.get('focusin')({target:{closest:()=>last}});
+  assert(last.boxes[0].innerHTML);
+  listeners.get('beforeprint')();
+  assert.equal(hydrated(),cards);
   location.hash='#rules/all';route();
   const first=groups.flatMap(g=>g.boxes).filter(b=>b.innerHTML).length;
   assert(first>0&&first<=18,'Keep first-draw work bounded');

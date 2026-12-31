@@ -67,16 +67,17 @@ const matrixPages=(()=>{
       return `<section class="ml-group"><h2>${esc(group)}</h2>${render(list,group)}</section>`;
     }).join('');
   }
-  function presentations(hits,search){
-    // Keep each matrix group together in its original category, even when
-    // a reduced presentation appears later in the source catalogue.
+  // Both matrix views group the same filtered records and order papers identically.
+  function byMatrixGroup(hits){
     const groups=new Map();
     for(const s of hits){
       if(!groups.has(s.group))groups.set(s.group,[]);
       groups.get(s.group).push(s);
     }
-    const ordered=[...groups.values()].flatMap(rows=>rows.sort((a,b)=>comparePaperKeys(a.paper,b.paper)));
-    return grouped(ordered,(list,group)=>`
+    return [...groups.values()].flatMap(rows=>rows.sort((a,b)=>comparePaperKeys(a.paper,b.paper)));
+  }
+  function presentations(hits,search){
+    return grouped(hits,(list,group)=>`
       <div role="table" aria-label="${esc(group)}">
         <div class="ml-grid ml-head" role="row">
           <span role="columnheader">Matrix group</span><span role="columnheader">Dimension</span>
@@ -161,7 +162,7 @@ const matrixPages=(()=>{
     function draw(){
       const n=field.value.trim(),q=query.value.trim(),bad=n&&!valid(n);
       const words=norm(q).split(/\s+/);
-      const hits=bad?[]:all.filter(s=>matches(s,Number(n))&&words.every(w=>searchText.get(s).includes(w)));
+      const hits=bad?[]:byMatrixGroup(all.filter(s=>matches(s,Number(n))&&words.every(w=>searchText.get(s).includes(w))));
       reset.hidden=!n&&!q;
       field.setAttribute('aria-invalid',bad?'true':'false');
       const count=$('#ml-count');

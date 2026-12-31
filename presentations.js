@@ -135,11 +135,13 @@ function catalogueDrawing(s,r){
   catalogueImages.set(key,svg);
   return svg;
 }
-function catalogueCard(s){
+function catalogueSample(s){
   const examples={polycontrol:'5',tofhad:'105',affcubic:'38',cvpassiveminimal:'3',exactqc:'5',cqc:'9',realch:'2'};
-  const r=s.rows.find(row=>row[0]===(s.example||examples[s.id]))||s.rows.find(row=>row[2]===2&&row[3].length>5&&row[3].length+row[4].length<40)
+  return s.rows.find(row=>row[0]===(s.example||examples[s.id]))||s.rows.find(row=>row[2]===2&&row[3].length>5&&row[3].length+row[4].length<40)
     ||s.rows.find(row=>row[2]>0&&row[3].length<28)||s.rows[0];
-  const art=r?'<div class="drawing">'+catalogueDrawing(s,r)+'</div>':
+}
+function catalogueCard(s,r=catalogueSample(s),defer=false){
+  const art=r?'<div class="drawing">'+(defer?'':catalogueDrawing(s,r))+'</div>':
     '<div class="drawing reference-preview"><span>'+icon('papers',23)+esc(s.gates)+'</span></div>';
   return '<a class="card catalogue-entry '+s.id+'" href="'+s.href+'">'+art+'<div class="info">'+
     '<h3>'+esc(s.name)+'</h3><div class="byline">'+esc(source(s))+'</div>'+

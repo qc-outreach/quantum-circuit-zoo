@@ -282,24 +282,33 @@ let stopGallery;
 const galleryGroups=new WeakMap();
 // A return visit can reuse existing drawings if the browser still has them.
 // Keep only a weak reference and start a fresh set of filters on every visit.
-let recentGallery;
+let recentGallery,defaultGalleryHTML;
 function fillDrawings(group,s,rows,count=rows.length){
   const boxes=group.querySelectorAll('.drawing');
   for(let i=0;i<count;i++){
     if(!boxes[i].firstChild)boxes[i].innerHTML=catalogueDrawing(s,rows[i]);
   }
 }
-function drawGallery(root,hits){
+function drawGallery(root,hits,unfiltered){
   const lazy=hasGuide&&typeof IntersectionObserver==='function';
   let remaining=lazy?12:Infinity;
   const local=galleryGroups.get(root);
   const previous=local||(lazy&&recentGallery?.deref());
   if(!previous){
-    root.innerHTML=hits.map(([s,rows])=>{
-      const markup=catalogueRules(s,rows,hasGuide,'',null,remaining);
-      remaining-=rows.length;
-      return markup;
-    }).join('');
+    // Keep one immutable skeleton when a low-memory browser collects the
+    // previous DOM. Filtered lists and their expansions are never cached here.
+    if(lazy&&unfiltered&&defaultGalleryHTML){
+      root.innerHTML=defaultGalleryHTML;
+      remaining=-1;
+    }else{
+      const html=hits.map(([s,rows])=>{
+        const markup=catalogueRules(s,rows,hasGuide,'',null,remaining);
+        remaining-=rows.length;
+        return markup;
+      }).join('');
+      if(lazy&&unfiltered)defaultGalleryHTML=html;
+      root.innerHTML=html;
+    }
   }else{
     const buffer=document.createElement('div');
     const keep=new Set();
@@ -333,8 +342,17 @@ function drawGallery(root,hits){
     galleryGroups.set(root,cache);
     if(typeof WeakRef==='function')recentGallery=new WeakRef(cache);
   }
-  if(remaining>=0)return;
-
+  if(remaining<0)observeDrawings(root,hits,'.group');
+}
+function drawCards(root,sets){
+  // Keep the text, card links and fixed drawing boxes in reading order.
+  const lazy=hasGuide&&sets.length>12&&typeof IntersectionObserver==='function';
+  const samples=sets.map(s=>[s,[catalogueSample(s)].filter(Boolean)]);
+  root.innerHTML='<div class="grid">'+samples.map(([s,rows],i)=>
+    catalogueCard(s,rows[0],lazy&&i>=12)).join('')+'</div>';
+  if(lazy)observeDrawings(root,samples,'.catalogue-entry');
+}
+function observeDrawings(root,hits,selector){
   const pending=new Map();
   function reveal(group){
     const pair=pending.get(group);
@@ -347,12 +365,12 @@ function drawGallery(root,hits){
   const observer=new IntersectionObserver(entries=>{
     for(const entry of entries)if(entry.isIntersecting)reveal(entry.target);
   },{rootMargin:'900px 0px'});
-  const groups=root.querySelectorAll('.group');
+  const groups=root.querySelectorAll(selector);
   groups.forEach((group,i)=>{
     pending.set(group,hits[i]);
     observer.observe(group);
   });
-  const focus=e=>reveal(e.target.closest('.group'));
+  const focus=e=>reveal(e.target.closest(selector));
   const revealAll=()=>{
     recentGallery=undefined; // A print or Find pass materialises every diagram.
     for(const group of pending.keys())reveal(group);
@@ -433,9 +451,10 @@ function results(){
   $('#theorySuggestion').innerHTML=searchBy?'':more+(controlQuery(query)===query?theorySuggestion(query):'');
   stopGallery?.();
   const root=$('#results');
-  if(isRules&&n)return drawGallery(root,hits);
+  if(isRules&&n)return drawGallery(root,hits,!active&&!searchBy);
+  if(n&&mode==='grid')return drawCards(root,sets);
   root.innerHTML=n===0?'<div class="empty"><h3>No matching '+(isRules?'rules':'rule sets')+'</h3><p>Try a different search or remove a filter.</p><button class="btn" data-reset>Clear search and filters</button></div>':
-    mode==='grid'?'<div class="grid">'+sets.map(catalogueCard).join('')+'</div>':catalogueTable(sets);
+    catalogueTable(sets);
 }
 function refs(s){
   const figures=(isMak(s)?refLink('makary',4,'Figure 1'):'')+ext(pdf(s),'Figure '+s.figure);
@@ -516,11 +535,10 @@ function aboutPage(id){
     </a>
     <section id="about/scope" class="zoo-scope" aria-labelledby="scope-heading">
       <h2 id="scope-heading" tabindex="-1">What does the Zoo cover?</h2>
-      <p>Here you can explore how different <a href="${hasGuide?'#families/forest':'#families'}">circuit families</a> are related, discover which unitaries you can <a href="${hasGuide?'#synthesis':'../#synthesis'}">synthesise</a> with a given gate set and at what cost, and compare their <a href="${hasGuide?'#rules/all':'#rules'}">rewrite rules</a> and what’s known about <a href="#map">completeness and minimality</a>.</p>
-      <p>You can also see how <a href="${hasGuide?'#normal-forms':'../#normal-forms'}">normal forms</a> help us <a href="${hasGuide?'':'../'}#normal-forms?purpose=synthesis">construct circuits</a> and <a href="${hasGuide?'':'../'}#normal-forms?purpose=completeness">prove completeness</a>. And perhaps, along the way, you’ll come across an <a href="#open">open problem</a> you’d like to work on!</p>
-      <p>We’ve included references for every result and links to machine-checked proofs wherever available.</p>
-      <p>We haven’t yet covered fault-tolerant circuit constructions or quantum algorithms in depth, although you’ll come across some results from both areas where they relate to circuit synthesis and rewriting.</p>
-      <p>There’s still plenty of room for the Zoo to grow!</p>
+      <p>See how <a href="${hasGuide?'#families/forest':'#families'}">circuit families</a> are related. Find out which unitaries you can <a href="${hasGuide?'#synthesis':'../#synthesis'}">synthesise</a> with a given gate set and at what cost. Compare <a href="${hasGuide?'#rules/all':'#rules'}">rewrite rules</a> and check what’s known about <a href="#map">completeness and minimality</a>.</p>
+      <p>See how <a href="${hasGuide?'#normal-forms':'../#normal-forms'}">normal forms</a> help us <a href="${hasGuide?'':'../'}#normal-forms?purpose=synthesis">construct circuits</a> and <a href="${hasGuide?'':'../'}#normal-forms?purpose=completeness">prove completeness</a>. Choose an <a href="#open">open problem</a> to work on.</p>
+      <p>Follow the references to the original results and any linked machine-checked proofs.</p>
+      <p>We cover fault-tolerant constructions and quantum algorithms selectively, where they relate to synthesis and rewriting.</p>
     </section>
     <section class="zoo-team" aria-labelledby="team-heading">
       <h2 id="team-heading">Meet the Zookeepers</h2>
@@ -714,7 +732,8 @@ function route(){
     : page==='fragment' ? 'families'
     : ['contrast','theory'].includes(page) ? 'theories' : page;
   document.querySelectorAll(hasGuide?'#sections a, .zg-links a, .zg-map-link':'nav a').forEach(a=>{
-    const active=hasGuide&&page==='sets'&&a.closest('.zg-links') ? a.hash==='#rules/all'
+    const active=hasGuide&&['families','fragment'].includes(page)&&a.closest('.zg-links') ? a.hash==='#families/forest'
+      : hasGuide&&['sets','set','presentation','theory'].includes(page)&&a.closest('.zg-links') ? a.hash==='#rules/all'
       : hasGuide&&page==='rules'
       ? a.hash===(a.closest('.zg-links')||rulesGallery||matrixRules?'#rules/all':'#rules/families')
       : a.hash==='#'+section||(section==='families'&&a.hash==='#families/all');
@@ -809,10 +828,21 @@ modal.addEventListener('click',e=>{
   const rect=modal.getBoundingClientRect();
   if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)closeRule();
 });
+let handledNavigation='';
 document.addEventListener('click',e=>{
   if(e.target.closest('.skip')){e.preventDefault();$('#content').focus();return}
   if(e.target.closest('[data-reset]')){reset();controls()}
   const link=e.target.closest('a');
+  // Commit a normal tab click in the same task as the URL update. Native
+  // hash navigation still delivers history, hashchange and resource hints.
+  if(hasGuide&&link&&!e.defaultPrevented&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&
+      link.getAttribute('href')?.startsWith('#')&&link.hash!==location.hash&&link.closest('header.zg, #sections')){
+    e.preventDefault();
+    location.hash=link.hash;
+    handledNavigation=location.href;
+    route();
+    return;
+  }
   if(link&&link.hash.startsWith('#rule/')&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&e.button===0){
     e.preventDefault();
     if(modal.open)history.replaceState(null,'',link.hash);else history.pushState(null,'',link.hash);
@@ -830,5 +860,10 @@ else{
   menu.onclick=()=>menu.setAttribute('aria-expanded',menu.getAttribute('aria-expanded')!=='true');
   $('nav').onclick=()=>menu.setAttribute('aria-expanded','false');
 }
-window.addEventListener('hashchange',route);
+window.addEventListener('hashchange',event=>{
+  if(event?.newURL&&event.newURL!==location.href)return;
+  const alreadyRendered=handledNavigation&&handledNavigation===location.href;
+  handledNavigation='';
+  if(!alreadyRendered)route();
+});
 route();

@@ -124,6 +124,7 @@ function problemProgress({paper,theorems,text}){
 }
 function problemDetail(item){
   const {id,kind,width,title,detail,sources,context=[],followUp}=item;
+  const sourceLinks=entries=>entries.map(source=>`<p>${problemSource(source)} <a href="#papers/${source[0]}">Paper entry</a></p>`).join('');
   const next=item.relatedQuestion&&problems.find(p=>p.id===item.relatedQuestion);
   const m=width&&LANDSCAPE.find(x=>x.id===id);
   const related=item.synthesis?`<a href="#synthesis/${esc(item.synthesis)}">Browse synthesis results</a>`:
@@ -132,7 +133,9 @@ function problemDetail(item){
   return `<section class="record problem">
     <div class="overline">${esc(questionType(item))} · ${item.synthesis?(item.synthesis.startsWith('exact')?'Exact synthesis':'Approximate synthesis'):esc(kind)}${sources.length?'':' · '+compiledCredit}</div>
     <h1>${esc(title)}</h1><p>${esc(detail)}</p>
-    <div class="question-sources">${[...sources,...context].map(source=>`<p>${problemSource(source)} <a href="#papers/${source[0]}">Paper entry</a></p>`).join('')}
+    <div class="question-sources">
+      ${sources.length&&context.length?'<h2>Sources</h2>':''}${sourceLinks(sources)}
+      ${context.length?'<h2>Background</h2>'+sourceLinks(context):''}
       ${followUp?`<p>${ext(followUp[1],esc(followUp[0])+' ↗')}</p>`:''}</div>
     ${item.progress?'<h2>Known progress</h2>'+item.progress.map(problemProgress).join(''):''}
     <div class="refs record-actions">${related}${next?`<a href="#open/${next.id}">${esc(next.title)} →</a>`:''}<a href="#contribute/update/${id}">Report progress</a></div>
@@ -149,20 +152,22 @@ function problemKeywords(item){
     words.push(text,p.title,p.authors,p.short,citationYear(p),p.id,...theorems.map(([n])=>'Theorem '+n));
   }
   if(item.width)words.push(item.width+' wires',item.width+' qubits',item.width+(item.id==='fullreal'?'':'+'));
-  for(const [key,,where] of item.sources){
+  for(const [key,,where] of [...item.sources,...(item.context||[])]){
     const p=PAPERS[key];
-    words.push(p.authors,p.title,p.short,citationYear(p),p.id,where);
+    words.push(p.authors,p.title,p.short,citationYear(p),p.id,paperTerms(key),where);
   }
   return words;
 }
 function questionList(hits,query){
   const suffix=query.size?'?'+esc(query.toString()):'';
-  // Use the byline's year. Zoo compilations sort last, regardless of context
-  // or later progress. Stable sorting preserves editorial order within a year.
-  const year=group=>PAPERS[problemOrigin(group[0])]?.year??0;
+  // Sort by the byline, keeping Zoo compilations last and each paper's questions together.
+  function bySource(a,b){
+    const x=problemOrigin(a[0]),y=problemOrigin(b[0]);
+    return x&&y?comparePaperKeys(x,y):Number(!!y)-Number(!!x);
+  }
   function topics(list,tag){
     return problemGroups(list,item=>item.kind).map(topic=>{
-      const papers=problemGroups(topic,problemOrigin).sort((a,b)=>year(b)-year(a));
+      const papers=problemGroups(topic,problemOrigin).sort(bySource);
       return `<section class="problem-topic">
         <${tag} class="topic-heading">${esc(topic[0].kind)}</${tag}>
         ${papers.map(paper=>problemPaper(paper,suffix)).join('')}
@@ -238,7 +243,7 @@ function libraryPage(page,id) {
     return;
   }
   const params=hashParams();
-  const items=papers?Object.keys(PAPERS).sort((a,b)=>PAPERS[b].year-PAPERS[a].year):problems;
+  const items=papers?Object.keys(PAPERS).sort(comparePaperKeys):problems;
   const topics=papers?(libraryTopics??=paperTopicIndex()):null;
   const scopes=papers?paperScopes(params,topics):[];
   const options=papers?[...topics.keys()]:[...new Set(items.map(x=>x.kind))];
@@ -260,7 +265,7 @@ function libraryPage(page,id) {
   el.innerHTML=`<article class="sub research bibliography${papers?'':' open-index'}">
     <div class="zoo-banner ${papers?'zoo-mill':'zoo-lookout'}"><div class="wrap">
       <h1>${heading}</h1>
-      <p>${papers?'Find the original papers behind the Zoo’s results.':'Explore unsolved questions and conjectures about quantum circuits.'}</p>
+      <p>${papers?'Find the original papers behind the Zoo’s results.':'Explore open questions, conjectures, and research directions in quantum circuits.'}</p>
     </div></div>${sourceFilter}
     <div class="collection">
       <a class="zoo-suggest" href="#contribute/${papers?'paper':'problem'}">Suggest ${papers?'a paper':'a question'}</a>
@@ -294,7 +299,7 @@ function libraryPage(page,id) {
       if(!words[0])return true;
       if(!libraryText.has(x)){
         const synthesis=papers&&typeof synthesisData!=='undefined'?synthesisData.keywords(x):'';
-        const hay=papers?[...Object.values(PAPERS[x]),...(familySources.byPaper.get(x)||[]).map(familyName),synthesis,citationYear(PAPERS[x]),matrixPages.keywords(x),formal[x]||'',...catalogueEntries.filter(s=>s.paper===x).map(s=>s.name+' '+s.gates)]:problemKeywords(x);
+        const hay=papers?[...Object.values(PAPERS[x]),paperTerms(x),...(familySources.byPaper.get(x)||[]).map(familyName),synthesis,citationYear(PAPERS[x]),matrixPages.keywords(x),formal[x]||'',...catalogueEntries.filter(s=>s.paper===x).map(s=>s.name+' '+s.gates)]:problemKeywords(x);
         libraryText.set(x,norm(hay.join(' ')));
       }
       const haystack=libraryText.get(x);
@@ -338,7 +343,7 @@ function libraryPage(page,id) {
 function contributePage(){
   el.innerHTML=`<article class="sub reading zoo-contact">
     <h1>Contribute to the Zoo</h1>
-    <p>Bian, John, and Sarah are extending ${ext('https://github.com/qc-outreach/EquaCert','EquaCert')} to support machine-checked proofs for a wider range of circuit families.</p>
+    <p>Xiaoning, John, and Sarah are extending ${ext('https://github.com/qc-outreach/EquaCert','EquaCert')} to support machine-checked proofs for a wider range of circuit families.</p>
     <ul>
       <li>For new references, corrections or website issues, email <a href="mailto:sarah.li@uva.nl">Sarah Meng Li</a>.</li>
       <li>For questions about EquaCert, please <a href="mailto:bian@dal.ca,sarah.li@uva.nl,john@vdwetering.name,yuan_feng@tsinghua.edu.cn">email all four authors</a>.</li>

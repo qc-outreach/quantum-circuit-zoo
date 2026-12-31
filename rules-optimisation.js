@@ -238,8 +238,8 @@ const normalAdd=(()=>{
     ['5–6','Conjugate a parallel pair',2,'&C†@01 T0 Td1 &C@01','&R(P)@01 &R(Q)†@01','P and Q commute because the two input Z operators commute.']
   ]);
   const pauli='R(P,t) = exp(−itP/2) for a signed Hermitian Pauli P. ';
-  add('nf250412710','Qudit phase gadgets · fusion and rescaling',cont,'Phase gadgets','Prime d',5,
-    'Section 3.2 gives these moves for diagonal gates on any number of qudits. The diagrams show two wires.',
+  add('nf250412710','Qudit phase gadgets · fusion and rescaling',cont,'Phase gadgets','Prime d',3,
+    'Section III.A of v2 gives these moves for diagonal gates on any number of qudits. The diagrams show two wires.',
     'For prime d, G(s,t,α) multiplies |x⟩ by exp(iα) when s·x = t modulo d. The weights s and r are vectors over the prime field.',[
     ['3.2a','Fuse matching tests',2,'&G(s,t,α)@01 &G(s,t,β)@01','&G(s,t,α+β)@01'],
     ['3.2b','Commute diagonal gadgets',2,'&G(s,t,α)@01 &G(r,u,β)@01','&G(r,u,β)@01 &G(s,t,α)@01'],

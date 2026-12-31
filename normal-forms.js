@@ -291,8 +291,18 @@ const normalForms=(()=>{
     return `<a class="nf-source" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(p.title)}"><span>${label} <span aria-hidden="true">↗</span></span><small>${esc(where)}</small></a>`;
   };
   const references=f=>f.refs.concat(f.related||[]);
+  let paperForms;
   function forPaper(key){
-    return forms.filter(f=>references(f).some(c=>c.key===key)).map(f=>{
+    // The Papers index calls this once for every publication. Group forms
+    // once, preserving catalogue order even for repeated source locations.
+    if(!paperForms){
+      paperForms=new Map();
+      for(const form of forms)for(const source of new Set(references(form).map(r=>r.key))){
+        if(!paperForms.has(source))paperForms.set(source,[]);
+        paperForms.get(source).push(form);
+      }
+    }
+    return (paperForms.get(key)||[]).map(f=>{
       const primary=f.refs.some(r=>r.key===key);
       const related=f.related?.some(r=>r.key===key);
       const href=permanent(f)+(related?'?paper='+encodeURIComponent(key):'');
@@ -322,7 +332,7 @@ const normalForms=(()=>{
     if(!index.has(f)){
       const source=r=>{
         const p=PAPERS[r.key];
-        return [p.title,p.authors,citationYear(p),p.id,r.where,r.note||''];
+        return [p.title,p.authors,paperTerms(r.key),citationYear(p),p.id,r.where,r.note||''];
       };
       const g=guarantees[f.id];
       const aliases=keywords.filter(([,ids])=>ids.split(' ').includes(f.id)).map(([term])=>term);

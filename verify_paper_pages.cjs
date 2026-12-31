@@ -263,8 +263,8 @@ for(const base of ['','preview/']){
         headings.push(esc(kind));
         const topic=section.filter(x=>x.kind===kind);
         const keys=[...new Set(topic.map(origin))];
-        const year=k=>k?PAPERS[k].year:0;
-        for(const k of keys.sort((a,b)=>year(b)-year(a)))papers.push(topic.filter(x=>origin(x)===k));
+        for(const k of keys.filter(Boolean).sort(comparePaperKeys))papers.push(topic.filter(x=>origin(x)===k));
+        if(keys.includes(undefined))papers.push(topic.filter(x=>!origin(x)));
       }
     }
     assert.deepEqual([...markup.matchAll(/class="topic-heading">([^<]+)</g)].map(m=>m[1]),headings);
@@ -339,6 +339,10 @@ for(const base of ['','preview/']){
     assert(links(page).has('#contribute/update/'+id),id);
     assert.doesNotMatch(page,/undefined|NaN|\[object Object\]/,id);
     assert.equal(page.includes('Compiled by the Zoo'),sources.length===0,id);
+    assert.equal(page.includes('<h2>Background</h2>'),!!context.length,id);
+    if(sources.length&&context.length){
+      assert(page.indexOf('<h2>Sources</h2>')>=0&&page.indexOf('<h2>Sources</h2>')<page.indexOf('<h2>Background</h2>'),id);
+    }
     for(const [key] of sources)papersWithQuestions.add(key);
     for(const [key,num,where,url] of [...sources,...context]){
       assert(Object.hasOwn(PAPERS,key)&&where&&Number.isInteger(num)&&num>=0,id);
@@ -438,6 +442,18 @@ for(const base of ['','preview/']){
     assert.doesNotMatch(html,/paper-extras|Related presentation|<details\b[^>]*\bml-set\b/,path);
     assert.doesNotMatch(html,/undefined|NaN|\[object Object\]/,path);
     assert(shown.includes(esc(paper.title)),path);
+    const byline=html.match(/<p class="authors">([^]*?)<[/]p>/)[1];
+    if(paper.id&&paper.venue==='arXiv')assert.equal(byline.split('arXiv').length,2,path);
+    if(key==='nf201107970'){
+      assert(byline.includes('Akalank Jain, Amolak Ratan Kalra and Shiroman Prakash'));
+      assert(html.includes('Published as Shiroman Prakash, Amolak Ratan Kalra, and Akalank Jain'));
+      assert(links(html).has('https://doi.org/10.1007/s11128-021-03280-0'));
+    }
+    const context=html.match(/<summary>Proof sources and context<[/]summary>([^]*?)<[/]details>/);
+    if(context){
+      const keys=Array.from(context[1].matchAll(/href="#papers[/]([^"]+)"/g),m=>m[1]);
+      assert.deepEqual(keys,keys.slice().sort(comparePaperKeys),path);
+    }
     assert(shown.includes('href="#contribute/correction/'+key+'">Suggest a correction</a>'),path);
     assert.doesNotMatch(html,/Copy link<\/button>/i,path);
     const ids=Array.from(html.matchAll(/\sid="([^"]+)"/g),m=>m[1]);
@@ -647,9 +663,10 @@ for(const base of ['','preview/']){
     for(const word of words)assert(page.includes(word),id+' '+word);
   }
   navigate('#map/matrix');
-  // The rules catalogue keeps its own reading order. Match tooltips by row.
+  // Matrix rules and presentations show the same groups and source order.
   const matrixRows=presentationList.split('<div class="ml-line"').slice(1);
   const matrixIds=matrixRows.map(row=>row.match(/href="#papers[/][^/]+[/]([^"]+)"/)[1]);
+  assert.deepEqual(sections.map(m=>m[1]),matrixIds);
   for(const [i,id] of matrixIds.entries())assert.deepEqual(terms(matrixRows[i]),ruleTerms.get(id),id);
   for(const group of new Set(matrixLibrary.all.map(s=>s.group))){
     const sets=matrixLibrary.all.filter(s=>s.group===group).sort((a,b)=>comparePaperKeys(a.paper,b.paper));
@@ -760,6 +777,7 @@ for(const base of ['','preview/']){
   navigate('#papers');
   const cards=library();
   assert(cards.length>paperRows.length&&paperRows.length>1);
+  assert.deepEqual(cards.map(card=>card.key),Object.keys(PAPERS).sort(comparePaperKeys));
   cards[0].open=true;
   navigate('#map/papers?q=Makary');
   assert(browse().includes(paperRows.find(row=>row.key==='makary')));

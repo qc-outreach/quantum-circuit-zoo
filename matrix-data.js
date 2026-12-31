@@ -327,7 +327,7 @@ const matrixLibrary=(()=>{
   const arw=pdf('2407.11152',11);
   rows.push({
     id:'mlreduced',paper:'tofhad',group:integral,name:'Dyadic matrices with one four-level generator',range:'n ≥ 4',min:4,
-    gates:'D[0], X[a,b], K[0,1,2,3]',blocks:'XT',where:'§5.3',page:11,table:'Table 1 · Li et al.',url:pdf('2106.01175',6),
+    gates:'D[0], X[a,b], K[0,1,2,3]',blocks:'XT',where:'§5.3',page:10,table:'Table 1 · Li et al.',url:pdf('2106.01175',6),
     claim:'Eliminate the other signs and four-level letters by substitution. This is the intermediate presentation in §5.3, before the further reduction to Figure 6.',
     defs:[dyad+' '+signs+' K = H ⊗ H. Indices start at 0. Keep all X[a,b] with a < b.',
       'Read the full table below with D[c] expanded as X[0,c] D[0] X[0,c] for c > 0. To expand K[a,b,c,d], start with K[0,1,2,3] and conjugate successively by X[3,d], X[2,c], X[1,b], X[0,a]. Skip swaps of equal coordinates.',
@@ -351,7 +351,7 @@ const matrixLibrary=(()=>{
     gates:'D[a], s[j]',blocks:'X',where:'§5.2',page:15,table:'Wreath product',at:15,links:bf[0].links.slice(1)
   },{
     id:'mlcomplex',paper:'imprimitive',group:'G(de,e,n)',category:monomial,name:'Restricted phase products',range:'n ≥ 2',min:2,
-    gates:'t[i], s[j], z if d > 1',blocks:'XP',where:'Corollary 3.4',page:13,table:'Matrix forms',url:pdf('1810.12053',6),
+    gates:'t[i], s[j], z if d > 1',blocks:'XP',where:'Cor. 3.4 (d ≥ 2) · §2.2.1 (d = 1, p. 4)',page:13,table:'Matrix forms',url:pdf('1810.12053',6),
     claim:'Take integers d, e ≥ 1 with de ≥ 2. Each row and column has a single nonzero entry, a de-th root of unity. The product of these entries must be a d-th root of unity.',
     defs:['Let ζ = exp(2πi/(de)). Indices i, k on t are read modulo de. The block t[i] acts on coordinates 1 and 2. Write s[j] = X[j−1,j] for 3 ≤ j ≤ n.',
       'When d > 1 also use z = (ζᵉ)[1]. When d = 1 omit z and its three relations, giving the Corran–Picantin presentation.'],

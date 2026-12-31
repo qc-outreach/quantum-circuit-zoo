@@ -10,8 +10,12 @@ function get(name){
   });
   return elements.get(name);
 }
+const idle=[];
+let clock=0;
+get('#zg-query').isConnected=true;
 const ctx=vm.createContext({console,assert,URLSearchParams,location,document:get('document'),layoutChoice:'dawn',
-  history:{replaceState(a,b,hash){location.hash=hash}},window:{addEventListener(){},scrollTo(){}}});
+  idle,performance:{now:()=>++clock},history:{replaceState(a,b,hash){location.hash=hash}},
+  window:{addEventListener(){},scrollTo(){},requestIdleCallback(fn){idle.push(fn)},setTimeout(fn){idle.push(fn)}}});
 for(const [,file] of fs.readFileSync('index.html','utf8').matchAll(/<script defer src="(.+?)\?/g)){
   vm.runInContext(fs.readFileSync(file,'utf8'),ctx,{filename:file});
 }
@@ -36,7 +40,19 @@ assert.equal((list.innerHTML.match(/role="option"/g)||[]).length,5);
 assert(list.innerHTML.includes('CNOT cancellation'));
 assert(!/rs-size|[0-9]+ (rules?|matches?)[< ]/.test(list.innerHTML));
 assert(!list.innerHTML.includes('rs-context'));
+// Typing while the index is still building must not block, show partial
+// results or bring back a stale term after a second edit.
+assert.equal(idle.length,1);
+idle.shift()({timeRemaining:()=>5});
+assert.equal(idle.length,1);
+document.activeElement=input;
+type('wrong term');
 type('CX ca');
+assert(hits.innerHTML.includes('Searching…'));
+assert.equal(location.hash,'#explore?q=CX+ca');
+for(let i=0;idle.length&&i<2000;i++)idle.shift()({timeRemaining:()=>5});
+assert.equal(idle.length,0);
+assert(!hits.innerHTML.includes('Searching…')&&!hits.innerHTML.includes('wrong term'));
 assert(list.innerHTML.indexOf('CNOT cancellation')<list.innerHTML.indexOf('id="rs-1"'));
 list.children=Array.from({length:6},(_,i)=>({id:'rs-'+(i-1),setAttribute(){},scrollIntoView(){}}));
 key('ArrowDown');assert.equal(input['aria-activedescendant'],'rs-0');
@@ -71,6 +87,13 @@ assert.equal(sections(hits.innerHTML)[0],'paper');
 assert(hits.innerHTML.includes('#papers/dyadic'));
 assert(!hits.innerHTML.includes('#papers/makary"'));
 assert.equal(rows(search('2612.27300'))[0],'#papers/equa');
+for(const [term,key] of [
+  ['Shubhangi Seth','nf180303228'],['Shubangi Seth','nf180303228'],
+  ['10.1103/PhysRevA.95.022316','arxiv160601904'],['Mark Howard','arxiv160601904'],
+  ['2602.11035v2','arxiv260211035'],['Shawn X. Cui','syn150403383'],
+  ['Quantum Circuit Synthesis Using the Qudit Phase Gadget Method','nf250412710']
+])assert(rows(search(term,'paper')).includes('#papers/'+key),term);
+assert(rows(search('1606.01904','problem')).includes('#open/parity-isotropy'));
 for(const [term,href] of [['Unitary group','#synthesis'],['Circuit rules','#rules/all'],['Illustrated rules','#rules/all'],['Matrix rules','#rules/matrix'],['Matrix presentations','#map/matrix']]){
   assert.equal(rows(search(term,'page'))[0],href,term);
 }

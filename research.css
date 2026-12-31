@@ -270,9 +270,16 @@ main:has(.zoo-contact) + footer a[href="#contribute"]{display:none}
     content-visibility:auto;contain-intrinsic-block-size:auto 104px
   }
   #page[aria-busy=true]:empty{min-height:60vh}
-  #page[aria-busy=true]:empty::before{
-    content:"Loading…";display:block;padding-block:2rem;color:var(--muted)
+  /* The previous page can be scrolled well below the top when a cold
+     destination starts loading. Keep the indication visible without reflow. */
+  #page[aria-busy=true]::before{
+    content:"Loading…";position:fixed;inset:auto 0 1.5rem;z-index:20;
+    margin-inline:auto;width:max-content;padding:.5rem 1rem;border-radius:.5rem;
+    background:var(--ink);color:white;pointer-events:none;
+    animation:zoo-loading .1s .12s both
   }
+  @keyframes zoo-loading{from{opacity:0}to{opacity:1}}
+  @media(prefers-reduced-motion:reduce){#page[aria-busy=true]::before{animation:none}}
 }
 
 .wiring-key{display:flex;flex-wrap:wrap;gap:3px 20px;margin-bottom:12px;color:var(--muted);font-size:.89rem;line-height:1.55}

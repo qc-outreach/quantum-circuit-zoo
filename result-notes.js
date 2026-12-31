@@ -166,7 +166,7 @@ const resultNotes = {
   ],
   pikchannels: [
     'Two programs in the measurement extension of Πₖ are provably equal exactly when they denote the same quantum channel.',
-    'For reversible programs inside this extension, Theorem 35 identifies f and g exactly when f ≈ₖ s · g for a global phase s. The relation ≈ₖ allows auxiliary qubits.'
+    'For reversible programs inside this extension, Theorem 35 identifies f and g exactly when f ≈ₖ s · g for a global phase s. The relation ≈ₖ allows different auxiliary direct-sum blocks on the two sides.'
   ],
   rigdiscrete: [
     'Four additional relations suffice for Clifford circuits and Gaussian Clifford+T at all widths, and ordinary Clifford+T through two qubits.',
