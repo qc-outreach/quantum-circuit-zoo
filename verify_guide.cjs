@@ -61,17 +61,20 @@ for(const shell of [html,fs.readFileSync('preview/index.html','utf8')]){
 }
 const intro=html.split('<section id="hero" hidden>')[1].split('</section>')[0];
 assert.doesNotMatch(html,/id="explore-examples"|class="wrap specimen"|feature-equation|featured\.js|plate-(?:prev|next)/);
-const curators=[
-  ['Sarah Meng Li','https://sarahmengli.com/'],
-  ['John van de Wetering','https://vdwetering.name/'],
-  ['Xiaoning Bian','https://www.mathstat.dal.ca/~xbian/']
+assert(intro.includes('<p>A guide to quantum circuit synthesis and rewriting across different gate sets.</p>'));
+const sarahProfile=['Sarah Meng Li','https://sarahmengli.com/'];
+const zookeeperProfiles=[
+  ['Xiaoning Bian','https://www.mathstat.dal.ca/~xbian/'],
+  sarahProfile,
+  ['John van de Wetering','https://vdwetering.name/']
 ];
 assert.deepEqual([...intro.matchAll(/<a [^>]*href="([^"]+)"/g)].map(m=>m[1]),
-  ['#zoo-map',...curators.map(([,url])=>url)]);
+  ['#zoo-map',sarahProfile[1]]);
 for(const area of [intro,html.split('<footer>')[1].split('</footer>')[0]]){
   const credit=area.match(/class="curator-credit">((?:\s*<span>[^]*?<\/span>)+)/)[1];
   const links=[...credit.matchAll(/<a href="([^"]+)"([^>]*)>([^<]+)<\/a>/g)];
-  assert.deepEqual(links.map(([,url,,name])=>[name,url]),curators);
+  assert.equal(credit.replace(/<[^>]+>/g,'').trim().replace(/\s+/g,' '),'Curated by Sarah Meng Li and ChatGPT Astra 6.3');
+  assert.deepEqual(links.map(([,url,,name])=>[name,url]),[sarahProfile]);
   for(const [,,attrs] of links)assert.match(attrs,/target="_blank" rel="noopener noreferrer"/);
 }
 assert(intro.includes('href="#zoo-map">Explore the Zoo</a>'));
@@ -868,7 +871,7 @@ assert.equal(about.split('AI acknowledgement').length-1,1);
 assert.equal(about.split('ChatGPT Astra 6.3').length-1,2);
 const keepers=about.split('<h2 id="team-heading">Meet the Zookeepers</h2>')[1].split('</section>')[0];
 assert.deepEqual([...keepers.matchAll(/<a href="(https:[^"]+)"[^>]*>[^]*?<span class="keeper-name">([^<]+)<[/]span>/g)].map(([,url,name])=>[name,url]),
-  ${JSON.stringify([curators[2],curators[0],curators[1]])});
+  ${JSON.stringify(zookeeperProfiles)});
 assert.equal(keepers.split('class="keeper-photo"').length-1,3);
 assert.deepEqual([...keepers.matchAll(/<img class="keeper-photo" src="([^"]+)"/g)].map(m=>m[1]),
   ['xiaoning-bian.svg','sarah-meng-li.svg','john-van-de-wetering.svg']);
