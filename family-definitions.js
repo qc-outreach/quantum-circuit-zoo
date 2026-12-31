@@ -380,6 +380,7 @@ const familySources=(()=>{
     tag('cyclotomic','freequantum','Exact synthesis',{page:32,where:'QFT · Πₖ terms'});
     tag('cyclotomic','freequantum','Approximate synthesis',{page:32,where:'QFT · Πₖ terms'});
     const paperFamilySubjects = {
+      "arxiv261248434":{"ct":["Approximate synthesis","Exact synthesis","Normal forms"]},
       "arxiv250400634":{"qubit":["Exact synthesis"]},
       "arxiv230501674":{"qubit":["Exact synthesis"]},
       "arxiv261247928":{"allzx":["Fault tolerance","Verification"]},

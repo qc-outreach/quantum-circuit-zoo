@@ -337,10 +337,18 @@ assert(el.innerHTML.includes('href="'+graphFocusURL('qubit')+'"'));
   assert.equal(size(navigate('#synthesis?family=optics&size=m')),1);
   for(const key of ['csOptimal','niemannGlobal','liTwoQubit'])assert(synthesisData.forPaper(key));
   const block=navigate('#synthesis?target=block');
-  assert.equal(size(block),24);
-  assert.equal(size(navigate('#synthesis/exact?target=block')),12);
+  assert.equal(size(block),25);
+  assert.equal(size(navigate('#synthesis/exact?target=block')),13);
   assert.equal(size(navigate('#synthesis/approximate?target=block')),12);
-  assert.equal(new Set([...block.matchAll(/arxiv[.]org[/]pdf[/]([0-9.]+)#page=/g)].map(m=>m[1])).size,14);
+  const blockPapers=new Set([...block.matchAll(/arxiv[.]org[/]pdf[/]([0-9.]+)#page=/g)].map(m=>m[1]));
+  assert.deepEqual([...blockPapers].sort(),[
+    '1806.01838','2007.01417','2203.10236','2205.00081','2206.03505',
+    '2302.10949','2311.11365','2312.08861','2507.07900','2603.16492',
+    '2607.01843','2607.28260','2609.11153','2612.20863','2612.48434'
+  ]);
+  assert.equal(size(navigate('#synthesis/exact?target=block&q=2612.48434')),1);
+  assert.equal(size(navigate('#synthesis/approximate?target=block&q=2612.48434')),0);
+  assert.equal(size(navigate('#synthesis?q=2612.48434')),5);
   assert(block.includes('general block encoding constructions'));
   assert(block.includes('Thm 5.6')&&block.includes('sufficiently small'));
   assert(block.includes('scale may change')&&block.includes('multiple coherent measurement model'));
@@ -348,7 +356,7 @@ assert(el.innerHTML.includes('href="'+graphFocusURL('qubit')+'"'));
   assert.equal(size(navigate('#synthesis?target=block&q=2603.16492')),2);
   assert.equal(size(navigate('#synthesis?target=block&q=2607.28260')),2);
   assert.equal(size(navigate('#synthesis?target=block&q=2603.16492&size=1')),0);
-  assert.equal(size(navigate('#synthesis?target=block&check=none')),24);
+  assert.equal(size(navigate('#synthesis?target=block&check=none')),25);
   const glossary=navigate('#synthesis');
   const synthesisIntro=glossary.split('<div class="sy-top">')[0];
   assert.doesNotMatch(synthesisIntro,/<details|Unitary group|How can you implement/);
