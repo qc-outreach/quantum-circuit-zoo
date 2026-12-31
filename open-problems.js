@@ -35,6 +35,10 @@ Object.assign(PAPERS,{
 // results, status surveys and corrections belong in context, never the byline.
 const openRange=["equa",12,"Open status · Figure 6"];
 const problems = [
+  {"id":"catalytic-leading-constant","kind":"Synthesis","title":"What is the optimal leading constant for catalytic rotations?","detail":"For unitary Clifford+T with an angle-dependent ideal catalyst returned exactly, the worst-case online T-count coefficient of √log₂(1/ε) lies between √2 and 4√6.","sources":[["arxiv261248434",5,"Discussion"]]},
+  {"id":"catalytic-palindromes","kind":"Synthesis","title":"Can efficient palindrome words be constructed directly?","detail":"Avoid enumeration while extending the small observed constants to arbitrary accuracy.","sources":[["arxiv261248434",5,"Discussion"]]},
+  {"id":"catalytic-chain-space","kind":"Synthesis","type":"direction","title":"Reduce the overhead of the tight-binding chain","detail":"The authors suggest using four squares to reduce catalyst space to O(log log(1/ε)) qubits at the cost of a more complex online circuit. Optimise both online and offline constants.","sources":[["arxiv261248434",31,"Further improvements and Discussion p. 5"]]},
+  {"id":"other-catalytic-caches","kind":"Synthesis","type":"direction","title":"Find reusable catalysts for other repeated operations","detail":"Extend the approach beyond repeated Pauli rotations.","sources":[["arxiv261248434",5,"Discussion"]]},
   {"id":"adaptive-qft-runtime","kind":"Synthesis","title":"Can a unitary QFT approximation attain both optimal gate count and optimal classical runtime?","detail":"What is the optimal classical runtime as a function of n and diamond error ε? Can a circuit without intermediate measurements attain both optima, and how few auxiliaries would suffice? Section VI credits the unitary gate-count bound to the separate companion manuscript [48] (Hexagon 2612.05861).","sources":[["arxiv261235432",12,"§VI"]]},
   // Completeness
   {id:'ct', kind:'Completeness', width:3,

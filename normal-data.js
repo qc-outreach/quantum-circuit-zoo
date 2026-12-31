@@ -479,6 +479,9 @@ const normalData=(()=>{
     ['1803.11534','App. A, Eq. A8',6]);
 
   related("t-count","arxiv160601904","v5 · Thm. 6 & Cor. 1",16,"Combining disjoint CCZ gates saves one T gate per additional copy, giving an ancilla-free upper bound of 6m + 1 for m copies.");
+  category="others";
+  add("opposite-angle-kickback","rotation","Clifford+T","One data qubit and a catalyst","Opposite-angle phase kickback",2,"R₁ … Rₘ","The second rail denotes the catalyst register. Each factor is exp(iγ Z⊗Q) for a signed Pauli Q on that register and γ equal to π/8 or π/4.","Reduce an exact catalytic phase rotation to two words with opposite angles in the same order.","An exact catalytic exp(iθZ) up to phase using t T gates needs at most t T in this form with one extra zero qubit. Both words share the catalyst eigenvector. A palindrome suffices for inverse blocks. No uniqueness is claimed.",["arxiv261248434","Lemmas S6–S7",14]);
+  forms.at(-1).filters={"dims":["qubit"],"width":"1","methods":["sequences"],"uses":["synthesis"],"kinds":["bounds"],"summary":"No increase in T-count"};
   // Supporting results have their own scope. Only the main references support
   // the guarantee in the table. Reuse an existing paper record when possible.
   related('global-four','2611.19671','Eq. (26) & Lemma 11',23,

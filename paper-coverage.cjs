@@ -465,6 +465,34 @@ module.exports = {
         "openProblems": "Section 5.1 discusses encoding database symmetries in SAT. The conclusion reports solver benchmarks and implementation options without posing a separate conjecture. The two optimisation algorithms give no new resolution of a listed asymptotic question."
       },
       "input": "507e3d6e4b506233a0bee655e6740b94e8e43826caac703a96083c4bc0a995bb"
+    },
+    "arxiv261248434": {
+      "source": "2612.48434",
+      "locator": "v1 · Thms. 1–3, pp. 3–5. SM Lemmas S6–7, pp. 13–14, Fig. S2 and Eqs. S36–38, pp. 15–17. Lemma S11 p. 22, Eqs. S88–89 and Theorem S17 p. 26, Lemma S22 p. 31. See also Pauli rotations (main [47]), counting (SM [1]), offline synthesis [7–9], qubitization [12] and amplitude amplification [14].",
+      "sections": {
+        "families": [
+          "ct"
+        ],
+        "rules": "S27 applies standard Clifford–Pauli conjugation inside the kickback reduction. The four-T identity S88 is only used on a restricted subspace of the block encoding. On a swapped pair in |11⟩ with control 1 the relative sign prevents an unrestricted Fredkin rewrite.",
+        "completeness": "The spectral counting bound limits the achievable angles. Neither that argument nor the kickback reduction gives a complete set of equations.",
+        "synthesis": [
+          "approximate-clifford-t-channel-2612.48434-Randomised-catalytic-rotations",
+          "approximate-clifford-t-unitary-2612.48434-Enumerated-catalytic-rotations",
+          "approximate-clifford-t-unitary-2612.48434-Reusable-catalytic-rotations",
+          "exact-clifford-t-block-2612.48434-One-hot-tight-binding-chain",
+          "exact-clifford-t-unitary-2612.48434-Catalytic-Pauli-rotations"
+        ],
+        "normalForms": [
+          "opposite-angle-kickback"
+        ],
+        "openProblems": [
+          "catalytic-chain-space",
+          "catalytic-leading-constant",
+          "catalytic-palindromes",
+          "other-catalytic-caches"
+        ]
+      },
+      "input": "3244db01e5b9bf1ff9a947224993048c9acc2a246fd9a6b3bcf19a2ee5452b79"
     }
   }
 };

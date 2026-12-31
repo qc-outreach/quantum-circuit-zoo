@@ -786,3 +786,15 @@ PAPERS.arxiv250400634 = {
   "note": "Two SAT encodings minimise CNOT count and CNOT depth separately. Algorithm 1 restores the signs of the tableau with single-qubit Paulis.",
   "scope": "Exact Clifford synthesis up to global phase. The search uses the normal-form reduction of Bravyi, Latone and Maslov [5]. For mixed circuits the guarantee applies only within each Clifford block."
 };
+
+PAPERS.arxiv261248434 = {
+  "id": "2612.48434",
+  "title": "Theta-cache: Breaking the logarithmic T-count barrier with reusable catalysts",
+  "authors": "Si-Yuan Chen, Hong-Ye Hu",
+  "short": "Chen & Hu",
+  "year": 2026,
+  "venue": "arXiv",
+  "topic": "Synthesis",
+  "note": "Reusable catalysts give square-root logarithmic worst-case online T-count for one-qubit rotations.",
+  "scope": "Unitary online bounds assume an exactly returned ideal catalyst. Offline preparation, classical mixtures and repeated use have separate error bounds."
+};

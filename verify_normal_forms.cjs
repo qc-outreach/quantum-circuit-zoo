@@ -116,7 +116,7 @@ for(const [key,expected] of Object.entries(settings)){
 }
 // Target width counts data wires. Diagram examples do not determine the scope.
 const width=value=>{$('#nf-size').value=value;$('#nf-size').onchange()};
-const fixedSizes={1:'swap-stairs real-one euler ma qutrit-t cyclotomic v-count qudit-t alternating hierarchy pauli-v'.split(' '),
+const fixedSizes={1:'swap-stairs real-one euler ma qutrit-t cyclotomic v-count qudit-t alternating hierarchy pauli-v opposite-angle-kickback'.split(' '),
   2:'swap-stairs pauli-standard cs-two cx-classes three-cx kak'.split(' '),
   3:'swap-stairs cs-three'.split(' '),
   4:'stairs'.split(' ')};
@@ -401,7 +401,7 @@ $('#nf-clear').onclick();
 assert(allPurposes.checked);assert.deepEqual(checkedPurposes(),[]);
 assert.equal(location.hash,'#normal-forms');
 assert.equal(list.innerHTML,all);
-choose('clifford-plus-t');assert.deepEqual(ids().sort(),['alternating','ma','pauli-standard','t-depth']);
+choose('clifford-plus-t');assert.deepEqual(ids().sort(),['alternating','ma','opposite-angle-kickback','pauli-standard','t-depth']);
 assert(list.innerHTML.includes('<h2>Clifford+T</h2>'));
 for(const {family} of forms)assert.doesNotMatch(family,/ [+]|[+] /);
 
