@@ -1,0 +1,56 @@
+name: Compare Pages bundles
+on:
+  push:
+    branches: ['maintenance/bundles-62df49b']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 9753b8fd2c2c8fcac3108f439e0a1f9694abbc86
+          path: before
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: after
+          persist-credentials: false
+      - name: Build current main
+        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697
+        with:
+          source: before
+          destination: old-site
+          verbose: false
+      - name: Build moved templates
+        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697
+        with:
+          source: after
+          destination: new-site
+          verbose: false
+      - name: Compare eleven bundles and ten legacy links at their original URLs
+        run: |
+          set -euo pipefail
+          count=0
+          for template in before/zoo-*.liquid; do
+            file=$(basename "$template" .liquid)
+            test -s "old-site/$file"
+            cmp "old-site/$file" "new-site/$file"
+            echo "Identical $file"
+            count=$((count+1))
+          done
+          test "$count" = 11
+          count=0
+          for template in before/src/*/*.liquid; do
+            file=$(sed -n 's|^permalink: /||p' "$template")
+            test -s "old-site/$file"
+            cmp "old-site/$file" "new-site/$file"
+            echo "Identical $file"
+            count=$((count+1))
+          done
+          test "$count" = 10
+          cmp old-site/index.html new-site/index.html
+          cmp old-site/preview/index.html new-site/preview/index.html
+          diff -u <(cd old-site && find . -type f | sort) <(cd new-site && find . -type f | sort)
