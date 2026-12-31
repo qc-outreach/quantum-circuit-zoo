@@ -14,8 +14,8 @@
   <script defer src="verification.js?v=claims-131b5fba4f" data-group="about"></script>
   <script defer src="rules.js?v=laws-2"></script>
   <script defer src="catalogue.js?v=cite-54c3ff614f" data-group="about"></script>
-  <script defer src="references.js?v=review-4df7a7f785" data-group="sources"></script>
-  <script defer src="matrix-data.js?v=review-0c8666fd29" data-group="sources"></script>
+  <script defer src="references.js?v=load-bf305a11ce" data-group="sources"></script>
+  <script defer src="matrix-data.js?v=load-f2713d39aa" data-group="editions"></script>
   <script defer src="circuits.js?v=papers-3b6c8604aa" data-group="common"></script>
   <script defer src="evidence.js?v=review-664b2acba8" data-group="about"></script>
   <script defer src="open-problems.js?v=review-4cfccaec90" data-group="sources"></script>
@@ -39,12 +39,12 @@
   <script defer src="affine-art.js?v=layers-285b51855c"></script>
   <script defer src="boolean-art.js?v=1"></script>
   <script defer src="theory-compare.js?v=notation-57e6a1c634" data-group="contrast"></script>
-  <script defer src="fragment-data.js?v=graph-e0e1f80abc" data-group="directory"></script>
-  <script defer src="family-data.js?v=graph-61de302a82" data-group="directory"></script>
+  <script defer src="fragment-data.js?v=graph-e0e1f80abc"></script>
+  <script defer src="family-data.js?v=load-862b23e955" data-group="editions"></script>
   <script defer src="width-view.js?v=claims-10ef45eee3" data-group="directory"></script>
-  <script defer src="family-results.js?v=order-ef15dea876" data-group="directory"></script>
-  <script defer src="family-definitions.js?v=review-bb5706b90c" data-group="directory"></script>
-  <script defer src="family-map.js?v=levels-18b2f2ecd8" data-group="directory"></script>
+  <script defer src="family-results.js?v=order-ef15dea876"></script>
+  <script defer src="family-definitions.js?v=review-bb5706b90c" data-group="editions"></script>
+  <script defer src="family-map.js?v=load-b83ba0559b" data-group="families"></script>
   <script defer src="gate-tree.js?v=explore-c361aecb87" data-group="families"></script>
   <script defer src="forest-classical.js?v=graph-4dba23e1b8" data-group="families"></script>
   <script defer src="forest-map.js?v=levels-d2a822522f" data-group="panorama"></script>
@@ -76,7 +76,7 @@
   <script defer src="rules-zw.js?v=audit-e05513dc7f" data-group="editions"></script>
   <script defer src="rules-supplement.js?v=claims-dfe5523806" data-group="editions"></script>
   <script defer src="presentations.js?v=review-849589e74f" data-group="editions"></script>
-  <script defer src="rule-occurrences.js?v=cite-a74f8d004c" data-group="editions"></script>
+  <script defer src="rule-occurrences.js?v=cite-a74f8d004c" data-group="directory"></script>
   <script defer src="guide-data.js?v=audit-6fb3133210" data-group="explore"></script>
   <script defer src="normal-data.js?v=review-4b63d63755" data-group="forms"></script>
   <script defer src="normal-art.js?v=nf-75da30a494" data-group="forms"></script>
@@ -84,13 +84,13 @@
   <script defer src="synthesis-guide.js?v=paper-2b15a9f34a" data-group="about"></script>
   <script defer src="math-prose.js?v=speed-e09af7fe37" data-group="about"></script>
   <script defer src="synthesis.js?v=review-6843618c85" data-group="synthesis"></script>
-  <script defer src="paper-math.js?v=speed-3245df36af" data-group="editions"></script>
-  <script defer src="paper-pages.js?v=review-dda16cb659" data-group="editions"></script>
+  <script defer src="paper-math.js?v=speed-3245df36af" data-group="sources"></script>
+  <script defer src="paper-pages.js?v=review-dda16cb659" data-group="directory"></script>
   <script defer src="matrix-notation.js?v=papers-0cdf337aec" data-group="editions"></script>
   <script defer src="matrix-pages.js?v=review-f9fef91561" data-group="editions"></script>
-  <script defer src="rule-scopes.js?v=pi-a710687eb8" data-group="editions"></script>
-  <script defer src="rule-families.js?v=review-a7acd94f93" data-group="editions"></script>
-  <script defer src="rule-suggestions.js?v=levels-de37d8c856" data-group="editions"></script>
+  <script defer src="rule-scopes.js?v=pi-a710687eb8" data-group="directory"></script>
+  <script defer src="rule-families.js?v=review-a7acd94f93" data-group="directory"></script>
+  <script defer src="rule-suggestions.js?v=levels-de37d8c856" data-group="directory"></script>
   <script defer src="site-search.js?v=review-404ce55938" data-group="explore"></script>
   <link rel="stylesheet" href="preview/style.css?v=map-d78467965d">
   <link rel="stylesheet" href="research.css?v=review-b1ace820da">
@@ -272,7 +272,11 @@
             // bibliography before the first label or autocomplete lookup.
             if(page!=='contribute')keys.push('synthesis');
             if(page==='contribute'||page==='synthesis'||page==='normal-forms'||(page==='open'&&id!=='mixed-replacement'))return keys;
-            keys.push('core','directory','editions');
+            keys.push('core','editions');
+            // Family pages link to the rule and paper directories. Only
+            // legacy result bookmarks redirect directly to a width map.
+            const query=location.hash.split('?')[1];
+            if(page!=='families'||(id==='results'&&query&&new URLSearchParams(query).get('show')==='results'))keys.push('directory');
             if(group==='families')keys.push('panorama');
             if(group==='explore'||group==='equacert')keys.push('proofs');
             keys.push(group);

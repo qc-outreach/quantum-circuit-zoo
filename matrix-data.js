@@ -1,43 +1,6 @@
 'use strict';
 // A basis index is a matrix coordinate, independent of circuit width.
 const matrixLibrary=(()=>{
-  function paper(key,id,title,authors,short,year,venue,note,scope){
-    PAPERS[key]={title,authors,short,year,venue,topic:'Matrix presentations',note,scope,
-      ...(id.startsWith('https:')?{url:id,pdf:id}:{id})};
-  }
-  paper('greylyn','1408.6204','Generators and relations for the group U₄(ℤ[1/√2, i])',
-    'Seth Eveson Murray Greylyn','Greylyn',2014,'Master’s thesis',
-    'One-level phases and two-level swaps and Hadamards present the exact unitary group in dimension four.',
-    'Theorem 22 states n = 4. EquaCert covers the same relations in dimensions one through four.');
-  paper('dyadicunitary','2105.14047','Generators and Relations for Uₙ(ℤ[1/2, i])',
-    'Xiaoning Bian and Peter Selinger','Bian and Selinger',2021,'QPL 2021',
-    'The Gaussian dyadic unitary group has a presentation using one- and two-level operators.',
-    'Theorem 3.1 applies in every positive dimension. Figure 1 uses a scaled Hadamard.');
-  paper('dyadicorthogonal','2106.01175','Generators and Relations for the Group Oₙ(ℤ[1/2])',
-    'Sarah Meng Li, Neil J. Ross and Peter Selinger','Li, Ross and Selinger',2021,'QPL 2021',
-    'The first presentation uses dyadic entries. The second allows a common power of √2 in the denominator.',
-    'Theorems 4.10 and 5.7. The additional generator in Table 2 pairs adjacent basis vectors in even dimension.');
-  paper('hadamardpi','2506.06835','Hadamard-Π: Equational Quantum Programming',
-    'Wang Fang, Chris Heunen and Robin Kaarsgaard','Fang, Heunen and Kaarsgaard',2026,'POPL 2026',
-    'The matrix presentation in Figure 6 uses a sign, a swap and a two-level Hadamard.',
-    'Theorems 4.13 and 4.14 concern exact orthogonal matrices over ℤ[1/√2].');
-  paper('clement19','https://www.mathstat.dal.ca/~aclement/Case%20distinction.pdf','A Complete Set of Relations for the Real Clifford+T Group',
-    'Alexandre Clément','Clément',2019,'Unpublished internship report',
-    'The relations allow ordered pairs of basis indices in either order.',
-    'Definition 3.3 and Theorem 4.1. The note after Remark 3.4 covers dimension two.');
-  paper('monomial','1205.3459','On representations of complex reflection groups G(m,1,n)',
-    'O. V. Ogievetsky and L. Poulain d’Andecy','Ogievetsky and Poulain d’Andecy',2012,'arXiv',
-    'One phase and adjacent swaps generate all monomial matrices with entries in a fixed cyclic phase group.',
-    'Section 2 recalls the defining relations. The phase order m is written r here to distinguish it from the support size.');
-  paper('imprimitive','1404.5430','Braid groups of imprimitive complex reflection groups',
-    'Ruth Corran, Eon-Kyung Lee and Sang-Jin Lee','Corran, Lee and Lee',2014,'arXiv',
-    'The product of the nonzero entries restricts which phases are allowed in a monomial matrix.',
-    'Theorem 2.1 with the reflection orders and Corollary 3.4 give group presentations. The rank r is written n here.');
-  paper('nf261140581','2611.40581','Normal Forms and Complete Relations for Circuits in Agda',
-    'Xiaoning Bian and Yuan Feng','Bian and Feng',2026,'arXiv',
-    'Group constructions in Agda give presentations by normal forms and changes of generators.',
-    'Sections 5.2 and 5.6 distinguish abstract presentations from a separate matrix interpretation.');
-
   const rows=[], all='n ≥ 1', real='Oₙ(ℤ[1/√2])', integral='Oₙ(𝔻)', gaussian='Uₙ(𝔻[i])';
   const code='https://github.com/qc-outreach/EquaCert/blob/3e47983c4cf53e3f85b8d48f6071206b7d050ea1/Agda/Examples/Groups/';
   const pdf=(id,p)=>'https://arxiv.org/pdf/'+id+'#page='+p;
@@ -360,11 +323,6 @@ const matrixLibrary=(()=>{
       ['7',commute('s[j]','s[ℓ]'),'|j−ℓ| > 1'],['8','zᵈ = I','d > 1'],['8','t[i]² = I'],['8','s[j]² = I']],
     links:[[pdf('1404.5430',4),'Theorem 2.1'],[pdf('0901.0645',5),'Corran–Picantin'],[pdf('1810.12053',5),'Neaime · Definitions 3.1 and 3.3']]
   });
-  const spin='https://www.math.uni-kiel.de/algebra/de/ralf-koehl/public/spin-amalgams2016.pdf';
-  paper('rotations',spin,'Spin covers of maximal compact subgroups of Kac–Moody groups and spin-extended Weyl groups',
-    'David Ghatei, Max Horn, Ralf Köhl and Sebastian Weiß','Ghatei et al.',2015,'Preprint',
-    'Real plane rotations give a presentation by overlapping three-dimensional subgroups.',
-    'Theorem 9.9 uses the standard amalgam of type A. It gives an infinite family of relations.');
   rows.push({
     id:'mlrot',paper:'rotations',group:'SOₙ(ℝ)',category:continuous,name:'Adjacent plane rotations',range:'n ≥ 3',min:3,
     gates:'R[j](θ)',blocks:'R',where:'Theorem 9.9',page:18,table:'Definition 9.1',at:16,
