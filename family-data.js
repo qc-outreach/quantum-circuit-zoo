@@ -55,6 +55,20 @@ for(const [id,name,gates,status] of [
 ])familyNodes.set(id,{name,gates,status,kind:'paper',href:'#papers/'+id});
 familyNodes.set('affine',{name:'Phase-affine',gates:'Prime dimensions',status:'All widths',kind:'fixed',href:'#map/affine/3'});
 
+// The paper index and search also use these nodes without the diagram.
+const subfamilies={
+  affine0:{name:'Affine qudits',gates:'Prime dimensions · no phases',status:'All widths',paper:'affine',theorem:'Theorem 1',
+    result:'For prime local dimension, the affine presentation is complete at arbitrary width. It describes reversible affine transformations of the basis labels. The phase-affine extension in Theorem 2 also permits diagonal phases.'},
+  cxt:{name:'CNOT+T',gates:'CX, T · no X',status:'All widths',paper:'acr',theorem:'Remark 3.7',
+    result:'Amy, Chen and Ross retain eight of their thirteen equations for CNOT and T alone. This is the k = 3 case of the dyadic family without X. Makary later proved that seven equations suffice and are necessary.'},
+  cxr:{name:'CNOT+Rₖ',gates:'CX, Rₖ · k ≥ 2',status:'Minimum size',paper:'dyadic',theorem:'Theorem 1.1',
+    result:'For Rₖ = diag(1, exp(2πi/2ᵏ)), the minimum number of equations for CNOT and Rₖ is k + 4 at each integer k ≥ 2. This assumes structural wire permutations, exact phases and no ancillas. Adding X and the matching scalar changes the minimum to k + 8.'}
+};
+for(const [id,f] of Object.entries(subfamilies))familyNodes.set(id,{...f,href:'#fragment/'+id,kind:'paper'});
+Object.assign(familyNodes.get('dyadic'),{name:'Dyadic CNOT-dihedral+X',gates:'CX, Rₖ, X, ζ'});
+familyNodes.set('cyclotomic',{name:'Clifford-cyclotomic',gates:'H, Rₖ, CZ',status:'k ≥ 3',kind:'fixed',
+  paper:'freequantum',href:'#theory/pik',result:'At every dyadic precision k ≥ 3, the Πₖ proof allows auxiliary blocks.'});
+
 // Layout in a 1120-unit frame. Edges connect the boundaries of real anchor
 // elements. The few bends below route around intervening families in Fig. 2.
 const figPositions={

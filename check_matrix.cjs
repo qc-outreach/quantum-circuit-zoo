@@ -3,7 +3,8 @@
 // rendered by the site and compare complex columns, retaining global phase.
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
-const {rows}=vm.runInNewContext(fs.readFileSync(__dirname+'/matrix-data.js','utf8')+';matrixLibrary',{PAPERS:{}});
+const catalogue=['catalogue.js','references.js','matrix-data.js'].map(file=>fs.readFileSync(__dirname+'/'+file,'utf8'));
+const {rows}=vm.runInNewContext(catalogue.join('\n;\n')+';matrixLibrary');
 const range=n=>Array.from({length:n},(_,i)=>i);
 const mul=([x,y],a,b=0)=>[a*x-b*y,b*x+a*y];
 const phase=(x,t)=>mul(x,Math.cos(t),Math.sin(t));
