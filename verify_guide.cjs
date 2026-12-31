@@ -86,7 +86,7 @@ function loadSite(source,base='',hash=''){
     if(key==='.feature-equation'&&!source.includes('class="feature-equation"'))return null;
     if(key==='.detaildraw svg')return {width:{baseVal:{value:300}},style:{}};
     if(!elements.has(key))elements.set(key,{
-      querySelector:get,querySelectorAll:()=>[],addEventListener(){},setAttribute(){},focus(){},
+      querySelector:get,querySelectorAll:()=>[],getElementById:id=>get('#'+id),addEventListener(){},setAttribute(){},focus(){},
       createElement(){return {}},prepend(){},
       showModal(){this.open=true},close(){this.open=false},scrollIntoView(){},insertAdjacentHTML(){}
     });
@@ -810,7 +810,7 @@ assert(about.includes('href="https://creativecommons.org/licenses/by/4.0/"')&&ab
 const overview=about.split('<section>')[0];
 assert.doesNotMatch(about,/zoo-dialogue|zoo-questions|zoo-visitors|zoo-ai-note/);
 const aboutOrder=['<h1>About the Zoo</h1>','<p class="zoo-intro">Quantum Circuit Zoo','<p class="zoo-method">','<p class="zoo-byline">',
-  'href="#zoo-map"','id="about/scope"','id="team-heading"','<h2>Terminology and notation</h2>',
+  'href="#zoo-map"','id="about/zookeepers"','id="team-heading"','id="about/scope"','<h2>Terminology and notation</h2>',
   '<h2>Circuit diagram conventions</h2>','class="zoo-invitation"','<h2>AI acknowledgement</h2>'];
 let prevAbout=-1;
 for(const item of aboutOrder){
@@ -862,12 +862,17 @@ assert(aiNote.includes('<p>Sarah worked extensively with ChatGPT Astra 6.3'));
 assert.equal(about.split('AI acknowledgement').length-1,1);
 assert.equal(about.split('ChatGPT Astra 6.3').length-1,2);
 const keepers=about.split('<h2 id="team-heading">Meet the Zookeepers</h2>')[1].split('</section>')[0];
-assert.deepEqual([...keepers.matchAll(/<a href="([^"]+)"[^>]*>[^]*?<span class="keeper-name">([^<]+)<[/]span>/g)].map(([,url,name])=>[name,url]),
+assert.deepEqual([...keepers.matchAll(/<a href="(https:[^"]+)"[^>]*>[^]*?<span class="keeper-name">([^<]+)<[/]span>/g)].map(([,url,name])=>[name,url]),
   ${JSON.stringify([curators[2],curators[0],curators[1]])});
 assert.equal(keepers.split('class="keeper-photo"').length-1,3);
 assert.deepEqual([...keepers.matchAll(/<img class="keeper-photo" src="([^"]+)"/g)].map(m=>m[1]),
   ['xiaoning-bian.svg','sarah-meng-li.svg','john-van-de-wetering.svg']);
 assert.equal(keepers.split('class="keeper-affiliation"').length-1,3);
+const roles=keepers.split('<span class="keeper-role">').slice(1).map(s=>s.split('</span>')[0]);
+assert.equal(roles.length,3);
+assert(roles[0].includes('href="mailto:bian@dal.ca"')&&roles[0].includes('Machine-checked proofs and verification results'));
+assert(roles[1].includes('href="mailto:sarah.li@uva.nl"')&&roles[1].includes('New references, corrections, and website issues'));
+assert.equal(roles[2],'Extending EquaCert to more circuit families');
 assert.doesNotMatch(about,/diagram count|examples and derived equations|counts three times|one instance of a general rule/i);
 assert(about.includes('<section><h2>Circuit diagram conventions</h2>')&&about.includes('Read circuit diagrams from left to right, but apply matrices in a product from right to left.'));
 assert(about.includes('Follow the direction of each rewrite arrow.'));
@@ -1215,16 +1220,22 @@ for(const [shell,base] of [[html,''],[preview,'preview/']]){
   const site=loadSite(shell,base,'#lab');
   vm.runInContext(`
     const equaCertMail='mailto:bian@dal.ca,sarah.li@uva.nl,john@vdwetering.name,yuan_feng@tsinghua.edu.cn';
+    for(const id of ['zookeepers','scope']){
+      const target=document.getElementById('about/'+id);
+      let scrolled=false;
+      target.scrollIntoView=()=>{scrolled=true};
+      location.hash='#about/'+id;route();
+      assert(scrolled&&el.innerHTML.includes('id="about/'+id+'"'));
+      const team=el.innerHTML.split('id="about/zookeepers"')[1].split('</section>')[0];
+      assert(team.split('</ul>')[1].includes('questions about EquaCert, please <a href="'+equaCertMail+'">email all four authors</a>'));
+    }
     for(const hash of ['#contribute','#contribute/paper','#contribute/problem','#contribute/proof',
         '#contribute/update','#contribute/update/example','#contribute/correction/equa','#contribute/diagrams/equa']){
       location.hash=hash;route();
       assert(el.innerHTML.includes('<h1>Contribute to the Zoo</h1>'),hash);
       assert.deepEqual([...el.innerHTML.matchAll(/<a href="([^"]+)"/g)].map(m=>m[1]),
-        ['https://github.com/qc-outreach/EquaCert','mailto:sarah.li@uva.nl',equaCertMail,'mailto:bian@dal.ca',
-         'https://github.com/qc-outreach/quantum-circuit-zoo/issues/new/choose'],hash);
-      assert(el.innerHTML.includes('website issues, email <a href="mailto:sarah.li@uva.nl">Sarah Meng Li</a>'),hash);
-      assert(el.innerHTML.includes('questions about EquaCert, please <a href="'+equaCertMail+'">email all four authors</a>'),hash);
-      assert(el.innerHTML.includes('verification result, email <a href="mailto:bian@dal.ca">Xiaoning Bian</a>'),hash);
+        ['#about/zookeepers','https://github.com/qc-outreach/quantum-circuit-zoo/issues/new/choose',
+         'https://github.com/qc-outreach/EquaCert'],hash);
       assert.doesNotMatch(el.innerHTML,/<(?:form|input|textarea|button|select)/i);
     }
     assert.equal(typeof labPage,'undefined');
