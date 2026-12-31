@@ -9,6 +9,10 @@ For example, [Bian, Li et al.](https://qc-outreach.github.io/quantum-circuit-zoo
 
 The Zoo also lists [normal forms](https://qc-outreach.github.io/quantum-circuit-zoo/#normal-forms) and [open problems](https://qc-outreach.github.io/quantum-circuit-zoo/#open). Each result links to its source and, where available, a machine-checked proof.
 
+## Want to build your own Zoo?
+
+[Try the Build Zoo skill](https://github.com/SarahMMMLi/build-zoo). Give it a paper and your own categories, and it’ll draft an entry for each result with a link back to the source.
+
 ## Repository structure
 
 Browse [the source](src/) by the same topics you see on the website.
