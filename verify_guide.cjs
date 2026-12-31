@@ -809,7 +809,8 @@ assert(about.includes('href="https://arxiv.org/abs/2602.09874"')&&about.includes
 assert(about.includes('href="https://creativecommons.org/licenses/by/4.0/"')&&about.includes('CC BY 4.0'));
 const overview=about.split('<section>')[0];
 assert.doesNotMatch(about,/zoo-dialogue|zoo-questions|zoo-visitors|zoo-ai-note/);
-const aboutOrder=['<h1>About the Zoo</h1>','<p class="zoo-intro">Quantum Circuit Zoo','<p class="zoo-method">','<p class="zoo-byline">',
+assert.doesNotMatch(about,/You can see which results apply to your circuits/);
+const aboutOrder=['<h1>About the Zoo</h1>','<p class="zoo-intro">Quantum Circuit Zoo','<p class="zoo-byline">',
   'href="#zoo-map"','id="about/zookeepers"','id="team-heading"','id="about/scope"','<h2>Terminology and notation</h2>',
   '<h2>Circuit diagram conventions</h2>','class="zoo-invitation"','<h2>AI acknowledgement</h2>'];
 let prevAbout=-1;
