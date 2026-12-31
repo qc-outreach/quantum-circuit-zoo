@@ -495,6 +495,7 @@ function acknowledgementsPage(){
   el.innerHTML=`<article class="sub reading">
     <h1>Acknowledgements</h1>
     <p class="zoo-method">Thank you to everyone who’s taken the time to explore the Zoo and share feedback with us.</p>
+    <p class="zoo-byline"><a href="https://homepages.inf.ed.ac.uk/cheunen/" target="_blank" rel="noopener noreferrer" aria-label="Chris Heunen (opens in a new tab)">Chris Heunen</a></p>
     <p class="zoo-byline"><a href="https://www.cs.ox.ac.uk/people/quanlong.wang/" target="_blank" rel="noopener noreferrer" aria-label="Quanlong Wang (opens in a new tab)">Quanlong Wang</a></p>
   </article>`;
   $('#content').focus({preventScroll:true});

@@ -1328,6 +1328,7 @@ async function checkNavigation(){
   assert.equal(ctx.document.title,'Acknowledgements | Quantum Circuit Zoo');
   const thanks=get('#page').innerHTML;
   assert(thanks.includes('<h1>Acknowledgements</h1>'));
+  assert(thanks.includes('href="https://homepages.inf.ed.ac.uk/cheunen/"')&&thanks.includes('>Chris Heunen</a>'));
   assert(thanks.includes('href="https://www.cs.ox.ac.uk/people/quanlong.wang/"')&&thanks.includes('>Quanlong Wang</a>'));
   go('#home');
   // A slow connection, data-saver setting or background tab should never
