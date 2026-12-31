@@ -47,13 +47,13 @@ test('one input updates all six catalogues, search, paper pages and cache versio
   assert(plan.sections.rules.includes('testscope:1'));
   assert(plan.sections.completeness.includes('complete:testscope'));
   const {files,changes}=prepare(original,plan);
-  for(const path of [...shells,ledger,'references.js','paper-pages.js','open-problems.js','normal-data.js','family-results.js',
-    'family-definitions.js','synthesis.js','illustrations.js','result-notes.js','control-data.js'])assert(changes.includes(path),path);
+  for(const path of [...shells,ledger,'src/papers/references.js','src/papers/paper-pages.js','src/open-problems/open-problems.js','src/normal-forms/normal-data.js','src/circuit-families/family-results.js',
+    'src/circuit-families/family-definitions.js','src/synthesis/synthesis.js','src/rewrite-rules/illustrations.js','src/completeness/result-notes.js','src/rewrite-rules/control-data.js'])assert(changes.includes(path),path);
   for(const shell of shells)assert.match(files.get(shell),/references\.js\?v=paper-/);
   assert.deepEqual(prepare(files,plan).changes,[]);
   assert.deepEqual(original,readFiles());
   assert.throws(()=>check(new Map(files).set(ledger,original.get(ledger))),/missing review/);
-  assert.throws(()=>check(new Map(files).set('normal-data.js',original.get('normal-data.js'))),/normalForms/);
+  assert.throws(()=>check(new Map(files).set('src/normal-forms/normal-data.js',original.get('src/normal-forms/normal-data.js'))),/normalForms/);
 });
 test('input errors cannot create a partial catalogue or a duplicate record',()=>{
   const bad=(edit,msg)=>{const entry=example();edit(entry);assert.throws(()=>prepare(original,entry,true),msg)};

@@ -24,11 +24,12 @@ jobs:
           if git rev-parse --verify HEAD^ >/dev/null 2>&1; then
             export PERF_BASE="$(git rev-parse HEAD^)"
           fi
-          node verify_performance.cjs
+          node tests/verify_assets.cjs
+          node tests/verify_performance.cjs
       - name: Check navigation, page reuse and family links
         run: |
-          node verify_catalogue_reuse.cjs
-          node verify_family_explorer.cjs
-          node verify_paper_pages.cjs
-          node verify_normal_forms.cjs
-          node verify_guide.cjs
+          node tests/verify_catalogue_reuse.cjs
+          node tests/verify_family_explorer.cjs
+          node tests/verify_paper_pages.cjs
+          node tests/verify_normal_forms.cjs
+          node tests/verify_guide.cjs

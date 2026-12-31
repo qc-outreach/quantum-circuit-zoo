@@ -1,5 +1,5 @@
 {% comment %}
-  Preserve the cascade. Rebase the two sheets that live in preview/.
+  Preserve the cascade. Rebase source URLs to the site root for the combined stylesheets.
 {% endcomment %}
 {% capture document_html %}{% include_relative index.html %}{% endcapture %}
 {% assign styles = document_html | split: '<link rel="stylesheet" href="' %}
@@ -16,7 +16,7 @@
   {% case filename %}
     {% when 'preview/style.css' %}{{ sheet | replace: 'url("../', 'url("' }}
     {% when 'preview/views.css' %}{{ sheet | replace: 'url("observatory', 'url("preview/observatory' }}
-    {% else %}{{ sheet }}
+    {% else %}{{ sheet | replace: '../../', '' }}
   {% endcase %}
   {% endif %}
 {% endfor %}

@@ -13,15 +13,15 @@
 // a matching drawings entry [wires, leftWord, rightWord, optionalCaption].
 // Use rules: [] for a result with no transcribed equations.
 const branches = new Map([
-  ['angles', ['continuous-data.js', 'CONTINUOUS_THEORIES']],
-  ['control', ['control-data.js', 'CONTROL_THEORIES']],
-  ['cv', ['cv-data.js', 'CV_THEORIES']]
+  ['angles', ['src/rewrite-rules/continuous-data.js', 'CONTINUOUS_THEORIES']],
+  ['control', ['src/rewrite-rules/control-data.js', 'CONTROL_THEORIES']],
+  ['cv', ['src/rewrite-rules/cv-data.js', 'CV_THEORIES']]
 ]);
 const statuses = new Map([
   ['complete', 'Completeness'], ['partial', 'Partial result'],
   ['obstruction', 'Impossibility'], ['context', 'Related result']
 ]);
-// These sections require a language override in presentations.js or are
+// These sections require a language override in src/rewrite-rules/presentations.js or are
 // excluded from the circuit gallery. Theories without diagrams still work.
 const customLanguage = new Set([
   'allzx', 'rigmodal', 'pureqml', 'pbscontrol', 'colouredpbs', 'cvlagrangian', 'cvdiscard'
@@ -42,8 +42,8 @@ function insert(files, file, anchor, before, after = '') {
   files.set(file, src.replace(anchor, () => before + anchor + after));
 }
 
-const results = 'family-results.js';
-const definitions = 'family-definitions.js';
+const results = 'src/circuit-families/family-results.js';
+const definitions = 'src/circuit-families/family-definitions.js';
 // Parse only the positional string literals preceding each optional intro.
 // Keep the original display names, defaults, intros and comparison links.
 function groups(source) {
@@ -131,7 +131,7 @@ function addTheory(files, key, row, families, links, used) {
   native.rules = rules;
   insert(files, file, 'const ' + collection + ' = [\n', '', '  ' + json(native) + ',\n');
   const notes = [row.result, row.model, row.semantics, row.limits];
-  insert(files, 'result-notes.js', 'const resultNotes = {\n', '', '  ' + id + ': ' + json(notes) + ',\n');
+  insert(files, 'src/completeness/result-notes.js', 'const resultNotes = {\n', '', '  ' + id + ': ' + json(notes) + ',\n');
   if (status === 'complete') {
     const scope = [row.name, familyClaim || row.result + ' ' + row.limits, row.theorem];
     insert(files, results, 'const familyScope={\n', '', '  ' + id + ':' + json(scope) + ',\n');
@@ -144,7 +144,7 @@ function addTheory(files, key, row, families, links, used) {
     check(Array.isArray(d) && [3,4].includes(d.length) && Number.isSafeInteger(d[0]) && d[0] >= 0 &&
       d.slice(1).every(s => typeof s === 'string') && (text(d[1]) || text(d[2])), id + ': invalid drawing ' + (i+1));
     // Bind to this exact schema instead of sharing similar words across papers.
-    insert(files, 'illustrations.js', 'function schemeSpec(r){', 'addArt(' + json(id) + ',' + (i+1) + ',...' + json(d) + ');\n');
+    insert(files, 'src/rewrite-rules/illustrations.js', 'function schemeSpec(r){', 'addArt(' + json(id) + ',' + (i+1) + ',...' + json(d) + ');\n');
   }
 }
 

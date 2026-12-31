@@ -2,7 +2,7 @@
 'use strict';
 // Node 20+. Read only JSON from EquaCert. Never check out or execute a proof branch.
 const fs=require('node:fs'), vm=require('node:vm'), path=require('node:path');
-const root=path.join(__dirname,'..'), output=path.join(root,'verification-sync.js');
+const root=path.join(__dirname,'..'), output=path.join(root,'src/verification/verification-sync.js');
 const repo='qc-outreach/EquaCert', workflow=468293310;
 const sha=/^[a-f0-9]{40}$/;
 const validation='Validate proof references and the typed module index';
@@ -11,10 +11,10 @@ const lean='Verify the closed completeness theorem and audit its axiom dependenc
 const delorme='Check Delorme 3.33 over real angles and complex matrices';
 const baseline='3d586a33830285f2c08759d55b493ec9abac7dbe'; // Shared pre-expansion pilots
 const read=(file,key)=>vm.runInNewContext(fs.readFileSync(path.join(root,file),'utf8')+'\n'+key);
-const families=read('family-results.js','circuitFamilies');
-const manual=read('verification-data.js','proofRecords');
+const families=read('src/circuit-families/family-results.js','circuitFamilies');
+const manual=read('src/verification/verification-data.js','proofRecords');
 const empty=()=>({through:0,complete:{},minimal:{}});
-const current=()=>fs.existsSync(output)?structuredClone(read('verification-sync.js','equaCertChecks')):empty();
+const current=()=>fs.existsSync(output)?structuredClone(read('src/verification/verification-sync.js','equaCertChecks')):empty();
 
 async function json(url,token){
   const headers={Accept:'application/json'};

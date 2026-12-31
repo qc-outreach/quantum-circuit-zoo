@@ -1,0 +1,113 @@
+/* Formulas and mathematical glyphs in prose share one resource. OFL notices in fonts/. */
+@font-face{
+  font-family:"Libertinus Math";font-display:swap;
+  src:url("../../assets/fonts/libertinus-math.woff2") format("woff2")
+}
+@font-face{
+  font-family:"Zoo Symbols";font-display:swap;size-adjust:111%;
+  src:url("../../assets/fonts/libertinus-math.woff2") format("woff2");
+  unicode-range:U+00B1-00B3,U+00B9,U+00D7,U+00F7,U+0370-03FF,U+2032-2034,U+2044,U+2070-209F,U+2100-214F,U+2150-215F,U+2194,U+21A6,U+21D2,U+21D4,U+2200-22FF,U+2308-230B,U+27E6-27EF,U+2A00-2AFF,U+1D400-1D7FF
+}
+@font-face{
+  font-family:"Zoo Math Indices";font-display:swap;
+  src:url("../../assets/fonts/noto-math-indices.woff2") format("woff2");
+  unicode-range:U+1D00-1DBF,U+2C7C-2C7D
+}
+:root{
+  --math:"Libertinus Math","Zoo Math Indices","Cambria Math","STIX Two Math",serif;
+  --sans:"Zoo Symbols","Zoo Math Indices","DM Sans","Helvetica Neue",Helvetica,Arial,sans-serif
+}
+svg[font-family^="DM Sans"],svg g[font-family^="DM Sans"]{font-family:var(--sans)}
+.math,.ff-info .ff-math,.ml-equation,.ml-block,.ml-group-name strong,.ml-identity strong,
+.ml-reference>span:first-child,.ml-range,.mn-symbol,.mn-term,.mn-body .ml-op{
+  font-family:var(--math);font-weight:400;letter-spacing:normal;font-synthesis:none
+}
+.math,.law-table .law-content .math,.scheme-svg ~ .math{font-size:clamp(1.17rem,1rem + .38vw,1.3rem);line-height:1.55}
+.math :is(b,strong){font-weight:400}
+.ml-group-name strong,.ml-identity strong{font-size:1.28rem}
+.ml-block,.mn-body .ml-op{font-size:1.19rem}
+.ml-defs .ml-op,.fr-related .mn-term,.fg-groups .mn-term{font:1.13rem/1.35 var(--math)}
+.ml-range,.ml-grid .ml-range,.ml-reference>span:first-child{font-size:1.1rem}
+.ml-range small{font-family:var(--sans)}
+.ml-equation{font-size:clamp(1.14rem,1.06rem + .3vw,1.26rem);line-height:1.75}
+.ml-op sub{font-size:.8em;vertical-align:-.26em}
+main :is(sup,sub):not(.ml-op sub){font-size:.8em;line-height:0}
+
+.mn-guide{color:var(--body);margin:16px 0 18px;font:1rem/1.55 var(--sans)}
+.mn-guide summary{cursor:pointer;color:var(--accent);font-weight:600;width:fit-content;padding:4px 0}
+.mn-guide summary:hover{text-decoration:underline;text-underline-offset:.2em}
+.mn-guide summary:focus-visible,.mn-term:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.mn-body{padding:10px 0 14px;border-bottom:1px solid var(--line);max-width:58rem}
+.ml-index .mn-body p{margin:0;max-width:79ch;font-size:1rem;line-height:1.55}
+.mn-examples{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:18px 40px;align-items:start;margin:15px 0}
+.mn-body .mn-levels h3{margin:14px 0 5px;padding:8px 0 0;border-top:1px solid var(--line);font:600 .99rem/1.45 var(--sans);color:var(--accent)}
+.mn-body .mn-levels h3:first-child{margin-top:0}
+.mn-body dl{display:grid;grid-template-columns:8.5rem minmax(0,1fr);align-items:baseline;gap:5px 16px;margin:0;padding:0;border:0}
+.mn-body dt,.mn-body dd{margin:0;border:0;padding:0}
+.mn-body dt,.mn-body .ml-op{color:var(--deep)}
+.mn-formula{font:400 1.15rem/1.4 var(--math);letter-spacing:normal}
+.mn-nowrap{white-space:nowrap}
+.mn-examples figure{margin:0 auto 16px;max-width:16rem;text-align:center}
+.mn-aside{padding:18px 20px;background:var(--paper);border-radius:8px}
+.ml-index .mn-aside p{font-size:.97rem}
+.ml-index .mn-aside p+p{margin-top:12px}
+.mn-more{margin-top:9px}
+.ml-index .mn-more p{margin:8px 0 12px}
+.mn-more dl{gap:12px 18px;grid-template-columns:10rem minmax(0,1fr)}
+.mn-more dt .mn-formula{font:600 .98rem/1.45 var(--sans)}
+.mn-more dd a{font-size:.93rem}
+.mn-more .mn-extra{margin-bottom:18px}
+.mn-examples .ml-block{justify-content:center}
+.mn-examples figcaption,.ml-index .mn-body p.mn-hint{margin-top:8px;color:var(--muted);font-size:.93rem}
+.mn-term{
+  background:none;color:var(--deep);font-size:1.18rem;line-height:1.35;position:relative;z-index:1;
+  vertical-align:baseline;cursor:help;border:0;border-bottom:1px dotted var(--accent);
+  padding:0 2px;min-width:1.55rem;min-height:1.7rem;border-radius:0
+}
+.mn-term:is(:hover,:focus-visible,[data-showing]){background:var(--wash);color:var(--accent)}
+.mn-tip{
+  position:fixed;z-index:1200;max-width:min(20rem,100vw - 24px);
+  background:var(--deep);color:#fff;padding:10px 14px;border-radius:7px;
+  font:400 .96rem/1.5 var(--sans);box-shadow:0 3px 14px #18383824;overflow-wrap:anywhere
+}
+@media(max-width:850px){
+  .mn-examples{grid-template-columns:minmax(0,1fr)}
+  .mn-aside{padding:14px}
+}
+@media(max-width:760px){
+  .mn-body dl{gap:8px 12px;grid-template-columns:7.3rem minmax(0,1fr)}
+  .mn-body .ml-op{font-size:1.1rem}
+  .mn-term{min-height:2rem;min-width:1.85rem}
+}
+@media(max-width:480px){
+  .mn-more dl{display:block}
+  .mn-more dd+dt{margin-top:14px}
+  .mn-levels dl{grid-template-columns:max-content minmax(0,1fr)}
+}
+@media(max-width:359px){
+  .mn-levels dl{display:block}
+  .mn-levels dd+dt{margin-top:7px}
+}
+
+/* Shared with the native Synthesis formulas. Keep inline math on the text
+   baseline. A matrix has its own vertical alignment axis and scales its fences. */
+math.zoo-formula{
+  font:400 1.12em/1.16 var(--math);font-synthesis:none;letter-spacing:normal;
+  color:inherit;vertical-align:baseline;white-space:nowrap;math-style:compact
+}
+.math math.zoo-formula,.ml-equation math.zoo-formula,.ml-group-name math.zoo-formula,
+.ml-identity math.zoo-formula,.ml-reference math.zoo-formula{font-size:1em}
+math.zoo-formula mtable{math-style:compact}
+math.zoo-formula mtd{padding:.09em .32em;text-align:center}
+.zoo-math-tail{white-space:nowrap}
+
+/* A matrix stays intact. Only the space between factors can break a long word. */
+.paper-page :is(.ml-equation,.math) math.sy-formula{font-size:1em}
+:is(.paper-page,.paper-index) .mn-term math.sy-formula{font-size:1em;color:inherit}
+:is(.paper-page,.paper-index) .ml-block math.sy-formula{font-size:1em;math-style:normal}
+:is(.paper-page,.paper-index,.bibliography) :is(h1,h2,.mn-symbol,.ml-range) math.sy-formula{font-size:1.04em;color:inherit}
+.mn-tip math.sy-formula{color:inherit}
+
+/* Keep oversized, indivisible expressions scrollable inside the column. */
+.paper-page .ml-equation,.paper-page .law-content .math{display:block;max-width:100%;overflow-x:auto;padding-block:.12em}
+.paper-page .ml-block{max-width:100%;overflow-x:auto;padding-block:.2em}
