@@ -35,6 +35,7 @@ Object.assign(PAPERS,{
 // results, status surveys and corrections belong in context, never the byline.
 const openRange=["equa",12,"Open status · Figure 6"];
 const problems = [
+  {"id":"adaptive-qft-runtime","kind":"Synthesis","title":"Can a unitary QFT approximation attain both optimal gate count and optimal classical runtime?","detail":"What is the optimal classical runtime as a function of n and diamond error ε? Can a circuit without intermediate measurements attain both optima, and how few auxiliaries would suffice? Section VI credits the unitary gate-count bound to the separate companion manuscript [48] (Hexagon 2612.05861).","sources":[["arxiv261235432",12,"§VI"]]},
   // Completeness
   {id:'ct', kind:'Completeness', width:3,
     title:"Which equations suffice for Clifford+T on three or more qubits?",

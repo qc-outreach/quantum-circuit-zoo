@@ -661,3 +661,63 @@ PAPERS.arxiv260211035 = {
     'Real plane rotations give a presentation by overlapping three-dimensional subgroups.',
     'Theorem 9.9 uses the standard amalgam of type A. It gives an infinite family of relations.');
 })();
+
+PAPERS.arxiv261242357 = {
+  "id": "2612.42357",
+  "title": "Repeat-until-success for arbitrary single-qubit unitary synthesis with Clifford+T",
+  "authors": "Christoph Fleckenstein, Enrique Naranjo-Bejarano, Wolfgang Lechner",
+  "short": "Fleckenstein et al.",
+  "year": 2026,
+  "venue": "arXiv",
+  "topic": "Synthesis",
+  "note": "A two-qubit Clifford+T search trades deterministic normalization for a success threshold. The cost fits are empirical.",
+  "scope": "One data qubit and one measured ancilla. §§II–V, Figs. 2–5."
+};
+
+PAPERS.arxiv261235432 = {
+  "id": "2612.35432",
+  "title": "Approximate quantum Fourier transform with linear gate complexity",
+  "authors": "Antonio A. Mele, Jens Eisert, Lennart Bittel",
+  "short": "Mele et al.",
+  "year": 2026,
+  "venue": "arXiv",
+  "topic": "Synthesis",
+  "note": "Adaptive block teleportation gives a linear gate count for inverse-polynomial diamond error.",
+  "scope": "An n-qubit QFT with measurements, feedback and resets. Theorem I.1 and §§II–VI."
+};
+
+PAPERS.arxiv261247928 = {
+  "id": "2612.47928",
+  "title": "Checking Fault Boundedness and Equivalence of Noisy Clifford ZX Diagrams Is Πᵖ₂-Complete",
+  "authors": "Jiachen Shen, Hui Zhong",
+  "short": "Shen & Zhong",
+  "year": 2026,
+  "venue": "arXiv",
+  "topic": "Verification",
+  "note": "Below threshold w, an undetected fault needs a matching effect of no greater weight. Fault boundedness and equivalence are Π₂ᵖ-complete with an input threshold or without a threshold, even on a shared nonzero diagram with unit-weight X faults (Thms. 4, 7 and Cor. 8). Each fixed threshold allows a polynomial-time test (Remark 20).",
+  "scope": "Clifford ZX with positive integer Pauli fault weights, up to nonzero scalar. Against the ideal diagram, both tests are coNP-complete with an input threshold and polynomial without one (Cors. 16–17). For the reduction’s yes-instances, a polynomial bound on total encoded fault-gadget proof size under polynomial-time checking would imply NP = coNP (Cor. 21 and [22, Fig. 3])."
+};
+
+PAPERS.arxiv230501674 = {
+  "id": "2305.01674",
+  "title": "Depth-Optimal Synthesis of Clifford Circuits with SAT Solvers",
+  "authors": "Tom Peham, Nina Brandl, Richard Kueng, Robert Wille, Lukas Burgholzer",
+  "short": "Peham et al.",
+  "year": 2023,
+  "venue": "QCE 2023",
+  "topic": "Synthesis",
+  "note": "Theorem 1 reduces exact Clifford synthesis at bounded layer depth to SAT. A satisfying assignment yields a circuit.",
+  "scope": "Full Clifford depth counts single-qubit and two-qubit gates. The divide-and-conquer variant optimises blocks separately."
+};
+
+PAPERS.arxiv250400634 = {
+  "id": "2504.00634",
+  "title": "CNOT-Optimal Clifford Synthesis as SAT",
+  "authors": "Irfansha Shaik, Jaco van de Pol",
+  "short": "Shaik & van de Pol",
+  "year": 2025,
+  "venue": "SAT 2025",
+  "topic": "Synthesis",
+  "note": "Two SAT encodings minimise CNOT count and CNOT depth separately. Algorithm 1 restores the signs of the tableau with single-qubit Paulis.",
+  "scope": "Exact Clifford synthesis up to global phase. The search uses the normal-form reduction of Bravyi, Latone and Maslov [5]. For mixed circuits the guarantee applies only within each Clifford block."
+};

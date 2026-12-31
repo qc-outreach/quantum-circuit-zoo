@@ -374,6 +374,97 @@ module.exports = {
         ]
       },
       "input": "a4ec9f9823a7b6062df7b705eb2ec217f3f6d6a4dbac3cd96936e4ab8142270d"
+    },
+    "arxiv261242357": {
+      "source": "2612.42357",
+      "locator": "v1 · §§II–IV, pp. 1–5, Eqs. (2)–(5) and (10)–(14), footnote 1. §V, Figs. 2–5 and Eqs. (15)–(18), pp. 5–7.",
+      "sections": {
+        "families": [
+          "ct"
+        ],
+        "rules": "The Pauli transfer updates in §IV are search operations on a protocol state, not a proposed circuit rewrite system.",
+        "completeness": "Exhaustion at a fixed search budget concerns a restricted circuit family, not derivability of all Clifford+T equalities.",
+        "synthesis": [
+          "approximate-adaptive-channel-2612.42357-Randomised-RUS-protocols",
+          "approximate-adaptive-unitary-2612.42357-Retries-and-fallback",
+          "approximate-adaptive-unitary-2612.42357-Single-qubit-repeat-until-success-synthesis",
+          "exact-clifford-t-isometry-2612.42357-Exact-RUS-protocol-search"
+        ],
+        "normalForms": "The column parametrisation describes a restricted protocol ansatz. Distinct completions are searched, without a reduction of general words to this form.",
+        "openProblems": "The previously stated arbitrary-unitary synthesis question motivates the construction. The empirical cost fits do not settle the catalogue questions on ancilla-free approximation."
+      },
+      "input": "6ea0eb91648f311a3bf874330025b6c534f113f1eecab438cc0d7582512e095b"
+    },
+    "arxiv261235432": {
+      "source": "2612.35432",
+      "locator": "v2 · Thm I.1 p. 1, §II p. 3, Lemma III.1, Figs. 1–2 and Eqs. (4)–(9) pp. 4–5, Lemma IV.1 pp. 6, 10–11, §§V–VI pp. 11–12, Apps. A–D. Mele et al. §V p. 12 invokes [15], including an extended submission. Public arXiv:2609.39092v1 lacks the cited Remark 5. Separate companion [48] is Hexagon:2612.05861.",
+      "sections": {
+        "families": [
+          "ct"
+        ],
+        "rules": "The teleportation identities implement specific block couplings using resource states. They do not give a new equational calculus for QFT circuits.",
+        "completeness": "The matching lower bound counts operations in an adaptive channel model, not axioms or derivations.",
+        "synthesis": [
+          "approximate-adaptive-state-2612.35432-Batched-Fourier-Choi-states",
+          "approximate-adaptive-unitary-2612.35432-Quantum-Fourier-transform-·-adaptive-QFT",
+          "exact-adaptive-unitary-2612.35432-Fourier-blocks-with-an-ideal-resource"
+        ],
+        "normalForms": "Section III uses a block factorization of one prescribed transform, already discussed in the related work. It does not normalize general circuits in a listed family.",
+        "openProblems": [
+          "adaptive-qft-runtime"
+        ]
+      },
+      "input": "ec8d8df333bff5aa2ed59e719f50b9e3bcc6533a86b0fb50e543221c9e59878b"
+    },
+    "arxiv261247928": {
+      "source": "2612.47928",
+      "locator": "v1 · Thms. 4, 7 and Cor. 8 pp. 8–10, Cors. 16–17 p. 16, Remark 20 and Cor. 21 pp. 18–19, App. pp. 29–30. Uses [22], Prop. 4.3, Fig. 3 and Thm. 6.2.",
+      "sections": {
+        "families": [
+          "allzx"
+        ],
+        "rules": "Corollary 21 uses the existing fault-gadget rules in [22, Fig. 3]. The bound concerns total encoded size, not the number of rewrites.",
+        "completeness": "The completeness result is complexity-theoretic. Derivation existence for the nonzero Clifford instances relies on [22, Thm. 6.2] after its Prop. 4.3 translation.",
+        "synthesis": "The reduction builds diagrams for decision problems without synthesising a target operation from gates.",
+        "normalForms": "The binary tests for fault effects do not give a new normal form for ZX diagrams.",
+        "openProblems": "Section 6 gives no new in-scope question. Corollary 21 concerns noisy fault gadgets and does not resolve the existing question about circuit derivations."
+      },
+      "input": "b8f8d77ea6dfc072386343a2db2e087913edf4b192de3ab82ad1299637c7bfe9"
+    },
+    "arxiv230501674": {
+      "source": "2305.01674",
+      "locator": "v2 · Eq. (3) p. 4, Lemma 1 p. 5, Thm. 1 p. 6, §§V–VI pp. 6–9, §VIII p. 10. QCE 2023, 802–813, DOI 10.1109/QCE57702.2023.00095.",
+      "sections": {
+        "families": [
+          "qubit"
+        ],
+        "rules": "Section V.D uses known identities for symmetry breaking inside a search. It provides no separately presented rule set.",
+        "completeness": "Theorem 1 decides bounded synthesis by SAT, without an equational presentation.",
+        "synthesis": [
+          "exact-clifford-unitary-2305.01674-Minimum-Clifford-depth-via-SAT"
+        ],
+        "normalForms": "The tableau tests the action of a proposed circuit. The algorithm may return different optimal circuits for one target.",
+        "openProblems": "Section VIII suggests compiler extensions, hardware-aware search and hybrid methods. It poses no precise new catalogue question or resolution of a listed one."
+      },
+      "input": "a89c098c4b31666163a4230d79ef33ad9aa0eb63a4a4a99f23f451b64ffecc65"
+    },
+    "arxiv250400634": {
+      "source": "2504.00634",
+      "locator": "v1 · §§3–4 pp. 5–11, Fig. 2 and Algorithm 1 p. 7, Algorithm 2 p. 8, Eq. (9) and §5 p. 11, §6 p. 16, App. A. Uses the local reductions of Bravyi, Latone & Maslov [5] (2012.06074). SAT 2025, DOI 10.4230/LIPIcs.SAT.2025.28.",
+      "sections": {
+        "families": [
+          "qubit"
+        ],
+        "rules": "The local identities explain the existing reduction [5], and the scheduling constraints prune SAT assignments. No new standalone rewrite system is proposed.",
+        "completeness": "The bounded searches optimise entangling resources and give no axiomatisation of Clifford equality.",
+        "synthesis": [
+          "exact-clifford-unitary-2504.00634-Minimum-Clifford-CNOT-count-via-SAT",
+          "exact-clifford-unitary-2504.00634-Minimum-Clifford-CNOT-depth-via-SAT"
+        ],
+        "normalForms": "Section 3.1 credits the normal form to Bravyi, Latone and Maslov [5]. No existing form in this catalogue names that reduction. Do not assign their construction to this paper.",
+        "openProblems": "Section 5.1 discusses encoding database symmetries in SAT. The conclusion reports solver benchmarks and implementation options without posing a separate conjecture. The two optimisation algorithms give no new resolution of a listed asymptotic question."
+      },
+      "input": "507e3d6e4b506233a0bee655e6740b94e8e43826caac703a96083c4bc0a995bb"
     }
   }
 };
