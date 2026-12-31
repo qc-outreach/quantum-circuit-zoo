@@ -872,9 +872,10 @@ assert.deepEqual([...keepers.matchAll(/<img class="keeper-photo" src="([^"]+)"/g
 assert.deepEqual([...keepers.matchAll(/<span class="keeper-affiliation">([^<]+)<[/]span>/g)].map(m=>m[1]),
   ['Tsinghua University','University of Amsterdam &amp; QuSoft','University of Amsterdam &amp; QuSoft']);
 const johnProfile=keepers.split('<li>')[3].split('</li>')[0];
-assert.doesNotMatch(johnProfile,/keeper-role|mailto:/);
+assert.doesNotMatch(johnProfile,/mailto:/);
 const roles=keepers.split('<span class="keeper-role">').slice(1).map(s=>s.split('</span>')[0]);
-assert.equal(roles.length,2);
+assert.equal(roles.length,3);
+assert.equal(roles[2],'Scientific Advisor');
 assert(roles[0].includes('href="mailto:bian@dal.ca"')&&roles[0].includes('Machine-checked proofs and verification results'));
 assert(roles[1].includes('href="mailto:sarah.li@uva.nl"')&&roles[1].includes('New references, corrections, and website issues'));
 assert.doesNotMatch(about,/diagram count|examples and derived equations|counts three times|one instance of a general rule/i);

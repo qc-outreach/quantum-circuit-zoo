@@ -508,20 +508,21 @@ function aboutPage(id){
       'Machine-checked proofs and verification results','bian@dal.ca'],
     ['Sarah Meng Li','University of Amsterdam & QuSoft','https://sarahmengli.com/','sarah-meng-li.svg',
       'New references, corrections, and website issues','sarah.li@uva.nl'],
-    ['John van de Wetering','University of Amsterdam & QuSoft','https://vdwetering.name/','john-van-de-wetering.svg']
+    ['John van de Wetering','University of Amsterdam & QuSoft','https://vdwetering.name/','john-van-de-wetering.svg',
+      'Scientific Advisor']
   ];
   const [bian,li,vanDeWetering]=team.map(([name,,url])=>ext(url,esc(name)));
   const profiles=team.map(([name,affiliation,url,photo,role,email])=>{
-    const contact=email
-      ? `<span class="keeper-role"><a href="mailto:${email}" aria-label="Email ${name} about ${esc(role)}">${icon('mail',16)}&nbsp;${esc(role)}</a></span>`
-      : '';
+    const roleLabel=email
+      ? `<a href="mailto:${email}" aria-label="Email ${name} about ${esc(role)}">${icon('mail',16)}&nbsp;${esc(role)}</a>`
+      : esc(role);
     return `<li>
       <a href="${url}" target="_blank" rel="noopener noreferrer" aria-label="${name} (personal website, opens in a new tab)">
         <img class="keeper-photo" src="${hasGuide?'':'../'}${photo}" width="112" height="112" alt="">
         <span class="keeper-name">${name}</span>
       </a>
       ${affiliation?`<span class="keeper-affiliation">${esc(affiliation)}</span>`:''}
-      ${contact}
+      <span class="keeper-role">${roleLabel}</span>
     </li>`;
   }).join('');
   el.innerHTML=`<article class="sub reading"><h1>About the Zoo</h1>
