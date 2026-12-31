@@ -343,12 +343,11 @@ function libraryPage(page,id) {
 function contributePage(){
   el.innerHTML=`<article class="sub reading zoo-contact">
     <h1>Contribute to the Zoo</h1>
-    <p>Xiaoning, John, and Sarah are extending ${ext('https://github.com/qc-outreach/EquaCert','EquaCert')} to support machine-checked proofs for a wider range of circuit families.</p>
+    <p>We welcome new references, corrections, machine-checked proofs, and updates on open problems.</p>
     <ul>
-      <li>For new references, corrections or website issues, email <a href="mailto:sarah.li@uva.nl">Sarah Meng Li</a>.</li>
-      <li>For questions about EquaCert, please <a href="mailto:bian@dal.ca,sarah.li@uva.nl,john@vdwetering.name,yuan_feng@tsinghua.edu.cn">email all four authors</a>.</li>
-      <li>To submit a machine-checked proof or verification result, email <a href="mailto:bian@dal.ca">Xiaoning Bian</a>.</li>
+      <li><a href="#about/zookeepers">Find the right Zookeeper to email</a>.</li>
+      <li>${ext(REPO+'/issues/new/choose','Open an issue on GitHub')}.</li>
     </ul>
-    <p>You can also ${ext(REPO+'/issues/new/choose','open an issue on GitHub')}.</p>
+    <p>Xiaoning, John, and Sarah are extending ${ext('https://github.com/qc-outreach/EquaCert','EquaCert')} to support machine-checked proofs for a wider range of circuit families.</p>
   </article>`;
 }

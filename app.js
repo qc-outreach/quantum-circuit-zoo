@@ -2,6 +2,7 @@
 const $=s=>document.querySelector(s);
 const el=$('#page'), modal=$('#detail');
 const icons={
+  mail:'<rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 6 9 7 9-7"/>',
   search:'<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>',
   grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
   table:'<rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M3 9h18M3 14h18M10 5v15"/>',
@@ -502,16 +503,27 @@ function aboutPage(id){
   const line=synthesisGuide.line;
   // Alphabetical by surname.
   const team=[
-    ['Xiaoning Bian','Tsinghua University','https://www.mathstat.dal.ca/~xbian/','xiaoning-bian.svg'],
-    ['Sarah Meng Li','University of Amsterdam & QuSoft','https://sarahmengli.com/','sarah-meng-li.svg'],
-    ['John van de Wetering','University of Amsterdam & QuSoft','https://vdwetering.name/','john-van-de-wetering.svg']
+    ['Xiaoning Bian','Tsinghua University','https://www.mathstat.dal.ca/~xbian/','xiaoning-bian.svg',
+      'Machine-checked proofs and verification results','bian@dal.ca'],
+    ['Sarah Meng Li','University of Amsterdam & QuSoft','https://sarahmengli.com/','sarah-meng-li.svg',
+      'New references, corrections, and website issues','sarah.li@uva.nl'],
+    ['John van de Wetering','University of Amsterdam & QuSoft','https://vdwetering.name/','john-van-de-wetering.svg',
+      'Extending EquaCert to more circuit families']
   ];
   const [bian,li,vanDeWetering]=team.map(([name,,url])=>ext(url,esc(name)));
-  const profiles=team.map(([name,affiliation,url,photo])=>
-    '<li><a href="'+url+'" target="_blank" rel="noopener noreferrer" aria-label="'+name+' (personal website, opens in a new tab)">'+
-    '<img class="keeper-photo" src="'+(hasGuide?'':'../')+photo+'" width="112" height="112" alt="">'+
-    '<span class="keeper-name">'+name+'</span></a><span class="keeper-affiliation">'+esc(affiliation)+'</span></li>'
-  ).join('');
+  const profiles=team.map(([name,affiliation,url,photo,role,email])=>{
+    const contact=email
+      ? `<a href="mailto:${email}" aria-label="Email ${name} about ${esc(role)}">${icon('mail',16)}&nbsp;${esc(role)}</a>`
+      : esc(role);
+    return `<li>
+      <a href="${url}" target="_blank" rel="noopener noreferrer" aria-label="${name} (personal website, opens in a new tab)">
+        <img class="keeper-photo" src="${hasGuide?'':'../'}${photo}" width="112" height="112" alt="">
+        <span class="keeper-name">${name}</span>
+      </a>
+      <span class="keeper-affiliation">${esc(affiliation)}</span>
+      <span class="keeper-role">${contact}</span>
+    </li>`;
+  }).join('');
   el.innerHTML=`<article class="sub reading"><h1>About the Zoo</h1>
     <p class="zoo-intro">Quantum Circuit Zoo connects results on circuit synthesis and rewriting across gate sets.</p>
     <p class="zoo-method">You can see which results apply to your circuits, how they build on one another, and what’s still open.</p>
@@ -533,16 +545,17 @@ function aboutPage(id){
         <span class="zoo-sign-open">Open problems</span>
       </span>
     </a>
+    <section id="about/zookeepers" class="zoo-team" aria-labelledby="team-heading" tabindex="-1">
+      <h2 id="team-heading">Meet the Zookeepers</h2>
+      <ul role="list">${profiles}</ul>
+      <p>For questions about EquaCert, please <a href="mailto:bian@dal.ca,sarah.li@uva.nl,john@vdwetering.name,yuan_feng@tsinghua.edu.cn">email all four authors</a>.</p>
+    </section>
     <section id="about/scope" class="zoo-scope" aria-labelledby="scope-heading">
       <h2 id="scope-heading" tabindex="-1">What does the Zoo cover?</h2>
       <p>See how <a href="${hasGuide?'#families/forest':'#families'}">circuit families</a> are related. Find out which unitaries you can <a href="${hasGuide?'#synthesis':'../#synthesis'}">synthesise</a> with a given gate set and at what cost. Compare <a href="${hasGuide?'#rules/all':'#rules'}">rewrite rules</a> and check what’s known about <a href="#map">completeness and minimality</a>.</p>
       <p>See how <a href="${hasGuide?'#normal-forms':'../#normal-forms'}">normal forms</a> help us <a href="${hasGuide?'':'../'}#normal-forms?purpose=synthesis">construct circuits</a> and <a href="${hasGuide?'':'../'}#normal-forms?purpose=completeness">prove completeness</a>. Choose an <a href="#open">open problem</a> to work on.</p>
       <p>Follow the references to the original results and any linked machine-checked proofs.</p>
       <p>We cover fault-tolerant constructions and quantum algorithms selectively, where they relate to synthesis and rewriting.</p>
-    </section>
-    <section class="zoo-team" aria-labelledby="team-heading">
-      <h2 id="team-heading">Meet the Zookeepers</h2>
-      <ul role="list">${profiles}</ul>
     </section>
     <section><h2>Terminology and notation</h2>
       <p><strong>Soundness.</strong> If the rules let us rewrite one circuit into another, the two circuits have the same semantics. <strong>Completeness.</strong> If two circuits in the family have the same semantics, the rules let us rewrite one into the other.</p>
@@ -565,9 +578,11 @@ function aboutPage(id){
       <p>Sarah worked extensively with ChatGPT Astra 6.3, refining the site’s design, code and catalogue entries over many rounds of discussion and revision.</p>
     </section>
   </article>`;
-  if(id!=='scope')return false;
-  $('#scope-heading').focus({preventScroll:true});
-  document.getElementById('about/scope').scrollIntoView();
+  if(id!=='scope'&&id!=='zookeepers')return false;
+  const section=document.getElementById('about/'+id);
+  const target=id==='scope'?$('#scope-heading'):section;
+  target.focus({preventScroll:true});
+  section.scrollIntoView();
   return true;
 }
 function showRule(s,r){
