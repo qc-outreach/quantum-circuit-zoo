@@ -847,12 +847,13 @@ assert(key.includes('awaits human approval')&&key.includes('a human reviewed the
 assert.deepEqual(about.match(/href="#contribute[^"]*"/g), ['href="#contribute/update"']);
 assert(about.includes('<a href="#contribute/update">we’d love to hear from you</a>'));
 assert.doesNotMatch(about,/These are questions we keep asking ourselves|ZX Rewrite Zoo/);
-for(const link of ['#rules/all','#normal-forms','#map','#families/forest','#open','#synthesis']){
-  assert(overview.includes('href="'+link+'"'), link);
-}
-for(const purpose of ['synthesis','completeness']){
-  assert(overview.includes('href="#normal-forms?purpose='+purpose+'"'),purpose);
-}
+const zooScope=about.split('id="about/scope"')[1].split('</section>')[0];
+assert.deepEqual([...zooScope.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),['#synthesis','#rules/all','#families/forest']);
+assert.deepEqual([...zooScope.matchAll(/<p>(.*?)<[/]p>/g)].map(m=>m[1].replace(/<[^>]+>/g,'')),[
+  'We currently focus on quantum circuit synthesis and rewriting across different gate sets. We also include selected results on fault-tolerant constructions and quantum algorithms where they relate to synthesis and rewriting.',
+  'Our scope may expand as the Zoo grows!'
+]);
+assert(zooScope.includes('<strong>Our scope may expand as the Zoo grows!</strong>'));
 const byline=overview.split('<p class="zoo-byline">')[1].split('</p>')[0];
 assert(byline.includes('<strong><a href="https://sarahmengli.com/"'));
 assert.equal(byline.replace(/<[^>]+>/g,''),'This website is curated by Sarah Meng Li and ChatGPT Astra 6.3, with input from John van de Wetering and Xiaoning Bian.');

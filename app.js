@@ -551,10 +551,8 @@ function aboutPage(id){
     </section>
     <section id="about/scope" class="zoo-scope" aria-labelledby="scope-heading">
       <h2 id="scope-heading" tabindex="-1">What does the Zoo cover?</h2>
-      <p>See how <a href="${hasGuide?'#families/forest':'#families'}">circuit families</a> are related. Find out which unitaries you can <a href="${hasGuide?'#synthesis':'../#synthesis'}">synthesise</a> with a given gate set and at what cost. Compare <a href="${hasGuide?'#rules/all':'#rules'}">rewrite rules</a> and check what’s known about <a href="#map">completeness and minimality</a>.</p>
-      <p>See how <a href="${hasGuide?'#normal-forms':'../#normal-forms'}">normal forms</a> help us <a href="${hasGuide?'':'../'}#normal-forms?purpose=synthesis">construct circuits</a> and <a href="${hasGuide?'':'../'}#normal-forms?purpose=completeness">prove completeness</a>. Choose an <a href="#open">open problem</a> to work on.</p>
-      <p>Follow the references to the original results and any linked machine-checked proofs.</p>
-      <p>We cover fault-tolerant constructions and quantum algorithms selectively, where they relate to synthesis and rewriting.</p>
+      <p>We currently focus on quantum circuit <a href="${hasGuide?'#synthesis':'../#synthesis'}">synthesis</a> and <a href="${hasGuide?'#rules/all':'#rules'}">rewriting</a> across different <a href="${hasGuide?'#families/forest':'#families'}">gate sets</a>. We also include selected results on fault-tolerant constructions and quantum algorithms where they relate to synthesis and rewriting.</p>
+      <p><strong>Our scope may expand as the Zoo grows!</strong></p>
     </section>
     <section><h2>Terminology and notation</h2>
       <p><strong>Soundness.</strong> If the rules let us rewrite one circuit into another, the two circuits have the same semantics. <strong>Completeness.</strong> If two circuits in the family have the same semantics, the rules let us rewrite one into the other.</p>
