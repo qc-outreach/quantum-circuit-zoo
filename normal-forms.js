@@ -90,7 +90,7 @@ const normalForms=(()=>{
   // Tag the use in the cited result. A unique form alone does not establish
   // completeness, and a resource bound does not imply optimality.
   const uses={
-    synthesis:['qudit-gadgets','cx-classes','parity-network','parity-layers','global-four','tableau','shannon','cs-two','cs-many','pauli-v','gs-lc','linear','three-cx','rectangular','matchgate'],
+    synthesis:['qudit-gadgets','cx-classes','parity-network','parity-layers','global-four','isometry-layers','tableau','shannon','cs-two','cs-many','pauli-v','gs-lc','linear','three-cx','rectangular','matchgate'],
     sampling:['sample'],
     classification:['cx-classes','graph','hierarchy','fermion','kak'],
     structure:['genpzx','pzx','channel','qudit-t','qif','bloch','affine','dihedral','phase-affine'],
@@ -105,7 +105,7 @@ const normalForms=(()=>{
     recursive:['Recursive','Repeat the construction on fewer wires or modes.',
       'qubit real qutrit qudit symplectic sym-n alt-n affine shannon triangle matchgate'],
     stages:['Fixed stages','The number of stages stays fixed. Each stage can contain many gates.',
-      'euler pbs photon bruhat gs-lc shallow global-four cx-classes linear three-cx tableau sample genpzx pzx graph channel instrument hierarchy fermion kak bloch phase-affine dihedral'],
+      'euler pbs photon bruhat gs-lc shallow global-four cx-classes linear three-cx isometry-layers tableau sample genpzx pzx graph channel instrument hierarchy fermion kak bloch phase-affine dihedral'],
     sequences:['Variable-length words','The form is a sequence of gates or short blocks. Its length can vary.',
       'real-one swap-stairs stairs mixed pauli-standard cs-three ma qutrit-t cyclotomic cs-two cs-many pauli-v v-count t-depth internal-h qudit-t alternating qif clausal parity-network t-count qudit-gadgets']
   };
@@ -141,7 +141,7 @@ const normalForms=(()=>{
   const settings={
     qubit:'qubit real real-one affine swap-stairs stairs mixed clausal poly dihedral dyadic pauli-standard cs-three euler '+
       'ma cyclotomic cs-two cs-many pauli-v v-count bruhat gs-lc shallow global-four cx-classes parity-network t-count '+
-      'parity-layers t-depth internal-h linear three-cx matchgate tableau sample genpzx pzx graph channel '+
+      'parity-layers t-depth internal-h linear three-cx matchgate isometry-layers tableau sample genpzx pzx graph channel '+
       'instrument alternating fermion kak shannon',
     qutrit:'qutrit qutrit-t',
     qudit:'qudit-t',
@@ -166,7 +166,7 @@ const normalForms=(()=>{
     4:'stairs',
     n:'qubit real qutrit qudit symplectic sym-n alt-n affine mixed clausal '+
       'poly dihedral dyadic phase-affine pbs triangle photon bruhat gs-lc shallow '+
-      'global-four parity-network t-count parity-layers t-depth internal-h linear matchgate tableau sample '+
+      'global-four parity-network t-count parity-layers t-depth internal-h linear matchgate isometry-layers tableau sample '+
       'genpzx pzx graph channel instrument fermion qif bloch shannon rectangular '+
       'cs-many qudit-gadgets'
   };
@@ -238,6 +238,7 @@ const normalForms=(()=>{
     'three-cx':claim('≤ 3 CNOTs with free local U(2) gates. Generic gates need all 3.','optimality','bounds'),
     rectangular:claim('Optical depth N with N(N − 1)/2 beam splitters.','bounds'),
     matchgate:claim('≤ ⌊n²/4⌋ matchgates. Minimal if each first-layer gate entangles its pair and both angles of each later gate avoid multiples of π/2.','optimality','bounds'),
+    'isometry-layers':claim('Seven or nine stages. A stage may contain many gates.','bounds'),
     tableau:claim('11 stages up to phase. O(n²/log n) gates.','bounds'),
     sample:claim('Up to phase with the stated factor restrictions. O(n²) sampling time.','uniqueness','bounds'),
     genpzx:claim('O(ℓn²) operations for ℓ input H, S or CNOT gates.','bounds'),

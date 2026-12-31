@@ -1,9 +1,4 @@
 // SVG circuit notation. Each column holds disjoint operations with time running left to right.
-const INK = '#163f40';
-const XML = 'http://www.w3.org/2000/svg';
-function esc(s) {
-  return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
 const power = n=>String(n).split('').map(x=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[x]).join('');
 function gateLabel(type) {
   return ({Td:'T†',Sp:'S′',Mg:'M(g)',Mneg:'M(−1)',Mgk:'M(g)ᵏ',Mexp:'M(gᵏ)',Sg:'Sᵇ',Zg:'Zᵃ',Spow:'Sᵖ',Si:'S⁻¹'})[type]||type;
@@ -15,16 +10,6 @@ function scalar(token,id){
   if(token==='np')return '(−ω)²ᵖ';
   if(!/^[wmn]\d*$/.test(token))return '';
   return ({w:omega,m:token.length>1?'(−1)':'−1',n:'(−ω)'})[token[0]]+power(token.slice(1));
-}
-// Keep powers readable in plain-text descriptions and raise the whole
-// exponent in SVG. Allow a grouped numerator such as (p−1)/2.
-const circuitPower=/\^\(((?:[^()]|\([^()]*\))+)\)/g;
-// Apply only to text nodes containing mathematical notation.
-function inlineNotation(value){
-  if(typeof zooMath!=='undefined'&&String(value).includes('[['))return zooMath.html(String(value));
-  return esc(value).replace(circuitPower,'<sup>$1</sup>')
-    .replace(/𝔽_d\b/gu,'𝔽<sub>d</sub>')
-    .replace(/\ba_([yz])(?=[YZ]|\b)/g,'a<sub>$1</sub>');
 }
 const labelLength=str=>str.replace(circuitPower,'$1').length;
 // Multi-character indices in downloadable SVGs need a real baseline shift.

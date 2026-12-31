@@ -5,6 +5,7 @@
 // Never infer a match from a drawing, name, or coincident source labels.
 const ruleOccurrences=(()=>{
   const names={
+    moveswhitedots:'White Dots',mixedtoffoli:'Feng and Li',fengrefined:'Refined rules',fengancilla:'With ancillas and garbage',
     qubit:'Qubit Clifford',real:'Real Clifford',ct:'Clifford+T',cs:'Clifford+CS',
     cnot:'CNOT-dihedral',makqubit:'Makary (CZ)',makreal:'Makary (real CZ)',
     orderedQ:'Makary (ordered CZ)',orderedR:'Makary (ordered real CZ)',
@@ -22,6 +23,9 @@ const ruleOccurrences=(()=>{
   function same(group){
     for(const [id,key] of Object.entries(group))links.set(id+'/'+key,group);
   }
+  // Soeken–Thomsen R4 and Rule 3 of both Feng presentations exchange
+  // adjacent gates which test opposite values of a shared control.
+  same({moveswhitedots:'R4',mixedtoffoli:3,fengrefined:3,fengancilla:3});
   // Blake 2602.09874 Figs. 2, 3, 5–7, with abbreviations in Fig. 9;
   // Makary 2612.04550 §§2.3, 6.1–2 and Figs. 1, 5 (explicitly retained laws).
   // C and R refer to Selinger 1310.6813 Fig. 8 and Makary–Ross–Selinger
@@ -137,7 +141,7 @@ const ruleOccurrences=(()=>{
       // Fail closed on catalogue drift. This only checks a curated match;
       // equal gate strings in different languages do not establish one.
       if(!r||![2,3,4].every(i=>row[i]===r[i]))continue;
-      const paper=PAPERS[s.topic?sourceForLaw(s.topic,s.topic.rules[key-1]):s.rulePaper||s.paper];
+      const paper=PAPERS[diagramSource(s,[key])];
       const ref=s.topic?s.topic.rules[key-1][4]:'Rule '+key;
       const paired=['integralBase','integral','tofhad'].includes(id);
       const repair=!paired?'':key==='rK'?' · restored by '+PAPERS.equa.short+' (2026), §5.1':

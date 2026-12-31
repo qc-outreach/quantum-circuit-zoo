@@ -99,7 +99,7 @@ const paperPages=(()=>{
     const show=paperList($('.paper-list'),paperRow,
       '<p>No matching papers. Try a different author, gate or topic.</p>');
     function draw(){
-      const words=norm(search.value.trim()).split(/\s+/);
+      const words=norm(doiQuery(search.value)||search.value.trim()).split(/\s+/);
       const matches=items.filter(item=>(!topic.value||topic.value===item.topic)&&words.every(w=>item.hay.includes(w)));
       clear.hidden=!topic.value&&!search.value;
       $('#paper-total').textContent=(clear.hidden?'':matches.length+' of ')+items.length+' papers';
@@ -198,7 +198,7 @@ const paperPages=(()=>{
     bst:'greylyn syn12120506',
     ch:'hadamardpi bst equa',
     clement19:'greylyn equa',
-    comfort:'cnotcat thtriangle duncanreal',
+    comfort:'cnotcat thtriangle duncanreal tofcat',
     control:'minimal extensions',
     cvfock:'cvgauss cvgsa',
     cvgauss:'cvgsa',
@@ -208,12 +208,12 @@ const paperPages=(()=>{
     cvlov:'reck',
     cvzw:'cvpath',
     discardconstruction:'linearzx affinechannels',
-    dyadic:'acr lafont',
+    dyadic:'acr lafont makary',
     dyadicorthogonal:'greylyn syn190806076 equa',
     dyadicunitary:'syn12120506 syn190806076 greylyn',
     equa:'lafont tofhad clement19 hadamardpi nf200105997',
     extensions:'universal discardconstruction',
-    fengrefined:'feng',
+    fengrefined:'feng iwamaDAC whitedots',
     freequantum:'sqrtpi staton syn0205115',
     generalized:'control',
     greylyn:'syn12120506 equa',
@@ -222,6 +222,7 @@ const paperPages=(()=>{
     makary:'stabilizer selinger blake',
     minimal:'extensions universal',
     nf261140581:'normal nf180305047 syn190806076 dyadicunitary',
+    pbs:'clementoptics',
     poly:'cvlov cvlofi universal',
     prime:'li',
     prop:'minimal extensions',
@@ -250,6 +251,16 @@ const paperPages=(()=>{
     const notes=ext(REPO+'/blob/main/COMPLETENESS-AUDIT.md#paper-'+key.toLowerCase(),'Citation notes ↗');
     if(!links.length)return '<div class="refs">'+notes+'</div>';
     return '<details class="record-more"><summary>Proof sources and context</summary><div class="refs">'+links.join('')+notes+'</div></details>';
+  }
+
+  function reusedDiagrams(key){
+    const links=[];
+    for(const s of circuitRuleEntries){
+      if(s.paper===key)continue;
+      const n=s.rows.filter(row=>diagramSource(s,row)===key).length;
+      if(n)links.push('<a href="'+s.href+'">'+esc(s.name)+' ('+n+')</a>');
+    }
+    return links.length?'<div class="refs">Diagrams used in '+links.join(' · ')+'</div>':'';
   }
 
   function render(key,target){
@@ -283,7 +294,7 @@ const paperPages=(()=>{
       ${history?'<p class="authors">'+history+'</p>':''}
       ${jumps}
       ${list.length>1||(!list.length&&!matrices.length)?`<div class="paper-context"><p>${esc(p.note)}</p><p>${esc(p.scope)}</p></div>`:''}
-      ${proof}${proofStep(key)}${citationHistory(key)}
+      ${proof}${proofStep(key)}${citationHistory(key)}${reusedDiagrams(key)}
       ${list.map(s=>section(s,many)).join('')}
       ${sourceScopes(key)}${companionLinks(key)}${key==='cvheurtel'?sourceDisclosure(key):''}
       ${matrices.map(s=>matrixPages.section(s,many)).join('')}

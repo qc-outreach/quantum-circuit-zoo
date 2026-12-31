@@ -92,5 +92,22 @@ type('zzzz-unmatched');assert(list.hidden);
 location.hash='#rules/all?q=CNOT&by=__proto__';route();
 assert.equal(searchBy,'');
 assert.equal(location.hash,'#rules/all?q=CNOT');
+// Search by the diagram's original source as well as by the host result.
+// Rows taken from a second paper must not pull in the rest of the set.
+for(const [paper,id,n] of [['tofhad','integral',66],['cvgsa','cvgaussian',21]]){
+  const set=circuitRuleEntries.find(s=>s.id===id);
+  const own=circuitRuleEntries.filter(s=>s.paper===paper).reduce((a,s)=>a+s.rows.length,0);
+  assert.equal(set.rows.filter(row=>diagramSource(set,row)===paper).length,n);
+  for(const [q,by] of [[PAPERS[paper].id,''],[sourceEditions[paper][2],''],[rs.labelFor.paper({paper}),'&by=paper']]){
+    location.hash='#rules/all?q='+encodeURIComponent(q)+by;route();
+    assert.equal(parseInt(count.textContent),own+n,q);
+  }
+  location.hash='#rules/all?q='+PAPERS[set.paper].id;route();
+  assert(parseInt(count.textContent)>=set.rows.length);
+}
+location.hash='#rules/all?q=10.1145%2F513918.514026';route();
+assert.equal(count.textContent,'6 matches');
+location.hash='#rules/all?q='+encodeURIComponent('https://doi.org/10.1145/513918.514026');route();
+assert.equal(count.textContent,'6 matches');
 console.log('Rules search suggestions, exact counts, keyboard, filters, saved URLs and free text passed.');
 `,ctx);

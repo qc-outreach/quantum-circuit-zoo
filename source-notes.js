@@ -1,12 +1,6 @@
 'use strict';
 // A theorem's preconditions and corrected equations belong in the result itself.
 // Only provenance, counterexamples and explanations belong in these disclosures.
-const opticalPhaseNote = {
-  label: "§5.6 · Optical phase shift",
-  issue: "The phase shifter in §5.6 is drawn as a white spider labelled (0, φI₂). Under the paper’s symplectic convention this acts as a shear, which remains nontrivial at φ = 2π.",
-  basis: "In LOᵥ the phase factor is exp(iφ), so a full turn must act as the identity. Use a phase-space rotation on each polarisation mode. The two-mode encoding of each port is unchanged. The mixing diagrams containing tan(θ) require separate treatment when cos(θ) = 0.",
-  links: [["https://arxiv.org/pdf/2403.10479#page=16", "Booth et al. · §5.6"], ["https://arxiv.org/pdf/2403.10479#page=7", "Symplectic phases"], ["https://arxiv.org/pdf/2204.11787#page=5", "Clément et al. · Table 1"]],
-};
 const pairedHadamardCorrections = [
   {
     label: "(33) · Toffoli conjugation",
@@ -39,6 +33,12 @@ const sourceNotes = {
     },
   ]},
   prime: {summary:"Source notes", entries:[
+    {
+      label: "Symplectic and exact equality",
+      issue: "The 18 relations of Figure 9 describe equality up to Pauli corrections and global phase (Theorem 4.4).",
+      basis: "Propositions 4.8 and 4.9 connect the symplectic and projective proofs. Theorem 4.10 accounts for scalars as well, using the 16 rules of Figure 1.",
+      links: [["https://arxiv.org/pdf/2609.40106v2#page=23", "Theorem 4.4"], ["https://arxiv.org/pdf/2609.40106v2#page=24", "Figure 9"], ["https://arxiv.org/pdf/2609.40106v2#page=27", "Theorem 4.10"]],
+    },
     {
       label: "Equality in the formal proofs",
       issue: "The projective Agda proof identifies circuits up to global phase. The algebraic and exact matrix results below retain phases.",
@@ -435,6 +435,12 @@ const sourceNotes = {
     },
   ]},
   pbscontrol: {summary:"Source notes", entries:[
+    {
+      label: "Equation (3) · Individual instances",
+      issue: "Lemma 46 compares det(U) with det(U)². The printed condition det(U) ≠ 1 still allows zero, where these values agree.",
+      basis: "Clément’s thesis excludes both zero and one in Lemma 3.37. The discussion after Theorem 3.33 conjectures that U ≠ I suffices. The independence of the ten families is unaffected.",
+      links: [["https://arxiv.org/pdf/2002.09387v2#page=44", "Lemma 46"], ["https://docnum.univ-lorraine.fr/public/DDOC_T_2023_0093_CLEMENT.pdf#page=64", "Conjecture"], ["https://docnum.univ-lorraine.fr/public/DDOC_T_2023_0093_CLEMENT.pdf#page=65", "Lemma 3.37"]],
+    },
     {
       label: "Theorem 23 · Zero data matrices",
       issue: "The printed theorem uses equality of linear maps, whereas the normal form records routes. An arbitrary zero matrix can erase route information from a linear map.",

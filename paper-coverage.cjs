@@ -493,6 +493,348 @@ module.exports = {
         ]
       },
       "input": "3244db01e5b9bf1ff9a947224993048c9acc2a246fd9a6b3bcf19a2ee5452b79"
+    },
+    "comfort": {
+      "source": "1904.10614",
+      "locator": "1904.10614v2, §5, Fig. 3, Thm. 5.10, §6, H.F′ (PDF pp. 7–11), Appendix B and errata.",
+      "sections": {
+        "families": [
+          "comfort",
+          "real"
+        ],
+        "rules": [
+          "comfort:16",
+          "movescomfort:1"
+        ],
+        "completeness": [
+          "family:comfort",
+          "set:comfort"
+        ],
+        "synthesis": "Section 5 translates between presentations of real stabilizers. It supplies no separate costed target-to-gates algorithm for this table.",
+        "normalForms": "The translations use angle-free ZX completeness. No new canonical circuit representative is asserted for the Toffoli extension.",
+        "openProblems": "Section 6 records a historical gap for TOF+H. Later work on unitary Toffoli–Hadamard presentations requires a separate language comparison before listing a current question."
+      },
+      "input": "b409e973a84c676839d74a614a69d2f7332d176f8e55b555bbe5c8207a75cd06",
+      "audit": {
+        "references": [
+          "cnotcat",
+          "thtriangle",
+          "duncanreal",
+          "tofcat"
+        ],
+        "note": "Theorem 5.10 uses the real stabilizer translations. Section 6 draws on the earlier TOF category for H.F′. The selected identity is separate from the complete real stabilizer presentation.",
+        "records": [
+          "comfort"
+        ]
+      }
+    },
+    "whitedots": {
+      "source": "https://msoeken.github.io/papers/2013_rc_2.pdf",
+      "locator": "Soeken & Thomsen, author PDF, Def. 1, §3 R1–R6, pp. 3–5, §§4–6, pp. 8–11.",
+      "sections": {
+        "families": [
+          "mixedtoffoli"
+        ],
+        "rules": [
+          "moveswhitedots:4"
+        ],
+        "completeness": "Section 6 leaves completeness to future work. The catalogue illustrates R1–R4 and explains grouping R5–R6 in the notation.",
+        "synthesis": "The V-shaped strategy cites an earlier synthesis algorithm in [12]. This source contributes local rewrites.",
+        "normalForms": "The V-shaped target order is a proposed strategy credited to prior work. There is no new uniqueness or resource guarantee for it here.",
+        "openProblems": "The historical question in §6 concerns this exact grouped language. The relation to later mixed-polarity presentations requires review before asserting current status."
+      },
+      "input": "f01a4670dc2e93402c8c6f78e990ac87dd3658da73a89eecc63feba5626a3e45"
+    },
+    "dyadic": {
+      "source": "2612.09396",
+      "locator": "2612.09396v1, Thm. 1.1, Fig. 3, Thm. 8.4, Lemma 9.1, App. A and Cor. B.1, pp. 1–2, 6, 12–18.",
+      "sections": {
+        "families": [
+          "cnot",
+          "cxr"
+        ],
+        "rules": [
+          "dyadic:5",
+          "dyadicx:9"
+        ],
+        "completeness": [
+          "family:cxr",
+          "family:dyadic",
+          "set:dyadic",
+          "set:dyadicx",
+          "width:dyadic"
+        ],
+        "synthesis": [
+          "exact-cnot-dihedral-unitary-2612.09396-Dyadic-phases-·-order-2ᵏ,-k-≥-2"
+        ],
+        "normalForms": [
+          "dyadic"
+        ],
+        "openProblems": [
+          "abelian-bounds",
+          "cx-normalise"
+        ]
+      },
+      "input": "58a10e64a09b498fea489cb95b408e8c34cec0b948aacc3026a7e065dad53e29",
+      "audit": {
+        "references": [
+          "acr",
+          "lafont",
+          "makary"
+        ],
+        "note": "Compare the k = 3 presentations with Amy, Chen and Ross. Lemma 9.1 credits the earlier independence argument. The extra unary equations of Corollary B.1 depend on which gates are named.",
+        "records": [
+          "cxr",
+          "dyadic",
+          "dyadicx"
+        ]
+      }
+    },
+    "prime": {
+      "source": "2609.40106",
+      "locator": "2609.40106v2, Fig. 1, Props. 3.8 and 3.13, Thm. 4.4, Fig. 9, Props. 4.8–9, Thm. 4.10, pp. 3–4, 18–27, App. A.",
+      "sections": {
+        "families": [
+          "prime",
+          "qutrit"
+        ],
+        "rules": [
+          "prime:16"
+        ],
+        "completeness": [
+          "family:prime",
+          "set:prime",
+          "width:prime"
+        ],
+        "synthesis": "The construction reduces Clifford circuits to representatives for a completeness proof. This entry makes no separate synthesis cost claim for a target input.",
+        "normalForms": [
+          "qudit",
+          "symplectic"
+        ],
+        "openProblems": [
+          "clifford-permutations",
+          "prime-dimensions"
+        ]
+      },
+      "input": "3f13aeb72ff011a5e4e3ddec5d93b425b5280c22a088a8a9e04ff8ef86e0eacb",
+      "audit": {
+        "references": [
+          "li"
+        ],
+        "note": "The earlier qutrit construction motivates the normal form. Symplectic equality, projective equality and exact equality have distinct proof steps.",
+        "records": [
+          "prime"
+        ]
+      }
+    },
+    "affine": {
+      "source": "2603.06466",
+      "locator": "2603.06466v4, Thms. 1–2, Figs. 1, 3–5, Def. 12, App. E Def. 28, Thms. 3–4 and Cors. 3–4 (PDF pp. 85–87).",
+      "sections": {
+        "families": [
+          "affine",
+          "affine0"
+        ],
+        "rules": [
+          "affcore:8",
+          "affcubic:32",
+          "afflinear:13",
+          "affquadratic:20"
+        ],
+        "completeness": [
+          "family:affcubic",
+          "family:affine",
+          "family:affine0",
+          "family:affquadratic",
+          "set:affcore",
+          "set:affcubic",
+          "set:afflinear",
+          "set:affquadratic",
+          "width:affine"
+        ],
+        "synthesis": "The phase polynomial represents a circuit in a fixed fragment. Costed synthesis methods in the introduction are prior work.",
+        "normalForms": [
+          "phase-affine"
+        ],
+        "openProblems": [
+          "affine-independence",
+          "affine-levels",
+          "affine-phases",
+          "context:linear-termination"
+        ]
+      },
+      "input": "9d42e5da4a64276d3b08a1924841c5dd0771ec76caa6f009ad85cfbed44dc3d8",
+      "audit": {
+        "references": [
+          "lafont"
+        ],
+        "note": "The finite-field affine group presentations in Appendix E support the circuit proof. They are separate from the eight affine circuit rules and from the unitary matrix library.",
+        "records": [
+          "affcore",
+          "affcubic",
+          "affine",
+          "affine0",
+          "afflinear",
+          "affquadratic"
+        ]
+      }
+    },
+    "fengrefined": {
+      "source": "2607.19059",
+      "locator": "2607.19059v3, Def. 1, Algorithm 2, Thm. 1, Rules 6–11, Cor. 1, Example 3, Thm. 2 (PDF pp. 3–12).",
+      "sections": {
+        "families": [
+          "mixedtoffoli"
+        ],
+        "rules": [
+          "fengancilla:12",
+          "fengrefined:5"
+        ],
+        "completeness": [
+          "family:fengancilla",
+          "family:fengrefined",
+          "set:fengancilla",
+          "set:fengrefined"
+        ],
+        "synthesis": "Algorithm 2 normalises a supplied circuit under revised moves. Definition 1 and Proposition 2 credit the earlier form and its universality.",
+        "normalForms": [
+          "related:mixed"
+        ],
+        "openProblems": [
+          "mixed-independence"
+        ]
+      },
+      "input": "59b44c905007a043a88c04c282f5666eabf14c78be61854600f785f12693b787",
+      "audit": {
+        "references": [
+          "feng",
+          "iwamaDAC",
+          "whitedots"
+        ],
+        "note": "Feng and Li provide the canonical form. White Dots supplies earlier context. Example 3 uses a DAC rule instance. Theorems 1 and 2 compare different outputs.",
+        "records": [
+          "fengancilla",
+          "fengrefined"
+        ]
+      }
+    },
+    "pbs": {
+      "source": "2002.09387",
+      "locator": "2002.09387v2, Fig. 3, Def. 16, Rem. 17, Prop. 21, Thms. 23–25 (PDF pp. 9–11), Lemma 46 (p. 44). Clément thesis pp. 64–65.",
+      "sections": {
+        "families": [
+          "colouredpbs",
+          "pbscontrol"
+        ],
+        "rules": [
+          "pbscontrol:10"
+        ],
+        "completeness": [
+          "complete:pbscontrol",
+          "family:pbscontrol"
+        ],
+        "synthesis": "Theorem 25 realises path permutations labelled by arbitrary data matrices. This is universality for the routing language, outside the table of gate decompositions.",
+        "normalForms": [
+          "related:pbs"
+        ],
+        "openProblems": [
+          "pbs-counts"
+        ]
+      },
+      "input": "b2881ff95e5123b5094a233489863e3d8745d7aa6999e12fdbcc385075251968",
+      "audit": {
+        "references": [
+          "clementoptics"
+        ],
+        "note": "The later thesis clarifies the sufficient determinant condition for an instance of (3). The original family-level minimality argument stands independently.",
+        "records": [
+          "pbscontrol"
+        ]
+      }
+    },
+    "ding": {
+      "source": "https://doi.org/10.1007/978-3-032-32537-2_14",
+      "locator": "CAV 2026, LNCS 16684, Fig. 1 (p. 282), Def. 4, Thms. 1 and 7, §7 (p. 298). Publisher PDF pp. 4, 7–8, 15, 20.",
+      "sections": {
+        "families": [
+          "ct"
+        ],
+        "rules": [
+          "movesding:5"
+        ],
+        "completeness": "Theorem 7 gives relative completeness within a gate bound. The five illustrated examples are a selection from Figure 1 and do not witness unrestricted completeness.",
+        "synthesis": "Algorithm 3 generates a bounded identity set. It does not decompose a target unitary.",
+        "normalForms": "The canonical graph encoding fixes structural permutations during enumeration. It does not choose one form for semantically equal circuits.",
+        "openProblems": [
+          "bounded-identities"
+        ]
+      },
+      "input": "4f7b3cbebe0e00bd9209937453b23c8a54273f4f52709096889e3dca060f6147"
+    },
+    "nf0303039": {
+      "source": "quant-ph/0303039",
+      "locator": "quant-ph/0303039v4, Defs. 1.1–1.2, Thm. 1.3, Rem. 1.4 (PDF p. 2), §§3–6.",
+      "sections": {
+        "families": [
+          "exactqc",
+          "projectiveqc"
+        ],
+        "rules": [
+          "moves0303039:2"
+        ],
+        "completeness": "The parity identities support construction of diagonal operators. They do not form a complete equational presentation.",
+        "synthesis": [
+          "exact-local-unitary-quant-ph/0303039-Diagonal-unitary-·-parity-traversal"
+        ],
+        "normalForms": [
+          "related:parity-network"
+        ],
+        "openProblems": "Section 6 discusses applications and ongoing work. No separate current conjecture about this gate count has been carried over."
+      },
+      "input": "526de2a74ecc2a99564273813ddfc63eaa9bb30ca4f44fb9564e4f1aebb5b172"
+    },
+    "nf12100974": {
+      "source": "1210.0974",
+      "locator": "1210.0974v2, §§2–6, Fig. 1 (PDF p. 2), Thm. 4.1 (p. 3) and ancilla trade-off (p. 4).",
+      "sections": {
+        "families": [
+          "cnot",
+          "ct",
+          "cxr"
+        ],
+        "rules": [
+          "moves12100974:2"
+        ],
+        "completeness": "Circuit decompositions and the impossibility example for T-depth one give no complete rule system.",
+        "synthesis": [
+          "exact-clifford-t-unitary-1210.0974-Toffoli-·-four-clean-ancillas"
+        ],
+        "normalForms": [
+          "related:parity-layers"
+        ],
+        "openProblems": "The §6 historical question asks for general T-count and T-depth minimisation. Later exact search results have model-dependent ancilla assumptions. Current status needs a separate comparison."
+      },
+      "input": "b5b6b4898a8abde2221375bae9b4f01092fffe8192859f18bee1eabcbaa6c96a"
+    },
+    "syn221206928": {
+      "source": "2212.06928",
+      "locator": "2212.06928v2, §4.1 (pp. 18–22), Cor. 2, Figs. 4–5, Thm. 6 (p. 25), §8.",
+      "sections": {
+        "families": [
+          "isometries",
+          "qubit"
+        ],
+        "rules": "The tableau update equations describe graph and sign changes during elimination. They are not a separate set of local circuit identities.",
+        "completeness": "The decomposition constructs Clifford isometries. It provides no equational completeness claim.",
+        "synthesis": [
+          "exact-clifford-isometry-2212.06928-k-→-n-Clifford-isometry-on-a-line"
+        ],
+        "normalForms": [
+          "isometry-layers"
+        ],
+        "openProblems": "Section 8 proposes a more general formalism allowing unrestricted Hadamards. The comparison with tableau simplicity gives no precise decision criterion for a standalone question."
+      },
+      "input": "468e563e8a1e0212c78055e54bda2a91b802fb320a45114286a2f791bcc931af"
     }
   }
 };

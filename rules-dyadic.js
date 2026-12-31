@@ -47,7 +47,7 @@ const dyadicAdd=(()=>{
 const refined=dyadicAdd.find(s=>s.id==='fengrefined');
 dyadicAdd.push({...refined,id:'fengancilla',name:'Mixed-polarity Toffoli with ancillas and garbage',
   scope:'Fixed inputs and discarded outputs',reference:'Theorem 2',theoremPage:11,
-  note:'Rules 1–5 together with 6–11 connect circuits computing the same Boolean function on their primary outputs. Specified ancillary inputs are fixed. Garbage outputs are ignored.',
+  note:'Rules 1–5 together with 6–11 connect circuits computing the same Boolean function on their primary outputs. Specified ancillary inputs are fixed. Garbage outputs are ignored. Given the refined rules and Rule 6, any one of Rules 7–10 implies the other three (Corollary 1).',
   notation:'An open control tests 0 and a filled control tests 1. The input labels in Rules 6–10 specify the bit value at this boundary. Drop forgets the target bit in Rule 11.',
   rules:[...refined.rules,
     ['6a','Flip a zero input',1,'>0@0 X0','>1@0','X exchanges the two possible fixed input values.',7],

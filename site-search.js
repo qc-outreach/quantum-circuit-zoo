@@ -47,8 +47,11 @@ const siteSearch=(()=>{
     function add(kind,title,sub,href,keywords=[],label=title,aliases=''){
       if(!title)return;
       const name=splitPlus(normal(title)),alias=splitPlus(normal(aliases)),subtitle=splitPlus(normal(sub));
-      const text=tokens([groups[kind],...keywords].join(' '));
-      records.push({kind,title,sub,href,name,alias,subtitle,hay:' '+name+' '+alias+' '+subtitle+' '+text+' '});
+      const raw=[groups[kind],...keywords].join(' ');
+      const text=tokens(raw);
+      // A suffix such as .6 must belong to this DOI, not a row number.
+      const dois=raw.match(/\b10\.\d{4,9}\/\S+/g)?.map(s=>s.toLowerCase());
+      records.push({kind,title,sub,href,name,alias,subtitle,dois,hay:' '+name+' '+alias+' '+subtitle+' '+text+' '});
       if(label.length<2||!splitPlus(normal(label)))return;
       const key=kind+'|'+label;
       if(!unique.has(key))unique.set(key,{kind,label,text:normal(label),other:normal(aliases)});
@@ -77,13 +80,13 @@ const siteSearch=(()=>{
     for(const s of circuitRuleEntries){
       yield;
       const p=PAPERS[s.paper],citation=cite(s.paper);
-      const fields=[s.family,s.gates,s.dim,s.coverage,s.scope,s.role,p.title,p.authors,p.id];
-      add('set',s.name,citation,s.href,[...fields,s.note,s.topic?.theorem],s.name,controlTerms(s.id));
+      const fields=[s.family,s.gates,s.dim,s.coverage,s.scope,s.role,p.title,p.authors,p.id,paperTerms(s.paper)];
+      add('set',s.name,citation,s.href,[...fields,...diagramSources(s).map(diagramTerms),s.note,s.topic?.theorem],s.name,controlTerms(s.id));
       for(const row of s.rows){
         yield;
         const [code,title,,left,right,note]=row;
         add('rule',title,s.name+' · '+citation,catalogueLink(s,row),
-          [s.family,p.authors,p.id,code,left,right,note],title,controlTerms(s.id,row));
+          [s.family,diagramTerms(s.paper),extraDiagramTerms(s,row),code,left,right,note],title,controlTerms(s.id,row));
       }
     }
     for(const {title,sub,href,words} of synthesisData.searchIndex.values()){
@@ -147,7 +150,7 @@ const siteSearch=(()=>{
   // Match whole single-letter gates. A named fragment such as Clifford+T
   // must be contiguous, even when the query includes spaces around the +.
   function find(term){
-    const query=queryText(term),q=tokens(query);
+    const doi=doiQuery(term),query=queryText(doi||term),q=tokens(query);
     if(!q)return [];
     const words=query.split(' ').map(tokens).filter(Boolean);
     const contains=(hay,w)=>hay.includes(' '+w+(w.length===1||w.includes(' ')?' ':''));
@@ -157,7 +160,9 @@ const siteSearch=(()=>{
     for(const item of records){
       if(familyLinks&&item.kind==='family'&&!familyLinks.has(item.href))continue;
       const {name,alias,hay}=item;
-      if(!words.every(w=>contains(hay,w)))continue;
+      if(doi&&['rule','set','paper'].includes(item.kind)){
+        if(!item.dois?.includes(doi))continue;
+      }else if(!words.every(w=>contains(hay,w)))continue;
       const score=name===q||item.kind==='paper'&&alias.endsWith(' '+q)?0:alias===q||alias.startsWith(q+' ')?1:
         name.startsWith(q)?2:(' '+name+' ').includes(' '+q+' ')?3:
         words.every(w=>contains(' '+name+' ',w))?4:

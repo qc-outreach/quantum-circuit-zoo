@@ -21,7 +21,10 @@ const ruleSuggestions=(()=>{
       if(!s.rows.length)continue;
       for(const family of s.families||[s.family])add('family',family);
       add('set',s.name,'',controlTerms(s.id));
-      add('paper',paperName(s),s.family,PAPERS[s.paper].authors);
+      for(const paper of [s.paper,...diagramSources(s)]){
+        const p=PAPERS[paper];
+        add('paper',paperName({paper}),s.family,p.authors+' '+(p.id||'')+' '+paperTerms(paper));
+      }
       for(const row of s.rows)add('rule',row[1],'',controlTerms(s.id,row));
     }
     return [...choices.values()].filter(item=>item.text);

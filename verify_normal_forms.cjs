@@ -59,7 +59,7 @@ show();
 expected(forms);
 assert(el.innerHTML.includes('The same circuit family can admit several normal forms, each suited to a different purpose.'));
 assert.doesNotMatch(el.innerHTML,/nf-tabs|Read blocks from left|Search this category/);
-assert.deepEqual(ids().slice(0,3),['shallow','global-four','genpzx']);
+assert.deepEqual(ids().slice(0,4),['shallow','global-four','isometry-layers','genpzx']);
 function checkFormOrder(){
   const first=new Map();
   for(const id of ids()){
@@ -198,7 +198,7 @@ show();
 // Browse by the guarantees of this form, independently of its purposes.
 const uniqueIds='qubit real real-one qutrit qudit symplectic alt-n sym-n affine swap-stairs stairs mixed poly dihedral dyadic phase-affine euler pbs triangle photon ma qutrit-t cyclotomic cs-two pauli-v sample pzx graph alternating hierarchy'.split(' ');
 const optimalIds='ma qutrit-t cyclotomic cs-two pauli-v v-count global-four cx-classes parity-network t-count parity-layers t-depth internal-h three-cx matchgate'.split(' ');
-const boundIds='qudit-gadgets bruhat gs-lc shallow linear rectangular tableau genpzx qudit-t bloch sample global-four cx-classes three-cx matchgate'.split(' ').sort();
+const boundIds='qudit-gadgets bruhat gs-lc shallow linear rectangular isometry-layers tableau genpzx qudit-t bloch sample global-four cx-classes three-cx matchgate'.split(' ').sort();
 const blankIds='cs-many clausal pauli-standard cs-three channel instrument fermion kak shannon qif'.split(' ');
 for(const f of forms.filter(f=>f.filters)){
   if(!f.filters.kinds.length)blankIds.push(f.id);
@@ -363,6 +363,7 @@ for(const row of all.split('<article ').slice(1)){
   checkRelated(formById(row.match(/data-form="([^"]+)"/)[1]),row.split('</article>')[0]);
 }
 assert(!all.includes(readingOpen));
+show();query('2212.06928');assert.deepEqual(ids(),['isometry-layers']);
 show();query('2210.16195');assert.deepEqual(ids(),['pzx']);
 checkRelated(formById('pzx'),list.innerHTML);
 show();query('Mazumder');assert.deepEqual(ids(),['t-count']);
