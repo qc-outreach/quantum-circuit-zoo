@@ -133,7 +133,7 @@ assert(!$('#hero').hidden);
   const families=headerLink('#families/forest',true),rules=headerLink('#rules/all',true);
   const zoo=headerLink('#zoo-map',false);
   const queryAll=document.querySelectorAll;
-  document.querySelectorAll=sel=>sel==='#sections a, .zg-links a, .zg-map-link'?[tab,papers,zoo,families,rules]:queryAll(sel);
+  document.querySelectorAll=sel=>sel==='#sections a, .zg-links a, .zg-map-link, .zg-top a'?[tab,papers,zoo,families,rules]:queryAll(sel);
   // The visitor map and the completeness landscape have distinct URLs and active links.
   const visitorMap=navigate('#zoo-map');
   assert.equal(document.title,'Zoo map | Quantum Circuit Zoo');
@@ -1338,8 +1338,21 @@ async function checkNavigation(){
   assert.equal(hints.length,initial+4);
   assert.equal(queue.length,0);
   const opening=images[0];
+  const header=['#families/forest','#map','#synthesis','#zoo-map','#explore/search'].map(hash=>({
+    hash,textContent:hash.slice(1),closest:()=>true,getAttribute:()=>hash==='#explore/search'?'Search':null,
+    setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]}
+  }));
+  const queryAll=ctx.document.querySelectorAll;
+  ctx.document.querySelectorAll=s=>s==='#sections a, .zg-links a, .zg-map-link, .zg-top a'?header:queryAll(s);
+  const selected=()=>header.filter(a=>a['aria-current']).map(a=>a.hash);
   go('#families/forest');
   assert.equal(queue.length,2);
+  assert.deepEqual(selected(),['#families/forest']);
+  run("markPendingTab('#map/ct/2')");
+  assert.deepEqual(selected(),['#map']);
+  run("markPendingTab('#families/forest')");
+  assert(ctx.document.title.includes('Loading…'));
+  assert(get('#page').inert);
   await finish();
   assert.match(get('#page').innerHTML,/class="ff-forest"/);
   assert.equal(ctx.document.title,'Circuit family forest | Quantum Circuit Zoo');
@@ -1351,9 +1364,11 @@ async function checkNavigation(){
   go('#map');
   assert.equal(opening.fetchPriority,'high');
   go('#synthesis');
+  assert.deepEqual(selected(),['#synthesis']);
   assert(queue.length>0);
   go('#zoo-map');
   await finish();
+  assert.deepEqual(selected(),['#zoo-map']);
   assert.equal(ctx.document.title,'Zoo map | Quantum Circuit Zoo');
   assert(!loaded.has('family-forest.js'));
   // An image error must leave room for a later explicit request.
@@ -1372,7 +1387,22 @@ async function checkNavigation(){
   assert.equal(ctx.document.title,'Qudit circuits | Quantum Circuit Zoo');
   for(const hash of ['#theories/control','#contrast','#explore/search','#rules/all','#papers','#open']){
     go(hash);
+    if(hash==='#explore/search'){
+      assert.deepEqual(selected(),[hash]);
+      assert(ctx.document.title.startsWith('Search'));
+    }
     await finish();
+    if(hash==='#explore/search'){
+      assert.deepEqual(selected(),[hash]);
+      let prevented=false;
+      const clickSearch=()=>get('.zg-top a').onclick({button:0,preventDefault(){prevented=true}});
+      get('#page').inert=true;
+      clickSearch();
+      assert(!prevented,'A stale search box cannot intercept a new search');
+      get('#page').inert=false;
+      clickSearch();
+      assert(prevented,'The active search retains its query');
+    }
     assert.equal(get('#page').inert,false);
     assert(get('#page').innerHTML.length>100,hash);
   }

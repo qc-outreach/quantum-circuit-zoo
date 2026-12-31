@@ -178,12 +178,15 @@ const zooGuide=(()=>{
         if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss();
       }
     };
+    // During a cold switch the previous view stays mounted but is inert.
+    const currentSearch=()=>!$('#page').inert&&$('#zg-query');
     const focusSearch=()=>{
-      if($('#zg-query'))$('#zg-query').focus();
+      const field=currentSearch();
+      if(field)field.focus();
       else location.hash='#explore/search';
     };
     $('.zg-top a').onclick=e=>{
-      if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&e.button===0&&$('#zg-query')){
+      if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&e.button===0&&currentSearch()){
         e.preventDefault();focusSearch();
       }
     };

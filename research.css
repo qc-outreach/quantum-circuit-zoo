@@ -269,6 +269,7 @@ main:has(.zoo-contact) + footer a[href="#contribute"]{display:none}
   .bibliography .record,.bibliography .problem-paper{
     content-visibility:auto;contain-intrinsic-block-size:auto 104px
   }
+  header.zg .zg-top a[aria-current]{color:var(--accent)}
   #page[aria-busy=true]:empty{min-height:60vh}
   /* The previous page can be scrolled well below the top when a cold
      destination starts loading. Keep the indication visible without reflow. */

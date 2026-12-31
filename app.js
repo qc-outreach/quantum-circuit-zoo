@@ -610,6 +610,22 @@ function closeRule(){
 }
 let lastTitle=document.title;
 let routeVersion=0;
+const sectionLinks=()=>document.querySelectorAll(hasGuide?'#sections a, .zg-links a, .zg-map-link, .zg-top a':'nav a');
+function markPendingTab(hash){
+  if(!hasGuide)return;
+  const links=sectionLinks();
+  const path=hash.split('?')[0],section=path.split('/')[0];
+  const parent=['#rules','#set','#sets','#presentation','#theory','#rule'].includes(section)?'#rules/all'
+    : ['#families','#fragment'].includes(section)?'#families/forest'
+    : section==='#explore'?'#explore/search':section;
+  const target=[...links].find(a=>a.hash===path)||[...links].find(a=>a.hash===parent);
+  for(const a of links){
+    if(a===target)a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  }
+  const name=target&&(target.getAttribute('aria-label')||target.textContent.trim());
+  document.title=(name?name+' – ':'')+'Loading… | Quantum Circuit Zoo';
+}
 function route(){
   const visit=++routeVersion;
   el.removeAttribute?.('aria-busy');
@@ -621,6 +637,7 @@ function route(){
   const hash=location.hash;
   const pending=window.zooResources?.prepare(...bits);
   if(pending){
+    markPendingTab(hash);
     el.setAttribute('aria-busy','true');
     el.inert=true;
     const active=()=>visit===routeVersion&&hash===location.hash;
@@ -628,6 +645,7 @@ function route(){
       if(!active())return;
       if(window.zooResources?.retry?.(error))return;
       console.error(error);
+      document.title='Could not load section | Quantum Circuit Zoo';
       el.removeAttribute('aria-busy');
       el.inert=false;
       $('#hero').hidden=true;
@@ -731,8 +749,9 @@ function route(){
     : ['set','presentation'].includes(page) ? 'sets'
     : page==='fragment' ? 'families'
     : ['contrast','theory'].includes(page) ? 'theories' : page;
-  document.querySelectorAll(hasGuide?'#sections a, .zg-links a, .zg-map-link':'nav a').forEach(a=>{
-    const active=hasGuide&&['families','fragment'].includes(page)&&a.closest('.zg-links') ? a.hash==='#families/forest'
+  sectionLinks().forEach(a=>{
+    const active=hasGuide&&a.hash==='#explore/search' ? page==='explore'&&(!id||id==='search')
+      : hasGuide&&['families','fragment'].includes(page)&&a.closest('.zg-links') ? a.hash==='#families/forest'
       : hasGuide&&['sets','set','presentation','theory'].includes(page)&&a.closest('.zg-links') ? a.hash==='#rules/all'
       : hasGuide&&page==='rules'
       ? a.hash===(a.closest('.zg-links')||rulesGallery||matrixRules?'#rules/all':'#rules/families')
