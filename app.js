@@ -527,7 +527,7 @@ function aboutPage(id){
   }).join('');
   el.innerHTML=`<article class="sub reading"><h1>About the Zoo</h1>
     <p class="zoo-intro">Quantum Circuit Zoo connects results on circuit synthesis and rewriting across gate sets.</p>
-    <p class="zoo-byline">This website is built and designed by <strong>${ext(homepage,esc(sarah))} and ChatGPT Astra 6.3</strong>.</p>
+    <p class="zoo-byline">This website is designed and built by <strong>${ext(homepage,esc(sarah))} and ChatGPT Astra 6.3</strong>.</p>
     <div class="zoo-map-preview" role="navigation" aria-label="Zoo map">
       <a class="zoo-map-background" href="${hasGuide?'':'../'}#zoo-map" aria-label="Open the full Zoo map">
         <img src="${hasGuide?'':'../'}zoo-valley.webp?v=alpine" width="1672" height="941" alt="">
