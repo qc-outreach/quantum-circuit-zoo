@@ -511,7 +511,7 @@ function aboutPage(id){
     ['John van de Wetering','University of Amsterdam & QuSoft','https://vdwetering.name/','john-van-de-wetering.svg',
       'Scientific Advisor']
   ];
-  const [bian,li,vanDeWetering]=team.map(([name,,url])=>ext(url,esc(name)));
+  const [sarah,,homepage]=team.find(([name])=>name==='Sarah Meng Li');
   const profiles=team.map(([name,affiliation,url,photo,role,email])=>{
     const roleLabel=email
       ? `<a href="mailto:${email}" aria-label="Email ${name} about ${esc(role)}">${icon('mail',16)}&nbsp;${esc(role)}</a>`
@@ -527,7 +527,7 @@ function aboutPage(id){
   }).join('');
   el.innerHTML=`<article class="sub reading"><h1>About the Zoo</h1>
     <p class="zoo-intro">Quantum Circuit Zoo connects results on circuit synthesis and rewriting across gate sets.</p>
-    <p class="zoo-byline">This website is curated by <strong>${li} and ChatGPT Astra 6.3</strong>, with input from ${vanDeWetering} and ${bian}.</p>
+    <p class="zoo-byline">This website is built and designed by <strong>${ext(homepage,esc(sarah))} and ChatGPT Astra 6.3</strong>.</p>
     <div class="zoo-map-preview" role="navigation" aria-label="Zoo map">
       <a class="zoo-map-background" href="${hasGuide?'':'../'}#zoo-map" aria-label="Open the full Zoo map">
         <img src="${hasGuide?'':'../'}zoo-valley.webp?v=alpine" width="1672" height="941" alt="">
