@@ -819,11 +819,14 @@ for(const item of aboutOrder){
   assert(pos>prevAbout,item);
   prevAbout=pos;
 }
-const previewMap=about.split('<a class="zoo-map-preview" href="#zoo-map">')[1].split('</a>')[0];
-assert(previewMap.includes('Explore the Zoo map')&&previewMap.includes('zoo-valley.webp?v=alpine'));
-assert(previewMap.includes('class="zoo-map-scene" aria-hidden="true"'));
-assert.equal(previewMap.split('class="zoo-sign-').length-1,7);
-assert.doesNotMatch(previewMap,/<a |<button|tabindex=/);
+const previewMap=about.split('<div class="zoo-map-preview" role="navigation" aria-label="Zoo map">')[1].split('</div>')[0];
+assert(previewMap.includes('href="#zoo-map" aria-label="Open the full Zoo map"'));
+assert(previewMap.includes('zoo-valley.webp?v=alpine'));
+assert.doesNotMatch(about,/Explore the Zoo map|zoo-map-title/);
+assert.equal(previewMap.split('class="zm-landmark"').length-1,7);
+assert.equal(previewMap.split('</a>').length-1,8);
+assert.deepEqual([...previewMap.matchAll(/<a href="([^"]+)" class="zm-stop /g)].map(m=>m[1]).sort(),
+  ${JSON.stringify(sectionLinks.slice(0,7).sort())});
 assert(about.includes('href="#map">Circuit width</a>'));
 assert(about.includes('href="#map/matrix">Matrix presentations</a>'));
 assert(about.includes(synthesisGuide.line('dimension $n$ refers to $n × n$ matrices.')));
@@ -1234,6 +1237,9 @@ for(const [shell,base] of [[html,''],[preview,'preview/']]){
       const team=el.innerHTML.split('id="about/zookeepers"')[1].split('</section>')[0];
       assert(team.split('</ul>')[1].includes('questions about EquaCert, please <a href="'+equaCertMail+'">email all four authors</a>'));
     }
+    const mapLinks=el.innerHTML.split('class="zoo-map-preview"')[1].split('</div>')[0];
+    assert.deepEqual([...mapLinks.matchAll(/<a [^>]*href="([^"]+)"/g)].map(m=>m[1]).sort(),
+      ${JSON.stringify(['#zoo-map',...sectionLinks.slice(0,7)].map(link=>(base?'../':'')+link).sort())});
     for(const hash of ['#contribute','#contribute/paper','#contribute/problem','#contribute/proof',
         '#contribute/update','#contribute/update/example','#contribute/correction/equa','#contribute/diagrams/equa']){
       location.hash=hash;route();

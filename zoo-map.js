@@ -12,11 +12,12 @@ const zooMap=(()=>{
     open:['#open','Open problems','What’s still unknown?']
   };
   // Each sign and its landmark share one link and one keyboard stop.
-  function sign(id){
-    const [url,title,question]=destinations[id];
-    return `<a href="${url}" class="zm-stop zm-${id}" data-place="${id}">
-      <span class="zm-landmark" aria-hidden="true"></span>
-      <strong>${title}</strong><span class="zm-caption">${question}</span></a>`;
+  function signs(base='',captions=true){
+    return Object.entries(destinations).map(([id,[url,title,question]])=>
+      `<a href="${base}${url}" class="zm-stop zm-${id}" data-place="${id}">
+        <span class="zm-landmark" aria-hidden="true"></span>
+        <strong>${title}</strong>${captions?`<span class="zm-caption">${question}</span>`:''}</a>`
+    ).join('');
   }
   // Both the map and its key use the same arrowheads, colours and dash pattern.
   function marker(kind){
@@ -44,8 +45,7 @@ const zooMap=(()=>{
         <defs>${marker('route')}${marker('tool')}</defs>
         <g></g>
       </svg>
-      ${sign('families')}${sign('rules')}${sign('complete')}${sign('synthesis')}
-      ${sign('normal')}${sign('papers')}${sign('open')}
+      ${signs()}
       <div class="zm-key" aria-hidden="true">${key('route','Explore next')}${key('tool','Helps with')}</div>
     </section>`;
   }
@@ -105,5 +105,5 @@ const zooMap=(()=>{
     observer?.disconnect();
     observer=null;
   }
-  return {render,leave};
+  return {render,leave,signs};
 })();

@@ -116,13 +116,13 @@ header.zg .zg-map-link:is(:hover,[aria-current]){color:var(--accent)}
   .zm h1{top:2.65%;font-size:clamp(1.15rem,5.25vw,2.5rem);padding:0 2%}
   .zm-stop{padding:.52em .92em .58em}
   .zm-stop strong{font-size:clamp(.96rem,3.98vw,1.85rem)}
-  .zm-families{--x:70.25cqw;--y:47.13cqh;--board:40cqw;--height:7.44cqh;--mx:75cqw;--my:57cqh;--mw:41cqw;--mh:10cqh}
-  .zm-rules{--x:25.88cqw;--y:41.13cqh;--board:41.88cqw;--height:8.63cqh;--mx:26cqw;--my:49cqh;--mw:42cqw;--mh:9cqh}
-  .zm-complete{--x:26cqw;--y:27.81cqh;--board:41.63cqw;--height:8.56cqh;--mx:23cqw;--my:36.4cqh;--mw:32cqw;--mh:8cqh}
-  .zm-synthesis{--x:25.88cqw;--y:83.25cqh;--board:44.88cqw;--height:11cqh;--mx:23cqw;--my:73cqh;--mw:40cqw;--mh:14cqh}
-  .zm-normal{--x:72cqw;--y:83.25cqh;--board:42cqw;--height:8.88cqh;--mx:78cqw;--my:72cqh;--mw:34cqw;--mh:15cqh}
-  .zm-open{--x:26.75cqw;--y:12.56cqh;--board:42.5cqw;--height:7.63cqh;--mx:17cqw;--my:20cqh;--mw:25cqw;--mh:10cqh}
-  .zm-papers{--x:70.75cqw;--y:24.19cqh;--board:37.75cqw;--height:7.19cqh;--mx:78cqw;--my:37cqh;--mw:33cqw;--mh:10cqh}
+  .zm .zm-families{--x:70.25cqw;--y:47.13cqh;--board:40cqw;--height:7.44cqh;--mx:75cqw;--my:57cqh;--mw:41cqw;--mh:10cqh}
+  .zm .zm-rules{--x:25.88cqw;--y:41.13cqh;--board:41.88cqw;--height:8.63cqh;--mx:26cqw;--my:49cqh;--mw:42cqw;--mh:9cqh}
+  .zm .zm-complete{--x:26cqw;--y:27.81cqh;--board:41.63cqw;--height:8.56cqh;--mx:23cqw;--my:36.4cqh;--mw:32cqw;--mh:8cqh}
+  .zm .zm-synthesis{--x:25.88cqw;--y:83.25cqh;--board:44.88cqw;--height:11cqh;--mx:23cqw;--my:73cqh;--mw:40cqw;--mh:14cqh}
+  .zm .zm-normal{--x:72cqw;--y:83.25cqh;--board:42cqw;--height:8.88cqh;--mx:78cqw;--my:72cqh;--mw:34cqw;--mh:15cqh}
+  .zm .zm-open{--x:26.75cqw;--y:12.56cqh;--board:42.5cqw;--height:7.63cqh;--mx:17cqw;--my:20cqh;--mw:25cqw;--mh:10cqh}
+  .zm .zm-papers{--x:70.75cqw;--y:24.19cqh;--board:37.75cqw;--height:7.19cqh;--mx:78cqw;--my:37cqh;--mw:33cqw;--mh:10cqh}
   .zm-key{font-size:clamp(.8rem,3.25vw,1.45rem);gap:7vw;padding:1.7em 0 1.45em}
   .zm-key span{gap:.3em}
   .zm-key svg{width:4em}
@@ -134,3 +134,30 @@ header.zg .zg-map-link:is(:hover,[aria-current]){color:var(--accent)}
   .zm-key{gap:4vw;font-size:.75rem}
 }
 @media(prefers-reduced-motion:reduce){.zm-stop::before{transition:none}}
+
+/* About uses the landscape artwork at all sizes. Signs sit above the full-map link. */
+.zoo-map-preview{
+  position:relative;isolation:isolate;overflow:hidden;container-type:size;
+  margin-top:1.5rem;border-radius:14px;aspect-ratio:16/9;background:#35554c
+}
+.zoo-map-background,.zoo-map-background img,.zoo-map-preview svg{
+  position:absolute;inset:0;width:100%;height:100%
+}
+.zoo-map-background:focus-visible{outline:3px solid white;outline-offset:-5px;border-radius:inherit}
+.zoo-map-preview svg{filter:drop-shadow(0 1px 2px #241608);pointer-events:none}
+.zoo-map-preview .zm-stop{
+  width:max-content;min-height:clamp(24px,16cqh,44px);padding:.43em .85em .54em;
+  font-size:clamp(.875rem,2.24cqw,1.2rem)
+}
+.zoo-map-preview .zm-stop strong{font-size:1em}
+.zoo-map-preview .zm-stop::after{display:none}
+@container (max-width:38rem){
+  .zoo-map-preview .zm-stop{font-size:clamp(.7rem,3.45cqw,.95rem);padding:.4em .56em}
+  .zoo-map-preview .zm-open{--x:16.5cqw}
+  /* Leave the bridge between the two signs clickable as Rewrite rules. */
+  .zoo-map-preview .zm-rules{--x:48cqw;--y:21.5cqh;--my:35cqh;--mh:10cqh}
+  .zoo-map-preview .zm-complete{--x:48cqw;--y:48cqh}
+  .zoo-map-preview .zm-normal{--x:81cqw;--y:26cqh}
+  .zoo-map-preview .zm-synthesis{--y:55cqh}
+  .zoo-map-preview .zm-papers{--x:14cqw}
+}

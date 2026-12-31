@@ -307,45 +307,6 @@ dialog::backdrop{background:#101b30a8}
   margin-top:var(--gap);padding-top:var(--gap);border-top:1px solid var(--line);
 }
 .zoo-invitation > a{font-weight:600}
-/* A single link to the map. Only the full map has individual destinations. */
-.zoo-map-preview{
-  position:relative;display:block;margin-top:1.5rem;border-radius:14px;
-  isolation:isolate;overflow:hidden;text-decoration:none;background:#35554c
-}
-.zoo-map-title{
-  position:absolute;z-index:1;top:5%;left:50%;transform:translateX(-50%);
-  display:flex;align-items:center;gap:.55em;white-space:nowrap;
-  font:650 clamp(.96rem,2.2vw,1.14rem)/1.2 var(--sans);color:#163937;
-  padding:.62em 1em;border-radius:8px;background:#fffaf0;box-shadow:0 2px 8px #18342a40
-}
-.zoo-map-preview:is(:hover,:focus-visible) .zoo-map-title{background:white;text-decoration:underline}
-.zoo-map-scene{display:block;position:relative;aspect-ratio:16/9;container-type:inline-size}
-.zoo-map-scene img,.zoo-map-scene svg{position:absolute;inset:0;width:100%;height:100%}
-.zoo-map-scene svg{filter:drop-shadow(0 1px 2px #241608)}
-.zoo-map-scene > span{
-  position:absolute;transform:translate(-50%,-50%);white-space:nowrap;
-  font:700 2.24cqw/1.18 Georgia,"Times New Roman",serif;color:#fff9e9;
-  padding:.43em .85em .54em;border-radius:.28em;text-shadow:0 1px 2px #160a03;
-  background:#42281a url("../zoo-trail-sign.webp") center/100% 100% no-repeat;
-  box-shadow:0 2px 4px #21160ed9
-}
-.zoo-sign-families{left:69%;top:84%}
-.zoo-sign-rules{left:43%;top:24%}
-.zoo-sign-complete{left:43.5%;top:45%}
-.zoo-sign-synthesis{left:80%;top:57%}
-.zoo-sign-normal{left:78.5%;top:28.5%}
-.zoo-sign-papers{left:13%;top:82%}
-.zoo-sign-open{left:13%;top:24%}
-@media(max-width:40rem){
-  .zoo-map-title{top:auto;bottom:0;left:0;transform:none;width:100%;justify-content:center;
-    padding:.85em;background:#173d3a;color:white}
-  .zoo-map-preview:is(:hover,:focus-visible) .zoo-map-title{background:#215650}
-  .zoo-map-preview{padding-bottom:2.9rem}
-  .zoo-map-scene > span{font-size:3.26cqw;padding:.45em .62em .52em}
-  .zoo-sign-open{left:16%}
-  .zoo-sign-rules,.zoo-sign-complete{left:47%}
-  .zoo-sign-normal{left:81%}
-}
 .reading .zoo-team{border:0;padding:0;scroll-margin-top:1rem}
 .zoo-team h2{
   color:#15373b;text-align:center;padding:1.55rem 1rem 6.25rem;

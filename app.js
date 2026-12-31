@@ -528,23 +528,16 @@ function aboutPage(id){
   el.innerHTML=`<article class="sub reading"><h1>About the Zoo</h1>
     <p class="zoo-intro">Quantum Circuit Zoo connects results on circuit synthesis and rewriting across gate sets.</p>
     <p class="zoo-byline">This website is curated by <strong>${li} and ChatGPT Astra 6.3</strong>, with input from ${vanDeWetering} and ${bian}.</p>
-    <a class="zoo-map-preview" href="${hasGuide?'#zoo-map':'../#zoo-map'}">
-      <span class="zoo-map-title">Explore the Zoo map <span aria-hidden="true">→</span></span>
-      <span class="zoo-map-scene" aria-hidden="true">
+    <div class="zoo-map-preview" role="navigation" aria-label="Zoo map">
+      <a class="zoo-map-background" href="${hasGuide?'':'../'}#zoo-map" aria-label="Open the full Zoo map">
         <img src="${hasGuide?'':'../'}zoo-valley.webp?v=alpine" width="1672" height="941" alt="">
-        <svg viewBox="0 0 1600 900" fill="none" stroke="#fff9dd" stroke-width="5" stroke-linecap="round">
-          <path d="M1100 760 C825 716 965 390 715 216 M1100 760 Q1460 733 1280 515 M690 216 Q450 319 690 405"/>
-          <path stroke="#ffd480" stroke-dasharray="14 12" d="M1250 254 Q1530 360 1280 515 M1250 254 C900 160 540 34 494 232 Q440 396 690 405"/>
-        </svg>
-        <span class="zoo-sign-families">Circuit families</span>
-        <span class="zoo-sign-rules">Rewrite rules</span>
-        <span class="zoo-sign-complete">Completeness</span>
-        <span class="zoo-sign-synthesis">Synthesis</span>
-        <span class="zoo-sign-normal">Normal forms</span>
-        <span class="zoo-sign-papers">Papers</span>
-        <span class="zoo-sign-open">Open problems</span>
-      </span>
-    </a>
+      </a>
+      <svg aria-hidden="true" viewBox="0 0 1600 900" fill="none" stroke="#fff9dd" stroke-width="5" stroke-linecap="round">
+        <path d="M1100 760 C825 716 965 390 715 216 M1100 760 Q1460 733 1280 515 M690 216 Q450 319 690 405"/>
+        <path stroke="#ffd480" stroke-dasharray="14 12" d="M1250 254 Q1530 360 1280 515 M1250 254 C900 160 540 34 494 232 Q440 396 690 405"/>
+      </svg>
+      ${zooMap.signs(hasGuide?'':'../',false)}
+    </div>
     <section id="about/zookeepers" class="zoo-team" aria-labelledby="team-heading" tabindex="-1">
       <h2 id="team-heading">Meet the Zookeepers</h2>
       <ul role="list">${profiles}</ul>
