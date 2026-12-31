@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const ledger = 'paper-coverage.cjs';
+const ledger = 'src/papers/paper-coverage.cjs';
 const shells = ['index.html','preview/index.html'];
 const scripts = html => Array.from(html.matchAll(/<script defer src="([^"?]+)\?/g), m=>m[1]);
 const scriptPath = (shell,file) => path.posix.join(path.posix.dirname(shell),file);

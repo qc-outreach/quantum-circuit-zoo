@@ -119,7 +119,7 @@ function cite(files,key,p){
   if(p.id!==undefined) assert(typeof p.id==='string'&&arxiv.test(p.id),'Use the unversioned arXiv identifier');
   else assert(p.url,'Provide an arXiv ID or HTTPS source');
   for(const url of [p.url,p.pdf]) if(url!==undefined) assert(new URL(url).protocol==='https:','HTTPS required');
-  files.set('references.js',files.get('references.js').trimEnd()+'\n\nPAPERS.'+key+' = '+JSON.stringify(p,null,2)+';\n');
+  files.set('src/papers/references.js',files.get('src/papers/references.js').trimEnd()+'\n\nPAPERS.'+key+' = '+JSON.stringify(p,null,2)+';\n');
 }
 function questions(files,key,list){
   assert(Array.isArray(list),'questions must be an array');
@@ -133,9 +133,9 @@ function questions(files,key,list){
     assert([title,detail,where].every(text)&&Number.isSafeInteger(page)&&page>0,'Missing explicit question or citation');
     return {id,kind,type,title,detail,sources:[[key,page,where]]};
   });
-  const src=files.get('open-problems.js'),anchor='const problems = [\n';
+  const src=files.get('src/open-problems/open-problems.js'),anchor='const problems = [\n';
   assert(src.split(anchor).length===2,'Unexpected open problems format');
-  files.set('open-problems.js',src.replace(anchor,()=>anchor+rows.map(q=>'  '+JSON.stringify(q)+',\n').join('')));
+  files.set('src/open-problems/open-problems.js',src.replace(anchor,()=>anchor+rows.map(q=>'  '+JSON.stringify(q)+',\n').join('')));
 }
 function progress(files,key,items){
   assert(Array.isArray(items),'progress must be an array');
@@ -145,15 +145,15 @@ function progress(files,key,items){
     assert(typeof id==='string'&&/^[a-z0-9-]+$/.test(id)&&text(entry.text),'Missing progress ID or statement');
     assert(Array.isArray(theorems)&&theorems.length&&theorems.every(pair=>Array.isArray(pair)&&pair.length===2&&
       pair.every(n=>Number.isSafeInteger(n)&&n>0)),'Supply [theorem number, PDF page] pairs');
-    const src=files.get('open-problems.js');
+    const src=files.get('src/open-problems/open-problems.js');
     const row={paper:key,text:entry.text,theorems};
-    files.set('open-problems.js',src+'\n(problems.find(q=>q.id==='+JSON.stringify(id)+').progress??=[]).push('+JSON.stringify(row)+');\n');
+    files.set('src/open-problems/open-problems.js',src+'\n(problems.find(q=>q.id==='+JSON.stringify(id)+').progress??=[]).push('+JSON.stringify(row)+');\n');
   }
 }
 function proofSources(files,key,audit){
   // The dated Markdown audit is immutable. Append the new source trail to
   // the existing paper page without claiming a new record was in that audit.
-  const path='paper-pages.js',src=files.get(path),anchor='  const rollingSources={\n';
+  const path='src/papers/paper-pages.js',src=files.get(path),anchor='  const rollingSources={\n';
   const line='    '+JSON.stringify(key)+':';
   assert(src.split(anchor).length===2,'Missing proof history reader');
   const data=src.split(anchor)[1].split('\n  };')[0];

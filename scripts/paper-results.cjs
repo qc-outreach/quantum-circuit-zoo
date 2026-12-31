@@ -70,7 +70,7 @@ function comparison(c) {
   }
 }
 function synthesis(src, key, paper, rows) {
-  check(typeof src === 'string', 'missing synthesis.js');
+  check(typeof src === 'string', 'missing src/synthesis/synthesis.js');
   // Read only the two literal family lists. An unknown slug would otherwise
   // disappear silently because the renderer iterates families, not rows.
   const slugs = [];
@@ -177,10 +177,10 @@ function addResults(files, key, paper, add) {
   text(key, 'paper key');
   text(paper.id || paper.url, 'paper identifier');
   const changes = new Map();
-  if (rows.length) changes.set('synthesis.js', synthesis(files.get('synthesis.js'), key, paper, rows));
+  if (rows.length) changes.set('src/synthesis/synthesis.js', synthesis(files.get('src/synthesis/synthesis.js'), key, paper, rows));
   if (forms.length || relatedForms.length) {
-    const src = files.get('normal-data.js');
-    check(typeof src === 'string', 'missing normal-data.js');
+    const src = files.get('src/normal-forms/normal-data.js');
+    check(typeof src === 'string', 'missing src/normal-forms/normal-data.js');
     const existing = new Set([...src.matchAll(/^  add\(['"]([^'"]+)['"],/gm)].map(m=>m[1]));
     const seen = new Set(), lines = [];
     for (const f of forms) {
@@ -197,7 +197,7 @@ function addResults(files, key, paper, add) {
       seen.add(item.id);
       lines.push('  related(' + args(item.id,key,item.where,item.page,item.note) + ');');
     }
-    changes.set('normal-data.js', insert(src, '  // Supporting results have their own scope.', lines));
+    changes.set('src/normal-forms/normal-data.js', insert(src, '  // Supporting results have their own scope.', lines));
   }
   for (const [file, value] of changes) files.set(file,value);
   return files;

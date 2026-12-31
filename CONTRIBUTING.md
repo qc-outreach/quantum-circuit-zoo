@@ -14,13 +14,13 @@ Cite the theorem, figure or page. Reuse existing paper keys and keep published l
 
 | To edit | Start with |
 | --- | --- |
-| Papers and open problems | [references.js](references.js), [open-problems.js](open-problems.js) |
-| Circuit families and completeness results | [family-results.js](family-results.js), [landscape.js](landscape.js) |
-| Circuit diagrams and rules | [catalogue.js](catalogue.js), [rules.js](rules.js) |
-| Synthesis | [synthesis.js](synthesis.js) |
-| Normal forms | [normal-data.js](normal-data.js) |
+| Papers and open problems | [references.js](src/papers/references.js), [open-problems.js](src/open-problems/open-problems.js) |
+| Circuit families and completeness results | [family-results.js](src/circuit-families/family-results.js), [landscape.js](src/completeness/landscape.js) |
+| Circuit diagrams and rules | [catalogue.js](src/rewrite-rules/catalogue.js), [rules.js](src/rewrite-rules/rules.js) |
+| Synthesis | [synthesis.js](src/synthesis/synthesis.js) |
+| Normal forms | [normal-data.js](src/normal-forms/normal-data.js) |
 
-In `rules.js`, write gates in circuit order, from left to right. Wire 0 is the top wire. For example, `CX01` uses wire 0 as the control and wire 1 as the target. An empty string represents the identity. See the [matrix notation guide](MATRIX-NOTATION.md) and [rule set audit](RULES-AUDIT.md) for conventions and sources.
+In `src/rewrite-rules/rules.js`, write gates in circuit order, from left to right. Wire 0 is the top wire. For example, `CX01` uses wire 0 as the control and wire 1 as the target. An empty string represents the identity. See the [matrix notation guide](docs/MATRIX-NOTATION.md) and [rule set audit](docs/RULES-AUDIT.md) for conventions and sources.
 
 ## Checking every section
 
@@ -53,36 +53,39 @@ The plan computes actual catalogue IDs in memory. Compare each list against the 
 ```sh
 node scripts/update-paper.cjs apply ../review.json
 node scripts/update-paper.cjs check
-node verify_paper_pages.cjs --audit
+node tests/verify_paper_pages.cjs --audit
 node --test scripts/update-paper.test.cjs
 git diff --check
 ```
 
-`apply` validates the candidate before writing, refreshes the affected script URLs and records the decisions in [paper-coverage.cjs](paper-coverage.cjs). Replaying the same plan is a no-op. Use a fresh draft when extending a paper. Leave the original `legacy` IDs unchanged. They record catalogue identities only. New papers require a full `tracked` entry. The existing paper-page CI check compares both entry points, paper links, result IDs and search.
+`apply` validates the candidate before writing, refreshes the affected script URLs and records the decisions in [paper-coverage.cjs](src/papers/paper-coverage.cjs). Replaying the same plan is a no-op. Use a fresh draft when extending a paper. Leave the original `legacy` IDs unchanged. They record catalogue identities only. New papers require a full `tracked` entry. The existing paper-page CI check compares both entry points, paper links, result IDs and search.
 
 For a new circuit family, matrix presentation, width-table entry or unsupported diagram language, edit the native catalogue and its tests separately. Refresh the relevant script URLs and run the same workflow with the existing key. Preserve the dated completeness audit. Run the site checks below, inspect the diff and have an independent reviewer check both inclusions and omissions against the primary sources. The script does not judge the mathematics, set verification badges, commit or publish.
 
 ## Checking a change
 
+Keep the script and stylesheet lists in both `index.html` and `preview/index.html` up to date. GitHub Pages builds the root bundles from the first list, in order. The small `.liquid` files next to individual sources keep earlier URLs available to visitors who already have the Zoo open. Edit the source itself.
+
 Open `index.html` in a browser. Check the affected page and its links, then run the relevant checks from the repository root with Python 3.10+ and Node.js 20+.
 
 ```sh
-node verify_guide.cjs
-node verify_site_search.cjs
-node verify_paper_pages.cjs
-node verify_normal_forms.cjs
-node verify_presentations.cjs --finite
-python3 verify_rules.py
+node tests/verify_assets.cjs
+node tests/verify_guide.cjs
+node tests/verify_site_search.cjs
+node tests/verify_paper_pages.cjs
+node tests/verify_normal_forms.cjs
+node tests/verify_presentations.cjs --finite
+python3 tests/verify_rules.py
 ```
 
 The numerical checks compare both sides of each tested equation on basis states, including global phase. For the qudit Clifford rules, we test dimensions 3, 5 and 7. These tests can catch transcription errors. They cannot establish completeness or minimality.
 
 ## Machine-checked proofs
 
-Link the precise claim to the proof at the checked revision. Record human review separately in [verification-data.js](verification-data.js). The [EquaCert workflow](.github/workflows/sync-equacert.yml) generates `verification-sync.js` from the proof index. To check a change to the integration, run `node --test scripts/sync-equacert.test.cjs` and `node verify_verification.cjs`.
+Link the precise claim to the proof at the checked revision. Record human review separately in [verification-data.js](src/verification/verification-data.js). The [EquaCert workflow](.github/workflows/sync-equacert.yml) generates `src/verification/verification-sync.js` from the proof index. To check a change to the integration, run `node --test scripts/sync-equacert.test.cjs` and `node tests/verify_verification.cjs`.
 
 ## Credits
 
 The Zoo adapts [Colin Blake’s Figures 2–7](https://arxiv.org/abs/2602.09874) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with changes to labels, colours and gate groupings. The qutrit Euler scalar follows [EquaCert, Table 2](https://arxiv.org/abs/2612.27300).
 
-Retain the MIT notice on the Agda excerpts in [ec-source.js](ec-source.js) and the font licences in [fonts](fonts/).
+Retain the MIT notice on the Agda excerpts in [ec-source.js](src/verification/ec-source.js) and the font licences in [fonts](assets/fonts/).

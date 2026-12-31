@@ -9,6 +9,16 @@ For example, [Bian, Li et al.](https://qc-outreach.github.io/quantum-circuit-zoo
 
 The Zoo also lists [normal forms](https://qc-outreach.github.io/quantum-circuit-zoo/#normal-forms) and [open problems](https://qc-outreach.github.io/quantum-circuit-zoo/#open). Each result links to its source and, where available, a machine-checked proof.
 
+## Repository structure
+
+Browse [the source](src/) by the same topics you see on the website.
+
+- [Circuit families](src/circuit-families/) · [Rewrite rules](src/rewrite-rules/) · [Completeness](src/completeness/)
+- [Synthesis](src/synthesis/) · [Normal forms](src/normal-forms/) · [Open problems](src/open-problems/)
+- [Papers](src/papers/) · [Verification](src/verification/) · [Shared code](src/shared/)
+
+To [add a result](CONTRIBUTING.md#adding-a-result), start with the file guide. You can also browse the [audits and notation](docs/), [artwork and fonts](assets/), [maintenance scripts](scripts/), and [tests](tests/).
+
 ## Contributing
 
 - **[Open an issue](https://github.com/qc-outreach/quantum-circuit-zoo/issues/new/choose)** to suggest a paper, share a proof, report a correction or propose an improvement.

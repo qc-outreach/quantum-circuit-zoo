@@ -310,7 +310,7 @@ dialog::backdrop{background:#101b30a8}
 .reading .zoo-team{border:0;padding:0;scroll-margin-top:1rem}
 .zoo-team h2{
   color:#15373b;text-align:center;padding:1.55rem 1rem 6.25rem;
-  background:#fcf7ee url("../family-valley.webp") center bottom / cover no-repeat;
+  background:#fcf7ee url("../assets/images/family-valley.webp") center bottom / cover no-repeat;
   border-radius:14px
 }
 .zoo-team ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:-2.65rem 0 0;padding:0 .6rem;list-style:none}

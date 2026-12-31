@@ -1,0 +1,163 @@
+/* Keep the visitor map beside the name. The subject tabs retain their full row. */
+header.zg .zg-entrance{display:flex;align-items:center;justify-self:start;white-space:nowrap;gap:clamp(12px,2vw,30px)}
+header.zg .zg-map-link{
+  display:inline-flex;align-items:center;gap:.45em;min-height:44px;
+  color:var(--deep);text-decoration:none;font:600 1.06rem/1.2 var(--sans)
+}
+.zg-map-link::before{content:"";height:1.28em;width:1px;background:var(--edge);margin-right:clamp(4px,1.35vw,22px)}
+header.zg .zg-map-link:is(:hover,[aria-current]){color:var(--accent)}
+.zg-map-link:is(:hover,[aria-current]) span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.4em}
+@media(max-width:650px){
+  header.zg .zg-map-link{font-size:.94rem;gap:.3em}
+  header.zg .zg-map-link svg{width:18px}
+  .dawn-view .zg .zg-entrance .zg-longname{display:inline}
+  .dawn-view .zg .zg-entrance .zg-shortname{display:none}
+}
+@media(max-width:480px){
+  .dawn-view header.zg .zg-entrance{gap:.65rem}
+  .dawn-view header.zg .zg-brand{font-size:.95rem;gap:5px}
+  .dawn-view header.zg .zg-brand img{width:26px}
+  header.zg .zg-top{gap:0}
+  header.zg #zg-open{width:40px;justify-content:center}
+  #zg-open span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .zg-map-link::before{margin-right:5px}
+}
+/* Allow a separate touch target for Search even when the full name is visible. */
+@media(380px < width <= 410px){
+  .dawn-view header.zg .zg-entrance{gap:.5rem}
+  .dawn-view header.zg .zg-brand{font-size:.9rem;gap:4px}
+  .dawn-view header.zg .zg-brand img{width:23px}
+  header.zg .zg-map-link{font-size:.875rem;gap:.22em}
+  .zg-map-link::before{margin-right:2px}
+}
+@media(max-width:380px){
+  .dawn-view .zg .zg-entrance .zg-longname{display:none}
+  .dawn-view .zg .zg-entrance .zg-shortname{display:inline}
+}
+
+/* Image coordinates keep the hit targets attached to the seven landmarks. */
+#page:has(> .zm){width:100%;max-width:none;padding:0;margin:0}
+.zm{
+  --zm-tall:0;--zm-route:#fff9dd;--zm-tool:#ffd480;--pine:#0b3031;position:relative;isolation:isolate;container-type:size;
+  width:100%;aspect-ratio:16/9;min-height:31rem;background:#3e5548;color:var(--pine);
+  font:500 clamp(.8rem,1.125vw,1.45rem)/1.18 var(--sans)
+}
+.zm picture,.zm img,.zm-trails{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.zm picture{z-index:-1;background:linear-gradient(#ffebd4,#769474 40%,#23443b)}
+.zm-trails{filter:drop-shadow(0 1px 2px #1f120aba)}
+.zm-route,.zm-tool{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.zm-outline{stroke:#2b160de6;stroke-width:7}
+.zm-line{stroke:var(--zm-route);stroke-width:3.85}
+.zm-tool{stroke-dasharray:14 11}
+.zm-tool .zm-line{stroke:var(--zm-tool)}
+.zm h1{
+  position:absolute;top:3%;width:100%;text-align:center;
+  color:#112f2b;font:700 clamp(1.7rem,2.81vw,4.2rem)/1.05 var(--sans);letter-spacing:-.03em;
+  text-shadow:0 1px 6px #fff3e7,0 0 16px #fff7eb
+}
+.zm-stop{
+  position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);isolation:isolate;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.22em;
+  text-decoration:none;text-align:center;text-wrap:balance;
+  width:var(--board);min-height:max(44px,var(--height,9.22cqh));
+  color:#fffcf0;padding:.48em .94em .56em;
+  text-shadow:0 1px 2px #100900;touch-action:manipulation;
+}
+/* The board's lettering stays live and sharp at any device pixel ratio. */
+.zm-stop::before,.zm-stop::after{content:"";position:absolute;pointer-events:none}
+.zm-stop::before{
+  inset:0;z-index:-1;background:#412618 url("../../assets/images/zoo-trail-sign.webp") center/100% 100% no-repeat;
+  border-radius:.35em;box-shadow:0 2px 3px #20150fb8,0 5px 10px #24170959;
+  transition:filter .15s,box-shadow .15s
+}
+.zm-stop::after{
+  z-index:-2;left:calc(50% - .38em);top:96%;width:.76em;height:1.28em;
+  background:linear-gradient(#160c05a1,transparent 58%),linear-gradient(90deg,#bd8d5d,#74462c 25%,#815539 53%,#442510 70%,#2c190f);
+  border-radius:0 0 12% 10%;box-shadow:1px 3px 4px #160e09a8
+}
+.zm-stop strong{
+  font:700 clamp(1.04rem,1.6vw,1.55em)/1.15 Georgia,"Times New Roman",serif;
+  letter-spacing:-.015em;white-space:nowrap
+}
+.zm-caption{font-weight:480;color:#ffebc9}
+.zm-landmark{
+  position:absolute;left:calc(50% + var(--mx) - var(--x));top:calc(50% + var(--my) - var(--y));
+  width:var(--mw);height:var(--mh);transform:translate(-50%,-50%);border-radius:40%;
+}
+.zm-stop:is(:hover,:focus-visible)::before{
+  filter:brightness(1.19);box-shadow:0 0 0 2px #f4cd83,0 3px 10px #1e1109a6
+}
+.zm-stop:focus-visible{outline:3px solid white;outline-offset:3px;border-radius:.28em}
+.zm-families{--x:69cqw;--y:84.56cqh;--board:16.88cqw;--mx:77cqw;--my:72cqh;--mw:32cqw;--mh:18cqh}
+.zm-rules{--x:43cqw;--y:24cqh;--board:17.44cqw;--mx:43cqw;--my:36cqh;--mw:19cqw;--mh:12cqh}
+.zm-complete{--x:43.44cqw;--y:45cqh;--board:16.88cqw;--height:10.78cqh;--mx:44.5cqw;--my:56cqh;--mw:17cqw;--mh:14cqh}
+.zm-synthesis{--x:80cqw;--y:56.78cqh;--board:20.38cqw;--height:11.44cqh;--mx:80cqw;--my:43cqh;--mw:19cqw;--mh:17cqh}
+.zm-normal{--x:78.44cqw;--y:28.56cqh;--board:17.06cqw;--mx:77cqw;--my:16cqh;--mw:14cqw;--mh:18cqh}
+.zm-open{--x:12.25cqw;--y:24.22cqh;--board:16.5cqw;--mx:10cqw;--my:37cqh;--mw:14cqw;--mh:16cqh}
+.zm-papers{--x:12.63cqw;--y:81.67cqh;--board:15.56cqw;--mx:14cqw;--my:67cqh;--mw:21cqw;--mh:22cqh}
+.zm-key{
+  position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:center;gap:3em;
+  padding:2.9em 0 1.05em;pointer-events:none;color:#fff9ec;text-shadow:0 1px 2px #090e0d;
+  font:700 clamp(.875rem,1.28vw,1.6rem)/1.2 var(--sans);background:linear-gradient(transparent,#051918e3)
+}
+.zm-key span{display:inline-flex;align-items:center;gap:.38em;white-space:nowrap}
+.zm-key svg{width:4.55em;height:1.36em}
+@media(max-width:70rem){
+  .zm-stop{width:max(19cqw,var(--board));padding:.46em .83em .52em}
+  .zm-stop strong{font-size:clamp(.96rem,1.85vw,1.1rem)}
+  .zm-stop::after{height:1em}
+  .zm-synthesis{--board:23cqw}
+  .zm-trails .zm-outline{stroke-width:8.5}
+  .zm-trails .zm-line{stroke-width:4.75}
+  .zm-trails .zm-tool{stroke-dasharray:17 13}
+}
+@media(max-width:48rem){
+  .zm{--zm-tall:1;aspect-ratio:1/2;min-height:48rem;font-size:clamp(.78rem,2.94vw,1.34rem)}
+  .zm h1{top:2.65%;font-size:clamp(1.15rem,5.25vw,2.5rem);padding:0 2%}
+  .zm-stop{padding:.52em .92em .58em}
+  .zm-stop strong{font-size:clamp(.96rem,3.98vw,1.85rem)}
+  .zm .zm-families{--x:70.25cqw;--y:47.13cqh;--board:40cqw;--height:7.44cqh;--mx:75cqw;--my:57cqh;--mw:41cqw;--mh:10cqh}
+  .zm .zm-rules{--x:25.88cqw;--y:41.13cqh;--board:41.88cqw;--height:8.63cqh;--mx:26cqw;--my:49cqh;--mw:42cqw;--mh:9cqh}
+  .zm .zm-complete{--x:26cqw;--y:27.81cqh;--board:41.63cqw;--height:8.56cqh;--mx:23cqw;--my:36.4cqh;--mw:32cqw;--mh:8cqh}
+  .zm .zm-synthesis{--x:25.88cqw;--y:83.25cqh;--board:44.88cqw;--height:11cqh;--mx:23cqw;--my:73cqh;--mw:40cqw;--mh:14cqh}
+  .zm .zm-normal{--x:72cqw;--y:83.25cqh;--board:42cqw;--height:8.88cqh;--mx:78cqw;--my:72cqh;--mw:34cqw;--mh:15cqh}
+  .zm .zm-open{--x:26.75cqw;--y:12.56cqh;--board:42.5cqw;--height:7.63cqh;--mx:17cqw;--my:20cqh;--mw:25cqw;--mh:10cqh}
+  .zm .zm-papers{--x:70.75cqw;--y:24.19cqh;--board:37.75cqw;--height:7.19cqh;--mx:78cqw;--my:37cqh;--mw:33cqw;--mh:10cqh}
+  .zm-key{font-size:clamp(.8rem,3.25vw,1.45rem);gap:7vw;padding:1.7em 0 1.45em}
+  .zm-key span{gap:.3em}
+  .zm-key svg{width:4em}
+}
+@media(max-width:370px){
+  .zm{min-height:49.5rem}
+  .zm-stop{padding:.48em .75em .55em}
+  .zm-stop strong{font-size:clamp(.875rem,4.04vw,.94rem)}
+  .zm-key{gap:4vw;font-size:.75rem}
+}
+@media(prefers-reduced-motion:reduce){.zm-stop::before{transition:none}}
+
+/* About uses the landscape artwork at all sizes. Signs sit above the full-map link. */
+.zoo-map-preview{
+  position:relative;isolation:isolate;overflow:hidden;container-type:size;
+  margin-top:1.5rem;border-radius:14px;aspect-ratio:16/9;background:#35554c
+}
+.zoo-map-background,.zoo-map-background img,.zoo-map-preview svg{
+  position:absolute;inset:0;width:100%;height:100%
+}
+.zoo-map-background:focus-visible{outline:3px solid white;outline-offset:-5px;border-radius:inherit}
+.zoo-map-preview svg{filter:drop-shadow(0 1px 2px #241608);pointer-events:none}
+.zoo-map-preview .zm-stop{
+  width:max-content;min-height:clamp(24px,16cqh,44px);padding:.43em .85em .54em;
+  font-size:clamp(.875rem,2.24cqw,1.2rem)
+}
+.zoo-map-preview .zm-stop strong{font-size:1em}
+.zoo-map-preview .zm-stop::after{display:none}
+@container (max-width:38rem){
+  .zoo-map-preview .zm-stop{font-size:clamp(.7rem,3.45cqw,.95rem);padding:.4em .56em}
+  .zoo-map-preview .zm-open{--x:16.5cqw}
+  /* Leave the bridge between the two signs clickable as Rewrite rules. */
+  .zoo-map-preview .zm-rules{--x:48cqw;--y:21.5cqh;--my:35cqh;--mh:10cqh}
+  .zoo-map-preview .zm-complete{--x:48cqw;--y:48cqh}
+  .zoo-map-preview .zm-normal{--x:81cqw;--y:26cqh}
+  .zoo-map-preview .zm-synthesis{--y:55cqh}
+  .zoo-map-preview .zm-papers{--x:14cqw}
+}

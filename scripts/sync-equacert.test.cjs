@@ -15,8 +15,8 @@ const pilot={...entry,kind:'pilot',result:null,title:'A related lemma'};
 const source=(runs,claims=[entry])=>({runs:async()=>runs,proofs:async()=>claims,jobs:async r=>[job(r)]});
 const first=async(rows=[entry])=>(await sync(empty(),source([run(5)],rows))).data;
 function site(data){
-  return vm.runInNewContext(render(data)+'\n'+fs.readFileSync('verification-data.js','utf8')+'\n'+
-    fs.readFileSync('verification.js','utf8')+'\nproofStatus',{esc:s=>s});
+  return vm.runInNewContext(render(data)+'\n'+fs.readFileSync('src/verification/verification-data.js','utf8')+'\n'+
+    fs.readFileSync('src/verification/verification.js','utf8')+'\nproofStatus',{esc:s=>s});
 }
 test('uses the checked revision, links the evidence and never infers widths',async()=>{
   const data=await first([entry,pilot]),view=site(data);

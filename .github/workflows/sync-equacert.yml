@@ -9,8 +9,8 @@ on:
     paths:
       - .github/workflows/sync-equacert.yml
       - scripts/sync-equacert.cjs
-      - verification-data.js
-      - family-results.js
+      - src/verification/verification-data.js
+      - src/circuit-families/family-results.js
 
 permissions:
   contents: write
@@ -33,29 +33,29 @@ jobs:
       - name: Read successfully checked EquaCert declarations
         env:
           GH_TOKEN: ${{ github.token }}
-          RESCAN: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.modified, 'family-results.js') }}
+          RESCAN: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.modified, 'src/circuit-families/family-results.js') }}
         run: node scripts/sync-equacert.cjs --write
       - name: Test proof matching, approvals and both editions of the website
         run: |
           node --test scripts/sync-equacert.test.cjs
-          node verify_verification.cjs
-          node verify_families.cjs
-          node verify_guide.cjs
-          node verify_paper_pages.cjs
+          node tests/verify_verification.cjs
+          node tests/verify_families.cjs
+          node tests/verify_guide.cjs
+          node tests/verify_paper_pages.cjs
           git diff --check
       - name: Publish the generated file only if main can fast-forward
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet -- verification-sync.js; then
+          if git diff --quiet -- src/verification/verification-sync.js; then
             echo "Verification records are current."
             # A previous bot push could have succeeded during a Pages outage.
             if [[ "$(git log -1 --format=%s)" != "Sync checked EquaCert declarations" ]]; then exit 0; fi
           else
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add -- verification-sync.js
-            git commit -m "Sync checked EquaCert declarations" -- verification-sync.js
+            git add -- src/verification/verification-sync.js
+            git commit -m "Sync checked EquaCert declarations" -- src/verification/verification-sync.js
             git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:main
             sleep 10
           fi
