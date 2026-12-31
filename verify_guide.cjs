@@ -868,9 +868,10 @@ assert.deepEqual([...keepers.matchAll(/<a href="(https:[^"]+)"[^>]*>[^]*?<span c
 assert.equal(keepers.split('class="keeper-photo"').length-1,3);
 assert.deepEqual([...keepers.matchAll(/<img class="keeper-photo" src="([^"]+)"/g)].map(m=>m[1]),
   ['xiaoning-bian.svg','sarah-meng-li.svg','john-van-de-wetering.svg']);
-assert.equal(keepers.split('class="keeper-affiliation"').length-1,2);
+assert.deepEqual([...keepers.matchAll(/<span class="keeper-affiliation">([^<]+)<[/]span>/g)].map(m=>m[1]),
+  ['Tsinghua University','University of Amsterdam &amp; QuSoft','University of Amsterdam &amp; QuSoft']);
 const johnProfile=keepers.split('<li>')[3].split('</li>')[0];
-assert.equal(johnProfile.replace(/<[^>]+>/g,'').trim(),'John van de Wetering');
+assert.doesNotMatch(johnProfile,/keeper-role|mailto:/);
 const roles=keepers.split('<span class="keeper-role">').slice(1).map(s=>s.split('</span>')[0]);
 assert.equal(roles.length,2);
 assert(roles[0].includes('href="mailto:bian@dal.ca"')&&roles[0].includes('Machine-checked proofs and verification results'));

@@ -507,7 +507,7 @@ function aboutPage(id){
       'Machine-checked proofs and verification results','bian@dal.ca'],
     ['Sarah Meng Li','University of Amsterdam & QuSoft','https://sarahmengli.com/','sarah-meng-li.svg',
       'New references, corrections, and website issues','sarah.li@uva.nl'],
-    ['John van de Wetering','','https://vdwetering.name/','john-van-de-wetering.svg']
+    ['John van de Wetering','University of Amsterdam & QuSoft','https://vdwetering.name/','john-van-de-wetering.svg']
   ];
   const [bian,li,vanDeWetering]=team.map(([name,,url])=>ext(url,esc(name)));
   const profiles=team.map(([name,affiliation,url,photo,role,email])=>{
