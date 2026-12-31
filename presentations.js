@@ -104,6 +104,22 @@ const circuitRuleEntries=(()=>{
   });
 })();
 const circuitRowCount=circuitRuleEntries.reduce((n,s)=>n+s.rows.length,0);
+// Keep the host result and the source of each diagram separately searchable.
+// A filtered set retains its original rule numbers.
+function diagramSource(s,row){
+  return s.rulePaper||(s.topic?sourceForLaw(s.topic,s.topic.rules[Number(row[0])-1]):s.paper);
+}
+function diagramSources(s){
+  return [...new Set(s.rows.map(row=>diagramSource(s,row)))].filter(key=>key!==s.paper);
+}
+function diagramTerms(key){
+  const p=PAPERS[key];
+  return [p.id,p.title,p.authors,p.short,citationYear(p),paperTerms(key)].join(' ');
+}
+function extraDiagramTerms(s,row){
+  const key=diagramSource(s,row);
+  return key===s.paper?'':diagramTerms(key);
+}
 const catalogueLink=(s,r)=>s.kind==='legacy'?ruleHref(s,r):s.circuitOnly?
   theoryURL(s.topic)+'/'+r[0]+'?view=circuit':s.href+'/'+encodeURIComponent(r[0]);
 function paperPresentations(key){

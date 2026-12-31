@@ -13,6 +13,21 @@ const widthOrder={
 };
 const widthFamily=Object.fromEntries(Object.entries(widthOrder).flatMap(([key,ids])=>ids.map(id=>[id,key])));
 const widthTitle={prime:'Odd-prime Clifford',rev:'Reversible circuits'};
+const isMak = s => s.paper==='makary';
+function theoremOf(s) {
+  if(isMak(s))return [12,'Theorem 6.3'];
+  if(s.paper==='blake')return [12,'Theorem 22'];
+  if(s.id==='prime')return [3,'Theorem 4.10'];
+  if(s.id==='li')return [15,'Theorem 4.4'];
+  return [13,'Theorem 6.1'];
+}
+function proofMethod(s){
+  if(isMak(s))return 'Derive the earlier Clifford equations and prove lower bounds separately at each arity.';
+  if(s.paper==='blake')return 'Translate an earlier presentation into this syntax. Separating interpretations establish independence within the stated range.';
+  if(s.id==='prime')return 'Reduce symplectic actions to normal form, then recover the Pauli and scalar corrections.';
+  if(s.id==='li')return 'Derive the relations that bring each qutrit Clifford circuit to normal form.';
+  return 'Use presentations of permutation groups and a canonical form on four wires.';
+}
 const MAP_SETS=SETS.map(s=>{
   const [page,theorem]=theoremOf(s);
   const family=widthFamily[s.id]||s.id;

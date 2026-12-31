@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict"), fs = require("node:fs"), vm = require("node:vm");
 const input = fs.readFileSync("rules-dyadic.js","utf8");
-const {dyadicAdd, equation, layout} = vm.runInNewContext('const SETS=[];'+fs.readFileSync('circuits.js','utf8')+input+';({dyadicAdd,equation,layout})');
+const renderer = ['markup.js','circuits.js'].map(file=>fs.readFileSync(file,'utf8')).join('\n');
+const {dyadicAdd, equation, layout} = vm.runInNewContext('const SETS=[];'+renderer+input+';({dyadicAdd,equation,layout})');
 function action(circuit,width,bitstring,k) {
   const b = Array.from({length:width},(_,i)=>((bitstring >> i)&1)); let phase = 0, m = 1<<k;
   for (const token of circuit.split(' ').filter(Boolean)) {
@@ -32,6 +33,12 @@ for(const s of dyadicAdd){
        assert.deepEqual(action(a,w,x,k),action(b,w,x,k),s.id+' '+label+' '+x);trials++;
     }
   }
+}
+const white=vm.runInNewContext(fs.readFileSync('rules-optimisation.js','utf8')+
+  ';normalAdd.find(s=>s.paper==="whitedots")');
+assert.equal(white.rules.length,4);
+for(const [label,,w,left,right] of white.rules){
+  for(let x=0;x<(1<<w);x++)assert.deepEqual(action(left,w,x,2),action(right,w,x,2),label);
 }
 let parityTrials=0;
 for(let k=2;k<=9;k++)for(let r=2;r<=k+1;r++){

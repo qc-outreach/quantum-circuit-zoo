@@ -10,6 +10,19 @@ const normalAdd=(()=>{
       rules:rules.map(([code,title,n,left,right,info='',p=page])=>[code,title,n,left,right,info,p])});
   }
   const omega='ω₈ = exp(iπ/4).';
+  add('whitedots','Mixed-polarity Toffoli · white controls','Reversible','X, mixed-polarity Toffoli','Bits',4,
+    'Soeken and Thomsen give basic rewrites and derive further ones. Their paper leaves completeness for future work.',
+    'A white dot tests 0. The diagrams illustrate R1–R4. R5 groups gates sharing a control of the same polarity. R6 removes a controlled identity group for either polarity.',[
+    ['R1','Cancel two NOT gates',1,'X0 X0','','A pair of flips leaves the bit unchanged.'],
+    ['R2','Move NOT past a control',2,'X0 CX01','oX01 X0','The control changes polarity when the flip moves past it.'],
+    ['R3','Merge complementary controls',3,'CCX012 CoX012','CX02','The gates differ only at the second control.',5],
+    ['R4','Commute mutually exclusive gates',3,'CoX012 oCX021','oCX021 CoX012','The shared control tests opposite values, so at most one gate fires.',5]
+  ],'Bits','mixedtoffoli');
+  add('comfort','Toffoli · moving the target',ext,'H, CCX','3 qubits',10,
+    'Section 6 extends the Hadamard reversal law to Toffoli. The completeness theorem in Section 5 covers only real stabilizers.',
+    'Conjugating either Toffoli by H on its own target gives the same CCZ gate.',[
+    ['H.F′','Move the Toffoli target',3,'H0 H2 CCX012 H0 H2','CCX120','The target moves from wire 2 to wire 0.']
+  ],'Qubits','tofhad');
   add('nf261119671','Clifford layers · cancel a linear map',cliff,'H, CX','Linear reversible circuits',22,
     'Conjugating a transposed binary linear map by Hadamards gives the inverse of the original map.',
     'For a CX circuit C implementing A, transpose A by reversing the gate order and swapping every control and target. The diagram shows C = CX₀₁ followed by CX₁₂.',[
@@ -29,8 +42,8 @@ const normalAdd=(()=>{
     ['X','Pass a bit flip through T',1,'T0 X0','w7 S0 X0 T0','The scalar is ω₈⁻¹.'],
     ['TT','Fuse adjacent T gates',1,'T0 T0','S0']
   ]);
-  add('ding','Clifford+T · bounded identity search',ext,'CX, H, X, T, T†','Bounded search',3,
-    'Selected one-wire identities from Figure 1. The paper tests derivability within finite search bounds.',
+  add('ding','Clifford+T · bounded identity search',ext,'CX, H, X, T, T†','Bounded search',4,
+    'Examples 1a–1e show R2, R3, R4, R5 and R14 of Figure 1. The full set of 17 rules covers five-qubit identities with at most 16 gates.',
     'The search ignores global phase. The diagrams restore it explicitly. '+omega,[
     ['1a','Cancel Hadamards',1,'H0 H0',''],
     ['1b','Cancel bit flips',1,'X0 X0',''],

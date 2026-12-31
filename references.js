@@ -8,7 +8,7 @@ Object.assign(PAPERS.blake, {
 });
 Object.assign(PAPERS.prime, {
   topic: 'Discrete circuits',
-  scope: 'Figure 1 gives sixteen rules on at most three wires. The theorem covers arbitrary circuit width and exact phases.'
+  scope: 'Theorem 4.4 uses 18 symplectic relations (Figure 9) up to Pauli corrections and global phase. Theorem 4.10 gives exact equality at every width using the 16 rules in Figure 1, each on at most three wires.'
 });
 Object.assign(PAPERS.equa, {
   topic: 'Verification',
@@ -32,7 +32,7 @@ Object.assign(PAPERS, {
     authors: 'Justin Makary', short: 'Makary', venue: 'Preprint', year: 2026, id: '2612.09396',
     topic: 'Discrete circuits',
     note: 'For CNOT and a phase gate Rₖ of angle 2π/2ᵏ, the minimum is k + 4 equations. Adding X and an explicit scalar raises it to k + 8. At k = 3 these counts are seven and eleven.',
-    scope: 'Theorem 1.1 assumes k ≥ 2, structural wire permutations and no ancillas at any width. Table 1 compares the k = 3 equations with those of Amy, Chen and Ross and of Blake.'
+    scope: 'Theorem 1.1 assumes k ≥ 2, structural wire permutations and no ancillas at any width. By Corollary B.1, naming h distinct lower rotations as gates adds h unary equations to either minimum. For example, naming S = T² at k = 3 gives eight and twelve equations.'
   },
   ch: {
     title: 'A Complete Equational Theory for Real-Clifford+CH Quantum Circuits',
@@ -46,7 +46,7 @@ Object.assign(PAPERS, {
     authors: 'Colin Blake', short: 'Blake', venue: 'QPL 2026', year: 2026, id: '2603.06466',
     topic: 'Discrete circuits',
     note: 'A normal form separates reversible affine transformations from diagonal phases. Polynomial degree determines which phase gates enter the presentation.',
-    scope: 'Theorems 1 and 2 cover the affine and phase-affine languages. Definition 12 allows linear phases for any prime d, quadratic phases for odd primes and cubic phases for primes greater than three.'
+    scope: 'Theorems 1 and 2 cover the affine and phase-affine languages. Definition 12 allows linear phases for any prime d, quadratic phases for odd primes and cubic phases for primes greater than three. Appendix E presents the groups SLₙ, GLₙ and GAₙ over prime fields separately. For SLₙ, the Steinberg relations (Stein1)–(Stein3) suffice when n ≥ 3 (Theorem 4).'
   },
   tofhad: {
     title: 'A Sound and Complete Equational Theory for 3-Qubit Toffoli-Hadamard Circuits',
@@ -184,7 +184,7 @@ Object.assign(PAPERS, {
     authors: 'Cole Comfort', short: 'Comfort', venue: 'Preprint', year: 2019, id: '1904.10614',
     topic: 'Foundations',
     note: 'Translations in both directions relate real stabilizer circuits to the angle-free ZX-calculus. The paper also discusses a possible extension to Toffoli.',
-    scope: 'Theorem 5.10 treats CNOT with computational ancillas, H and the scalar √2. Its conclusion concerns the real stabilizer fragment.'
+    scope: 'Theorem 5.10 treats CNOT with computational ancillas, H and the scalar √2. Section 6 gives a Toffoli identity (H.F′) and leaves completeness of the proposed extension unsettled in this paper.'
   },
   feng: {
     title: 'A complete set of transformation rules for reversible circuits',
@@ -198,7 +198,7 @@ Object.assign(PAPERS, {
     authors: 'Shiguang Feng, Zongxing Xiong and Lvzhou Li', short: 'Feng, Xiong and Li',
     venue: 'Preprint', year: 2026, id: '2607.19059', topic: 'Reversible circuits',
     note: 'For mixed-polarity Toffoli circuits, the original Rule 8 can replace Rule 5 while keeping Rules 1–4. The resulting five rules are complete at every width without ancillas.',
-    scope: 'To remove negative controls, flip each negatively controlled bit before and after the corresponding all-positive gate. Equality means the two circuits induce the same permutation.'
+    scope: 'To remove negative controls, flip each negatively controlled bit before and after the corresponding all-positive gate. Theorem 1 compares permutations. With fixed ancillary inputs and garbage outputs, Theorem 2 compares only the Boolean functions on the primary outputs.'
   },
   acuaviva: {
     title: 'CNOT-Distance is NP-complete under all-to-all connectivity',
@@ -227,7 +227,7 @@ Object.assign(PAPERS, {
     venue: 'CAV 2026', year: 2026, url: 'https://doi.org/10.1007/978-3-032-32537-2_14',
     topic: 'Verification',
     note: 'Computational experiments investigate how a small collection of circuit identities can generate larger sets of equivalences used in optimisation.',
-    scope: 'The experiments impose width and depth bounds. Results within those bounds leave unrestricted completeness and independence as separate proof obligations.'
+    scope: 'Definition 4 compares circuits up to global phase. Theorem 7 gives a gate-count bound for relative completeness. Unrestricted completeness and independence require separate arguments.'
   }
 });
 
@@ -419,7 +419,7 @@ PAPERS.iwamaDAC={
   scope:'Theorem 2 connects any two proper circuits computing the same Boolean function. The proof may introduce fresh auxiliary bits.'
 };
 PAPERS.lafont.pdf='https://www.i2m.univ-amu.fr/perso/yves.lafont/pub/circuits.pdf';
-PAPERS.ding.pdf='https://yuantianding.github.io/uploads/CAV2026.pdf';
+PAPERS.ding.pdf='https://link.springer.com/content/pdf/10.1007/978-3-032-32537-2_14.pdf';
 
 // Compare publication keys without finalising citationYear during catalogue setup.
 // The title tie-break matches the a/b/c suffixes for an identical byline and year.
@@ -496,6 +496,7 @@ const paperAliases={
 // journal reference is not by itself a publication or peer-review claim.
 // Fields: version seen, journal reference, related DOI, optional publication byline.
 const sourceEditions={
+  prime:["v2"], comfort:["v2"], dyadic:["v1"], fengrefined:["v3"],
   blake:["v3", "", "10.4230/LIPIcs.FSCD.2026.6"],
   li:["v1", "", "10.4204/EPTCS.426.2"],
   ch:["v1", "", "10.4230/LIPIcs.LICS.2026.28"],
@@ -664,9 +665,13 @@ const sourceEditions={
   syn260817846:["v2", "", ""],
   arxiv160601904:["v5", "", "10.1103/PhysRevA.95.022316"]
 };
+function doiQuery(text){
+  return text.trim().match(/^(?:(?:https?:\/\/(?:dx\.)?doi\.org\/)|doi:\s*)?(10\.\d{4,9}\/\S+)$/i)?.[1].toLowerCase();
+}
 function paperTerms(key){
   const [version,...publication]=sourceEditions[key]||[];
-  return [paperAliases[key],version&&PAPERS[key]?.id+version,...publication].filter(Boolean).join(' ');
+  const doi=PAPERS[key]?.url?.split('doi.org/')[1];
+  return [doi,paperAliases[key],version&&PAPERS[key]?.id+version,...publication].filter(Boolean).join(' ');
 }
 
 PAPERS.arxiv260211035 = {

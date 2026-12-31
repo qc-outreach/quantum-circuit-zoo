@@ -428,7 +428,7 @@ const problems = [
   {id:'bounded-identities', kind:'Completeness', type:'direction',
     title:"Which circuit identities stay necessary as the size bound grows?",
     detail:"For a fixed finite gate set and wire count, investigate finiteness and redundancy beyond the tested circuit sizes. Can a finite collection of identities cover all sizes, and which of the experimentally retained rules are redundant?",
-    sources:[["ding",18,"§7 · author manuscript p. 18","https://yuantianding.github.io/uploads/CAV2026.pdf#page=18"]]},
+    sources:[["ding",20,"§7 · p. 298","https://link.springer.com/content/pdf/10.1007/978-3-032-32537-2_14.pdf#page=20"]]},
 
   // Directions · Minimality
   {id:'ancilla-bounds', kind:'Minimality', type:'direction',

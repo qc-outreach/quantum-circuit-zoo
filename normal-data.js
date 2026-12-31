@@ -8,6 +8,11 @@ const normalData=(()=>{
     pdf:'https://www.nature.com/articles/s41598-024-64558-8.pdf',
     note:'Clifford conjugates of controlled S give a generating set for multiqubit synthesis.',
     scope:'Theorem 3.2 and Lemma 5.5. Exact search certifies the CS-count. The faster pruning rules are heuristic.'};
+  PAPERS.syn221206928={id:'2212.06928',title:'A graph-state based synthesis framework for Clifford isometries',
+    authors:'Timothée Goubault de Brugière, Simon Martiel, Christophe Vuillot',short:'Goubault de Brugière et al.',
+    year:2022,topic:'Synthesis',venue:'arXiv',
+    note:'A graph-state representation gives layered circuits for Clifford isometries.',
+    scope:'Section 4.1 gives two forms. Theorem 6 separately bounds two-qubit depth on a line.'};
   const bibliography={
     '2611.19671':['Shallow Clifford circuits on square lattices','Dmitri Maslov','Maslov',2026],
     '2507.05055':['Disentangling strategies and entanglement transitions in unitary circuit games with matchgates','Raúl Morral-Yepes, Marc Langer, Adam Gammon-Smith, Barbara Kraus and Frank Pollmann','Morral-Yepes et al.',2025],
@@ -387,6 +392,12 @@ const normalData=(()=>{
     'Synthesise any diagonal unitary up to a global phase.',
     'At most dⁿ−1 phase gadgets suffice. A gadget can require several elementary gates.',
     ['2504.12710','v2 · §III.A, Lemma 1',3]);
+  add('isometry-layers','cliff','Qubit Clifford','k → n qubits','Clifford isometry layers',3,
+    'Sₖ@12|>0@3 CZₖ@12 H Cₙ CZₙ Sₙ Hₙ',
+    'Here k = 2 and n = 3. C is a CNOT network. The first two stages act on the k inputs. H acts on all n wires and the last Hₙ on a subset. Treat Pauli signs separately.',
+    'Construct an encoding through its graph-state representation.',
+    'Seven stages suffice. Replacing the CZ stages gives the alternative Sₖ Cₖ Sₖ H Cₙ Sₙ Cₙ Sₙ Hₙ. Each stage may require several time steps.',
+    ['2212.06928','§4.1, Figs. 4–5, pp. 21–22',21]);
   add('tableau','cliff','Qubit Clifford','n qubits','Eleven-stage tableau form',3,
     'H C S C S C H S C S C',
     'C is a CNOT network. The first H acts on a subset, the second on all wires. S stages allow powers, including S² for signs.',
@@ -493,6 +504,10 @@ const normalData=(()=>{
     const ref=reference([source,where,page],note,'See also '+f.family+' · '+f.name+'.');
     (f.related??=[]).push({...ref,note});
   }
+  related('mixed','fengrefined','Def. 1 & Algorithm 2, pp. 4–6',4,
+    'The canonical form comes from Feng and Li. Algorithm 2 reaches it with the revised five rules for ancilla-free circuits.');
+  related('pbs','pbs','Def. 16, Rem. 17 & Prop. 21, pp. 9–10',10,
+    'In the earlier uncoloured calculus, apply a pair of matrices per path, then permute the path–polarisation pairs. Retain the route even for a zero matrix.');
   related('qutrit-t','2611.40581','§§5.5, 7.5',16,
     'Agda verifies the alternating words for the presented monoid. The matrix interpretation requires a separate proof.');
   related('qutrit-t','1803.03228','Eqs. (26)–(27)',10,
@@ -505,7 +520,7 @@ const normalData=(()=>{
     'A polynomial-time construction for n-qubit CNOT, S and T circuits uses at most 2⌊(n²+n)/4⌋+1 T gates.');
   related('t-count','2610.01024','v3 · Prop. 32 & Thm. 35',21,
     'Two disjoint CCZ gates have canonical parity residue of weight 14. Their minimum T-count over CNOT and T is 13.');
-  related('parity-layers','1210.0974','Fig. 1 & Thm. 4.1',1,
+  related('parity-layers','1210.0974','Fig. 1 (p. 2) & Thm. 4.1 (p. 3)',2,
     'Four clean ancillas let all seven CCZ phases run together. Adding H on the target before and after gives Toffoli at T-depth one.');
   related('ma','1206.5236','App. B, Thm. 2',22,
     'If an entry z has sde(|z|²) ≥ 4, Algorithm 1 minimises H and T simultaneously up to phase with Paulis and S powers free.');

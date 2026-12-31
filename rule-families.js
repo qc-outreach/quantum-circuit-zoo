@@ -104,7 +104,7 @@ const ruleFamilies=(()=>{
   const link=g=>'#rules/'+g.id;
   const searchText=g=>norm([g.name,g.section,controlTerms(g.id),g.id==='prime'?'odd prime qudits':'',...g.sets.flatMap(s=>{
     const p=PAPERS[s.paper];
-    return [s.name,s.gates,s.dim,s.family,companionSearch(s),p.authors,p.title,citationYear(p),label(s),ruleScopes[s.id]];
+    return [s.name,s.gates,s.dim,s.family,companionSearch(s),p.authors,p.title,p.id,paperTerms(s.paper),citationYear(p),...diagramSources(s).map(diagramTerms),label(s),ruleScopes[s.id]];
   })].join(' '));
   const artwork=new Map();
   const familyTerms=new Map();
@@ -159,7 +159,7 @@ const ruleFamilies=(()=>{
     box.value=params.get('search')||'';
     select.value=topic;
     function refresh(){
-      const q=box.value.trim(),terms=norm(controlQuery(q)).split(/\s+/),p=new URLSearchParams();
+      const q=box.value.trim(),terms=norm(doiQuery(q)||controlQuery(q)).split(/\s+/),p=new URLSearchParams();
       if(select.value)p.set('topic',select.value);
       if(q)p.set('search',q);
       saveHash('rules/families',p);

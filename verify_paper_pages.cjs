@@ -58,13 +58,27 @@ for(const base of ['','preview/']){
     assert(index.has('#papers/'+key),'Missing paper '+key);
   }
   for(const s of entries.filter(s=>s.role==='Selected rewrites')){
-    assert(!index.has('#papers/'+s.paper),'Selection labelled as completeness '+s.paper);
+    const separate=entries.filter(other=>other.paper===s.paper&&!other.role);
+    if(!separate.length)assert(!index.has('#papers/'+s.paper),'Selection labelled as completeness '+s.paper);
+    else{
+      // One paper may also prove completeness for a different gate set.
+      assert.equal(s.paper,'comfort');
+      assert.deepEqual(separate.map(t=>t.id),['comfort']);
+      const item=$('.paper-list').innerHTML.split('href="#papers/'+s.paper+'"')[1].split('</a>')[0];
+      assert(item.includes('>1 result<')||item.includes('>1 result '),'Selected rewrites inflated result count');
+      assert(navigate('#papers/'+s.paper+'/'+s.id).includes('Selected rewrites · '));
+      navigate('#map/papers');
+    }
   }
   navigate('#map/papers?q=Makary&topic='+encodeURIComponent(PAPERS.makary.topic));
   const filtered=links($('.paper-list').innerHTML);
   assert(filtered.has('#papers/makary')&&!filtered.has('#papers/minimal'));
   $('#paper-clear').onclick();
   assert(links($('.paper-list').innerHTML).has('#papers/minimal'));
+  for(const q of ['https://doi.org/10.1145/513918.514026','doi: 10.1145/513918.514026']){
+    navigate('#map/papers?q='+encodeURIComponent(q));
+    assert.deepEqual([...links($('.paper-list').innerHTML)].filter(h=>h.startsWith('#papers/')),['#papers/iwamaDAC']);
+  }
   for(const [text,key] of [['Original QC','universal'],['Simplified QC','extensions'],['reversed pairs','ch']]){
     navigate('#map/papers?q='+encodeURIComponent(text));
     const hits=$('.paper-list').innerHTML;

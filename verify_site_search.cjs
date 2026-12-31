@@ -147,6 +147,11 @@ function allLinks(term,category){
   }
   return found.sort();
 }
+for(const paper of ['tofhad','cvgsa','comfort','whitedots','blake','affine']){
+  const expected=circuitRuleEntries.flatMap(s=>s.rows.filter(r=>s.paper===paper||diagramSource(s,r)===paper).map(r=>catalogueLink(s,r))).sort();
+  for(const term of [PAPERS[paper].title,PAPERS[paper].id,sourceEditions[paper]?.[2]].filter(Boolean))
+    assert.deepEqual(allLinks(term,'rule'),expected,term);
+}
 assert.deepEqual(allLinks('Rewrite rules','rule'),circuitRuleEntries.flatMap(s=>s.rows.map(r=>catalogueLink(s,r))).sort());
 assert.deepEqual(allLinks('Rule sets','set'),circuitRuleEntries.map(s=>s.href).sort());
 assert.deepEqual(allLinks('Synthesis','synthesis').map(x=>x.replaceAll('&amp;','&')).sort(),

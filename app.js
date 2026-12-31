@@ -256,11 +256,11 @@ const ruleSearchIndex=new WeakMap();
 function searchEntry(s){
   if(ruleSearchIndex.has(s))return ruleSearchIndex.get(s);
   const p=PAPERS[s.paper],t=s.topic;
-  const common=norm([s.name,s.id==='polycontrol'?controlFamily:'',...s.families,s.overrides?'':s.dim,s.gates,s.coverage,s.id,s.role,s.exampleKind,companionSearch(s),p.authors,p.title,p.id,citationYear(p),p.short,
+  const common=norm([s.name,s.id==='polycontrol'?controlFamily:'',...s.families,s.overrides?'':s.dim,s.gates,s.coverage,s.id,s.role,s.exampleKind,companionSearch(s),p.authors,p.title,p.id,paperTerms(s.paper),citationYear(p),p.short,
     t?.theorem,t?.semantics,...(resultNotes[s.id]||[]),s.scope,s.id==='realch'?'Real Clifford+CH':''].join(' '));
   const rows=s.rows.map(r=>{
     const i=+r[0]-1;
-    const hay=norm([s.overrides?.[r[0]]||s.dim,r[0],r[1],r[3],r[4],r[5],controlTerms(s.id,r),...(t?.rules[i]||[])].join(' '));
+    const hay=norm([s.overrides?.[r[0]]||s.dim,r[0],r[1],r[3],r[4],r[5],extraDiagramTerms(s,r),controlTerms(s.id,r),...(t?.rules[i]||[])].join(' '));
     return hay+(t?' '+norm(ruleHeading(t,t.rules[i],i)[1]):'');
   });
   const entry={common,rows,notes:norm((s.note||t?.result||'')+' '+(t?.limits||''))};
@@ -406,13 +406,15 @@ function results(){
     saveHash(current==='rules'&&hasGuide?'rules/all':current,opts);
     listHash=lastPage;
   }
-  const hits=[],term=norm(controlQuery(query.trim())),words=term.split(/\s+/);
+  const hits=[],term=norm(doiQuery(query)||controlQuery(query.trim())),words=term.split(/\s+/);
   const isRules=current==='rules';
-  const matches=(hay,code)=>words.every(w=>/^[cr][0-9]+$/.test(w)?norm(code)===w:hay.includes(w));
+  const doi=doiQuery(query);
+  const matches=(hay,code)=>doi?(' '+hay+' ').includes(' '+term+' '):words.every(w=>/^[cr][0-9]+$/.test(w)?norm(code)===w:hay.includes(w));
   for(const s of filteredEntries()){
     if(searchBy){
       const selected=searchBy==='family'?(s.families.includes(query)?s.rows:[]):
-        s.rows.filter(row=>ruleSuggestions.labelFor[searchBy](s,row)===query);
+        s.rows.filter(row=>ruleSuggestions.labelFor[searchBy](s,row)===query||
+          (searchBy==='paper'&&ruleSuggestions.labelFor.paper({paper:diagramSource(s,row)})===query));
       if(selected.length)hits.push([s,selected]);
       continue;
     }

@@ -7,15 +7,6 @@ const AGDA = EQUACERT_AGDA + 'Examples/Groups/ProjectiveClifford/Qupit/Paper-V0/
 const SIMPLIFIED_AGDA = EQUACERT_AGDA + 'Examples/Groups/ProjectiveClifford/Qupit/Simplified-V1/Presentation.agda#L153-L161';
 const PROJECTIVE_ISO = EQUACERT_AGDA + 'Examples/Groups/ProjectiveClifford/Qupit/Paper-V1/Iso.agda#L365-L375';
 const LEAN = 'https://github.com/SarahMMMLi/QuditCliffordLean/blob/main/QuditClifford/AdjacentCompleteness.lean#L66';
-const articleURL = p => p.url || 'https://arxiv.org/abs/'+p.id;
-// Keep references that name a specific revision on that revision.
-const citedRevisions={nf250412710:'v2',nf261001024:'v3',syn260817846:'v2'};
-const pageURL = (key,num) => {
-  const p=PAPERS[key];
-  const pdf=p.pdf||(p.id?'https://arxiv.org/pdf/'+p.id+(citedRevisions[key]||''):/\.pdf$/i.test(p.url)?p.url:null);
-  return pdf&&num?pdf+'#page='+num:articleURL(p);
-};
-const paperKey = id => Object.hasOwn(PAPERS,id) ? id : null;
 const formal = {
   blake:'EquaCert checks completeness and independence in the six stated ranges. Table 2 corrects the qutrit Euler scalar and restricts a separating interpretation to two wires.',
   prime:'The projective Agda proof identifies circuits up to global phase. The Agda proof in the EquaCert badge includes phases in an algebraic model. The separate Lean theorem adjacentFigure1Complete treats exact equality with scalar −ω on the adjacent alphabet.',
@@ -34,7 +25,6 @@ const corrections = {blake:25,li:25,selinger:25,stabilizer:25,ch:25,tofhad:13};
 const lowerBounds = {
   qubit:7, real:7, makqubit:7, makreal:7, cnot:11
 };
-const isMak = s => s.paper==='makary';
 const hasTest = s => isMak(s)||s.paper==='blake';
 function discreteSource(s,row){
   // Makary retains the one- and three-wire rules of the ordered presentation.
@@ -42,7 +32,6 @@ function discreteSource(s,row){
   const figure=inherited?1:s.figure;
   return {figure,url:pageURL(s.paper,inherited?4:s.page)};
 }
-function refLink(key, num, text){return ext(pageURL(key,num),esc(text))}
 // Teaching notation alone provides no evidence about completeness.
 function proofRecord(id){
   const rec=EC_EVIDENCE.byId[id];
@@ -68,20 +57,6 @@ function formalDetails(key){
   const archive = key!=='prime' ? '<p class="muted">EquaCert v1.0.0 · Agda and Lean. The Table 1 statements are in <code>MainTheorems.agda</code> and <code>QCert/Table1.lean</code>. The reversible result is separate in §6.</p>':'';
   return '<div class="formal-note"><h3>Formal evidence</h3><p>'+esc(formal[key])+'</p>'+archive+
     '<div class="refs">'+proofLinks(key)+(corrections[key]?refLink('equa',corrections[key],'Correction record'):'')+'</div></div>';
-}
-function theoremOf(s) {
-  if(isMak(s))return [12,'Theorem 6.3'];
-  if(s.paper==='blake')return [12,'Theorem 22'];
-  if(s.id==='prime')return [3,'Theorem 4.10'];
-  if(s.id==='li')return [15,'Theorem 4.4'];
-  return [13,'Theorem 6.1'];
-}
-function proofMethod(s){
-  if(isMak(s))return 'Derive the earlier Clifford equations and prove lower bounds separately at each arity.';
-  if(s.paper==='blake')return 'Translate an earlier presentation into this syntax. Separating interpretations establish independence within the stated range.';
-  if(s.id==='prime')return 'Reduce symplectic actions to normal form, then recover the Pauli and scalar corrections.';
-  if(s.id==='li')return 'Derive the relations that bring each qutrit Clifford circuit to normal form.';
-  return 'Use presentations of permutation groups and a canonical form on four wires.';
 }
 function boundSource(s){
   return s.id==='cnot'?refLink('dyadic',1,'Makary, Theorem 1.1'):refLink('makary',12,'Makary, Theorem 6.3');
@@ -123,14 +98,4 @@ function ruleEvidence(s,r){
   const proof= s.paper==='blake'?refLink('blake',16,'Figure 8'): isMak(s)?boundSource(s):'';
   return '<div class="rule-evidence"><b>Independence</b> '+independentNote(s,r)+' '+proof+
     '<div class="refs">'+verificationLink(s,r)+'</div></div>';
-}
-
-function sourceDisclosure(id,record=sourceNotes[id]){
-  if(!record)return '';
-  const body=record.entries.map(({label,issue,basis,links})=>
-    '<article><strong>'+esc(label)+'</strong><p>'+esc(issue)+'</p><p>'+esc(basis)+'</p>'+
-    '<p class="note-citations">'+links.map(([url,text])=>ext(url,esc(text))).join('')+'</p></article>'
-  ).join('');
-  return '<details class="source-notes" data-note-for="'+esc(id)+'"><summary>'+
-    esc(record.summary)+'</summary>'+body+'</details>';
 }

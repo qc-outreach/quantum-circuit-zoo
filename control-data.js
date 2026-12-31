@@ -360,7 +360,7 @@ const CONTROL_THEORIES = [
     model: 'Traced PBS diagrams have polarising splitters B, path swaps S, polarisation flips F and boxes [U] for arbitrary complex q × q matrices, q ≥ 1. Here ⊕ puts paths side by side.',
     semantics: 'For each input path and polarisation, compare the output path, polarisation and data matrix. Keep the route even if the accumulated matrix is zero.',
     result: 'Normal forms separate pathwise matrix actions from routing. The ten equation families of Figure 3 are complete and independent. The class SLPₙ consists of permutations of the path–polarisation pairs with a data matrix for each pair. Every such map has a diagram.',
-    limits: 'The routing model includes feedback. The minimality theorem concerns equation families, with extra conditions for particular numerical instances on p. 11. Gate count is a separate optimisation problem.',
+    limits: 'The routing model includes feedback. The minimality theorem concerns whole equation families. For individual instances of (3), Clément’s Lemma 3.37 proves independence from the other nine families when det(U) is neither 0 nor 1. Gate count is a separate optimisation problem.',
     related: ['cpbs','pbschannels','qif'],
     rules: [
       ['Identity box','[I]','wire','I is the q × q identity on the data register.','Fig. 3 (1)',9],

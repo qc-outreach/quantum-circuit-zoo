@@ -1391,7 +1391,7 @@ async function checkNavigation(){
   assert.match(get('#page').innerHTML,/class="ff-forest"/);
   assert.equal(ctx.document.title,'Circuit family forest | Quantum Circuit Zoo');
   go('#about');
-  assert.equal(queue.length,7); // circuits.js is shared with the forest
+  assert.equal(queue.length,7); // markup.js is shared with the forest
   await finish();
   assert.match(get('#page').innerHTML,/About the Zoo/);
   const about=get('#page').innerHTML;
@@ -1568,17 +1568,30 @@ async function checkBundles(){
   await widths.visit('#families/results/exactqc',0);
   await widths.visit('#map/qcsimplified/2',0);
   assert(widths.run("$('#mapInfo').innerHTML.includes('Simplified QC · 11 rules')"));
+  // The graph uses the shared optical correction without the full note
+  // directory. A fragment bookmark then needs just that remaining pack.
+  const graph=setup();
+  graph.styles.forEach(s=>s.onload());
+  await graph.visit('#families/cv',9);
+  assert(!graph.seen.has('zoo-directory.js'));
+  assert(graph.run("el.innerHTML.includes(esc(opticalPhaseNote.basis))"));
+  await graph.visit('#families/results/ct',0);
+  await graph.visit('#fragment/integral',1);
+  assert(graph.run("el.innerHTML.includes(esc(sourceNotes.integral.entries[0].basis))"));
+  await graph.visit('#families/cv',0);
   // A direct Normal forms visit must not depend on the rules catalogue.
   // Check every link in the lightweight view against its full proof entry.
   const cold=setup();
   cold.styles.forEach(s=>s.onload());
   await cold.visit('#normal-forms',5);
   assert(!cold.seen.has('zoo-editions.js')&&!cold.seen.has('zoo-directory.js'));
+  assert(cold.run("typeof equation==='undefined' && typeof paperMath==='undefined'"));
   const destinations=cold.run(`normalData.forms.map(f=>{
     normalForms.render(f.category,f.id);
     return $('#nf-list').innerHTML;
   }).join('')`);
   await cold.visit('#rules/all',3);
+  assert(cold.run("typeof equation==='function' && typeof paperMath.typeset==='function'"));
   const proofLinks=[...destinations.matchAll(/<a href="(#(?:set|theory|presentation)\/([^"]+))" title="([^"]+)">/g)];
   const count=[...fs.readFileSync('normal-forms.js','utf8').matchAll(/^  proof\('/gm)].length;
   assert(count>0);
@@ -1599,6 +1612,8 @@ async function checkBundles(){
   assert(!main.seen.has('zoo-core.js')&&main.seen.has('zoo-forms.js'));
   assert.equal(main.run('Object.keys(PAPERS).length'),cold.run('Object.keys(PAPERS).length'));
   await main.visit('#open',0);
+  await main.visit('#open/bscs',0);
+  assert(main.run("el.innerHTML.includes('#map/bscs/4')"));
   await main.visit('#normal-forms',0);
   await main.visit('#papers',3);
   assert(main.seen.has('zoo-forms.js'));
