@@ -867,12 +867,13 @@ assert.deepEqual([...keepers.matchAll(/<a href="(https:[^"]+)"[^>]*>[^]*?<span c
 assert.equal(keepers.split('class="keeper-photo"').length-1,3);
 assert.deepEqual([...keepers.matchAll(/<img class="keeper-photo" src="([^"]+)"/g)].map(m=>m[1]),
   ['xiaoning-bian.svg','sarah-meng-li.svg','john-van-de-wetering.svg']);
-assert.equal(keepers.split('class="keeper-affiliation"').length-1,3);
+assert.equal(keepers.split('class="keeper-affiliation"').length-1,2);
+const johnProfile=keepers.split('<li>')[3].split('</li>')[0];
+assert.equal(johnProfile.replace(/<[^>]+>/g,'').trim(),'John van de Wetering');
 const roles=keepers.split('<span class="keeper-role">').slice(1).map(s=>s.split('</span>')[0]);
-assert.equal(roles.length,3);
+assert.equal(roles.length,2);
 assert(roles[0].includes('href="mailto:bian@dal.ca"')&&roles[0].includes('Machine-checked proofs and verification results'));
 assert(roles[1].includes('href="mailto:sarah.li@uva.nl"')&&roles[1].includes('New references, corrections, and website issues'));
-assert.equal(roles[2],'Extending EquaCert to more circuit families');
 assert.doesNotMatch(about,/diagram count|examples and derived equations|counts three times|one instance of a general rule/i);
 assert(about.includes('<section><h2>Circuit diagram conventions</h2>')&&about.includes('Read circuit diagrams from left to right, but apply matrices in a product from right to left.'));
 assert(about.includes('Follow the direction of each rewrite arrow.'));

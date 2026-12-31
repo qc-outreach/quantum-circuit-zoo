@@ -348,6 +348,6 @@ function contributePage(){
       <li><a href="#about/zookeepers">Find the right Zookeeper to email</a>.</li>
       <li>${ext(REPO+'/issues/new/choose','Open an issue on GitHub')}.</li>
     </ul>
-    <p>Xiaoning, John, and Sarah are extending ${ext('https://github.com/qc-outreach/EquaCert','EquaCert')} to support machine-checked proofs for a wider range of circuit families.</p>
+    <p>See the ${ext('https://github.com/qc-outreach/EquaCert','EquaCert repository')} for machine-checked proofs.</p>
   </article>`;
 }
