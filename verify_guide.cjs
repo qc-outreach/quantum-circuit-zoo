@@ -862,7 +862,7 @@ assert.deepEqual([...zooScope.matchAll(/<p>(.*?)<[/]p>/g)].map(m=>m[1].replace(/
 assert(zooScope.includes('<strong>Our scope may expand as the Zoo grows!</strong>'));
 const byline=overview.split('<p class="zoo-byline">')[1].split('</p>')[0];
 assert(byline.includes('<strong><a href="https://sarahmengli.com/"'));
-assert.equal(byline.replace(/<[^>]+>/g,''),'This website is built and designed by Sarah Meng Li and ChatGPT Astra 6.3.');
+assert.equal(byline.replace(/<[^>]+>/g,''),'This website is designed and built by Sarah Meng Li and ChatGPT Astra 6.3.');
 assert(byline.endsWith('>Sarah Meng Li</a> and ChatGPT Astra 6.3</strong>.'));
 const aiNote=about.split('<section><h2>AI acknowledgement</h2>')[1];
 assert(aiNote.trimEnd().endsWith('</article>')&&!aiNote.includes('<svg'));
